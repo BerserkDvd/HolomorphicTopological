@@ -17,6 +17,10 @@ master equation for `F`. With two topological directions every density is at tre
 (`eta_classical_two`). For the loop parameter `ħ = 0` the formula holds for every density in every
 dimension (`eta_classical_limit`).
 
+The classical bracket of two densities, `{F, F'} = ∑ ⟨φ^a, φ^b⟩ [E_a F · E_b F']`, is a bilinear map
+(`classicalBracket`). It is symmetric for densities of the parity of `H+T`
+(`classicalBracket_symm`).
+
 The class of an evolutionary vector field applied to `F` is the sum of the products of its
 characteristics with the variational derivatives (`localClass_vary`).
 -/
@@ -334,6 +338,44 @@ theorem eta_zero_of_classical (hd : 0 < H + T) (hG : G.fields.Compatible) (P : P
   apply Subtype.ext
   rw [G.eta_classical hd hG P hC hF hw hr he, h, zero_tmul, smul_zero]
   rfl
+
+/-- **The classical bracket** `{F, F'} = ∑ ⟨φ^e, φ^f⟩ [E_e F · E_f F']` of two densities, with the
+variational derivatives `E`, as a bilinear map. -/
+def classicalBracket : Alg G.odd H →ₗ[ℂ] Alg G.odd H →ₗ[ℂ] In G.odd H :=
+  ∑ e, ∑ f, G.pair e f •
+    ((LinearMap.mul ℂ (Alg G.odd H)).compr₂ G.localClass).compl₁₂ (euler G.odd e) (euler G.odd f)
+
+theorem classicalBracket_apply (F F' : Alg G.odd H) : G.classicalBracket F F' =
+    ∑ e, ∑ f, G.pair e f • G.localClass (euler G.odd e F * euler G.odd f F') := by
+  simp only [classicalBracket, LinearMap.sum_apply]
+  rfl
+
+theorem classicalBracket_self (F : Alg G.odd H) : G.classicalBracket F F = G.selfBracket F :=
+  G.classicalBracket_apply F F
+
+/-- **The classical bracket is symmetric** for densities of the parity of `H+T`. -/
+theorem classicalBracket_symm (hd : 0 < H + T) (hG : G.fields.Compatible) {F F' : Alg G.odd H}
+    (hF : Homogeneous G.odd (H + T) F) (hF' : Homogeneous G.odd (H + T) F') :
+    G.classicalBracket F F' = G.classicalBracket F' F := by
+  have hs {d e f : ℕ} (h : (-1 : ℂ) ^ (e + f) = (-1) ^ d) :
+      (-1 : ℂ) ^ ((d + 1 + e) * (d + 1 + f)) = (-1) ^ (d + 1) * (-1) ^ (e * f) :=
+    calc (-1 : ℂ) ^ ((d + 1 + e) * (d + 1 + f)) =
+          (-1) ^ (d * (d + 1)) * (-1) ^ (d + 1) * ((-1) ^ (e + f)) ^ (d + 1) * (-1) ^ (e * f) := by
+          rw [← pow_mul, ← pow_add, ← pow_add, ← pow_add]
+          congr 1
+          ring
+      _ = _ := by rw [h, ← pow_mul, (Nat.even_mul_succ_self d).neg_one_pow, one_mul, mul_one]
+  rw [classicalBracket_apply, classicalBracket_apply, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun f _ => Finset.sum_congr rfl fun e _ => ?_
+  have hc : G.pair f e = (-1 : ℂ) ^ (H + T) * exchange G.odd e f * G.pair e f := hG e f
+  by_cases h0 : G.pair e f = 0
+  · rw [hc, h0, mul_zero, zero_smul, zero_smul]
+  -- the pairing has the parity of `H+T-1`
+  obtain ⟨d, hd'⟩ : ∃ d, H + T = d + 1 := ⟨H + T - 1, by omega⟩
+  have hp := G.parity e f h0
+  rw [hd', Nat.add_sub_cancel] at hp
+  rw [homogeneous_commute (hF.euler e) (hF'.euler f), map_smul, smul_smul, hc, exchange_eq, hd',
+    hs hp, mul_comm (G.pair e f)]
 
 end Bracket
 

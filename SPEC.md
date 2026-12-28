@@ -1,7 +1,7 @@
 # Specification
-**Status.** The table in `README.md` says which of the numbered statements are proved. **Sources.** Sections 1, 3 and 4 take notation and formulae from
+**Status.** The table in `README.md` says which of the numbered statements are proved. **Sources.** Sections 1, 3, 4 and 7 take notation and formulae from
 arXiv:2403.13049 (Gaiotto–Kulp–Wu), cited as [GKW] with the section title. Costello–Gwilliam, *Factorization algebras in quantum field theory*, Volume 2, is [CG], with the numbers of the authors' draft of 27 October 2020. The mixed propagator, a suggestion of K. Costello, the weights $`I_\Gamma`$, U4 and U7 are from arXiv:2207.14321 (Budzik–Gaiotto–Kulp–Wu–Yu) for $`(H,T)=(2,0)`$, with a sketch for all $`(H,T)`$ in its section "Further Generalizations", and from [GKW] in general. The vector field $`\eta`$ and D1 are from [GKW, "Brackets and QFTs"] and arXiv:2306.01039 (Budzik–Gaiotto–Kulp–Williams–Wu–Yu), appendix "Maurer–Cartan Equations and Quantum Field Theories". In Wang–Williams, arXiv:2407.08667v3, U3 corresponds to Proposition 3.15, U6 and U8(d) to Propositions 3.21 and 3.22, U8(a) to Theorem 3.9 and U8(c) to Proposition 3.20. For $`T=0`$ see Wang, arXiv:2401.08113, with U7 as Theorem 7. D4 corresponds for $`(1,0)`$ to Theorem 3.15 of Li, arXiv:1612.01292, for $`(0,1)`$ to Theorem 3.10 of Grady–Li–Li, arXiv:1507.01812, and for $`T\ge2`$, in one direction, to Theorem 3.27 of Wang–Williams. **How the statements fit.** D1 follows from U7 with F1 and F2, D2 from U8(a), U8(b), D3 from U8(c), U8(d) with F1,
-D4 from D2, D3, F3. D5 is formal. Analysis enters only in U0–U2, U4–U8 and F3.
+D4 from D2, D3, F3. D5 is formal. Analysis enters in U0–U2, U4–U8 and F3. Section 7: one defect, and interfaces between two couplings. The numbers D7, D10 and D11 are not used here.
 ## 1. Notation
 Fix integers $`H,T\ge0`$ with $`d:=H+T\ge1`$. Let $`X=\mathbb R^T\times\mathbb C^H`$ with coordinates $`x=(x^{\mathbb C},\bar x^{\mathbb C},x^{\mathbb R})`$ [GKW, "Superspace Notation"].
 - $`\mathcal A(X)`$ is the algebra of smooth forms in $`d\bar x^{\mathbb C}`$ and $`dx^{\mathbb R}`$ only, with differential
@@ -14,7 +14,7 @@ Fix integers $`H,T\ge0`$ with $`d:=H+T\ge1`$. Let $`X=\mathbb R^T\times\mathbb C
   $`\mathcal P(x;t)=\pi^{-T/2}\,e^{-s\cdot s-x^{\mathbb C}\cdot y}\,\prod_{a=1}^H dy^a\,\prod_{b=1}^T ds^b`$ with $`y=\bar x^{\mathbb C}/t`$, $`s=x^{\mathbb R}/t^{1/2}`$. It has degree
   $`d`$ in the differentials $`d\bar x^{\mathbb C},dx^{\mathbb R},dt`$. Write $`\mathcal P=K_t+dt\wedge p_t`$ with $`K_t`$ and $`p_t`$ free of $`dt`$, and
   $`P_\varepsilon^L:=\int_\varepsilon^L p_t\,dt`$ for $`0<\varepsilon<L`$. Here $`p_t=\big(\sum_a\partial_{x^{\mathbb C}_a}\iota_{\bar a}+\tfrac14\sum_b\partial_{x^{\mathbb R}_b}\iota_b\big)K_t`$, where $`\iota_{\bar a}`$ and $`\iota_b`$ remove $`d\bar x^{\mathbb C}_a`$ and
-  $`dx^{\mathbb R}_b`$ from the left. So up to sign $`P_\varepsilon^L`$ is $`\int_\varepsilon^L(Q^{GF}\otimes1)K_t\,dt`$ for the gauge fixing $`Q^{GF}`$ of a flat metric. The propagator of [CG, 7.2.5] is the same integral from $`0`$ to $`L`$. The formula for $`p_t`$ is not proved in Lean.
+  $`dx^{\mathbb R}_b`$ from the left. So up to sign $`P_\varepsilon^L`$ is $`\int_\varepsilon^L(Q^{GF}\otimes1)K_t\,dt`$ for the gauge fixing $`Q^{GF}`$ of a flat metric. The propagator of [CG, 7.2.5] is the same integral from $`0`$ to $`L`$. The formula for $`p_t`$ is `gaugeFix_heat` in [GaugeHeat.lean](HTProof/Universal/GaugeHeat.lean).
 - **U0** (the propagator; (b) by integration). (a) $`(\mathbf d+dt\,\partial_t)\,\mathcal P=0`$. (b) $`\int_X\mathrm{dvol}\,K_t=1`$ for every $`t>0`$, and
 $`\int_X\mathrm{dvol}\,K_t\,f\to f(0)`$ as $`t\to0`$ for bounded continuous $`f`$. (c) $`\mathbf d\,p_t=\partial_tK_t`$, hence $`\mathbf d\,P_\varepsilon^L=K_L-K_\varepsilon`$.
 ## 2. Layer A: analysis, without graphs and fields
@@ -85,7 +85,7 @@ locus where the $`x_v`$, $`v\in S`$, coincide; this is $`a^{(S)}`$ on $`X^{\Gamm
 applied to $`a`$ and restricted to the diagonal.
 ## 4. Layer F: fields as spectators
 ### 4.1 Data
-- **Fields.** A finite-dimensional $\mathbb Z/2$-graded complex vector space $`V`$ and an $`\eta\in V\otimes V`$ of parity $`d-1`$, nondegenerate (not needed in D1–D5), such
+- **Fields.** A finite-dimensional $\mathbb Z/2$-graded complex vector space $`V`$ and an $`\eta\in V\otimes V`$ of parity $`d-1`$, nondegenerate (not needed in D1–D5, D8, D9, D12 and D13), such
   that $`P_\varepsilon^L(x_1-x_2)\,\eta`$ is graded symmetric in its two factors [GKW, "From Integrals to Brackets"]. For a Grassmann algebra $`S`$, a **test field** over $`S`$ is an
   even element $`\phi`$ of $`\mathcal A_c(X)\otimes V\otimes S`$, the form degree counting towards parity.
 - **Local operators** are the polynomials in the letters $`\partial^n\phi_a`$ at a point, with holomorphic derivatives only. (For $`T=0`$ and the free differential $`\bar\partial`$, [CG,
@@ -94,7 +94,7 @@ applied to $`a`$ and restricted to the diagonal.
   $`\mathrm{In}:=\mathrm{Op}/\sum_i\partial_i\mathrm{Op}`$, with the total derivatives $`\partial_1,\dots,\partial_H`$. The class of $`O`$ stands for
   $`I_O(\phi):=\int_X\mathrm{dvol}\,O(\phi)\in S`$, of parity $`|O|+d`$, where $`O(\phi)`$ is $`O`$ on the Taylor series $`z\mapsto\phi(x+z)`$, and $`I_{\partial_iO}=0`$. As local operators
   $`1`$ and $`\partial_iO`$ are not zero.
-- A **parameter algebra** is a finite-dimensional graded-commutative algebra $`R=\mathbb C\oplus\mathfrak m`$ with nilpotent $`\mathfrak m`$ and a chosen even $`\hbar\in\mathfrak m`$.
+- A **parameter algebra** is a finite-dimensional graded-commutative algebra $`R=\mathbb C\oplus\mathfrak m`$ with nilpotent $`\mathfrak m`$ and a chosen even $`\hbar\in R`$.
   Let $`\mathfrak g(R)`$ and $`\mathfrak g'(R)`$ be the parts of $`\mathrm{In}\otimes\mathfrak m`$ of parity $`d`$ and $`d+1`$. The **couplings** over $`R`$ are the $`g\in\mathfrak g(R)`$, so
   $`I_g`$ is even. For an odd $`\theta`$ with $`\theta^2=0`$, $`R[\theta]`$ is a parameter algebra, and $`g+\theta\xi\in\mathfrak g(R[\theta])`$ for $`\xi\in\mathfrak g'(R)`$. The
   $\theta$-coefficient of $`A+\theta B`$ is $`B`$.
@@ -144,7 +144,7 @@ for all $`R`$, $`g\in\mathfrak g(R)`$, test fields $`\phi`$ and $`L>0`$.
 - **D2** (existence). (a) The integrals defining $`W^{\varepsilon,L}(g)(\phi)`$ converge absolutely. (b) Their sum has a limit $`W^L(g)(\phi)`$ as $`\varepsilon\to0`$. No
 counterterm enters. (c) $`\lim_{L\to0}W^L(g)(\phi)=I_g(\phi)`$.
 - **D3** (BRST variation). $`\mathfrak D^L(g)(\phi):=\lim_{\varepsilon\to0}\mathfrak D^{\varepsilon,L}(g)(\phi)`$ exists and equals the $\theta$-coefficient of
-$`W^L\big(g+\theta\,\eta(g)\big)(\phi)`$. No equation on $`g`$ is assumed.
+$`W^L\big(g+\theta\,\eta(g)\big)(\phi)`$, that is, minus the coefficient of $`\theta`$ written on the right, since $`W^L`$ is even. No equation on $`g`$ is assumed.
 - **D4** (consistency). $`\eta(g)=0`$ if and only if $`\mathfrak D^L(g)=0`$ on all test fields, for one or for every $`L>0`$.
 - **D5** (at a zero; formal). Let $`\eta(g_*)=0`$. Then $`h\mapsto\eta(g_*+h)`$ satisfies D1–D4 with $`g_*+h`$ in place of $`g`$. Its part linear in $`h`$ is a differential
 $`d_{g_*}`$ on $`\mathrm{In}\otimes R`$ with $`d_{g_*}^2=0`$, and for a new parameter $`s`$ with $`s^2=0`$, $`\mathfrak D^L(g_*+sh)=0`$ if and only if $`d_{g_*}h=0`$. Its second and
@@ -158,3 +158,43 @@ morphism $`R\to R'`$ exists if and only if $`[X,Y]`$ is in the image of $`d_{g_*
 - Every sign is the Koszul sign of a reordering of odd symbols: the differentials $`d\bar x^{\mathbb C},dx^{\mathbb R},dt`$, elements of $`V`$, odd parameters;
   $`\mathrm{dvol}`$ is even. Fibre differentials are moved to the left, in their order. The Lean definitions of sections 1 and 3 fix the signs $`\pm`$ and
   $`\sigma(\Gamma,S)`$. All signs are derived here, so they can differ from those of [GKW]. The sign in U0(c) is the opposite of [CG, 7.2.3–7.2.5].
+## 7. Linear defects
+Let $`H=h+r`$ and $`T=t+s`$ with $`r+s\ge1`$, and $`p:=h+t`$. The defect is $`Y=\mathbb C^h\times\mathbb R^t\subset X`$ [GKW, "Further Structures and Defect Brackets" and "Defect Integrals"], for $`p=0`$ a point without fields of its own. That a defect adds to $`\eta`$ a vector field which changes only the couplings on the defect and depends on both kinds of couplings is from there. The defect $`\mathfrak D`$ of the master equation in section 4.3 is called the anomaly here.
+- **Data.** Besides $`(V,\eta)`$ there are fields $`V_Y`$ on $`Y`$ with their own pairing, as in section 4.1 for $`(h,t)`$; $`V_Y=0`$ is allowed. The letters on $`Y`$ are those of $`V_Y`$ and
+the restrictions to $`Y`$ of the letters of $`V`$, with all their holomorphic derivatives. $`\mathrm{In}_Y`$ is $`\mathrm{In}`$ for these letters and the total derivatives along $`Y`$. The
+couplings are pairs $`(g,\delta)`$, $`g\in\mathfrak g(R)`$, $`\delta\in\mathrm{In}_Y\otimes\mathfrak m`$ of parity $`p`$.
+- **Graphs.** A pairing of $`b`$ copies of $`g`$ and $`a`$ copies of $`\delta`$ has a graph with $`b`$ bulk vertices in $`X`$ and $`a`$ defect vertices in $`Y`$. Two letters of $`V`$ are joined by a
+bulk edge with $`\mathcal P_e`$, two of $`V_Y`$ by a defect edge with the propagator of $`Y`$. (A bulk edge between two defect vertices gives zero.) $`W_\Gamma`$ is defined as in section
+3.2, and $`\chi(\Gamma)`$ is the sign for which $`\chi(\Gamma)\,W^{\varepsilon,L}_\Gamma[\alpha]`$ is the integral of the propagators of the edges, in their order, times $`\alpha`$.
+For $`x`$ bulk and $`y`$ defect edges put $`\chi'(\Gamma):=-(-1)^{(d-1)x+(p-1)y}\chi(\Gamma)`$. Without defect vertices these are the signs of sections 3.2 and 4.3, without bulk vertices
+the same with $`p`$ for $`d`$. With them $`W^{\varepsilon,L}(g,\delta)`$ and $`\mathfrak D^{\varepsilon,L}(g,\delta)`$ of test fields for $`V`$ and $`V_Y`$ are
+defined as in 4.3, for $`n`$ copies of $`g+\delta`$ with $`1/n!`$.
+- **The vector field.** Let $`\tau(\Gamma):=d\,b+p\,a-(d-1)x-(p-1)y-1-p`$ if $`\Gamma`$ has a defect vertex, and as in section 3.1 if not. $`\Gamma`$ is **tight** if it is connected,
+has a defect vertex, $`\tau(\Gamma)=0`$, $`\tau(\Gamma[S])\ge0`$ for all $`S`$ for which $`\Gamma[S]`$ has an edge, and all edges between defect vertices are defect edges. For such graphs
+$`I_\Gamma`$ is defined as in U6, with a defect vertex last, at position zero. As in U8(d), the whole graph contributes to the limit of the lower faces $`\sigma(\Gamma)`$ times the
+integral over $`Y`$ of $`I_\Gamma(\partial;z)`$ applied to $`\alpha`$, restricted to the diagonal, with $`\sigma(\Gamma):=(-1)^{p(1+(d-1)x)}`$. Then
+```math
+\eta_Y(g,\delta):=(-1)^p\sum_{a\ge1,\,b\ge0}\frac1{a!\,b!}\sum_{q\,:\,\Gamma_q\ \text{tight}}\hbar^{\,b_1(\Gamma_q)}\,
+\chi'(\Gamma_q)\,\sigma(\Gamma_q)\;I_{\Gamma_q}(\partial;z)\triangleright(g,\dots,g,\delta,\dots,\delta)_q .
+```
+At least one letter is left. $`\eta_Y(0,\delta)`$ is $`\eta`$ of section 4.3 for the letters on $`Y`$, paired as in $`V_Y`$.
+- **D8** (a theory with a linear defect). D1–D4 hold for pairs, with $`I_g+\int_Y\delta`$ for $`I_g`$ and $`(\eta,\eta_Y)`$ for $`\eta`$: $`\mathfrak D^L(g,\delta)`$ is the
+$\theta$-coefficient of $`W^L`$ at $`(g,\delta)+\theta(\eta(g),\eta_Y(g,\delta))`$. It is zero on all test fields, for one or every $`L>0`$, if and only if $`\eta(g)=0`$ and
+$`\eta_Y(g,\delta)=0`$.
+- **D9** (single edges). Let $`F`$ and $`E`$ be densities of parity $`d`$ on $`X`$ and $`p`$ on $`Y`$. Suppose that $`s\ge2`$; or that the letters of $`V`$ are of two kinds, only letters of
+different kinds are paired, each term of $`F`$ has at most one letter of the first kind and $`E`$ has none. Let the odd derivation $`\{F,\cdot\}`$ commute with all $`\partial_i`$, map
+$`\phi_a`$ to $`\sum_b\eta^{ba}\delta F/\delta\phi_b`$ (left derivatives) and be zero on $`V_Y`$. Then for even $`x,y\in\mathfrak m`$
+$`\eta_Y(F\otimes x,E\otimes y)=(-1)^d\{F,E\}\otimes xy+\eta_Y(0,E\otimes y)`$, up to constants and total derivatives.
+- **D12** (coefficients outside $`\mathfrak m`$). Let $`p\ge1`$ and $`g\in\mathfrak g(R)`$. Let $`\delta`$ of parity $`p`$ be the sum of an element of $`\mathrm{In}_Y\otimes\mathfrak m`$ and
+one of $`\mathrm{In}_Y\otimes R`$ without letters of $`V_Y`$. The sums of D8 are finite. D8 holds, D9 for $`\delta=E\otimes y`$, and
+$`\eta_Y(g,\delta)\in\mathrm{In}_Y\otimes\mathfrak m`$.
+- **D13** (an interface, also called a wall, between two couplings of the bulk). Let $`(r,s)=(0,1)`$, $`p\ge1`$, $`X_\pm:=\{\pm u>0\}`$ for the coordinate $`u`$ normal to $`Y`$, $`g_-,g_+\in\mathfrak g(R)`$, and
+$`\delta`$ as in D12. $`W^L`$ and $`\mathfrak D^L`$ are the sums of D8 in which each bulk vertex carries $`g_-`$ or $`g_+`$ and is integrated over $`X_-`$ or $`X_+`$. In the terms of $`\mathfrak D^L`$ with $`\mathbf d`$
+the test fields are differentiated, but not the step functions of $`X_\pm`$. The integrals over the positions and then those over the times converge absolutely. $`W^L`$ exists, without counterterms, and tends to $`\int_{X_-}g_-+\int_{X_+}g_++\int_Y\delta`$ as $`L\to0`$. There
+is exactly one $`\eta_Y=\eta_Y(g_-,g_+,\delta)`$ in $`\mathrm{In}_Y\otimes\mathfrak m`$ such that $`\mathfrak D^L`$ is, for all test fields and $`L>0`$, the $\theta$-coefficient of $`W^L`$
+at $`g_\pm+\theta\,\eta(g_\pm)`$ and $`\delta+\theta\,\eta_Y`$. The three components square to zero, D4 holds for them, and for $`g_-=g_+`$ they are those of D12. Formula, for any
+representatives of $`g_\pm`$: add to $`V`$ an even $`e`$ and an $`f`$ with $`\eta^{fe}=1`$. Then $`\eta_Y`$ is $`\eta_Y\big(g_-+e\,(g_+-g_-),\,\delta+(-1)^pf\big)`$ of D12 at $`e=\frac12`$,
+$`\partial_ie=0`$. If $`g_+-g_-`$ and $`\delta`$ contain only bulk fields from a set of unpaired ones and each term of $`g_-`$ at most one other bulk field, it is $`(-1)^p(g_+-g_-)|_Y+\eta_Y(g_-,g_-,\delta)`$, and $`(-1)^p(g_+-g_-)|_Y+\eta_Y(0,\delta)`$ if there are no other bulk fields.
+- **Not stated here.** Operations with ordered points on a line. Quadratic terms in $`\delta`$ at which the fields of the bulk jump, and boundary conditions. The algebra of local
+operators on the defect. Several defects, corners, and curved or inclined defects. Scheme independence. Other position-dependent couplings. Fields on one side of a wall.
+Factorization algebras. $`L\to\infty`$.

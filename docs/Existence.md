@@ -1,6 +1,6 @@
 # Perturbative existence: what is proved and what is not
 
-This note is about D2–D4 of [SPEC.md](../SPEC.md) and uses its notation. In Lean the existence theorem is `Bulk.Solution.heat` in
+This note is about D2–D4 of [SPEC.md](../SPEC.md) and uses its notation. For theories with a defect see also [Defects.md](Defects.md#what-the-theorems-do-not-say). In Lean the existence theorem is `Bulk.Solution.heat` in
 [Bulk/Heat.lean](../HTProof/Bulk/Heat.lean), and `PairingData.existence` in [HeatExistence.lean](../HTProof/Fields/HeatExistence.lean).
 
 ## Earlier results
@@ -73,11 +73,12 @@ already has the wrong sign without it.
    with proper support, and that of the heat kernel does not have it. The passage between the two is standard, but it uses
    the renormalization group flow of functionals (item 1). So the theorem does not give a quantum field theory in their sense.
 3. The pairing is not assumed to be nondegenerate. With zero pairing every coupling is a theory.
-4. Couplings are formal: all coefficients, also of quadratic terms, are nilpotent. ($\hbar$ need not be.)
+4. Couplings are formal: all coefficients, also of quadratic terms, are nilpotent. ($\hbar$ need not be.) On a defect of positive dimension the terms
+   without fields of the defect can have any coefficients (D12).
 5. Constants are dropped. For $`(H,T)=(0,1)`$ a BRST charge whose square is a nonzero constant is accepted.
 6. $`\eta(g)=0`$ is a condition on the full coupling. A classical solution with $`\eta\ne0`$ may become a zero after
    terms of higher order in $`\hbar`$ are added. Zeros which differ by a field redefinition are not identified.
-7. Space is flat and has no boundary, and the interactions are invariant under translations. The scale is finite, and there is only a parity, no integer degree. Global
+7. Space is flat and has no boundary, and the interactions in the bulk are invariant under translations, except for a jump at an interface. The scale is finite, and there is only a parity, no integer degree. Global
    anomalies, the quantization of levels and $`L\to\infty`$ are not seen.
 8. The effective action is a value for each scale and each test field, written as a finite sum of products (`TestField`). No
    theorem says that the value depends only on the field. At a fixed $`\varepsilon>0`$ the regulated sum is formed from a presentation

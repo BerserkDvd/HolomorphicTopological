@@ -66,8 +66,9 @@ each word is paired, and this choice cancels the factors `½` (`HolomorphicGauge
 both cases the free letters are ghosts. For given free ghosts the loop is the trace of the product
 of their matrices on `V` or `L`, times a factor which has opposite signs for matter and ghosts and
 does not depend on `V` and `L` otherwise (`HolomorphicGauge.chain_joined`). The factor is computed
-in `LoopValue.lean`. It is the same for `σ` and `σ⁻¹`, because the exchange of the field in the
-loop with its momentum reverses the loop (`HolomorphicGauge.loop_reverse`).
+in `LoopValue.lean`. That it is the same for `σ` and `σ⁻¹`, because the exchange of the field in the
+loop with its momentum reverses the loop (`HolomorphicGauge.loop_reverse`), is used in
+`ChiralDefect.lean`.
 -/
 
 @[expose] public section

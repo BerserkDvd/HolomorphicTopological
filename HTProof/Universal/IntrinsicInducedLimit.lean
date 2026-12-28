@@ -1,0 +1,85 @@
+module
+
+public import HTProof.Universal.IntrinsicOrbitFlow
+public import HTProof.Universal.IntrinsicPolynomial
+public import HTProof.Universal.DefectInducedLimit
+
+/-!
+# Local insertion on a mixed cluster at fixed exterior clocks
+
+Section 7, U8(d). For a tight cluster the entire small radial family
+equals the radial family of its induced graph on one genuine probe.
+For a connected inner graph touching the defect, its limit is therefore
+the same local collision operator as at the total diagonal.
+-/
+
+@[expose] public section
+noncomputable section
+namespace HTProof.Graph.Defect.Intrinsic
+open MeasureTheory Filter Topology
+open scoped Classical
+namespace Diagram
+variable {h t r s : ℕ} (d : Diagram h t r s) (C : Finset (Fin d.n))
+
+def relativeFactor :=
+  ((-1 : ℂ)^d.positionDegree * (normalization d.D h r / normalization (innerMarks d.D C) h r)) *
+    (-1 : ℂ)^((h+t)*C.card + (r+s)*(innerMarks d.D C)ᶜ.card)
+
+theorem fixed_of_flow (τ : ↥(d.G.edgeSet C)ᶜ → ℝ) (hτ : ∀ i, 0 < τ i)
+    (b : Probe C.card h t r s)
+    (hb : ∀ ν : Times (d.m+1), (∀ e, 0 < ν e) →
+      (∀ j : ↥(d.G.edgeSet C)ᶜ, ν j = τ j) → ∀ i : Fin (d.G.edgeSet C).card,
+      flow d.D d.G d.E d.q d.a (d.G.innerEdge C i) ν =
+        normalization d.D h r / normalization (innerMarks d.D C) h r *
+        flow (innerMarks d.D C) (d.G.induced C) (innerSpecies d.G d.E C) (d.G.innerWord C d.q).get b.a i
+          (fun l => ν (d.G.innerEdge C l))) :
+    ∀ a : ℝ, 0 < a →
+      d.fixed (d.G.edgeSet C) τ a = d.relativeFactor C *
+        probeFlux (innerMarks d.D C) (d.G.induced C) (innerSpecies d.G d.E C) (d.G.innerWord C d.q).get b a := by
+  intro a ha
+  let σ := (d.G.innerEdge C).toEquiv
+  rw [probeFlux,rimFlux_mul,← mul_assoc,relativeFactor,
+    mul_assoc _ ((-1 : ℂ)^_) ((-1 : ℂ)^_)]
+  rw [← mul_pow,neg_mul_neg,one_mul,one_pow,mul_one,← radial_rename σ _ τ,Finset.mul_sum]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  rw [← integral_const_mul]
+  apply setIntegral_congr_fun (BoxTrace.measurableSet_region _ _)
+  intro u hu
+  have hp := times_positive e ha hτ hu
+  have he (i : ↥(d.G.edgeSet C)ᶜ) : collisionTimes e a τ u i = τ i := by
+    rw [collisionTimes,dite_eq_right (Finset.mem_compl.mp i.prop)]
+  have h := hb _ hp he (σ.symm e)
+  have hh : d.G.innerEdge C (σ.symm e) = e := σ.apply_symm_apply _
+  rw [hh] at h
+  dsimp only
+  rw [vector,h,← mul_assoc ((-1 : ℂ)^d.positionDegree),mul_left_comm]
+  rfl
+
+theorem fixed_probe (ht : tau d.D d.G d.E C h t r s = 0) (hn : C.Nonempty)
+    (τ : ↥(d.G.edgeSet C)ᶜ → ℝ) (hτ : ∀ i, 0 < τ i) :
+    ∃ b : Probe C.card h t r s, ∀ a : ℝ, 0 < a →
+      d.fixed (d.G.edgeSet C) τ a = d.relativeFactor C *
+        probeFlux (innerMarks d.D C) (d.G.induced C) (innerSpecies d.G d.E C) (d.G.innerWord C d.q).get b a := by
+  obtain ⟨b,hb⟩ := compact_flow d.D d.G d.E d.q C d.a d.allowed d.connected d.test ht hn τ hτ
+  exact ⟨b,d.fixed_of_flow C τ hτ b hb⟩
+
+variable {C : Finset (Fin d.n)}
+
+theorem marked_insertion (hc : 0 < r+s) (ha : d.Cluster C) (hm : (C ∩ d.D).Nonempty)
+    (hu : (innerMarks d.D C)ᶜ.Nonempty)
+    (τ : ↥(d.G.edgeSet C)ᶜ → ℝ) (hτ : ∀ i, 0 < τ i) :
+    let M := innerMarks d.D C
+    let F := localValue M (d.G.induced C) (innerSpecies d.G d.E C) (d.G.innerWord C d.q).get
+      (h := h) (t := t) (r := r) (s := s)
+    F ∈ jetSpan M h t r s ∧ ∃ b : Probe C.card h t r s,
+      Tendsto (d.fixed (d.G.edgeSet C) τ) (𝓝[>] 0) (𝓝 (d.relativeFactor C * F b)) := by
+  obtain ⟨b,hb⟩ := d.fixed_probe C ha.tight (hm.mono Finset.inter_subset_left) τ hτ
+  obtain ⟨hl,ht⟩ := local_marked _ _ _ (d.G.innerWord C d.q).get (h := h) (t := t)
+    (r := r) (s := s) (d.cluster_inner hc ha).1 (innerMarks_nonempty.mpr hm) hu
+      (inner_allowed d.D d.G d.E C d.allowed) hc
+  exact ⟨hl,b,((ht b).const_mul _).congr' (eventually_nhdsWithin_of_forall
+    fun a ha => (hb a ha).symm)⟩
+
+end Diagram
+end HTProof.Graph.Defect.Intrinsic
+end

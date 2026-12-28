@@ -5,7 +5,7 @@ public import HTProof.Fields.CoefficientWords
 /-!
 # Factors of the product of the coefficients
 
-Layer F, for the vector field of `SPEC.md`, section 4.3. The product `collect f t c B` of the
+Layer F, for the vector fields in section 7 of `SPEC.md`. The product `collect f t c B` of the
 coefficients `c i` of a tuple of words, in their order, contains the signs for moving the
 coefficients to the right. Here `f i` is the parity of the word `i`, and `t i` is the parity of its
 coefficient.

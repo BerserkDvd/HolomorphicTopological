@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Fields.Solutions.BracketTest
 public import HTProof.Fields.Solutions.BulkSolution
 public import HTProof.Fields.HeatExistence
 
@@ -21,40 +22,6 @@ namespace HTProof.Pairing
 open Operator TensorProduct Quantum
 
 variable {R : Type} [Ring R] [Algebra ℂ R] {P : Parameters R}
-
-private theorem zero_infinitesimal (P : Parameters R) (m : ℕ) : P.IsInfinitesimal m 0 :=
-  ⟨P.ideal.zero_mem, by rw [map_zero, smul_zero], zero_mul _⟩
-
-/-- Detect all three coefficients by adjoining fresh parameters of the required parities. -/
-private theorem detect_pair {M : Type} [AddCommGroup M] [Module ℂ M]
-    (P : Parameters R) (m n : ℕ) (s : ℂ) (hs : s ≠ 0) (A B C : M ⊗[ℂ] R) :
-    (∀ {V : Type} [Ring V] [Algebra ℂ V] {Q : Parameters V} (f : Change P Q) {ξ ζ : V},
-      Q.IsInfinitesimal m ξ → Q.IsInfinitesimal n ζ →
-        rightMul _ ξ (f.alg.toLinearMap.lTensor _ A) +
-          rightMul _ ζ (f.alg.toLinearMap.lTensor _ B) +
-            s • rightMul _ (ξ * ζ) (f.alg.toLinearMap.lTensor _ C) = 0) ↔
-      A = 0 ∧ B = 0 ∧ C = 0 := by
-  constructor
-  · intro h
-    have ha : A = 0 := by
-      apply P.infinitesimal_cancel m
-      intro V _ _ Q f ξ hξ
-      simpa only [mul_zero, rightMul_zero_param, smul_zero, add_zero, map_zero] using
-        h f hξ (zero_infinitesimal Q n)
-    have hb : B = 0 := by
-      apply P.infinitesimal_cancel n
-      intro V _ _ Q f ζ hζ
-      simpa only [zero_mul, rightMul_zero_param, smul_zero, zero_add, add_zero, map_zero] using
-        h f (zero_infinitesimal Q m) hζ
-    refine ⟨ha, hb, P.infinitesimal_cancel m ?_⟩
-    intro V _ _ Q f ξ hξ
-    apply Q.infinitesimal_cancel n
-    intro W _ _ S k ζ hζ
-    have hc := h (Deformation.compose f k) (hξ.change k) hζ
-    simp only [ha, hb, map_zero, zero_add, smul_eq_zero, or_iff_right hs, f.compose_tensor] at hc
-    simp only [k.rightMul_change, rightMul_mul, hc, map_zero]
-  · rintro ⟨rfl, rfl, rfl⟩ V _ _ Q f ξ ζ _ _
-    simp only [map_zero, smul_zero, add_zero]
 
 namespace Operator.PairingData
 

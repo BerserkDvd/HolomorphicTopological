@@ -16,7 +16,7 @@ corrections of a coupling in a square-zero ideal or in the last order, and on th
 are in modules which it does not import:
 `HTProof.Fields.BracketLoops`, `HTProof.Fields.LoopOrder`, `HTProof.Fields.SquareZeroLifts`, `HTProof.Fields.EtaLastOrder` and
 `HTProof.Fields.InteractionMaps`. The regulated sums are written as sums of the usual Feynman integrals in
-`HTProof.Fields.FeynmanSums`, which it does not import either. `import HTProof` gives everything.
+`HTProof.Fields.FeynmanSums`, which it does not import either. `import HTProof` gives everything. For theories with a defect see [Defects.md](Defects.md).
 
 ```lean
 import HTProof.Bulk

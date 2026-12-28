@@ -6,7 +6,9 @@ public import HTProof.Fields.EtaField
 # Finite presentations of couplings
 
 F2. A coupling of parity `d` is a finite sum of jet words with homogeneous
-coefficients in the parameter ideal (`G.Presentation`, `G.presentation_exists`).
+coefficients in the parameter ideal. The same data present a bulk coupling
+or a coupling on a defect. The names are also exported under `PairingData`
+for use as `G.Presentation` and `G.presentation_exists`.
 -/
 
 @[expose] public section
@@ -15,7 +17,7 @@ namespace HTProof.Pairing
 open Operator Operator.JetWord
 open scoped Classical
 
-namespace Operator.PairingData
+namespace Defect
 
 variable {ι R : Type} [Ring R] [Algebra ℂ R] {H T d : ℕ} {P : Parameters R}
 
@@ -68,7 +70,15 @@ def cast {G : PairingData ι H T} {g g' : G.SpaceAt P d} (he : g = g') (X : Pres
 
 end Presentation
 
+end Defect
+
+namespace Operator.PairingData
+export Defect (Presentation presentation_exists)
 end Operator.PairingData
+
+namespace Operator.PairingData.Presentation
+export Defect.Presentation (mk rec Index finite word parity coeff degree_eq mem homogeneous presents zero cast)
+end Operator.PairingData.Presentation
 
 end HTProof.Pairing
 end
