@@ -1,0 +1,22 @@
+# For a new version change `version` (twice) and `year`. GitHub shows `preferred-citation`.
+cff-version: 1.2.0
+message: >-
+  This is software. For a result which was known before, please cite the papers from which it comes,
+  see the section Sources of README.md. The library can be cited as below.
+type: software
+title: "HTProof: a Lean library for holomorphic-topological field theories"
+authors:
+  - family-names: Gaiotto
+    given-names: Davide
+version: 0.1.0
+license: Apache-2.0
+repository-code: https://github.com/DGaiotto/HolomorphicTopological
+preferred-citation:
+  type: software
+  title: "HTProof: a Lean library for holomorphic-topological field theories"
+  authors:
+    - family-names: Gaiotto
+      given-names: Davide
+  version: 0.1.0
+  year: 2026
+  url: https://github.com/DGaiotto/HolomorphicTopological
