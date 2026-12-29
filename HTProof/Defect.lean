@@ -1,10 +1,12 @@
 module
 
 public import HTProof.Bulk
+public import HTProof.Defect.Background
 public import HTProof.Defect.Operations
 public import HTProof.Defect.Point
 public import HTProof.Examples.DefectBasic
 public import HTProof.Examples.DefectPoint
+public import HTProof.Fields.ConvertedLoops
 public import HTProof.Fields.DefectFeynmanSums
 
 /-!
@@ -39,6 +41,19 @@ In the first and the third case (`Defect/Operations.lean`)
 In the first and the second case `S.bulkSolution` is the solution of `HTProof.Bulk` for the bulk
 alone. Nothing about the bulk has to be proved again for a defect. For an interface `S.below` and
 `S.above` are the equations for the two couplings of the bulk.
+
+**Couplings which depend on the position** (`Defect/Background.lean`). Let the anomaly on a defect
+of the first case be a combination of restrictions of suitable operators of the bulk. Then it is
+cancelled by terms of the bulk whose coefficients depend on the position in the directions normal to
+the defect: a jump, a pole or the field of a monopole, in general the propagator from the defect. If
+the bulk is linear in the momenta, use `Defect.Background.solve`. The result is a `Defect.Solution`
+for a bulk with more fields. An interface as in the third case is an example.
+
+**Directions.** The defect takes its directions from the bulk. To let it have a holomorphic
+direction which consists of two topological directions of the bulk, first replace the bulk by a
+theory in which these two are one holomorphic direction (`PairingData.converted` in
+`Fields/ConvertedDirections.lean`, `PairingData.Consistent.converted` in
+`Fields/ConvertedLoops.lean`). That this is the old theory in another gauge is not a theorem here.
 
 **From densities.** Theories are often given by a density `F` in the bulk and a density `E` on the
 defect. If they define a theory over all parameter algebras (`Pairing.Defect.Intrinsic.Consistent`,

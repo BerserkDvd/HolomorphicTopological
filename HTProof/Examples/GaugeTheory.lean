@@ -383,6 +383,21 @@ theorem potential_parity (he : Even (H + T)) (w : MvPolynomial β ℂ)
 theorem square_even (a : α) : Homogeneous (cotangentOdd H T (parity α β)) 2
     (bracket b b ghost ghost a) := bilin_homogeneous _ ghost_odd ghost_odd
 
+/-- **The cubic term** `-K(c, [c, c]) / 12`. The variation of the Chern–Simons term is its
+derivative (`charge_chernSimons`). -/
+def cubic (K : LinearMap.BilinForm ℂ L) : Alg (cotangentOdd H T (parity α β)) H :=
+  (-12 : ℂ)⁻¹ • form b K ghost (bracket b b ghost ghost)
+
+/-- The cubic term contains no momenta. -/
+theorem cubic_base (K : LinearMap.BilinForm ℂ L) : cubic b K ∈ baseJets H T (parity α β) :=
+  Subalgebra.smul_mem _ (bilin_mem _ _ fun p _ _ => ⟨ghost_base p,
+    bilin_mem _ _ fun p q _ => ⟨ghost_base p, ghost_base q⟩⟩) _
+
+/-- The cubic term is odd. -/
+theorem cubic_odd (K : LinearMap.BilinForm ℂ L) :
+    Homogeneous (cotangentOdd H T (parity α β)) 3 (cubic b K) :=
+  (bilin_homogeneous (k := 1) (l := 2) _ ghost_odd (square_even b)).smul _
+
 variable [Fintype β] (e : Module.Basis β ℂ V)
 
 /-- The density of a gauge theory,
@@ -509,6 +524,30 @@ theorem charge_chernSimons {K : LinearMap.BilinForm ℂ L} (hK : ∀ x y u, K �
   rw [map_smul, map_smul, h', charge_bilin]
   simp only [hd, bilin_smul_right]
   linear_combination (norm := module) (-4 : ℂ)⁻¹ • h
+
+/-- The cubic term in the variation of a Chern–Simons term is BRST closed, by the Jacobi
+identity. -/
+theorem charge_cubic {K : LinearMap.BilinForm ℂ L} (hK : ∀ x y u, K ⁅x, y⁆ u = K x ⁅y, u⁆) :
+    charge b e (H := H) (T := T) (cubic b K) = 0 := by
+  let c : α → Alg (cotangentOdd H T (parity α β)) H := ghost
+  let c₂ := bracket b b c c
+  have hc (p q : α) : c p * c q = (-1 : ℂ) • (c q * c p) :=
+    anticommute (ghost_odd p) (ghost_odd q)
+  have h0 (y : α → Alg (cotangentOdd H T (parity α β)) H) (hy : ∀ a, y a = 0) :
+      form b K c y = 0 := by
+    simp only [bilin, hy, mul_zero, smul_zero, Finset.sum_const_zero]
+  -- the Jacobi identity `[c, [c, c]] = 0`, and `𝒬 [c, c] = 0`
+  have h1 (a : α) : bracket b b c c₂ a = 0 := bracket_cubic b hc a
+    fun p q => even_central even_two (square_even b q) (ghost p)
+  have h2 (a : α) : charge b e (c₂ a) = 0 := by
+    refine (charge_bilin b e _ c).trans ?_
+    simp only [c, charge_ghost, bilin_smul_right]
+    linear_combination (norm := module) (2 : ℂ)⁻¹ • h1 a -
+      bracket_square b b hc c a
+  have h3 : form b K c₂ c₂ = 0 := (form_bracket hK _ _ _).trans (h0 _ h1)
+  have h4 : charge b e (form b K c c₂) = 0 := (charge_bilin b e _ c₂).trans
+    ((congrArg₂ (fun x y => (2 : ℂ)⁻¹ • x - y) h3 (h0 _ h2)).trans (by rw [smul_zero, sub_zero]))
+  exact (map_smul _ _ _).trans ((congrArg _ h4).trans (smul_zero _))
 
 /-- An invariant polynomial and Chern–Simons terms are BRST closed up to a total derivative. -/
 theorem charge_potential {w : MvPolynomial β ℂ}

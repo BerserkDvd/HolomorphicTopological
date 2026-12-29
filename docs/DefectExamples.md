@@ -1,27 +1,24 @@
 # Examples with one defect
 
-This note belongs to D8, D9, D12 and D13 of [SPEC.md](../SPEC.md). Each line of the tables is a theorem. The names are in the namespace
-`HTProof.Pairing.Examples`, except for the general criteria: `Oriented.…` is in `HTProof.Pairing.Defect`, and `DefectData.…`, `FiniteCoupling.…`, `TreeCoupled` and
-`defectEta_tree` are in `HTProof.Pairing.Defect.Intrinsic`. The modules are in the folder [Examples](../HTProof/Examples): `GaugeDefect`, `ChernSimonsDefect`, `ChiralDefect`,
-`LocalOperator`, `FiniteDefect`, `GaugeInterface`, `SuperpotentialWall`, `SuperpotentialFactorization` and `LandauGinzburgWall`. Their headers say more. The criteria behind
+This note belongs to D8, D9, D12, D13, D21 and D22 of [SPEC.md](../SPEC.md). Each line of the tables is a theorem. The names are in the namespace
+`HTProof.Pairing.Examples`, except for the general criteria: `Oriented.…` is in `HTProof.Pairing.Defect`, `DefectData.…`, `FiniteCoupling.…`, `TreeCoupled` and
+`defectEta_tree` are in `HTProof.Pairing.Defect.Intrinsic`, and `Defect.Background.…` is in `HTProof`. The modules are in the folder [Examples](../HTProof/Examples): `GaugeDefect`, `ChernSimonsDefect`, `ChiralDefect`,
+`LocalOperator`, `FiniteDefect`, `GaugeInterface`, `SourcedLevel`, `SourcedWall`, `ConvertedChernSimons`, `SuperpotentialWall`, `SuperpotentialFactorization` and `LandauGinzburgWall`. Their headers say more. The criteria behind
 the tables are in `DefectBasic` and `DefectPoint`. For the use of the theorems see the [guide](Defects.md).
 
 For all dimensions of the bulk and of the defect with `h+t ≥ 1` there is a theory with a nonzero interaction on the defect: a gauge theory of the Heisenberg algebra with matter in
 the adjoint representation in the bulk and on the defect (`DefectExamples.coverage` in the [client project](../scripts/DefectExamples/DefectExamples/Dimensions.lean)).
 
-The bulk is `ℂ^(h+r) × ℝ^(t+s)` and the defect `ℂ^h × ℝ^t`, with `r+s ≥ 1`. The density is `F` in the bulk and `E` on
-the defect. They define a theory if over every parameter algebra, for every even formal parameter `x`, `F ⊗ x` and
-`E ⊗ x` satisfy the two equations `η = 0` and `η_Y = 0` of D8 (`HTProof.Pairing.Defect.Intrinsic.Consistent`). On a defect without
-fields of its own the parameters of `F` and `E` are independent (`HTProof.Pairing.Defect.Oriented.Consistent`). The remarks on the
-word "theory" in the [other list](Examples.md) apply here too: "iff" is about the densities themselves, and corrections of higher order in `x` are not considered. The names of physical theories are not formalized.
+The bulk is `ℂ^(h+r) × ℝ^(t+s)` and the
+defect `ℂ^h × ℝ^t`, with `r+s ≥ 1`. The density is `F` in the bulk and `E` on the defect. They define a theory if over every parameter algebra, for every even formal
+parameter `x`, `F ⊗ x` and `E ⊗ x` satisfy the two equations `η = 0` and `η_Y = 0` of D8 (`HTProof.Pairing.Defect.Intrinsic.Consistent`). Without fields on the defect the parameters of
+`F` and `E` are independent (`HTProof.Pairing.Defect.Oriented.Consistent`). The remarks on the word "theory" in the [other list](Examples.md) apply here too: "iff" is about the densities themselves, and corrections of higher order in `x` are not considered. The names of physical theories are not formalized.
 
-Everywhere `F` defines a theory in the bulk. The Lie algebra `L`, with basis `b_a`, and its representations are
-finite-dimensional, `c = ∑ c^a b_a` is the ghost or gauge field, `𝒬 c = ½ [c,c]` and `𝒬 X = [c,X]`. The fields `Y^i` of
-the defect are even or odd and have momenta `b_i`. The representations and the matrices `ρ` and `σ_n` preserve these
-parities, `Str` is the trace over the even `Y^i` minus the trace over the odd ones, and `±` is `(-1)^(r+s)`. "BF" is
-the gauge theory `F = ½ b[c,c] + b[c,X] + W` with matter `X` in a representation `V`, always even, and any term `W(c,X)`. "CS"
-is a theory of Chern–Simons type, `F = ⅙ B([c,c],c)` with a nondegenerate symmetric invariant form `B` and `H+T` odd,
-and here always `s ≥ 2`. "iff" marks an equivalence; the other conditions are sufficient.
+Everywhere `F` defines a theory in the bulk. The Lie algebra `L`, with basis `b_a`, and its representations are finite-dimensional, `c = ∑ c^a b_a` is the ghost or gauge
+field, `𝒬 c = ½ [c,c]` and `𝒬 X = [c,X]`. The fields `Y^i` of the defect are even or odd and have momenta `b_i`. The representations and the matrices `ρ` and `σ_n`
+preserve these parities, `Str` is the trace over the even `Y^i` minus the trace over the odd ones, and `±` is `(-1)^(r+s)`. "BF" is the gauge theory
+`F = ½ b[c,c] + b[c,X] + W` with matter `X` in a representation `V`, always even, and any term `W(c,X)`. "CS" is a theory of Chern–Simons type, `F = ⅙ B([c,c],c)` with a
+nondegenerate symmetric invariant form `B` and `H+T` odd, and here always `s ≥ 2`. "iff" marks an equivalence; the other conditions are sufficient.
 
 ## A topological direction along the defect, `t ≥ 1`
 
@@ -57,11 +54,11 @@ fields on `ℂ^h` are even in `M₀` and odd in `M₁`, and `E = ± b[c,Y]`.
 
 ## Defects without fields of their own
 
-Here `E` is a polynomial in the letters of the bulk, restricted to the defect. It is the density of an interaction on
-the defect. If the defect is a point, this interaction is the operator `E` modulo constants. `E` can contain ghosts
-without derivatives: interactions can contain them, but the local operators of a gauge theory cannot. The theorems are
-in the namespace `LocalOperator`. For `h+t ≥ 1` the table holds also with every even `y`, for example every complex
-number, in place of the formal parameter of `E` (D12, `FiniteCoupling.consistent_iff_small`; for `f(X)` `FiniteDefect.gauge_function`).
+Here `E` is a polynomial in the letters of the bulk, restricted to the defect. It is the density of an interaction on the defect. If the
+defect is a point, this interaction is the operator `E` modulo constants. `E` can contain ghosts without derivatives. In arXiv:2306.01039,
+section 3.1, interactions can contain them, but not the local operators of a gauge theory. The theorems are in the namespace
+`LocalOperator`. For `h+t ≥ 1` the table holds also with every even `y`, for example every complex number, in place of the formal parameter
+of `E` (D12, `FiniteCoupling.consistent_iff_small`; for `f(X)` `FiniteDefect.gauge_function`).
 
 | `F` | `E` | Condition | Theorem |
 | --- | --- | --- | --- |
@@ -72,6 +69,18 @@ number, in place of the formal parameter of `E` (D12, `FiniteCoupling.consistent
 | BF | `K(∂_z c, ∂_w c)`, `h+t` even; `(H,T) = (2,0)`, at a point: the gaugino bilinear | `K` invariant | `gauge_bilinear`, `superYangMills_bilinear` |
 | BF, CS | `B(c,[c,c])`, `h+t` odd | `B` invariant | `gauge_threeForm`, `chernSimons_threeForm` |
 | Poisson sigma models, `H+T` even, `s ≥ 2` | `f(X)`, `h+t` even | iff `{f, X^i} = 0`; for a symplectic space: `f` constant | `poisson_function`, `poisson_symplectic` |
+
+## Couplings of the bulk which depend on the position
+
+A term `e O` of the bulk, with a source `f ⊗ k` of the field `e` on the defect, with `h+t ≥ 1` (D21). In the graphs `e` stands for `(-1)^((h+t)(r+s-1)+rt) k` times the propagator of the normal
+directions: a step for `(r,s) = (0,1)`, `-1/z` for `(1,0)`, the field of a monopole for `(1,1)`. This value of `e` is proved for these two terms alone.
+
+| Bulk | Defect | Condition | Theorem |
+| --- | --- | --- | --- |
+| `F` linear in the momenta, `O` without momenta, `𝒬 O = 0` or a total derivative along the defect, with operators `O_I` as in D21 | any `δ` without momenta of the bulk | iff `η_Y(F ⊗ x, δ) + (-1)^(H+T) [O]_Y ⊗ x k = 0`, with the restriction `[O]_Y` to the defect | `Defect.Background.solution_iff` |
+| the same, `(r,s) = (0,1)` | the same | iff `F ⊗ x + ½ O ⊗ x k` for `u < 0` and `F ⊗ x - ½ O ⊗ x k` for `u > 0` is a theory with the interface `δ` | `SourcedWall.solution_wall_iff` |
+| BF on `ℂ^(1+r) × ℝ^s`, `O = ½ K(c, ∂c)` with a symmetric invariant form `K` and `∂` along the defect | `ℂ`, `± ∑ b_i ρ(c)^i_j Y^j` | iff `K x k = ± Str(ρ ρ) ħ x²` and, if `x² ≠ 0`, `ρ` is a representation. For `gl_n`, `N₀` `βγ` and `N₁` `bc` systems in `ℂ^n` and all parameters, with `k = ħ x`: iff `K = ± (N₀ - N₁) tr(y z)` | `SourcedLevel.solution_iff`, `SourcedLevel.solution_gl` |
+| the same with a constant level, `½ K₁(c, ∂c) ⊗ k₁` with a symmetric invariant form `K₁`. On `ℂ²` without matter D22 writes four-dimensional Chern–Simons theory in this form | the same | the same, for all `k₁`. On `ℂ²` the level has a pole at the chiral matter | `SourcedLevel.solution_add_iff`, `SourcedLevel.solution_pole`; `ChernSimons.converted_density` |
 
 ## Facts which organize the tables
 
@@ -88,14 +97,11 @@ number, in place of the formal parameter of `E` (D12, `FiniteCoupling.consistent
 
 ## Densities which do not define a theory
 
-- `gl_n`, `n ≥ 2`, matter in `ℂ^n` on a line with the coupling `z ≠ 0,1`, in BF theory or Chern–Simons theory on `ℝ³`:
-  `gaugeDefect_gl_iff`, `chernSimons_wilsonLine_gl_iff`. The same with `z = 1` and an additional term `Tr(q c)`, `q` not a
-  multiple of the unit matrix: `gaugeDefect_gl_trace_iff`, `chernSimons_wilsonLine_gl_trace_iff`.
-- `t ≥ 1`, one even and one odd `Y`, `N` with the off-diagonal entries `f(X)` and `g(X)`, `f g ≠ 0`, for every `W`, for
-  example `W = f g`: `superpotentialDefect_factorization_iff`.
-- On `ℂ`: one `βγ` system in `ℂ^n` in four-dimensional Chern–Simons theory of `gl_n`: `chernSimons_chiral_single`; one
-  field of charge `q ≠ 0` for a one-dimensional `L`: `chiralCharge_single`.
-- At a point, BF theory of `gl_n` with adjoint matter, `W = 0`, `T ≥ 1`: `X^{ij}` and `tr(c) c^{ij}`, `i ≠ j`: `LocalOperator.gl_entry`, `gl_twoForm`.
+- `gl_n`, `n ≥ 2`, matter in `ℂ^n` on a line, bulk BF or Chern–Simons theory on `ℝ³`: with the coupling `z ≠ 0,1` (`gaugeDefect_gl_iff`,
+  `chernSimons_wilsonLine_gl_iff`), or with `z = 1` and a term `Tr(q c)`, `q` not scalar (`gaugeDefect_gl_trace_iff`, `chernSimons_wilsonLine_gl_trace_iff`).
+- `t ≥ 1`, one even and one odd `Y`, `N` with the off-diagonal entries `f(X)`, `g(X)`, `f g ≠ 0`: `superpotentialDefect_factorization_iff`.
+- On `ℂ`, constant level: one `βγ` system in `ℂ^n`, CS of `gl_n` (`chernSimons_chiral_single`); one charged field, `dim L = 1` (`chiralCharge_single`).
+- At a point, BF of `gl_n` with adjoint matter, `T ≥ 1`: `X^{ij}` and `tr(c) c^{ij}`, `i ≠ j`: `LocalOperator.gl_entry`, `gl_twoForm`.
 
 ## Interfaces
 
@@ -119,7 +125,7 @@ interface there are fields `Y^a` with momenta `b_a`. The parameter `y` is nilpot
 | Interface | Condition | Theorem |
 | --- | --- | --- |
 | any `δ` without momenta of the bulk | iff `(-1)^p [W₁ - W₀]_Y ⊗ y² + η_Y(0, δ) = 0` | `SuperpotentialWall.isTheory_potential_iff`; for any unpaired fields `HTProof.Pairing.Defect.Intrinsic.Wall.isTheory_unpaired` |
-| `∑ J_a(X) Y^a - ∑ b_a E^a(X)`, any parities, also with derivatives | iff `W₁ - W₀ = ∑ ± J_a E^a`, up to a total derivative and a constant | `SuperpotentialWall.factorization_square_iff` |
+| `∑ J_a(X) Y^a - ∑ b_a E^a(X)`, any parities, also with derivatives | iff `W₁ - W₀ = ∑ (-1)^(p+q_a) J_a E^a`, up to a total derivative and a constant, where `q_a` is the parity of `Y^a` | `SuperpotentialWall.factorization_square_iff` |
 | the same for polynomials in even `X`, odd `Y^a`, `p` odd | iff `W₁ - W₀ = ∑ J_a E^a` up to a constant. Examples: `0` and `X^n = X^k X^(n-k)`; `X₀^n` and `X₁^n` with `E = X₁ - X₀`; `w(X)` and `w(X')` for every polynomial `w` | `LandauGinzburgWall.fermionWall_iff`, `monomialWall`, `powerWall`, `exists_diagonalWall` |
 
 The free fields of both theories are defined on all of space. If one superpotential is zero, the condition has the same form as the algebraic condition for a boundary
@@ -127,8 +133,8 @@ condition of the other theory. But a theory on a half space is not considered.
 
 ## Not covered
 
-- Lines along a topological direction of four-dimensional Chern–Simons theory (`s = 1`), its chiral and antichiral
-  surface defects, and theories of the type CS with `s ≤ 1`. That the condition for `ℂ^h`, `h ≥ 2`, is necessary.
+- Lines along a topological direction of four-dimensional Chern–Simons theory (`s = 1`), chiral and antichiral surfaces in
+  it at the same time, and other theories of the type CS with `s ≤ 1`. That the condition for `ℂ^h`, `h ≥ 2`, is necessary.
 - Densities which are not linear in the momenta of the defect, and fields paired with themselves, such as fermions on
   a line. Momenta of the bulk in `E` for `s ≤ 1`.
 - At a point: fields on the point, odd operators, products at different points, the cohomology of the `O` with `𝒬 O = 0`.
@@ -151,7 +157,8 @@ defects. What is added here are proofs for sums over all graphs, for all dimensi
 - *Fields on a line and Wilson lines:* Gomis–Passerini (hep-th/0604007, section 4). *Complexes of Wilson lines:* Herbst–Hori–Page (arXiv:0803.2045, section 5.3).
 - *Chiral fields on a surface:* Costello (arXiv:1610.04144, section 12) computes the anomaly of chiral fermions on a surface in a five-dimensional noncommutative gauge theory,
   where a background of the gauge field of the bulk, that of a 't Hooft operator on the surface, cancels it. Khan (arXiv:2209.07387, sections 2.2 and 3.2) computes the anomaly for holomorphic surfaces in four-dimensional Chern–Simons theory, and
-  cancels it at the critical level by curvature. Here the space is flat, so the level has to vanish. Surfaces along the topological plane, as in Costello–Yamazaki
+  cancels it at the critical level by curvature. Here the space is flat, so a constant level has to vanish. For surfaces along the topological plane Gaiotto–Lee–Wu
+  (arXiv:2003.06694, section "The 4d Chern-Simons construction") cure the anomaly by a pole of the one-form. Chiral and antichiral surfaces in the same theory, as in Costello–Yamazaki
   (arXiv:1908.02289), are not covered.
 - *The jump of the level:* Gadde–Gukov–Putrov (arXiv:1306.4320, section 4.3) state the condition for chiral matter in representations on a wall between two Chern–Simons
   levels. Costello (arXiv:1610.04144, section 11.6, as an argument of Gaiotto), Gaiotto–Rapčák (arXiv:1703.00982, section 4) and Gaiotto–Zeng (arXiv:2603.08783, section 2.1)

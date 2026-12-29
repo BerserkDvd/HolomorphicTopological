@@ -68,6 +68,34 @@ theorem single_castAdd (c : Fin h) : (Pi.single (Fin.castAdd r c) 1 : Fin (h+r) 
     rw [Fin.append_right, Pi.single_eq_of_ne hn]
     rfl
 
+/-- One derivative in the direction `z` normal to the defect. -/
+theorem single_natAdd (z : Fin r) : (Pi.single (Fin.natAdd h z) 1 : Fin (h+r) → ℕ) =
+    Fin.append 0 (Pi.single z 1) := by
+  funext i
+  induction i using Fin.addCases with
+  | left i =>
+    have hn : Fin.castAdd r i ≠ Fin.natAdd h z := fun he => by
+      have := congrArg Fin.val he
+      rw [Fin.val_natAdd, Fin.val_castAdd] at this
+      omega
+    rw [Fin.append_left, Pi.single_eq_of_ne hn]
+    rfl
+  | right i => simp [Pi.single_apply]
+
+/-- The derivative `∂_z` in a normal direction, as an iterated derivative. So a source `∂_z f` gives
+the restriction of `∂_z O`. -/
+theorem iterD_normal (z : Fin r) (x : Alg G.odd (h+r)) :
+    iterD G.odd (Fin.append 0 (Pi.single z 1)) x =
+      (derivatives G.odd (h+r)).D (Fin.natAdd h z) x := by
+  rw [← single_natAdd, iterD_single]
+
+/-- The restriction of a normal derivative of a field is a letter on the defect. -/
+theorem restrictOp_normal (i : ι) (n : Fin r → ℕ) : restrictOp G A (jet G.odd i (Fin.append 0 n)) =
+    jet (theory G.odd A r).odd (.inl (i, n)) 0 := by
+  rw [restrictOp_jet]
+  exact congrArg₂ (fun a b => jet (theory G.odd A r).odd (.inl (i, a)) b)
+    (funext fun a => by simp) (funext fun a => by simp)
+
 /-- The restriction commutes with the derivatives along the defect. -/
 theorem restrictOp_derivative (c : Fin h) (x : Alg G.odd (h+r)) :
     restrictOp G A ((derivatives G.odd (h+r)).D (Fin.castAdd r c) x) =

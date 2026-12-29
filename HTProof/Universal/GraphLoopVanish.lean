@@ -13,12 +13,13 @@ momenta and shifts. So the weights of these graphs vanish (`Graph.I_loop`). This
 non-renormalization theorem of Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Mismatching Twists and a
 Non-Renormalization Theorem"), who derive it by comparing different twists, after a suggestion of K.
 Costello. Wang–Williams (arXiv:2407.08667v3, Proposition 3.26) prove it for Laman graphs. For
-`H = 0` it is due to Kontsevich (q-alg/9709040, section 6.6). The identity `α_Γ ∧ α_Γ = 0` for the
-product of two topological factors and every graph with a loop was found in examples by
-Budzik–Gaiotto–Kulp–Wu–Yu (arXiv:2207.14321) and conjectured by Gaiotto–Kulp–Wu. It is Lemma 3.24 of
-Wang–Williams, and it is proved independently by Balduf–Gaiotto (arXiv:2408.03192). For the Pfaffian
-form, which is `α_Γ` up to a factor (Balduf–Hu, arXiv:2503.09558), it is due to Brown–Hu–Panzer
-(arXiv:2406.12734, Lemma 2.2). The proof here is different.
+`H = 0` it is due to Kontsevich (q-alg/9709040, section 6.6 for `T = 2`, and Remark 6.6.2 with the
+reference there for `T ≥ 3`). The identity `α_Γ ∧ α_Γ = 0` for the product of two topological
+factors and every graph with a loop was found in examples by Budzik–Gaiotto–Kulp–Wu–Yu
+(arXiv:2207.14321) and conjectured by Gaiotto–Kulp–Wu. It is Lemma 3.24 of Wang–Williams, and it is
+proved independently by Balduf–Gaiotto (arXiv:2408.03192). For the Pfaffian form, which is `α_Γ` up
+to a factor (Balduf–Hu, arXiv:2503.09558), it is due to Brown–Hu–Panzer (arXiv:2406.12734, Lemma
+2.2). The proof here is different.
 
 In momentum variables the one-forms `ds_e` of a topological direction become
 `(dx_e - (i/2) p_e dt_e) / √t_e`, where `p` is a flow without sources. For two such directions,

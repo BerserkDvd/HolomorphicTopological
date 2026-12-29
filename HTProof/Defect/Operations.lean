@@ -2,6 +2,7 @@ module
 
 public import HTProof.Defect.Interface
 public import HTProof.Fields.Solutions.BracketTest
+public import HTProof.Fields.Solutions.MappedCouplings
 public import HTProof.Fields.Solutions.SolutionFields
 
 /-!
@@ -22,6 +23,8 @@ interactions of the defect, as in the bulk.
 * `S.pair_iff`: two infinitesimal perturbations of the coupling on the defect together give a
   solution for all parameters if and only if both are closed and their bracket is zero.
 * `S.change`: the image of a solution under a change of the parameters is a solution.
+* `Solution.map`: the image of a solution under a map of the fields which preserves the pairings is
+  a solution, for example under new names of the fields or in a theory with more fields.
 
 The hypothesis `hA` is that the propagator of the free theory on the defect is graded symmetric.
 -/
@@ -87,6 +90,14 @@ theorem pair_iff {X Y : In (defectTheory G A).odd h ⊗[ℂ] R}
   exact forall_congr' fun V => forall_congr' fun _ => forall_congr' fun _ =>
     forall_congr' fun Q => forall_congr' fun f => forall_congr' fun ξ => forall_congr' fun ζ =>
       forall_congr' fun hξ => forall_congr' fun hζ => S.perturb_iff hA f _
+
+include S hA in
+/-- **The image of a solution under a map of the fields** which preserves the pairings. -/
+theorem map {ι' κ' : Type} {G' : PairingData ι' (h+r) (t+s)} {A' : PairingData κ' h t}
+    {L : FieldMap G A G' A'} (hL : L.Preserves) (hG' : G'.fields.Compatible)
+    (hA' : A'.fields.Compatible) :
+    Solution G' A' hd hc hG' P (L.bulk.space g) (L.coupling δ) :=
+  ⟨FieldMap.bulkEta_zero hL hG hG' hc S.bulk, FieldMap.eta_zero hL hA hA' hd hc S.defect⟩
 
 end Solution
 

@@ -678,6 +678,32 @@ theorem class_zero_iff : (line G o).localClass (D.charge hc hF D.density) = 0 �
   · rintro ⟨h0, h1⟩
     rwa [hz h0]
 
+/-- **The terms with and without momenta of the defect are independent.** Let the operators `y i`
+contain no momenta. If the sum of `[𝒬 E] ⊗ z`, for `E = (-1)^(r+s) ∑ b_a R^a + U`, and of the terms
+`[y i] ⊗ c i` is zero, then `z = 0` or `𝒬 R^a = 0` for all `a`. -/
+theorem charge_zero_of_sum {ν R : Type} [Fintype ν] [Ring R] [Algebra ℂ R]
+    {y : ν → Alg (line G o).odd h}
+    (hy : ∀ i, y i ∈ defectBase G o B) {z : R} {c : ν → R}
+    (h0 : (line G o).localClass (D.charge hc hF D.density) ⊗ₜ[ℂ] z +
+      ∑ i, (line G o).localClass (y i) ⊗ₜ[ℂ] c i = 0) :
+    z = 0 ∨ ∀ a, D.charge hc hF (D.R a) = 0 := by
+  refine or_iff_not_imp_left.mpr fun hz a => ?_
+  -- a linear function of the coefficients which has the value one at `z`
+  obtain ⟨f, hf⟩ := Module.exists_dual_forall_apply_eq_one (K := ℂ) (.singleton (v := id) hz)
+  have h1 := congrArg (fun y => TensorProduct.rid ℂ _ (LinearMap.lTensor _ f y)) h0
+  simp only [map_add, map_sum, LinearMap.lTensor_tmul, TensorProduct.rid_tmul, map_zero,
+    show f z = 1 from hf z rfl, one_smul] at h1
+  -- the variational derivative in the momentum `b_a`
+  have h2 := (line G o).euler_class (.inr (.inr a))
+    (x := D.charge hc hF D.density + ∑ i, f (c i) • y i)
+      (by simpa only [map_add, map_sum, map_smul])
+  rw [D.charge_density, add_assoc] at h2
+  have h3 := (euler_linear (fun a => Subalgebra.smul_mem _ (D.charge_base hc hF (D.baseR a)) _)
+    (add_mem (D.charge_base hc hF D.baseU) (sum_mem fun i _ => Subalgebra.smul_mem _
+      (defectBase_mono (Set.subset_univ _) (hy i)) (f (c i)))) a).symm.trans h2
+  exact (smul_eq_zero.mp h3).resolve_left
+    (mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ (by norm_num)))
+
 end Zero
 
 end DefectData

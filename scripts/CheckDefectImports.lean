@@ -35,6 +35,27 @@ example (S : Defect.Solution G A hd hc hG P g δ) {m n : ℕ}
 
 end Defect
 
+section Background
+
+variable {κ κ' R : Type} [Ring R] [Algebra ℂ R] [Fintype κ] {h t r s : ℕ} {q : κ → Bool}
+  {D : MomentumData (h+r) (t+s) q} (A : PairingData κ' h t) (hd : 0 < h+t) (hc : 0 < r+s)
+  (hA : A.fields.Compatible) (P : Parameters R)
+  (hF : (cotangent (h+r) (t+s) q).Consistent D.density)
+
+/-- The equation for a bulk with a term `e O`, whose coefficient `e` is a propagator from the
+defect. Every solution has the operations of `Defect/Operations.lean`. -/
+example (X : Unit → D.Descent) {x : R} (hx : x ∈ P.ideal) (hx' : P.parity x = x)
+    {δ : FiniteCoupling (cotangent (h+r) (t+s) q) A P} (hδ : Defect.Background.NoMomenta δ)
+    (k : Unit → (Fin r → ℕ) →₀ R) (hk : ∀ m n, P.parity (k m n) = k m n)
+    (h0 : (Defect.defectEta (cotangent (h+r) (t+s) q) A hd hc P
+      ((cotangent (h+r) (t+s) q).coupling P hF.homogeneous hx hx') δ).val +
+        Defect.Background.inflow A X k x = 0) (L : ℝ) (hL : 0 < L) :
+    Defect.Master (Defect.Background.theory X) A P (Defect.Background.bulk X hF hx hx')
+      (Defect.Background.defect X δ k hk) L :=
+  (Defect.Background.solve X hF hx hx' hA hd hc k hk hδ h0).master hA L hL
+
+end Background
+
 section Interface
 
 variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {h t : ℕ} (G : PairingData ι (h+0) (t+1))

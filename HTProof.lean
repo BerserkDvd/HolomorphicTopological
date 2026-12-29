@@ -4,14 +4,15 @@ public import HTProof.Bulk
 public import HTProof.Defect
 public import HTProof.Examples.AbelianExact
 public import HTProof.Examples.ChernSimonsDefect
+public import HTProof.Examples.ConvertedChernSimons
 public import HTProof.Examples.CouplingParameter
 public import HTProof.Examples.CubicOdd
 public import HTProof.Examples.FiniteDefect
-public import HTProof.Examples.GaugeInterface
 public import HTProof.Examples.LandauGinzburgWall
 public import HTProof.Examples.OneConstraint
+public import HTProof.Examples.SourcedLevel
+public import HTProof.Examples.SourcedWall
 public import HTProof.Examples.VectorFields
-public import HTProof.Fields.EtaLastOrder
 public import HTProof.Fields.LoopOrder
 public import HTProof.Fields.SquareZeroLifts
 

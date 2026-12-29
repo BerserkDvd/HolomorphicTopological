@@ -78,7 +78,7 @@ already has the wrong sign without it.
 5. Constants are dropped. For $`(H,T)=(0,1)`$ a BRST charge whose square is a nonzero constant is accepted.
 6. $`\eta(g)=0`$ is a condition on the full coupling. A classical solution with $`\eta\ne0`$ may become a zero after
    terms of higher order in $`\hbar`$ are added. Zeros which differ by a field redefinition are not identified.
-7. Space is flat and has no boundary, and the interactions in the bulk are invariant under translations, except for a jump at an interface. The scale is finite, and there is only a parity, no integer degree. Global
+7. Space is flat and has no boundary, and the interactions in the bulk are invariant under translations, except for a jump at an interface and for couplings with a source on a defect (D13, D21). The scale is finite, and there is only a parity, no integer degree. Global
    anomalies, the quantization of levels and $`L\to\infty`$ are not seen.
 8. The effective action is a value for each scale and each test field, written as a finite sum of products (`TestField`). No
    theorem says that the value depends only on the field. At a fixed $`\varepsilon>0`$ the regulated sum is formed from a presentation
