@@ -1,7 +1,6 @@
 module
 
-public import HTProof.Analysis.BoxMajorant
-public import HTProof.Universal.GraphBoxTrace
+public import HTProof.Universal.GraphInteriorFace
 
 /-!
 # Pointwise collision limits suffice for the proper traces

@@ -45,6 +45,19 @@ noncomputable def monomial : Module.Basis (Finset J) ℂ (Grassmann J) :=
 noncomputable def coeff (I : Finset J) : Grassmann J →ₗ[ℂ] ℂ :=
   monomial.coord I
 
+/-- The expansion of an ordered product in the monomials. -/
+theorem prod_ofFn_expand {p : ℕ} (v : Fin p → Grassmann J) : (List.ofFn v).prod =
+    ∑ S : Fin p → Finset J,
+      (∏ i, coeff (S i) (v i)) • (List.ofFn fun i => monomial (S i)).prod := by
+  have h (i : Fin p) : v i = ∑ S, coeff S (v i) • monomial S := (monomial.sum_repr (v i)).symm
+  have h1 := (MultilinearMap.mkPiAlgebraFin ℂ p (Grassmann J)).map_sum
+    fun i S => coeff S (v i) • monomial S
+  simp only [← h] at h1
+  rw [← MultilinearMap.mkPiAlgebraFin_apply (R := ℂ)]
+  refine h1.trans (Finset.sum_congr rfl fun S _ => ?_)
+  rw [MultilinearMap.map_smul_univ, MultilinearMap.mkPiAlgebraFin_apply]
+  rfl
+
 /-- Contraction with the generator `j`: the odd derivative with respect to `θ j`, acting from
 the left. -/
 noncomputable def contract (j : J) : Grassmann J →ₗ[ℂ] Grassmann J :=

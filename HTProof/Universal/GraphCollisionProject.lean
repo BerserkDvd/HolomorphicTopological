@@ -1,7 +1,6 @@
 module
 
 public import HTProof.Universal.GraphCollisionFactors
-public import HTProof.Universal.GraphCollisionTimeSign
 
 /-!
 # Projecting the inner factor onto relative coordinates

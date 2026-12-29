@@ -3,11 +3,14 @@ module
 public import HTProof.Fields.OddExtension
 
 /-!
-# Counting the marked inputs in an ordered product
+# Counting the factors with an odd parameter
 
-Layer D, statement D1. A marked coefficient is multiplied by θ on
-the left, across its field word. In a product the number of marks
-counts the power of θ on the right, including the case of no marks.
+Layer F, for statement D1 of `SPEC.md`. Some of the coefficients in an ordered product of words are
+multiplied by the odd parameter `θ` from the left, past the fields of their word (`raised`). The
+product is `y θ^m`, where `m` is the number of these factors (`raised_collect`). So the coefficient
+of `θ` is zero unless there is exactly one of them (`rightCoeff_power`). If the coefficients are in
+an ideal `I`, and those with `θ` in `I²`, then `y` is in the power of `I` with the exponent `n + m`
+for `n` factors.
 -/
 
 @[expose] public section
@@ -20,6 +23,8 @@ open scoped Classical
 
 variable {R : Type} [Ring R] [Algebra ℂ R] {n : ℕ} (τ : R →ₐ[ℂ] R)
 
+/-- The coefficient `x` of a word with fields of the parity `p`, multiplied by `θ` from the left
+past the fields if `b` is true. -/
 def raised (p : ℕ) (b : Bool) (x : R) : Mat R :=
   if b then (-1 : ℂ)^p • (theta R * includeBase τ x) else includeBase τ x
 
@@ -77,8 +82,11 @@ theorem raised_product (L : List (Fin n)) :
     · refine ⟨r i * y,?_,hprod,by simp⟩
       simp [Bool.eq_false_iff.mpr h,map_mul,mul_assoc]
 
+/-- The number of the factors with `θ`. -/
 def marks : ℕ := ∑ i, (b i).toNat
 
+/-- **The product of the coefficients** is `y θ^m`, where `m` is the number of the factors with `θ`.
+-/
 theorem raised_collect :
     ∃ y, collect f t (fun i => raised τ (f i) (b i) (r i)) Finset.univ =
       includeBase τ y * theta R ^ marks b ∧ filtered τ b r (n + marks b) y := by
@@ -93,6 +101,7 @@ theorem raised_collect :
     rw [Algebra.smul_def]
     exact Ideal.mul_mem_left _ _ (hm I hτ hr)
 
+/-- The coefficient of `θ` in `y θ^k` is zero for `k ≠ 1`. -/
 theorem rightCoeff_power (y : R) (k : ℕ) (hk : k ≠ 1) :
     rightCoeff R (includeBase τ y * theta R ^ k) = 0 := by
   match k with

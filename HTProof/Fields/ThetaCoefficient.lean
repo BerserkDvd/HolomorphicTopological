@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Fields.OddExtension
+public import HTProof.Fields.ThetaSquare
 
 /-!
 # Extracting the right coefficient of θ

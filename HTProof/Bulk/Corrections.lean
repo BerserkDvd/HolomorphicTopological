@@ -3,12 +3,19 @@ module
 public import HTProof.Bulk.Operations
 
 /-!
-# D5. The obstruction to correcting a pair of tangent directions
+# Corrections of a pair of perturbations, and the bracket
 
-Use right parameters. The coefficient of ξζ becomes
-`(-1)^((m+1)n) [X,Y] + dZ` when the interaction is corrected by `Z ξζ`.
-One homogeneous correction works over all parameter changes precisely
-when the bracket of the two closed directions is exact.
+Layer D, for statement D5 of `SPEC.md`, section 5. Let `g` be a solution, and let `X` and `Y` be
+interactions of the degrees `m` and `n` which are closed for the differential `d`. Let `ξ` and `ζ`
+be infinitesimal parameters of the parities `m+1` and `n+1`, written on the right. The perturbation
+`X ξ + Y ζ` is corrected by a term `Z ξ ζ` (`PairingData.correctedPair`).
+
+* The coefficient of `ξ ζ` in the vector field is `(-1)^((m+1) n) [X, Y] + d Z`. The master equation
+  holds at one scale `L > 0`, for all such `ξ` and `ζ` and after all changes of the parameters, if
+  and only if this coefficient is zero (`Solution.master_corrected_iff`).
+* So there is a correction `Z` for all parameters if and only if `[X, Y]` is in the image of the
+  differential (`Solution.corrected_pair_iff`).
+* The bracket of two closed interactions is closed (`Solution.bracket_closed`).
 -/
 
 @[expose] public section
@@ -25,7 +32,7 @@ variable {ι R V : Type} [Ring R] [Algebra ℂ R] [Ring V] [Algebra ℂ V]
 
 namespace Parameters.IsInfinitesimal
 
-/-- The two parameters need not generate a square-zero ideal. Their product does. -/
+/-- The product of two infinitesimal parameters is an infinitesimal parameter. -/
 theorem mixed {ξ ζ : V} (hξ : Q.IsInfinitesimal (m+1) ξ)
     (hζ : Q.IsInfinitesimal (n+1) ζ) : Q.IsInfinitesimal (m+n+1+1) (ξ * ζ) :=
   (hξ.mul_right hζ.parity).congr (by rw [show m+1+(n+1) = m+n+1+1 by omega])
@@ -36,8 +43,8 @@ namespace HomologicalField
 
 variable (D : HomologicalField F P)
 
-/-- A change in the mixed coefficient affects the field only through the
-differential at zero. Both parameters annihilate their product. -/
+/-- **The vector field at a corrected pair.** A term `Z ξ ζ` in the coupling changes the vector
+field by `(d Z) ξ ζ`, since the products of `ξ ζ` with `ξ` and with `ζ` are zero. -/
 theorem value_mixed (hX : F.HasDegree P m X) (hY : F.HasDegree P n Y)
     (hZ : F.HasDegree P (m+n+1) Z) (f : Change P Q) {ξ ζ : V}
     (hξ : Q.IsInfinitesimal (m+1) ξ) (hζ : Q.IsInfinitesimal (n+1) ζ)
@@ -65,7 +72,8 @@ theorem value_mixed (hX : F.HasDegree P m X) (hY : F.HasDegree P n Y)
   simp only [map_add, rightMul_mul, h1, h2, (hξ.mixed hζ).square, rightMul_zero_param, add_zero]
   rfl
 
-/-- Any primitive of a homogeneous boundary can be projected to the required degree. -/
+/-- If an interaction of the degree `m` is in the image of the differential, it is the differential
+of an interaction of the degree `m+1`. -/
 theorem homogeneous_primitive (hX : F.HasDegree P m X)
     (hx : X ∈ LinearMap.range D.differential) :
     ∃ Z, F.HasDegree P (m+1) Z ∧ D.differential Z = X := by
@@ -89,7 +97,8 @@ theorem homogeneous_primitive (hX : F.HasDegree P m X)
 end HomologicalField
 
 
-/-- A mixed correction to the pair, with the parameters in the order ξζ. -/
+/-- **The coupling `g + X ξ + Y ζ + Z ξ ζ`**, where `g`, `X`, `Y` and `Z` are mapped to the new
+parameters by the change `f`. -/
 def Operator.PairingData.correctedPair (G : PairingData ι H T)
     (g : G.SpaceAt P (H+T)) (X Y Z : In G.odd H ⊗[ℂ] R) (f : Change P Q)
     {ξ ζ : V} (hξ : Q.IsInfinitesimal (m+1) ξ) (hζ : Q.IsInfinitesimal (n+1) ζ) :
@@ -113,8 +122,11 @@ variable {ι R : Type} [Ring R] [Algebra ℂ R] {H T m n : ℕ} {G : PairingData
 
 include hX hY dX dY
 
-/-- The one-scale test for a specified mixed correction. Testing over all extensions
-detects the mixed coefficient even if every product ξζ in the original ideal vanishes. -/
+/-- **The master equation for a given correction `Z`.** Let `X` and `Y` be closed interactions of
+the degrees `m` and `n`, and let `Z` have the degree `m+n+1`. The corrected pair satisfies the
+master equation at one scale `L > 0`, for all infinitesimal parameters `ξ` and `ζ` and after all
+changes of the parameters, if and only if `(-1)^((m+1) n) [X, Y] + d Z = 0`. The changes of the
+parameters are needed, because in the given algebra all products `ξ ζ` can be zero. -/
 theorem master_corrected_iff (hZ : G.HasDegree P (m+n+1) Z) (L : ℝ) (hL : 0 < L) :
     (∀ {V : Type} [Ring V] [Algebra ℂ V] {Q : Parameters V} (f : Change P Q)
       {ξ ζ : V} (hξ : Q.IsInfinitesimal (m+1) ξ) (hζ : Q.IsInfinitesimal (n+1) ζ),
@@ -158,13 +170,16 @@ theorem master_corrected_iff (hZ : G.HasDegree P (m+n+1) Z) (L : ℝ) (hL : 0 < 
     rw [h, map_zero, map_zero]
 
 
-/-- The mixed obstruction is closed for the same differential as the heat tangent test. -/
+/-- The bracket of two closed interactions is closed. -/
 theorem bracket_closed :
     G.differential hd hG (P := signed H T P) g (s.operations.bracket X Y) = 0 := by
   rw [s.derivation hX hY, dX, dY, map_zero, map_zero, LinearMap.zero_apply, smul_zero, add_zero]
 
-/-- The bracket class vanishes exactly when there exists a homogeneous correction
-over the original algebra that works for all extensions at a single positive scale. -/
+/-- **The class of the bracket is the obstruction to a correction.** Let `X` and `Y` be closed
+interactions of the degrees `m` and `n`. There is an interaction `Z` of the degree `m+n+1` such that
+the corrected pair satisfies the master equation at the scale `L`, for all infinitesimal parameters
+and after all changes of the parameters, if and only if `[X, Y]` is in the image of the
+differential. -/
 theorem corrected_pair_iff (L : ℝ) (hL : 0 < L) :
     (∃ Z, G.HasDegree P (m+n+1) Z ∧
       ∀ {V : Type} [Ring V] [Algebra ℂ V] {Q : Parameters V} (f : Change P Q)

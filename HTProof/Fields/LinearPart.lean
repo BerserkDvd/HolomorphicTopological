@@ -3,12 +3,13 @@ module
 public import HTProof.Fields.EtaIncrement
 
 /-!
-# The linear part on a square-zero ideal
+# The linear part of the vector field for perturbations of first order
 
-Layer D, D5. The change of eta defines a linear map on directions
-of coupling parity, with image of opposite parity in the same
-ideal. At a zero this map gives the differential in Differential.lean.
-DualConsistency.lean compares its kernel with the master equation.
+Layer D, for statement D5 of `SPEC.md`, section 5. Let `J` be an ideal of the parameters with the
+square zero. For perturbations `x` of a coupling `g` with coefficients in `J` the change `η(g + x) -
+η(g)` is linear in `x`, and it has coefficients in `J` and the opposite parity
+(`PairingData.linearPart`). If `η(g) = 0`, this is the differential of `Differential.lean`. Its
+kernel is compared with the solutions of `η(g + x) = 0` in `DualConsistency.lean`.
 -/
 
 @[expose] public section
@@ -28,9 +29,6 @@ open JetWord
 variable {ι β : Type} {H T : ℕ} (G : PairingData ι H T) (hd : 0 < H+T)
   (hG : G.fields.Compatible)
 
-abbrev Direction (J : Infinitesimals P) (d : ℕ) :=
-  ↥(couplings P.parity G.odd H J.ideal d)
-
 variable (g : G.SpaceAt P (H+T)) (J : Infinitesimals P)
 
 def perturb (x : G.Direction J (H+T)) : G.SpaceAt P (H+T) :=
@@ -46,7 +44,8 @@ theorem change_mem (x : G.Direction J (H+T)) :
   exact (G.eta_affine hd hG J g (G.perturb g J x) g (G.perturb g J x)
     hx (by simp) 1 (fun _ => Commute.one_left _) (map_one _) (by simp)).1
 
-private theorem scalar_apply (c : ℂ) (x : In G.odd H ⊗[ℂ] R) :
+/-- A complex number as an element of the algebra of coefficients. -/
+theorem scalar_apply (c : ℂ) (x : In G.odd H ⊗[ℂ] R) :
     (LinearMap.mulLeft ℂ (algebraMap ℂ R c)).lTensor _ x = c • x := by
   induction x using TensorProduct.inductionOn with
   | tmul v r =>

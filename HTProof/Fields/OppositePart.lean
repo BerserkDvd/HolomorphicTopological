@@ -1,7 +1,8 @@
 module
 
-public import HTProof.Fields.TangentParity
+public import HTProof.Fields.LinearPart
 public import HTProof.Fields.TangentBase
+public import HTProof.Fields.TangentParity
 
 /-!
 # The opposite-parity linear part

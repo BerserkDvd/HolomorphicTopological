@@ -3,11 +3,16 @@ module
 public import HTProof.Fields.WordValue
 
 /-!
-# Arity and loop number of bulk brackets
+# The number of loops in a bracket with a given number of inputs
 
-F2, section 4.3. A surviving matching with b loops has 2 + (H+T-1)b
-inputs. For H+T > 1 the arity therefore fixes the entire dependence
-on the loop parameter. For T > 0 the loop number must be even.
+Layer F, for statement F2 of `SPEC.md`, section 4. Let `d = H+T` be the dimension. Consider a
+matching which contributes to a bracket with `N` inputs. If its graph has `b` loops, then
+`N = 2 + (d-1) b` (`contribution_arity`), since the graph is a Laman graph. For `T > 0` the number
+`b` is even (`contribution_even_loops`).
+
+* `wordBracket_arity_zero`: the brackets with all other numbers of inputs are zero.
+* `wordBracket_loops`: for `d > 1` the number of inputs determines the number `b` of loops, and the
+  bracket is `ħ^b` times an expression which does not depend on the loop parameter.
 -/
 
 @[expose] public section
@@ -21,7 +26,8 @@ open scoped Classical
 variable {ι : Type} {H T n l : ℕ} {G : PairingData ι H T}
   {w : Fin l → Fin (n+1)} {a : Fin l → ι} {p : Matching w} {P : Jets (Fin l) H}
 
-/-- Count inputs using the Laman equality and connectedness. -/
+/-- **The number of inputs.** If a matching contributes to a bracket with `n+1` inputs and its graph
+has `b` loops, then `n+1 = 2 + (H+T-1) b`. -/
 theorem contribution_arity (h : G.contribution a P p ≠ 0) (hd : 0 < H+T) :
     n + 1 = 2 + (H + T - 1) * loops (n + 1) p.val.card := by
   have hL := contribution_laman h
@@ -35,6 +41,7 @@ theorem contribution_arity (h : G.contribution a P p ≠ 0) (hd : 0 < H+T) :
   rw [hd', Nat.add_sub_cancel, hb, loops, show n + b + 1 - (n+1) = b by omega]
   nlinarith
 
+/-- **Only graphs with an even number of loops contribute for `T > 0`.** -/
 theorem contribution_even_loops (h : G.contribution a P p ≠ 0) (hT : 0 < T) :
     Even (loops (n + 1) p.val.card) := by
   rcases Nat.even_or_odd (loops (n + 1) p.val.card) with he | ho
@@ -47,7 +54,8 @@ variable (G) (hd : 0 < H+T)
 variable {R : Type} [Ring R] [Algebra ℂ R] (x : Fin (n+1) → JetWord ι H)
   (t : Fin (n+1) → ℕ) (r : Fin (n+1) → R) (h : R)
 
-/-- The full bracket, including parameters, vanishes at all excluded arities. -/
+/-- A bracket of words with coefficients is zero if its number of inputs is not of the form
+`2 + (H+T-1) b`, with an even number `b` for `T > 0`. -/
 theorem wordBracket_arity_zero
     (excluded : ∀ b : ℕ, (0 < T → Even b) → n+1 ≠ 2 + (H+T-1) * b) :
     G.wordBracket hd x t r h = 0 := by
@@ -58,8 +66,9 @@ theorem wordBracket_arity_zero
   rw [contribution] at hz
   rw [hz, zero_tmul]
 
-/-- Factor out the unique loop monomial in a permitted arity.
-The coefficient ring need not be commutative. -/
+/-- **The loop parameter in a bracket** with `n+1 = 2 + (H+T-1) b` inputs, for `H+T > 1`: the
+bracket is `ħ^b` times the value for `ħ = 1`. The algebra of the coefficients need not be
+commutative. -/
 theorem wordBracket_loops (hd' : 1 < H + T) {b : ℕ} (hb : n+1 = 2 + (H+T-1) * b) :
     G.wordBracket hd x t r h = G.wordValue x ⊗ₜ[ℂ]
       (h ^ b * collect (degree G.odd ∘ x) t r Finset.univ) := by

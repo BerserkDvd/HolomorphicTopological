@@ -135,8 +135,8 @@ theorem abelian_iff (hH : 0 < H) (s : β → Bool) (q : β → ℂ) :
   refine ⟨fun h => ?_, abelian hH s q⟩
   have hr := Parameters.coupling_mem (H + 3)
   have h1 := (abelian_eta_eq hH s q _ hr rfl).symm.trans (congrArg Subtype.val (h.eta _ hr rfl))
-  have h2 := (smul_eq_zero.mp (HolomorphicGauge.zero_of_tmul
-    (HolomorphicGauge.parameter_ne_zero H) h1)).resolve_right (anomalyClass_ne_zero s)
+  have h2 := (smul_eq_zero.mp (Operator.PairingData.zero_of_tmul
+    (Operator.PairingData.parameter_ne_zero H) h1)).resolve_right (anomalyClass_ne_zero s)
   exact (mul_eq_zero.mp h2).resolve_left (mul_ne_zero
     (neg_ne_zero.mpr (HolomorphicGauge.anomalySign_ne_zero H))
       (inv_ne_zero (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _))))

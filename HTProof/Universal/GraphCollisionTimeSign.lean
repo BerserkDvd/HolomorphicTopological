@@ -20,14 +20,6 @@ variable {n m s r a b H T : ℕ} {G : Graph (n + 1) (m + 1)}
   (S : G.Split s r (a + 1) b) {E : Finset (Fin (m + 1))}
   (hE : ∀ i, i ∈ E ↔ ∃ j, S.ein j = i)
 
-private theorem top_monomial (N : ℕ) :
-    monomial (Finset.univ : Finset (Fin N)) = ((List.finRange N).map θ).prod := by
-  have h : (Finset.univ : Finset (Fin N)).card = N := by simp
-  have e : (id : Fin N → Fin N) = (Finset.univ : Finset (Fin N)).orderEmbOfFin h :=
-    Finset.orderEmbOfFin_unique h (fun _ => Finset.mem_univ _) strictMono_id
-  rw [monomial_eq_prod_θ _ h, ← e, List.ofFn_eq_map]
-  rfl
-
 include hE in
 theorem top_time_monomial (hi : StrictMono S.ein) (ho : StrictMono S.eout) :
     monomial (Finset.univ : Finset (Fin (m + 1))) =
@@ -48,7 +40,7 @@ theorem top_time_monomial (hi : StrictMono S.ein) (ho : StrictMono S.eout) :
   rw [hn] at h
   unfold p at h
   rw [S.filter_finRange_inner hi, S.filter_finRange_outer ho] at h
-  rw [top_monomial, top_monomial, top_monomial, map_list_prod, map_list_prod]
+  rw [monomial_univ_fin, monomial_univ_fin, monomial_univ_fin, map_list_prod, map_list_prod]
   simp only [List.map_map, Function.comp_def, ext_θ S.ein_injective, ext_θ S.eout_injective]
   simp only [List.map_map, Function.comp_def] at h
   exact h

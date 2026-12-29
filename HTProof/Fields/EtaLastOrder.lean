@@ -4,12 +4,14 @@ public import HTProof.Fields.LinearPart
 import HTProof.Fields.CoefficientFactors
 
 /-!
-# The last order of a nilpotent coupling
+# Changes of a coupling in the last order
 
-F2 and D5. If the parameter ideal annihilates J on both sides, every
-term of eta containing a J-valued correction has another small factor
-and vanishes. In particular, when the (k+1)-st power of the ideal is
-zero, changing the order-k coefficient cannot cancel an anomaly.
+Layer D, for statement D5 of `SPEC.md`, section 5. Let `𝔪` be the ideal of the parameters, and let
+`J` be an ideal whose products with `𝔪` from both sides are zero. A change of the coupling with
+coefficients in `J` does not change the vector field eta (`eta_perturb_small`), because every term
+of eta has at least two inputs. So if `𝔪^(k+1) = 0`, eta depends on the coupling only up to the
+order `k-1` (`eta_eq_of_last_order`), and a term of eta of the order `k` cannot be cancelled by a
+change of the coupling in the order `k`.
 -/
 
 @[expose] public section
@@ -24,6 +26,8 @@ variable {ι R : Type} [Ring R] [Algebra ℂ R] {P : Parameters R} {H T : ℕ}
   (G : PairingData ι H T) (hd : 0 < H + T) (hG : G.fields.Compatible)
   (g : G.SpaceAt P (H + T))
 
+/-- **A perturbation in the last order does not change eta**: the coefficients of the perturbation
+are in an ideal `J` whose products with the ideal of the parameters are zero. -/
 theorem eta_perturb_small (J : Infinitesimals P)
     (hl : ∀ a ∈ J.ideal, ∀ b ∈ P.ideal, a * b = 0)
     (hr : ∀ a ∈ J.ideal, ∀ b ∈ P.ideal, b * a = 0)
@@ -69,8 +73,9 @@ theorem eta_perturb_small (J : Infinitesimals P)
   rw [collect_eq_zero hl hr _ _ (r := c ∘ s.2.1) hj.symm hc (mem (f j)),
     collect_of_zero _ _ (c := d ∘ s.2.1) (Finset.mem_univ i) hz]
 
-/-- Two couplings agreeing through order `k-1` have the same vector field
-through order `k`. The parameter algebra itself is truncated at that order. -/
+/-- **Eta in the order `k` depends only on the orders below `k`**, for `k ≥ 1`. Let the power `k+1`
+of the ideal be zero. If two couplings differ by terms with coefficients in the power `k`, they have
+the same eta. -/
 theorem eta_eq_of_last_order {k : ℕ} (hk : 0 < k) (hn : P.ideal ^ (k + 1) = ⊥)
     (g' : G.SpaceAt P (H + T))
     (h : g'.val - g.val ∈ couplings P.parity G.odd H (P.ideal ^ k) (H + T)) :

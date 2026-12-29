@@ -1,15 +1,22 @@
 module
 
+public import HTProof.Fields.LinearPart
 public import HTProof.Fields.QuantumAffineTest
 public import HTProof.Fields.QuantumFamilies
 
 /-!
-# D5. First jets on square-zero ideals
+# The first order of a natural function of the couplings
 
-An admissible parameter algebra realizes four simultaneous homogeneous
-presentations. The affine identity on their coefficients therefore holds
-for every natural function. In particular the first jet is linear and
-commutes with even scalars in the parameter algebra.
+Layer D, for statement D5 of `SPEC.md`, section 5. Let `F` be a natural function of the couplings
+(`Quantum.Family`) and `J` an ideal of parameters with square zero. For a perturbation `x` of the
+coupling `g` with coefficients in `J` the difference `F(g+x) - F(g)` is `jet G g J F x`.
+
+* It is linear in `x` (`jet`), also over the even parameters (`jet_even`), and it is in `J`
+  (`jet_mem`).
+* It satisfies the Leibniz rule for the product of two functions (`jet_mul`).
+
+The proof uses `affine`: a natural function respects the affine relation of `QuantumAffineTest.lean`
+between four couplings.
 -/
 
 @[expose] public section
@@ -30,15 +37,20 @@ variable (g : G.SpaceAt P (H+T)) (J : Infinitesimals P) (F : Family G)
 
 open AffineTest AffineTest.Corner
 
+/-- The coefficient of the first perturbation in the four couplings of `affine`: `0, 1, 0, 1`. -/
 def leftWeight : Corner → R
   | first | result => 1
   | _ => 0
 
+/-- The coefficient of the second perturbation in the four couplings of `affine`: `0, 0, 1, r`. -/
 def rightWeight (r : R) : Corner → R
   | second => 1
   | result => r
   | _ => 0
 
+/-- **A natural function respects the affine relation.** Let the couplings `x` and `y` differ from
+`g` by elements with coefficients in `J`, and let `z = x + r (y - g)` with an even parameter `r`.
+Then the values of `F` at `g`, `x`, `y` and `z` satisfy the same relation. -/
 theorem affine (x y z : G.SpaceAt P (H+T))
     (hx : x.val - g.val ∈ couplings P.parity G.odd H J.ideal (H+T))
     (hy : y.val - g.val ∈ couplings P.parity G.odd H J.ideal (H+T))
@@ -102,13 +114,13 @@ theorem affine (x y z : G.SpaceAt P (H+T))
     ← evl result z (by rw [hz]; simp [leftWeight,rightWeight,← add_assoc])]
   exact (atPoint (params J he) l F).prop
 
+/-- The multiplication of the coefficients by a complex number is the scalar multiplication. -/
 theorem tensor_scalar (c : ℂ) (x : In G.odd H ⊗[ℂ] R) :
-    (LinearMap.mulLeft ℂ (algebraMap ℂ R c)).lTensor _ x = c • x := by
-  induction x using TensorProduct.inductionOn with
-  | tmul v r => rw [LinearMap.lTensor_tmul,LinearMap.mulLeft_apply,← Algebra.smul_def,
-      TensorProduct.tmul_smul]
-  | add _ _ ha hb => rw [map_add,ha,hb,smul_add]
+    (LinearMap.mulLeft ℂ (algebraMap ℂ R c)).lTensor _ x = c • x :=
+  G.scalar_apply c x
 
+/-- **The first order of the natural function `F` at `g`**: the difference `F(g+x) - F(g)` as a
+linear function of the perturbation `x` with coefficients in the ideal `J` with square zero. -/
 def jet : G.Direction J (H+T) →ₗ[ℂ] R where
   toFun x := atPoint P (G.perturb g J x) F - atPoint P g F
   map_add' x y := by
@@ -125,9 +137,11 @@ def jet : G.Direction J (H+T) →ₗ[ℂ] R where
     rw [he,add_sub_cancel_left,← Algebra.smul_def]
     rfl
 
+/-- The value of `jet` is the difference `F(g+x) - F(g)`. -/
 theorem jet_apply (x : G.Direction J (H+T)) :
     jet G g J F x = atPoint P (G.perturb g J x) F - atPoint P g F := rfl
 
+/-- The first order of `F` is linear over the even parameters. -/
 theorem jet_even (r : R) (hr : P.parity r = r) (x y : G.Direction J (H+T))
     (hy : y.val = (LinearMap.mulLeft ℂ r).lTensor _ x.val) :
     jet G g J F y = r * jet G g J F x := by
@@ -136,10 +150,12 @@ theorem jet_even (r : R) (hr : P.parity r = r) (x y : G.Direction J (H+T))
     (by rw [perturb_sub,← hy]; rfl)).value
   rw [jet_apply,jet_apply,h,add_sub_cancel_left]
 
+/-- The first order of `F` has values in the ideal `J`. -/
 theorem jet_mem (x : G.Direction J (H+T)) : jet G g J F x ∈ J.ideal :=
   (affine G g J F (G.perturb g J x) g (G.perturb g J x) (by rw [perturb_sub]; exact x.prop)
     (by simp) 1 (map_one _) (by simp)).left
 
+/-- The Leibniz rule for the product of two natural functions. -/
 theorem jet_mul (K : Family G) (x : G.Direction J (H+T)) :
     jet G g J (F*K) x = jet G g J F x * atPoint P g K + atPoint P g F * jet G g J K x := by
   have he := J.square _ (jet_mem G g J F x) _ (jet_mem G g J K x)

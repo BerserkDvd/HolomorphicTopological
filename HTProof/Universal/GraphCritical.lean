@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Universal.GraphBoxTrace
 public import HTProof.Universal.GraphCollisionRay
 public import HTProof.Universal.GraphTightTime
 

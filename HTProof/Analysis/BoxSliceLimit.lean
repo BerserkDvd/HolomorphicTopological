@@ -1,13 +1,22 @@
 module
 
+public import HTProof.Analysis.BoxMajorant
 public import HTProof.Analysis.BoxSlices
 
 /-!
-# Integrability of a limiting density on the whole exterior box
+# Limits of integrals over faces of a box, at fixed values of the other variables
 
-Layer A. Truncate the exterior box at the inner scale. A bound uniform
-in the truncation and a pointwise limit on positive slices imply absolute
-integrability of the limiting density up to the boundary.
+Layer A, for statement U8(d) of `SPEC.md`. Let `F e a u` be functions on the faces of a box in `m+1`
+variables, and let the variables in a set `S` go to zero with a common scale `a`, while the other
+variables have fixed positive values `τ`. The function `slicedInner` is the sum over `e` in `S` of
+the integrals of `F` over the face where the variable `e` is `a`, over the ratios of the other
+variables in `S`.
+
+* `integrableOn_of_slices`: if this sum has a limit for all `τ`, and the functions have an
+  integrable bound which does not depend on `a`, the limit is an integrable function of `τ` on the
+  whole box.
+* `sliced_zero`: the limit is zero if the functions satisfy the bound `MarkedBound`, are continuous
+  on the faces, and tend to zero at every point after the rescaling.
 -/
 
 @[expose] public section
@@ -18,6 +27,8 @@ open MeasureTheory Filter Topology
 
 variable {m : ℕ} {S : Finset (Fin (m + 1))} {L : ℝ}
 
+/-- An integrable function on a cube is integrable as a function of the variables in `S` and of the
+others. -/
 theorem join_cube_integrable (e : ↥S) {B : (Fin m → ℝ) → ℝ}
     (hi : IntegrableOn B (cube _ (max L 1))) :
     Integrable (B ∘ joinTimes e)
@@ -31,6 +42,8 @@ theorem join_cube_integrable (e : ↥S) {B : (Fin m → ℝ) → ℝ}
   · exact ⟨(ht i (Set.mem_univ _)).1, (ht i (Set.mem_univ _)).2.trans (le_max_left _ _)⟩
   · exact ⟨(hu i (Set.mem_univ _)).1, (hu i (Set.mem_univ _)).2.trans (le_max_right _ _)⟩
 
+/-- **The limit is integrable** if the functions have an integrable bound which does not depend on
+the scale. -/
 theorem integrableOn_of_slices (F : Fin (m + 1) → ℝ → (Fin m → ℝ) → ℂ) (hL : 0 < L)
     (hdom : ∀ e : ↥S, ∃ B : (Fin m → ℝ) → ℝ, IntegrableOn B (cube _ (max L 1)) ∧
       ∀ x y, Valid L x y → zeros x = S → ∀ r : ℝ, 0 < r → r ≤ L →
@@ -99,5 +112,77 @@ theorem integrableOn_of_slices (F : Fin (m + 1) → ℝ → (Fin m → ℝ) → 
     exact show (t,u) ∈ joinTimes e ⁻¹' ratios (x r) y e.val from by
       rw [joinTimes_preimage e (hx hr.1)]
       exact ⟨htr, hu⟩
+
+section
+open scoped Classical
+variable {x y : Fin (m+1) → ℝ} {F : Fin (m+1) → ℝ → (Fin m → ℝ) → ℂ}
+
+private theorem prod_integrable (I : Type) [Fintype I] {ρ : ℝ} (hρ : -1 < ρ) :
+    IntegrableOn (fun t : I → ℝ => ∏ j, t j ^ ρ) (BoxTrace.cube I 1) volume := by
+  have h1 : Integrable (fun x : ℝ => x ^ ρ) ((volume : Measure ℝ).restrict (Set.Ioc 0 1)) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp
+      (intervalIntegral.intervalIntegrable_rpow' hρ)
+  have h := Integrable.fintype_prod (ι := I) (f := fun _ (x : ℝ) => x ^ ρ)
+    (μ := fun _ => (volume : Measure ℝ).restrict (Set.Ioc 0 1)) (fun _ => h1)
+  rw [← Measure.restrict_pi_pi] at h
+  rw [IntegrableOn, volume_pi]
+  exact h
+
+/-- **The limit zero at fixed values of the other variables.** Let `F` satisfy `MarkedBound` and be
+continuous on the faces, and let the rescaled functions tend to zero at every point, for all faces
+of the variables in `S`. Then the sum of the integrals over these faces, at fixed values `τ` of the
+other variables, tends to zero. -/
+theorem sliced_zero (hb : MarkedBound F L)
+    (hf : ∀ e a, 0 < a → a ≤ L → ContinuousOn (F e a) (BoxTrace.cube _ L))
+    (hL : 0 < L) (hv : Valid L x y) (hx : zeros x = S)
+    (hz : ∀ e ∈ S, ∀ u ∈ ratios x y e, Tendsto (fun a => ray F x e a u) (𝓝[>] 0) (𝓝 0))
+    {τ : ↥(Sᶜ) → ℝ} (hτ : τ ∈ exterior S x y) :
+    Tendsto (fun a => slicedInner F S a τ) (𝓝[>] 0) (𝓝 0) := by
+  unfold slicedInner
+  rw [← Finset.sum_const_zero (s := (Finset.univ : Finset ↥S)) (M := ℂ)]
+  apply tendsto_finsetSum
+  intro e _
+  unfold slicedFace
+  simp only [ray_mask e F hx]
+  let I := ↥(S.erase e.val)
+  let Q := BoxTrace.cube I 1
+  let J := fun u : I → ℝ => joinTimes e (τ,u)
+  have hm : MeasurableSet Q := measurableSet_region _ _
+  have hj : Continuous J := by
+    apply continuous_pi
+    intro i
+    simp only [J,joinTimes_apply]
+    cases splitIndex e i <;> simp <;> fun_prop
+  have hu (u) (h : u ∈ Q) : J u ∈ ratios x y e.val := by
+    change (τ,u) ∈ joinTimes e ⁻¹' ratios x y e.val
+    rw [joinTimes_preimage e hx]
+    exact ⟨hτ,h⟩
+  obtain ⟨C,hC⟩ := ray_power F hb hv e.val
+  let ρ := (-1 : ℝ) + 1 / (2 * ((m : ℝ) + 1))
+  let B := C * ∏ i, τ i ^ ρ
+  have hi := (prod_integrable I (ρ := ρ) (lt_add_of_pos_right _ (by positivity))).const_mul B
+  have he (u : I → ℝ) : C * ∏ j, J u j ^ ρ = B * ∏ i, u i ^ ρ := by
+    let σ := Equiv.ofBijective (splitIndex e) (splitIndex_bijective e)
+    have hh := Equiv.prod_comp σ (fun j => Sum.elim τ u j ^ ρ)
+    rw [Fintype.prod_sum_type] at hh
+    simp only [B,J,joinTimes_apply,mul_assoc]
+    exact congrArg (C * ·) hh
+  have h := tendsto_integral_filter_of_dominated_convergence
+    (μ := volume.restrict Q) (F := fun a u => ray F x e.val a (J u)) (f := fun _ => (0 : ℂ))
+    _ (by
+      filter_upwards [Ioc_mem_nhdsGT hL] with a ha
+      have hco := (hf e.val a ha.1 ha.2).comp
+        (continuous_rescale (x ∘ e.val.succAbove) a).continuousOn
+        (fun _ h => rescale_mem hv ha.1 ha.2 h)
+      exact ((hco.comp hj.continuousOn (fun _ h => hu _ h)).const_smul
+        (∏ i, BoxTrace.factor (x ∘ e.val.succAbove) a i)).aestronglyMeasurable hm)
+    (by
+      filter_upwards [Ioc_mem_nhdsGT hL] with a ha
+      filter_upwards [ae_restrict_mem hm] with u hh
+      exact (hC a ha.1 ha.2 _ (hu u hh)).trans_eq (he u)) hi (by
+      filter_upwards [ae_restrict_mem hm] with u hh using hz e.val e.prop _ (hu u hh))
+  simpa only [integral_zero] using h
+
+end
 
 end HTProof.BoxTrace

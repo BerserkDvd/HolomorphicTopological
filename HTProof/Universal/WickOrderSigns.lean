@@ -4,13 +4,14 @@ public import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.NormNum
 
 /-!
-# Signs for Wick order
+# The signs of Wick's order
 
-Sections 3.2 and 4.3 of `SPEC.md`. The two signs depend only on the dimension and the number of
-edges. `WickMaster.lean` proves that these are the signs of Wick's order. With the first, the
-integral of a graph is the Feynman integral with the propagators first, in the order of the edges,
-and then the test form. With the second, the left side of the master equation of a graph has the
-signs of `d(P_1 ⋯ P_m a)`, up to `(-1)^((H+T)n)` for `n` vertices.
+Layer U, for the signs `χ` and `χ'` of `SPEC.md`, sections 3.2 and 4.3, which are needed for U8(c)
+and D3. The two signs depend only on the dimension and the number of edges. `WickMaster.lean` proves
+that these are the signs of Wick's order. With the first, the integral of a graph is the Feynman
+integral with the propagators first, in the order of the edges, and then the test form. With the
+second, the left side of the master equation of a graph has the signs of `d(P_1 ⋯ P_m a)`, up to
+`(-1)^((H+T)n)` for `n` vertices.
 -/
 
 @[expose] public section
@@ -22,15 +23,19 @@ namespace HTProof
 Feynman integral in Wick's order (`Wick.wickOrder_WD`). This is `χ(m)` of `SPEC.md`, section 3.2. -/
 def wickOrder (d m : ℕ) : ℂ := (-1) ^ ((d + 1) * (m * (m - 1) / 2))
 
+/-- In odd dimension the sign is one. -/
 theorem wickOrder_odd {d : ℕ} (hd : Odd d) (m : ℕ) : wickOrder d m = 1 := by
   rw [wickOrder, ((hd.add_one).mul_right _).neg_one_pow]
 
+/-- In even dimension the sign is `(-1)^(m(m-1)/2)`. -/
 theorem wickOrder_even {d : ℕ} (hd : Even d) (m : ℕ) :
     wickOrder d m = (-1) ^ (m * (m - 1) / 2) := by
   rw [wickOrder, pow_mul, (hd.add_one).neg_one_pow]
 
+/-- The sign of a graph without edges is one. -/
 theorem wickOrder_zero (d : ℕ) : wickOrder d 0 = 1 := by simp [wickOrder]
 
+/-- The sign of a graph with one edge is one. -/
 theorem wickOrder_one (d : ℕ) : wickOrder d 1 = 1 := by simp [wickOrder]
 
 /-- The sign is not multiplicative in the number of edges: a tree with two edges has the opposite

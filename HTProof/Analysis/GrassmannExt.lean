@@ -13,6 +13,7 @@ Layer A of `SPEC.md`: no graph and no field appears here.
 Let the indices `J` contain two disjoint families, the images of injections `f₁ : J₁ → J` and
 `f₂ : J₂ → J`.
 
+* `Grassmann.map_prod_ι`: a linear map of the one-forms acts on each factor of an ordered product.
 * `Grassmann.ext`: the algebra map which extends the generators along an injection: it sends
   `θ j` to `θ (f j)`.
 * `Grassmann.apply_ext_mul_ext`: a linear functional which is homogeneous under the scalings
@@ -99,6 +100,12 @@ theorem mul_single [DecidableEq J] (κ : J → ℂ) (j : J) (c : ℂ) :
   · rw [hk, Pi.mul_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul]
   · rw [Pi.mul_apply, Pi.smul_apply, Pi.single_eq_of_ne hk, mul_zero, smul_zero]
 
+/-- A linear map of the one-forms acts on each factor of an ordered product of one-forms. -/
+theorem map_prod_ι (L : (J₁ → ℂ) →ₗ[ℂ] (J → ℂ)) (l : List (J₁ → ℂ)) :
+    ExteriorAlgebra.map L (l.map (ExteriorAlgebra.ι ℂ)).prod =
+      ((l.map L).map (ExteriorAlgebra.ι ℂ)).prod := by
+  simp only [map_list_prod, List.map_map, Function.comp_def, ExteriorAlgebra.map_apply_ι]
+
 /-- **Extension of the generators** along a map of the indices. -/
 noncomputable def ext (f : J₁ → J) : Grassmann J₁ →ₐ[ℂ] Grassmann J :=
   ExteriorAlgebra.map (extLin f)
@@ -106,6 +113,17 @@ noncomputable def ext (f : J₁ → J) : Grassmann J₁ →ₐ[ℂ] Grassmann J 
 theorem ext_ι (f : J₁ → J) (v : J₁ → ℂ) :
     ext f (ExteriorAlgebra.ι ℂ v) = ExteriorAlgebra.ι ℂ (extLin f v) := by
   simp only [ext, ExteriorAlgebra.map_apply_ι]
+
+/-- Extending the generators along two injective maps, one after the other. -/
+theorem ext_comp_injective {I J K : Type*} [LinearOrder I] [LinearOrder J] [LinearOrder K]
+    [Fintype I] {f : I → J} {g : J → K}
+    (hf : Function.Injective f) (hg : Function.Injective g) (x : Grassmann I) :
+    ext g (ext f x) = ext (g ∘ f) x := by
+  have h : (ext g).comp (ext f) = ext (g ∘ f) := by
+    refine ExteriorAlgebra.hom_ext ((Pi.basisFun ℂ I).ext fun i => ?_)
+    simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, AlgHom.comp_apply, Pi.basisFun_apply,
+      ext_ι, extLin_single hf, extLin_single hg, extLin_single (hg.comp hf), Function.comp_apply]
+  exact DFunLike.congr_fun h x
 
 theorem ext_prod_map_ι (f : J₁ → J) {α : Type*} (l : List α) (w : α → (J₁ → ℂ)) :
     ext f ((l.map fun i => ExteriorAlgebra.ι ℂ (w i)).prod)

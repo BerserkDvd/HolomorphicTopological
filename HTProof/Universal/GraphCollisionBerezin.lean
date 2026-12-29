@@ -84,22 +84,6 @@ theorem posList_rel :
     List.flatMap_cons, List.flatMap_nil, List.append_nil, List.map_append, List.map_ofFn]
   rfl
 
-private theorem ext_θ_prod {J J' : Type*} [LinearOrder J] [LinearOrder J'] {f : J → J'}
-    (hf : Function.Injective f) (l : List J) :
-    Grassmann.ext f (l.map Grassmann.θ).prod =
-      ((l.map f).map Grassmann.θ).prod := by
-  rw [map_list_prod, List.map_map, List.map_map]
-  simp only [Function.comp_def, Grassmann.ext_θ hf]
-
-private theorem θ_prod_comm {J : Type*} [LinearOrder J] (l l' : List J) :
-    (l.map Grassmann.θ).prod * (l'.map Grassmann.θ).prod =
-      (-1 : ℂ) ^ (l.length * l'.length) •
-        ((l'.map Grassmann.θ).prod * (l.map Grassmann.θ).prod) := by
-  unfold Grassmann.θ
-  simpa only [List.map_map, List.length_map, Function.comp_def] using
-    Grassmann.prod_mul_prod_comm (l.map fun j => Pi.single j (1 : ℂ))
-      (l'.map fun j => Pi.single j (1 : ℂ))
-
 theorem ext_rel_time (x : Grassmann (Fin m)) :
     Grassmann.ext (rel (n := n) (H := H) (T := T)) (Grassmann.ext time x) =
       Grassmann.ext time x := by
@@ -120,8 +104,9 @@ theorem root_mul_rel_refElt (K : Finset (Fin m)) :
   have h0 : Grassmann.monomial (∅ : Finset (Fin 0)) = 1 := by
     rw [Grassmann.monomial_eq_prod_θ _ Finset.card_empty, List.ofFn_zero, List.prod_nil]
   unfold refElt
-  rw [h0, map_one, mul_one, ext_θ_prod root_injective, map_mul (Grassmann.ext rel),
-    ext_θ_prod rel_injective, ext_rel_time, ← mul_assoc, θ_prod_comm, List.length_map,
+  rw [h0, map_one, mul_one, Grassmann.ext_θ_list root_injective, map_mul (Grassmann.ext rel),
+    Grassmann.ext_θ_list rel_injective, ext_rel_time, ← mul_assoc, Grassmann.commute_θ_lists,
+    List.length_map,
     List.length_map, posList_length, posList_length, mul_one,
     posList_rel (n := n) (m := m), List.map_append,
     List.prod_append, smul_mul_assoc]

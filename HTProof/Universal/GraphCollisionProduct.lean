@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Universal.GraphCollisionBlocks
+public import HTProof.Universal.GraphCollisionTimeSign
 
 /-!
 # Berezin coefficients of marked products

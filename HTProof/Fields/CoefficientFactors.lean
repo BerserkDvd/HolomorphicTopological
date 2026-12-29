@@ -5,12 +5,13 @@ public import HTProof.Fields.CoefficientWords
 /-!
 # Factors of the product of the coefficients
 
-Layer F, for the vector field of `SPEC.md`, section 4.3. The product `collect f t c B` of the
+Layer F, for the vector fields in section 7 of `SPEC.md`. The product `collect f t c B` of the
 coefficients `c i` of a tuple of words, in their order, contains the signs for moving the
 coefficients to the right. Here `f i` is the parity of the word `i`, and `t i` is the parity of its
 coefficient.
 
-* `collect_parity_zero`: for coefficients of parity zero it is the product without a sign.
+* `collect_parity_zero`: for coefficients of parity zero it is the product without a sign. For
+  multiples of one parameter it is a multiple of a power (`collect_multiples`).
 * `collect_congr`: only the parities of the numbers `f i` and `t i` matter, and the parity `t i` of
   a coefficient which is zero does not matter.
 * `collect_of_zero`: if one coefficient is zero, the product is zero. This holds also if two
@@ -40,6 +41,13 @@ theorem collect_parity_zero (f : Fin n → ℕ) (r : Fin n → R) :
   rw [collect, h1, one_smul, indices_univ, List.map_ofFn]
   rfl
 
+/-- The product of coefficients which are multiples of one parameter `r` of parity zero. -/
+theorem collect_multiples (f : Fin n → ℕ) (c : Fin n → ℂ) (r : R) :
+    collect f (fun _ => 0) (fun v => c v • r) Finset.univ = (∏ v, c v) • r ^ n := by
+  rw [collect_parity_zero]
+  exact ((MultilinearMap.mkPiAlgebraFin ℂ n R).map_smul_univ c fun _ => r).trans
+    (congrArg _ (MultilinearMap.mkPiAlgebraFin_apply_const r))
+
 /-- If one coefficient is zero, the product is zero. -/
 theorem collect_of_zero (f t : Fin n → ℕ) {B : Finset (Fin n)} {j : Fin n} (hj : j ∈ B)
     (h : c j = 0) : collect f t c B = 0 := by
@@ -60,6 +68,15 @@ theorem collect_congr {f f' t t' : Fin n → ℕ} {B : Finset (Fin n)}
     refine congrArg (· • _) (Finset.prod_congr rfl fun i _ => Finset.prod_congr rfl fun j _ => ?_)
     rw [interchange, interchange, pow_mul, (ht _ (hB i)).resolve_left fun h => h0 ⟨_, hB i, h⟩,
       ← pow_mul, pow_mul', hf _ (hB j), ← pow_mul']
+
+/-- The product of multiples of one parameter `r`, if the multiples which are not zero have parity
+zero. -/
+theorem collect_multiples_even (f t : Fin n → ℕ) (c : Fin n → ℂ) (ht : ∀ v, c v ≠ 0 → t v = 0)
+    (r : R) : collect f t (fun v => c v • r) Finset.univ = (∏ v, c v) • r ^ n := by
+  refine (collect_congr (fun _ _ => rfl) fun v _ => ?_).trans (collect_multiples f c r)
+  by_cases h : c v = 0
+  · exact .inl (by rw [h, zero_smul])
+  · exact .inr (by rw [ht v h])
 
 /-- An ordered product of coefficients with a factor in `J` and another factor in `J'` is zero. -/
 theorem collect_eq_zero {J J' : Ideal R} (h1 : ∀ x ∈ J, ∀ y ∈ J', x * y = 0)

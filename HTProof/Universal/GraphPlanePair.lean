@@ -1,6 +1,8 @@
 module
 
+public import HTProof.Universal.GraphCornerLimit
 public import HTProof.Universal.GraphPlaneCorner
+public import HTProof.Universal.GraphPlaneFactor
 
 /-!
 # Explicit corner limits for a Laman pair

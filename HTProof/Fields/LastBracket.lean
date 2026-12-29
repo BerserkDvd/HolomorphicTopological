@@ -1,9 +1,10 @@
 module
 
-public import HTProof.Fields.SymbolRule
-public import HTProof.Fields.AppendJets
 public import HTProof.Fields.AdjacentSign
+public import HTProof.Fields.AppendJets
 public import HTProof.Fields.EtaTarget
+public import HTProof.Fields.MarkInput
+public import HTProof.Fields.SymbolRule
 
 /-!
 # The last input of the bracket

@@ -32,6 +32,15 @@ structure Graph (n m : ℕ) where
   /-- No edge joins a vertex to itself. -/
   src_ne_tgt : ∀ e, src e ≠ tgt e
 
+/-- Two graphs are equal if their edges have the same endpoints. -/
+theorem Graph.ext_ends {n m : ℕ} {F G : Graph n m} (hs : ∀ e, F.src e = G.src e)
+    (ht : ∀ e, F.tgt e = G.tgt e) : F = G := by
+  cases F
+  cases G
+  congr 1
+  · exact funext hs
+  · exact funext ht
+
 /-- The positions of the vertices and the Schwinger times of the edges. -/
 abbrev GraphSpace (n m H T : ℕ) : Type := (Fin n → Space H T) × (Fin m → ℝ)
 

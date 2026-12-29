@@ -1,7 +1,8 @@
 module
 
-public import HTProof.Universal.GraphCollisionPerm
-public import HTProof.Universal.GraphSplitTrace
+public import HTProof.Universal.GraphContract
+public import HTProof.Universal.GraphSplit
+public import HTProof.Universal.GraphVertexPerm
 
 /-!
 # Ordering an arbitrary collision
@@ -17,13 +18,6 @@ contracted graphs by a split without changing any Schwinger label.
 namespace HTProof.Graph
 
 variable {n m s r a H T : ℕ}
-
-private theorem same_graph {F G : Graph n m} (hs : ∀ i, F.src i = G.src i)
-    (ht : ∀ i, F.tgt i = G.tgt i) : F = G := by
-  cases F
-  cases G
-  simp only [Graph.mk.injEq]
-  exact ⟨funext hs, funext ht⟩
 
 /-- Same numbering as the induced graph, with the sizes explicit. -/
 noncomputable def inducedOfCard (G : Graph n m) (C : Finset (Fin n))
@@ -128,7 +122,7 @@ noncomputable def collisionSplit :
 
 theorem collisionSplit_inner :
     (G.collisionSplit C hc he).inner = G.inducedOfCard C hc he := by
-  refine same_graph (fun i => ?_) (fun i => ?_)
+  refine Graph.ext_ends (fun i => ?_) (fun i => ?_)
   · exact inIdx_orderVertex C hc _ (((G.mem_edgeSet C _).mp
       ((G.edgeSet C).orderIsoOfFin he i).prop).1)
   · exact inIdx_orderVertex C hc _ (((G.mem_edgeSet C _).mp
@@ -136,7 +130,7 @@ theorem collisionSplit_inner :
 
 theorem collisionSplit_outer :
     (G.collisionSplit C hc he).outer = G.contract C := by
-  refine same_graph (fun j => ?_) (fun j => ?_)
+  refine Graph.ext_ends (fun j => ?_) (fun j => ?_)
   · exact collapse_vertexOrder C hc (G.src (G.outerEdge C j))
   · exact collapse_vertexOrder C hc (G.tgt (G.outerEdge C j))
 

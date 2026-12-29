@@ -1,7 +1,6 @@
 module
 
-public import HTProof.Universal.GraphCollisionDensity
-public import HTProof.Universal.GraphSplitBerezin
+public import HTProof.Universal.GraphCollisionSlots
 
 /-!
 # Saturation on the inner slots of a proper collision

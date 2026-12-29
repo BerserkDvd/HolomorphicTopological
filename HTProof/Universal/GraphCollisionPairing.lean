@@ -1,6 +1,6 @@
 module
 
-public import HTProof.Universal.GraphCollisionDegrees
+public import HTProof.Universal.GraphInsertionPoly
 
 /-!
 # Integrating the inner symbol against a quotient functional

@@ -42,6 +42,16 @@ noncomputable def Graph.zFactor (G : Graph (n + 1) m) (q : Fin k → Fin m × Fi
     (p : GraphSpace n m H T) : ℂ :=
   ∏ i, -yCoord (q i).2 (G.anchoredEdgeMap (q i).1 p)
 
+/-- The factor does not depend on the order of the derivatives. -/
+theorem Graph.zFactor_perm (G : Graph (n + 1) m) {k k' : ℕ} {q : Fin k → Fin m × Fin H}
+    {q' : Fin k' → Fin m × Fin H} (hq : (List.ofFn q).Perm (List.ofFn q'))
+    (p : GraphSpace n m H T) : G.zFactor q p = G.zFactor q' p := by
+  have h {k : ℕ} (q : Fin k → Fin m × Fin H) : G.zFactor q p =
+      ((List.ofFn q).map fun x => -yCoord x.2 (G.anchoredEdgeMap x.1 p)).prod := by
+    rw [List.map_ofFn, List.prod_ofFn]
+    rfl
+  rw [h, h, (hq.map _).prod_eq]
+
 /-- The derivative `∂_z^q ω_Γ(λ, z)` along the word `q`: the graph integrand times
 `Graph.zFactor`, integrated over the positions. -/
 noncomputable def Graph.omegaD (G : Graph (n + 1) m) (T : ℕ) (lam : Fin n → Fin H → ℂ)

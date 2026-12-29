@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Fields.JetWord
+public import HTProof.Fields.Regroup
 
 /-!
 # Recognizing a tuple of jet words by its fibres

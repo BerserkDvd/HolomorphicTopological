@@ -92,18 +92,15 @@ def MarkedBound (L : ℝ) : Prop :=
     ∀ i : Fin (m + 1), ‖F e c u‖ * (∏ j, u j) * Real.sqrt c ≤
       C * Real.sqrt (Fin.insertNth (α := fun _ => ℝ) e c u i)
 
-/-- **One integrable majorant** for the pulled back faces at all scales. -/
-theorem ray_bound (hb : MarkedBound F L) (hL : 0 < L) (hv : Valid L x y) (e : Fin (m + 1)) :
-    ∃ B : (Fin m → ℝ) → ℝ, IntegrableOn B (ratios x y e) ∧
-      ∀ r : ℝ, 0 < r → r ≤ L → ∀ u ∈ ratios x y e, ‖ray F x e r u‖ ≤ B u := by
+/-- **An explicit majorant** for the pulled back faces at all scales: a product of powers of the
+ratios with exponents greater than `-1`. -/
+theorem ray_power (hb : MarkedBound F L) (hv : Valid L x y) (e : Fin (m+1)) :
+    ∃ C : ℝ, ∀ r : ℝ, 0 < r → r ≤ L → ∀ u ∈ ratios x y e, ‖ray F x e r u‖ ≤
+      C * ∏ j, u j ^ (-1 + 1 / (2 * ((m : ℝ) + 1))) := by
   obtain ⟨C, hC, hb⟩ := hb e
   obtain ⟨η, hη, hη1, hηx⟩ := hv.exists_floor
-  let ρ := (-1 : ℝ) + 1 / (2 * ((m : ℝ) + 1))
-  have hρ : -1 < ρ := lt_add_of_pos_right _ (by positivity)
   have hηs := Real.sqrt_pos.mpr hη
-  refine ⟨fun u => (C / Real.sqrt η) * ∏ j, u j ^ ρ,
-    ((integrableOn_prod_rpow_Ioc m hρ (hL.le.trans (le_max_left L 1))).mono_set
-      (ratios_subset hv e)).const_mul _, fun r hr hrL u hu => ?_⟩
+  refine ⟨C / Real.sqrt η,fun r hr hrL u hu => ?_⟩
   let v := rescale (x ∘ e.succAbove) r u
   let U := Fin.insertNth (α := fun _ => ℝ) e 1 u
   have hu0 : ∀ j, 0 < u j := fun j => (ratios_subset hv e hu j (Set.mem_univ _)).1
@@ -127,7 +124,7 @@ theorem ray_bound (hb : MarkedBound F L) (hL : 0 < L) (hv : Valid L x y) (e : Fi
     have hx : x (e.succAbove j) = 0 := by
       by_contra hx
       exact hi ((hηx _ hx).trans ((hu j (Set.mem_univ _)).1.le.trans_eq huj.symm))
-    have hvj : v j = r * u j := by simp [v, rescale, factor, hx]
+    have hvj : v j = r * u j := by simp [v, rescale, BoxTrace.factor, hx]
     have h := hface (e.succAbove j)
     rw [Fin.insertNth_apply_succAbove, hvj, Real.sqrt_mul hr.le, ← mul_assoc,
       mul_right_comm C] at h
@@ -143,6 +140,15 @@ theorem ray_bound (hb : MarkedBound F L) (hL : 0 < L) (hv : Valid L x y) (e : Fi
   rw [Fin.prod_univ_succAbove _ e] at h
   simpa only [U, Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove, Real.one_rpow, one_mul]
     using h
+
+/-- **One integrable majorant** for the pulled back faces at all scales. -/
+theorem ray_bound (hb : MarkedBound F L) (hL : 0 < L) (hv : Valid L x y) (e : Fin (m + 1)) :
+    ∃ B : (Fin m → ℝ) → ℝ, IntegrableOn B (ratios x y e) ∧
+      ∀ r : ℝ, 0 < r → r ≤ L → ∀ u ∈ ratios x y e, ‖ray F x e r u‖ ≤ B u := by
+  obtain ⟨C, hC⟩ := ray_power F hb hv e
+  exact ⟨fun u => C * ∏ j, u j ^ (-1 + 1 / (2 * ((m : ℝ) + 1))),
+    ((integrableOn_prod_rpow_Ioc m (lt_add_of_pos_right _ (by positivity))
+      (hL.le.trans (le_max_left L 1))).mono_set (ratios_subset hv e)).const_mul _, hC⟩
 
 /-- **Pointwise limits suffice**: if the pulled back faces converge at every point, the sum of their
 integrals converges to the sum of the integrals of the limits. -/

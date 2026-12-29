@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Universal.GraphCollisionOrder
 public import HTProof.Universal.GraphCollisionProject
 
 /-!
@@ -18,12 +19,6 @@ open GraphDir Grassmann
 
 namespace Grassmann
 
-theorem ext_θ_list {J K : Type*} [LinearOrder J] [LinearOrder K] {f : J → K}
-    (hf : Function.Injective f) (l : List J) :
-    Grassmann.ext f (l.map θ).prod = ((l.map f).map θ).prod := by
-  rw [map_list_prod, List.map_map, List.map_map]
-  simp only [Function.comp_def, ext_θ hf]
-
 theorem ext_monomial_list {J K : Type*} [LinearOrder J] [LinearOrder K] [Fintype J] {f : J → K}
     (hf : Function.Injective f) (I : Finset J) :
     ∃ l : List K, l.length = I.card ∧ Grassmann.ext f (monomial I) = (l.map θ).prod := by
@@ -31,26 +26,6 @@ theorem ext_monomial_list {J K : Type*} [LinearOrder J] [LinearOrder K] [Fintype
   refine ⟨l.map f, by simp [l], ?_⟩
   rw [← ext_θ_list hf, monomial_eq_prod_θ I rfl, List.ofFn_eq_map, List.map_map]
   rfl
-
-theorem commute_θ_lists {J : Type*} [LinearOrder J] (l l' : List J) :
-    (l.map θ).prod * (l'.map θ).prod =
-      (-1 : ℂ) ^ (l.length * l'.length) • ((l'.map θ).prod * (l.map θ).prod) := by
-  unfold θ
-  simpa only [List.map_map, List.length_map, Function.comp_def] using
-    prod_mul_prod_comm (l.map fun j => Pi.single j (1 : ℂ))
-      (l'.map fun j => Pi.single j (1 : ℂ))
-
-theorem ext_comp_injective {I J K : Type*} [LinearOrder I] [LinearOrder J] [LinearOrder K]
-    [Fintype I] {f : I → J} {g : J → K}
-    (hf : Function.Injective f) (hg : Function.Injective g) (x : Grassmann I) :
-    Grassmann.ext g (Grassmann.ext f x) = Grassmann.ext (g ∘ f) x := by
-  have h : (Grassmann.ext g).comp (Grassmann.ext f) = Grassmann.ext (g ∘ f) := by
-    refine ExteriorAlgebra.hom_ext ((Pi.basisFun ℂ _).ext fun j => ?_)
-    simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, AlgHom.comp_apply, Pi.basisFun_apply]
-    change Grassmann.ext g (Grassmann.ext f (θ j)) = Grassmann.ext (g ∘ f) (θ j)
-    rw [ext_θ hf, ext_θ hg, ext_θ (hg.comp hf)]
-    rfl
-  exact DFunLike.congr_fun h x
 
 end Grassmann
 

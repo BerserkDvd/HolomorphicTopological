@@ -1,8 +1,8 @@
 module
 
+public import HTProof.Fields.CoefficientOrder
+public import HTProof.Universal.SingleVertex
 public import HTProof.Universal.VertexProduct
-public import HTProof.Universal.IntegralSum
-public import HTProof.Fields.EtaField
 
 /-!
 # Evaluation of the surviving letters
@@ -20,7 +20,7 @@ noncomputable section
 
 namespace HTProof.Pairing
 
-open Koszul Operator
+open Koszul
 open scoped Classical
 
 abbrev Directions (H T : ℕ) := Fin H ⊕ₗ Fin T

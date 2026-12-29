@@ -1,7 +1,8 @@
 module
 
+public import HTProof.Fields.OperatorBracket
 public import HTProof.Fields.SelectedSlots
-public import HTProof.Fields.OperatorSubstitution
+public import HTProof.Fields.SurvivorComposition
 
 /-!
 # The weight of the selected input word

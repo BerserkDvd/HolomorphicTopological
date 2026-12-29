@@ -16,7 +16,7 @@ corrections of a coupling in a square-zero ideal or in the last order, and on th
 are in modules which it does not import:
 `HTProof.Fields.BracketLoops`, `HTProof.Fields.LoopOrder`, `HTProof.Fields.SquareZeroLifts`, `HTProof.Fields.EtaLastOrder` and
 `HTProof.Fields.InteractionMaps`. The regulated sums are written as sums of the usual Feynman integrals in
-`HTProof.Fields.FeynmanSums`, which it does not import either. `import HTProof` gives everything.
+`HTProof.Fields.FeynmanSums`, which it does not import either. `import HTProof` gives everything. For theories with a defect see [Defects.md](Defects.md).
 
 ```lean
 import HTProof.Bulk
@@ -133,7 +133,7 @@ Costello (*Renormalization and Effective Field Theory*), and Costello and Gwilli
 [*Factorization Algebras in Quantum Field Theory*, Vol. 2](https://doi.org/10.1017/9781316678664), Chapters 7–8, give a
 reference formulation of perturbative BV theory. There a local functional, the obstruction, measures the failure of the master
 equation order by order in $`\hbar`$ (Theorem 7.5.0.1 of the authors' draft). Here $`\eta(g)`$ has this role, by the Ward identity
-(D3 in [SPEC.md](../SPEC.md)), valid **before** imposing $`\eta(g)=0`$.
+(D3 in [SPEC.md](../SPEC.md)). As in Costello (arXiv:0706.1533, Proposition 12.0.3) it holds for every $`g`$, not only for solutions of $`\eta(g)=0`$.
 
 ```math
 \mathfrak D^L(g)=(dW^L)_g\bigl(\eta(g)\bigr).

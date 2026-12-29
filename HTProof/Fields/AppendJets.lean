@@ -1,7 +1,8 @@
 module
 
-public import HTProof.Fields.WordPermutation
-public import HTProof.Fields.MarkInput
+public import HTProof.Fields.CoefficientWords
+public import HTProof.Fields.IteratedBracket
+public import HTProof.Fields.WordFibres
 
 /-!
 # Concatenating the last input

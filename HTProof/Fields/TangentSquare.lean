@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Fields.EvenParameter
+public import HTProof.Fields.OppositePart
 
 /-!
 # Square of the linear part at a zero

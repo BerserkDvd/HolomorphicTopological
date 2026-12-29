@@ -1,15 +1,21 @@
 module
 
 public import HTProof.Fields.KoszulSigns
-public import HTProof.Fields.MarkedParity
+public import HTProof.Fields.WickSigns
 
 /-!
-# Field parity and parameter parity
+# Signs for words with odd coefficients
 
-Statements F1 and D1. A word and its coefficient have total
-parity d. The field part of an inner output therefore has parity
-d + 1 plus the parity of its coefficient. In moving the inner
-pairs past exterior fields we must keep their Koszul sign.
+Layer F, for statements F1 (section 4) and D1 (section 5) of `SPEC.md`. In a coupling a word and its
+coefficient can both be odd. Only their total parity, that of `d = H+T`, is fixed (`TotalParity`).
+So the sign of moving words past each other depends on the parities of the words.
+
+* `wick_mixed`: the sign of two successive contractions, first of the pairs with both letters at the
+  vertices in a set `B` and then of the other pairs, compared with the sign for all pairs at once.
+  The words which are not in `B` are moved past the inner pairs, and this gives a sign which depends
+  on the parities of their coefficients.
+* `output_degree`: the parity of the output of the inner contraction and of its coefficients, if the
+  graph of the inner pairs is a Laman graph.
 -/
 
 @[expose] public section
@@ -22,19 +28,26 @@ open scoped Classical
 
 variable {l n m d : ℕ}
 
+/-- The parities `f i` of the words and `t i` of their coefficients add up to the parity of `d` for
+every `i`. -/
 def TotalParity (f t : Fin n → ℕ) (d : ℕ) : Prop :=
   ∀ i, (-1 : ℂ)^(f i + t i) = (-1 : ℂ)^d
 
 variable {f t : Fin n → ℕ} (B : Finset (Fin n))
 
+/-- The total parity of the words in `B` and of their coefficients is that of `d` times the number
+of the words. -/
 theorem total_pow (hp : TotalParity f t d) :
     (-1 : ℂ)^((∑ i ∈ B, f i) + ∑ i ∈ B, t i) = (-1 : ℂ)^(d * B.card) := by
   rw [← Finset.sum_add_distrib,← Finset.prod_pow_eq_pow_sum,pow_mul,← Finset.prod_const]
   exact Finset.prod_congr rfl fun i _ => hp i
 
+/-- The sign of moving the words in the set `A` to the front, where the word `i` has the parity
+`f i`. -/
 def vertexShuffle (f : Fin n → ℕ) (A : Finset (Fin n)) :=
   ∏ i, ∏ j, crossFactor A i j ^ (f i * f j)
 
+/-- The square of the sign `vertexShuffle` is one. -/
 theorem vertexShuffle_sq (f : Fin n → ℕ) :
     vertexShuffle f B * vertexShuffle f B = 1 := by
   rw [vertexShuffle,← Finset.prod_mul_distrib]
@@ -45,6 +58,8 @@ theorem vertexShuffle_sq (f : Fin n → ℕ) :
   unfold crossFactor
   split <;> simp
 
+/-- The parity of the number of the odd letters at the vertices in `B` is the sum of the parities at
+these vertices. -/
 theorem field_pow (s : Finset (Fin l)) (w : Fin l → Fin n) :
     (-1 : ℂ) ^ (s.filter fun i => w i ∈ B).card = (-1 : ℂ) ^ ∑ i ∈ B, count s w i := by
   rw [fibres_pow,Finset.prod_pow_eq_pow_sum]
@@ -52,14 +67,16 @@ theorem field_pow (s : Finset (Fin l)) (w : Fin l → Fin n) :
 variable {s : Finset (Fin l)} {w : Fin l → Fin n} {e : Fin l → Fin (m+1)}
   (E : Finset (Fin m))
 
+/-- The number of the odd letters in the pairs in `E` has the parity of `(d-1)` times the number of
+the pairs. -/
 theorem paired_pow (he : EdgeParity s e d) :
     (-1 : ℂ) ^ (s.filter fun i => e i ∈ marked E).card = (-1 : ℂ)^((d-1)*E.card) := by
   rw [fibres_pow,marked,Finset.prod_map]
   unfold EdgeParity at he
   simp only [Fin.coe_castSuccEmb,he,Finset.prod_const,pow_mul]
 
-/-- The spectator sign is the same whether computed on the fields
-or on the coefficients of the exterior words. -/
+/-- The sign of moving the pairs in `E` past the words in `B` can be computed with the parities of
+the coefficients of these words. -/
 theorem spectator_mixed (hp : TotalParity (count s w) t d) (he : EdgeParity s e d) :
     (∏ i ∈ s, ∏ j ∈ s, if e i ∈ marked E ∧ w j ∈ B then (-1 : ℂ) else 1) =
       interchange (∑ i ∈ B, t i) ((d-1)*E.card) := by
@@ -75,6 +92,13 @@ theorem spectator_mixed (hp : TotalParity (count s w) t d) (he : EdgeParity s e 
       d*(d-1)*(B.card*E.card) by ring,((Nat.even_mul_pred_self d).mul_right _).neg_one_pow] at h
   exact mul_right_cancel₀ (pow_ne_zero _ (by norm_num : (-1 : ℂ) ≠ 0)) (h.trans (negOne_sq _).symm)
 
+/-- **The sign of two successive contractions for words with odd coefficients.** Let the parities of
+each word and its coefficient add up to that of `d`, and let the number of the odd letters in each
+pair have the parity of `d-1`. Let the pairs in `E` have both letters at the vertices in `B`. Take
+the sign `nestedSigns` of the contraction of these pairs and then of the others, times the sign of
+moving the pairs in `E` past the coefficients of the words which are not in `B`. This is the product
+of three signs: that of moving the words which are not in `B` to the front, that of all pairs at
+once, and that of sorting the pairs into those in `E` and the others. -/
 theorem wick_mixed (hp : TotalParity (count s w) t d) (he : EdgeParity s e d)
     (h : ∀ i, e i ∈ marked E → w i ∈ B) :
     nestedSigns s w e B E * interchange (∑ i ∈ Bᶜ, t i) ((d-1)*E.card) =
@@ -89,6 +113,8 @@ theorem wick_mixed (hp : TotalParity (count s w) t d) (he : EdgeParity s e d)
   rw [nestedSigns,← ht,vertexShuffle,← hv,← edge_sign he E,
     signs_symm s (grouped w) (front _ _),signs_trans,signs_trans]
 
+/-- For a Laman graph on the vertices in `B` the number of the edges is determined by the number of
+the vertices. -/
 theorem inner_degree {H T : ℕ} (G : Graph n m) (hd : 0 < H+T)
     (hl : (G.induced B).Laman H T) :
     (H+T)*B.card = (H+T-1)*(G.edgeSet B).card + (H+T+1) := by
@@ -98,6 +124,10 @@ theorem inner_degree {H T : ℕ} (G : Graph n m) (hd : 0 < H+T)
   push_cast at h
   linarith
 
+/-- **The parity of the output of a contraction** along a Laman graph on the vertices in `B`. The
+sum of the parities of the words in `B`, of the parities of their coefficients and of `H+T+1` is the
+parity of `H+T-1` times the number of edges, that is, of the number of the odd letters which are
+contracted. So the output has the total parity of `H+T+1`. -/
 theorem output_degree {H T : ℕ} (G : Graph n m) (hd : 0 < H+T)
     (hl : (G.induced B).Laman H T) (hp : TotalParity f t (H+T)) :
     (-1 : ℂ)^((∑ i ∈ B, f i) + (H+T+1 + ∑ i ∈ B, t i)) =

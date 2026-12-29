@@ -1,7 +1,6 @@
 module
 
-public import HTProof.Fields.ClassicalBracket
-public import HTProof.Fields.LetterSubstitution
+public import HTProof.Fields.OperatorVacuum
 
 /-!
 # Replacing the letters of local operators

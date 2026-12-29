@@ -1,6 +1,6 @@
 module
 
-public import HTProof.Fields.ModeVolume
+public import HTProof.Fields.CoefficientOrder
 
 /-!
 # Selecting bijections of test components

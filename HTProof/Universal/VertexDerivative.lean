@@ -1,6 +1,7 @@
 module
 
-public import HTProof.Universal.DiagonalVertex
+public import HTProof.Universal.GraphPartialJet
+public import HTProof.Universal.SingleVertex
 
 /-!
 # A holomorphic total derivative at a single vertex

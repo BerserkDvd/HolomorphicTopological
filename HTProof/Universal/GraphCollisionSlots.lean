@@ -1,7 +1,8 @@
 module
 
-public import HTProof.Universal.GraphTestLift
 public import HTProof.Universal.GraphLaman
+public import HTProof.Universal.GraphTestCount
+public import HTProof.Universal.GraphTestLift
 
 /-!
 # The number of derivatives in the whole-graph term

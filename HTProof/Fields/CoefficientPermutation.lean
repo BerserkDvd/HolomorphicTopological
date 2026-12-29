@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Fields.CoefficientWords
+public import HTProof.Fields.InputPermutation
 
 /-!
 # Renumbering words with homogeneous coefficients

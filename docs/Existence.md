@@ -1,24 +1,26 @@
 # Perturbative existence: what is proved and what is not
 
-This note is about D2–D4 of [SPEC.md](../SPEC.md) and uses its notation. In Lean the existence theorem is `Bulk.Solution.heat` in
+This note is about D2–D4 of [SPEC.md](../SPEC.md) and uses its notation. For theories with a defect see also [Defects.md](Defects.md#what-the-theorems-do-not-say). In Lean the existence theorem is `Bulk.Solution.heat` in
 [Bulk/Heat.lean](../HTProof/Bulk/Heat.lean), and `PairingData.existence` in [HeatExistence.lean](../HTProof/Fields/HeatExistence.lean).
 
 ## Earlier results
 
 Much of this is known in Costello's formalism. The limit without counterterms exists at all loops: Li (arXiv:1112.4015 and
-arXiv:1612.01292, Theorem 3.11) for $`(H,T)=(1,0)`$, Wang (arXiv:2401.08113) for $`T=0`$, and Wang–Williams
-(arXiv:2407.08667v3, Theorem 3.9) for all $`(H,T)`$. For Chern–Simons theories with $`H=0`$ and $`T\ge2`$ Costello
-(arXiv:0706.1533, Theorem 15.2.1) proved that there are no counterterms and that the quantum master equation holds. For
-$`T\ge2`$ Wang and Williams construct from every solution of the classical master equation a quantum field theory and its
-factorization algebra (Theorem 3.27). This is stronger than the existence below.
+arXiv:1612.01292, Theorem 3.11) for $`(H,T)=(1,0)`$, Grady–Li–Li (arXiv:1507.01812, Theorem 3.10) for $`(0,1)`$,
+Elliott–Gwilliam (arXiv:2204.03702, Theorem 2.5) for all topological theories of AKSZ type, Wang (arXiv:2401.08113,
+Theorem 5) for $`T=0`$, and Wang–Williams (arXiv:2407.08667v3, Theorem 3.9) for all $`(H,T)`$. For Chern–Simons theories with
+$`H=0`$ and $`T\ge2`$ Costello (arXiv:0706.1533, Theorem 15.2.1), who follows Kontsevich, proved that there are no
+counterterms and that the quantum master equation holds. For four-dimensional Chern–Simons theory, $`(H,T)=(1,2)`$, with a
+semisimple Lie algebra Costello (arXiv:1303.2632, Theorem 5.2.1) proved that there is a unique quantization with certain
+symmetries. For $`T\ge2`$ Wang and Williams construct from every solution of the classical master equation a quantum field
+theory and its factorization algebra (Theorem 3.27). This is stronger than the existence below.
 
-For $`(0,1)`$ and $`(1,0)`$ the quantum master equation is equivalent to a Maurer–Cartan equation (Grady–Li–Li,
-arXiv:1507.01812, Theorem 3.10; Li, arXiv:1612.01292, Theorem 3.15). That the consistent deformations are in general the
-zeros of $`\eta`$ is stated by Budzik, Gaiotto, Kulp, Williams, Wu and Yu (arXiv:2306.01039, appendix "Maurer–Cartan Equations
-and Quantum Field Theories") and by Gaiotto, Kulp and Wu (arXiv:2403.13049, section "Brackets and QFTs"). For all $`(H,T)`$ Wang
-and Williams describe the failure of the master equation, graph by graph, as insertions of local terms which come from Laman
-graphs (Propositions 3.20 to 3.22). The theorem below holds for all $`(H,T)`$, also for $`T\le1`$, where there can be anomalies.
-It is about sums over graphs and is checked by Lean.
+In Costello's formalism the failure of the quantum master equation is, up to a sign, the derivative of the effective action along a local functional, the obstruction, and the equation holds if and only if the
+obstruction vanishes (arXiv:0706.1533, Proposition 12.0.3, for compact manifolds). For $`(0,1)`$ and $`(1,0)`$ the quantum master equation is equivalent to a Maurer–Cartan equation (Grady–Li–Li, arXiv:1507.01812, Theorem
+3.10; Li, arXiv:1612.01292, Theorem 3.15). Wang (arXiv:2401.08113, Theorem 6, Proposition 11 and Remark 12) for $`T=0`$ and Wang and Williams (Propositions 3.20 to 3.22) for all $`(H,T)`$ describe the failure of the master
+equation, graph by graph, as insertions of local terms which come from Laman graphs. For BCOV theory on $`\mathbb C^H`$ Li and Wang (arXiv:2612.36741, Proposition 3.20) prove this for functionals and for the sum over all
+graphs. That the consistent deformations are in general the zeros of $`\eta`$ is stated by Budzik, Gaiotto, Kulp, Williams, Wu and Yu (arXiv:2306.01039, appendix "Maurer–Cartan Equations and Quantum Field Theories") and
+by Gaiotto, Kulp and Wu (arXiv:2403.13049, section "Brackets and QFTs"). The theorem below is about sums over graphs, for all $`(H,T)`$, also for $`T\le1`$, where there can be anomalies, and is checked by Lean.
 
 ## Statement
 
@@ -73,11 +75,12 @@ already has the wrong sign without it.
    with proper support, and that of the heat kernel does not have it. The passage between the two is standard, but it uses
    the renormalization group flow of functionals (item 1). So the theorem does not give a quantum field theory in their sense.
 3. The pairing is not assumed to be nondegenerate. With zero pairing every coupling is a theory.
-4. Couplings are formal: all coefficients, also of quadratic terms, are nilpotent. ($\hbar$ need not be.)
+4. Couplings are formal: all coefficients, also of quadratic terms, are nilpotent. ($\hbar$ need not be.) On a defect of positive dimension the terms
+   without fields of the defect can have any coefficients (D12).
 5. Constants are dropped. For $`(H,T)=(0,1)`$ a BRST charge whose square is a nonzero constant is accepted.
 6. $`\eta(g)=0`$ is a condition on the full coupling. A classical solution with $`\eta\ne0`$ may become a zero after
    terms of higher order in $`\hbar`$ are added. Zeros which differ by a field redefinition are not identified.
-7. Space is flat and has no boundary, and the interactions are invariant under translations. The scale is finite, and there is only a parity, no integer degree. Global
+7. Space is flat and has no boundary, and the interactions in the bulk are invariant under translations, except for a jump at an interface and for couplings with a source on a defect (D13, D21). The scale is finite, and there is only a parity, no integer degree. Global
    anomalies, the quantization of levels and $`L\to\infty`$ are not seen.
 8. The effective action is a value for each scale and each test field, written as a finite sum of products (`TestField`). No
    theorem says that the value depends only on the field. At a fixed $`\varepsilon>0`$ the regulated sum is formed from a presentation

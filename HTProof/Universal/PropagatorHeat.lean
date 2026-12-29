@@ -12,7 +12,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 /-!
 # The heat kernel part of the mixed propagator
 
-Statement U0(b) of `SPEC.md` is proved here as `HTProof.u0b`. No field appears.
+Layer U. Statement U0(b) of `SPEC.md`, section 1, is proved here as `HTProof.u0b`.
 
 The form `K_t` of the decomposition `𝒫 = K_t + dt ∧ p_t` is computed: it is the weight times
 `t^(-H) (√t)^(-T)` times the ordered product of the generators of spacetime. Its density is a
@@ -178,6 +178,7 @@ theorem heatIntegral_one {t : ℝ} (ht : 0 < t) :
     inv_mul_cancel₀ (pow_ne_zero _ Real.pi_ne_zero)]
   simp
 
+/-- The density of the heat kernel is not negative. -/
 theorem heatRho_nonneg (t : ℝ) (ht : 0 < t) (x : Space H T) : 0 ≤ heatRho t x := by
   unfold heatRho
   have hs : 0 < Real.sqrt t := Real.sqrt_pos.mpr ht

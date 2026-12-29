@@ -4,12 +4,17 @@ public import HTProof.Fields.ComposeJets
 public import HTProof.Fields.MarkedVertex
 
 /-!
-# Quadratic cancellation on jets
+# The quadratic identities for the contractions along one graph
 
-Statement D1 for a fixed pairing. Sum over all blocks on which the
-inner and outer contractions are both Laman. The composite is a sum
-of total derivatives. Sparsity and the count τ = 1 are consequences
-of the existence of a contributing block.
+Layer F, for statement D1 of `SPEC.md`, section 5. Let `G` be a graph with letters at its vertices.
+For a set `C` of vertices the letters are contracted first along the induced graph on `C` and then
+along the graph in which `C` is contracted to one vertex. Let both graphs be Laman graphs
+(`pairBlock`). The sum over all such `C`, with the signs of the quadratic identities U7, is a sum of
+total derivatives (`quadratic_jets`). It is not assumed that `G` satisfies the conditions of U7.
+They hold if there is at least one such set `C`: for `τ(G) = 1` see `count_of_pair`, and for the
+conditions on the induced graphs see `Graph.sparse_of_induced_contract`.
+
+`quadratic_letters` is the same statement for the values in an algebra with derivatives.
 -/
 
 @[expose] public section
@@ -22,9 +27,12 @@ open scoped Classical
 variable {n m k H T : ℕ} {ι : Type} [Fintype ι]
 variable (G : Graph (n+1) (m+1))
 
+/-- The graph `G` is connected and has an edge with both ends in `C`, and the induced graph on `C`
+and the graph in which `C` is contracted to a vertex are Laman graphs. -/
 abbrev pairBlock (C : Finset (Fin (n+1))) (H T : ℕ) :=
   accepts G C H T (fun _ F => F.Laman H T)
 
+/-- If there is a set `C` with `pairBlock G C H T`, the number `τ(G)` is one. -/
 theorem count_of_pair {C : Finset (Fin (n+1))} (h : pairBlock G C H T) :
     G.tau H T Finset.univ = 1 := by
   obtain ⟨_,_,hi,ho⟩ := h
@@ -34,6 +42,8 @@ theorem count_of_pair {C : Finset (Fin (n+1))} (h : pairBlock G C H T) :
   rw [G.tau_contract_of_mem C (Finset.mem_univ _), he, ← hs, hi.1] at ht
   omega
 
+/-- For a connected graph with `τ(G) = 1` the sets `C` with `pairBlock G C H T` are the sets of the
+quadratic identities U7. -/
 theorem pairBlock_iff (hg : G.Connected) (ht : G.tau H T Finset.univ = 1)
     (C : Finset (Fin (n+1))) :
     pairBlock G C H T ↔ C ∈ G.maximalLamanSets H T := by
@@ -48,7 +58,9 @@ theorem pairBlock_iff (hg : G.Connected) (ht : G.tau H T Finset.univ = 1)
   · rintro ⟨⟨_,he,hi⟩,ho⟩
     exact ⟨hg,he,hi,ho⟩
 
-/-- The two actual contractions, summed over every admissible block. -/
+/-- **The quadratic identities for polynomials in the derivatives of the letters.** The sum of the
+two successive contractions over all sets `C`, with the signs of U7, is a sum of total
+derivatives. -/
 theorem quadratic_jets (r : ι → Fin (n+1)) (hd : 0 < H + T)
     (q : Fin k → Fin (m+1) × Fin H) (P : Jets ι H) :
     (∑ C, if pairBlock G C H T then
@@ -73,6 +85,7 @@ theorem quadratic_jets (r : ι → Fin (n+1)) (hd : 0 < H + T)
 
 variable {A : Type} [Ring A] [Algebra ℂ A] {d : Derivatives H A}
 
+/-- The product of an element without derivatives and a total derivative is a total derivative. -/
 theorem mul_constant_mem {w y : A} (hw : ∀ a, d.D a w = 0)
     (hy : y ∈ outputDerivatives d) : w * y ∈ outputDerivatives d := by
   suffices outputDerivatives d ≤ (outputDerivatives d).comap (LinearMap.mulLeft ℂ w) from this hy
@@ -84,8 +97,8 @@ theorem mul_constant_mem {w y : A} (hw : ∀ a, d.D a w = 0)
   rw [d.leibniz, hw, zero_mul, zero_add]
   rfl
 
-/-- Realization in an algebra with even derivatives. The coefficient
-can include contractions of field indices and parameters. -/
+/-- The quadratic identities for the values in an algebra with derivatives. The constant factor `w`
+can contain pairings and parameters. -/
 theorem quadratic_letters (r : Fin k → Fin (n+1)) (L : Letters d k) (hd : 0 < H + T)
     {b : ℕ} (q : Fin b → Fin (m+1) × Fin H) (P : Jets (Fin k) H)
     (w : A) (hw : ∀ a, d.D a w = 0) :

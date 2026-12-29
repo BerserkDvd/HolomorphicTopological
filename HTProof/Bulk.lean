@@ -6,23 +6,31 @@ public import HTProof.Examples.Consistency
 /-!
 # Bulk HT theories
 
-Import `HTProof.Bulk`. For a coupling `g` over `P`, use
-`s := Bulk.solve G hd hG P g hg` with `hg : G.eta hd hG (Bulk.signed H T P) g = 0`.
+Layer D, for statements D1 to D5 of `SPEC.md`, section 5. The theorems about bulk HT theories are
+available with `import HTProof.Bulk`. The free theory is `G : PairingData ι H T`, and `g` is a
+coupling with coefficients in the parameters `P`. If `hg` is the equation
+`G.eta hd hG (Bulk.signed H T P) g = 0`, then `s := Bulk.solve G hd hG P g hg` is a solution
+(`Bulk.Solution`).
 
-* `Bulk.offShell G hd hG P g` gives the heat limits and Ward identity for arbitrary couplings.
-* `s.heat` gives convergence without counterterms. `s.master L hL` tests every field at scale
-  `L > 0`. Conversely, `Bulk.solution_iff` recovers a solution from any one positive scale.
-  `Bulk.solution_iff_regulated` takes scalar limits for one presentation at that scale.
-* `s.operations` provides the differential, binary bracket and triple homotopy.
-  `s.unary` identifies the first with the D5 tangent map. `s.change f` gives the solution
-  after a change of parameter algebra.
-* For closed directions, `s.corrected_pair_iff` tests whether one mixed correction
-  works after every change of parameters. The obstruction is the class of their bracket.
-* `Bulk.fromDensity` specializes a consistent density to any even coefficient in the ideal.
+* `Bulk.offShell G hd hG P g` is about arbitrary couplings: the regulated sums have limits without
+  counterterms, and the left side of the master equation is the derivative of the effective action
+  along eta (the Ward identity).
+* `s.heat` is the existence of the effective action of a solution, and `s.master L hL` is the master
+  equation on all test fields at the scale `L > 0`. Conversely, `Bulk.solution_iff` recovers a
+  solution from the master equation at any one positive scale. For `Bulk.solution_iff_regulated` it
+  is enough to know the limits of the regulated sums for one presentation of `g` by words.
+* `s.operations` contains the differential, the bracket and the triple operation on interactions. By
+  `s.unary` the first one is the differential of statement D5. `s.change f` is the solution after a
+  change `f` of the parameters.
+* Let `X` and `Y` be closed for the differential. By `s.corrected_pair_iff` one correction `Z` makes
+  the perturbation `X ξ + Y ζ + Z ξ ζ` a solution for all infinitesimal parameters `ξ` and `ζ`, also
+  after every change of the parameters, if and only if the bracket of `X` and `Y` is exact.
 
-Consistency of F quantifies over *every* parameter algebra and every even
-coefficient in the nilpotent ideal. A single coefficient could be zero.
-With finitely many letters and T ≥ 2 the order-three truncation already detects consistency.
+A density `F` defines a theory (`PairingData.Consistent`) if the couplings `F ⊗ r` are zeros of eta
+for all parameter algebras and all even `r` in the nilpotent ideal. One value of `r` is not enough,
+since it can be zero. `Bulk.fromDensity` is the solution for a given `r`, and `Bulk.family_iff`
+expresses the condition on `F` with solutions. For finitely many fields and `T ≥ 2` it is enough to
+consider one parameter algebra, `ℂ[r, ħ]/(r, ħ)³` (`Bulk.family_iff_truncated`).
 -/
 
 @[expose] public section
@@ -32,7 +40,9 @@ open HTProof.Pairing Operator
 
 variable {ι : Type} {H T : ℕ} (G : PairingData ι H T) (F : Alg G.odd H)
 
-/-- All conclusions of the heat and tangent theorems for the whole family F ⊗ r. -/
+/-- **All couplings `F ⊗ r` are solutions**, for all parameter algebras and all even `r` in the
+ideal. This includes the conditions that the propagator is graded symmetric and that `F` has the
+parity of `H + T`. -/
 def Family : Prop :=
   ∃ (hd : 0 < H + T) (hG : G.fields.Compatible) (hF : Homogeneous G.odd (H + T) F),
     ∀ {R : Type} [Ring R] [Algebra ℂ R] (P : Parameters R) {r : R} (hr : r ∈ P.ideal)
@@ -40,7 +50,8 @@ def Family : Prop :=
 
 variable {G F}
 
-/-- The same signed zero supplies heat convergence and the tangent complex. -/
+/-- **The solution for a density.** If `F` defines a theory, `F ⊗ r` is a solution for every even
+parameter `r` in the ideal. -/
 theorem fromDensity (h : G.Consistent F) {R : Type} [Ring R] [Algebra ℂ R]
     (P : Parameters R) {r : R} (hr : r ∈ P.ideal) (he : P.parity r = r) :
     Solution G h.pos h.compatible P (G.coupling P h.homogeneous hr he) :=
@@ -57,8 +68,8 @@ theorem signed_signed {R : Type} [Ring R] [Algebra ℂ R] (P : Parameters R) :
   cases P
   simp only [signed, Parameters.withLoop, smul_smul, hs, one_smul]
 
-/-- The converse uses the graph equation at just L = 1. The rescaling of
-the loop parameter is involutive, including at T = 0. -/
+/-- **A density defines a theory if and only if all couplings `F ⊗ r` are solutions.** The proof
+uses the master equation only at the scale `L = 1`. -/
 theorem family_iff : Family G F ↔ G.Consistent F := by
   constructor
   · rintro ⟨hd, hG, hF, test⟩
@@ -76,8 +87,10 @@ theorem family_iff : Family G F ↔ G.Consistent F := by
   · intro h
     exact ⟨h.pos, h.compatible, h.homogeneous, fun P _ hr he => fromDensity h P hr he⟩
 
-/-- For T ≥ 2, testing every field at one scale over ℂ[r,ℏ]/(r,ℏ)³ is
-equivalent to the full family. Here r² survives and the weights of all loops vanish. -/
+/-- **For `T ≥ 2` one parameter algebra and one scale are enough**, if there are finitely many
+fields: all couplings `F ⊗ r` are solutions if and only if the master equation holds at one scale
+`L > 0` for the coupling `F ⊗ r` over `ℂ[r, ħ]/(r, ħ)³`. In this algebra `r²` is not zero, and for
+`T ≥ 2` graphs with loops do not contribute. -/
 theorem family_iff_truncated [Fintype ι] (hT : 2 ≤ T) (hd : 0 < H + T)
     (hG : G.fields.Compatible) (hF : Homogeneous G.odd (H + T) F) (L : ℝ) (hL : 0 < L) :
     Family G F ↔ Master G hd hG (Parameters.truncated 3)

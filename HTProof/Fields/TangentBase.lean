@@ -1,5 +1,7 @@
 module
 
+public import HTProof.Fields.EtaNatural
+public import HTProof.Fields.EtaNilpotent
 public import HTProof.Fields.TangentIdeal
 
 /-!

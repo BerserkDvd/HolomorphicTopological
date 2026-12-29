@@ -51,13 +51,8 @@ theorem cases (j : GraphDir n m H T) : (∃ v i, j = pos v i) ∨ ∃ e, j = tim
   · exact Or.inr ⟨e, (toLex_ofLex j).symm.trans (congrArg toLex h)⟩
 
 theorem pos_mem_posList (v : Fin n) (i : Fin H ⊕ₗ Fin T) :
-    (pos v i : GraphDir n m H T) ∈ posList := by
-  simp only [posList, List.mem_flatMap, List.mem_finRange, true_and, List.mem_append,
-    List.mem_ofFn]
-  refine ⟨v, ?_⟩
-  rcases h : ofLex i with a | b
-  · exact Or.inl ⟨a, congrArg (pos v) ((congrArg toLex h).symm.trans (toLex_ofLex i))⟩
-  · exact Or.inr ⟨b, congrArg (pos v) ((congrArg toLex h).symm.trans (toLex_ofLex i))⟩
+    (pos v i : GraphDir n m H T) ∈ posList :=
+  HTProof.pos_mem_posList v i
 
 /-- The generators which the functional "coefficient of `dt_K` after integration over the
 differentials of the positions" sees: the differentials of the positions and the `dt_e` with

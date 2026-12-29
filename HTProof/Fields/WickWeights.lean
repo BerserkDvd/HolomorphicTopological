@@ -1,7 +1,8 @@
 module
 
+public import HTProof.Fields.MarkedVertex
+public import HTProof.Fields.MatchingLetters
 public import HTProof.Fields.WickSigns
-public import HTProof.Fields.QuadraticPairings
 
 /-!
 # Wick weights and the odd parameter

@@ -31,6 +31,9 @@ where `ε = -1` if `4` divides `H` and `ε = 1` if not. In eta it stands with `�
 (`holomorphicGauge_eta`). With the sign `χ` of `SPEC.md` one has `(-1)^(H+1)` in place of `ε`. (This
 is a computation by hand.)
 
+For `W = 0` the second condition is the vanishing of the anomaly in Proposition 3.9 of Williams
+(arXiv:2404.16128). For the other sources see `HolomorphicGauge.lean`.
+
 **Parities.** In this density the ghosts `c` are odd, and all matter fields `X` are even, that is,
 bosonic. A loop of even fields has the sign opposite to that of a loop of ghosts
 (`HolomorphicGauge.loop_value`), and this gives the difference of the two traces. Fermionic matter
@@ -279,6 +282,27 @@ theorem holomorphicGauge_superpotential_iff :
     ((polynomial_even w).congr (by rw [pow_zero, add_zero, he.neg_one_pow])),
     charge_polynomial b e hw, map_zero, and_iff_right rfl]
 
+/-- **Chern–Simons terms.** For `H` even, an invariant polynomial `w` on `V` and invariant bilinear
+forms `K_z` on `L` the density `½ b[c, c] + b[c, X] + w(X) + ½ ∑_z K_z(c, ∂_z c)` defines a theory
+if and only if `Tr_V(x^(H+1)) = Tr_L((ad x)^(H+1))` for all `x ∈ L`. -/
+theorem holomorphicGauge_potential_iff {K : Fin H → LinearMap.BilinForm ℂ L}
+    (hK : ∀ z x y u, K z ⁅x, y⁆ u = K z x ⁅y, u⁆) : (cotangent H 0 (parity α β)).Consistent
+      (density b e (polynomial w + ∑ z, chernSimons b (K z) z)) ↔
+        ∀ x : L, LinearMap.trace ℂ V (LieModule.toEnd ℂ L V x ^ (H + 1)) =
+          LinearMap.trace ℂ L (LieAlgebra.ad ℂ L x ^ (H + 1)) := by
+  rw [holomorphicGauge_exact b e hH (potential_base b w K) (potential_parity b (T := 0) he w K),
+    charge_potential e hw hK, and_iff_right rfl]
+
+omit hH he hw [Fintype α] [Fintype β] [LieModule ℂ L V] in
+/-- If `L` has a nondegenerate invariant bilinear form, the odd powers of `ad x` have trace zero. -/
+theorem trace_ad_odd [FiniteDimensional ℂ L] {B : LinearMap.BilinForm ℂ L} (hB : B.Nondegenerate)
+    (hB' : ∀ x y z : L, B ⁅x, y⁆ z = -B y ⁅x, z⁆) {n : ℕ} (hn : Odd n) (x : L) :
+    LinearMap.trace ℂ L (LieAlgebra.ad ℂ L x ^ n) = 0 := by
+  have h := trace_antisymmetric hB (fun _ : Fin n => LieAlgebra.ad ℂ L x) fun _ => hB' x
+  rw [hn.neg_one_pow] at h
+  simp only [Function.comp_def, List.ofFn_const, List.prod_replicate] at h
+  linear_combination (2 : ℂ)⁻¹ * h
+
 /-- If moreover `L` has a nondegenerate invariant bilinear form, the condition is
 `Tr_V(x^(H+1)) = 0` for all `x ∈ L`. -/
 theorem holomorphicGauge_chiral_iff {B : LinearMap.BilinForm ℂ L} (hB : B.Nondegenerate)
@@ -287,11 +311,7 @@ theorem holomorphicGauge_chiral_iff {B : LinearMap.BilinForm ℂ L} (hB : B.Nond
       ∀ x : L, LinearMap.trace ℂ V (LieModule.toEnd ℂ L V x ^ (H + 1)) = 0 := by
   have := b.finiteDimensional_of_finite
   refine (holomorphicGauge_superpotential_iff b e hH he hw).trans (forall_congr' fun x => ?_)
-  have h := trace_antisymmetric hB (fun _ : Fin (H + 1) => LieAlgebra.ad ℂ L x) fun _ => hB' x
-  rw [he.add_one.neg_one_pow] at h
-  simp only [Function.comp_def, List.ofFn_const, List.prod_replicate] at h
-  rw [show LinearMap.trace ℂ L (LieAlgebra.ad ℂ L x ^ (H + 1)) = 0 by
-    linear_combination (2 : ℂ)⁻¹ * h]
+  rw [trace_ad_odd hB hB' he.add_one x]
 
 end Superpotential
 

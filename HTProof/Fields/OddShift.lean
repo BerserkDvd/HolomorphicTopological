@@ -1,15 +1,16 @@
 module
 
-public import HTProof.Fields.OddParameters
-public import HTProof.Fields.EtaNatural
 public import HTProof.Fields.FiniteVariation
+public import HTProof.Fields.OddParameters
 
 /-!
-# Shifting a coupling in a direction of opposite parity
+# Shifting a coupling by an odd parameter
 
-Layer D, statement D1. Over the odd extension, g + θξ is a
-coupling of the original total parity. The sign in front of the
-shifted coefficients comes from crossing θ past the field word.
+Layer F, for statement D1 of `SPEC.md`. Let `g` be a coupling and `ξ` an interaction of the opposite
+total parity, with coefficients which need not be in the ideal of the parameters. Then `g + θ ξ` is
+a coupling over the parameters with a new odd parameter `θ` (`PairingData.shiftCoupling`). In `θ ξ`
+the parameter is moved past the fields, which gives a sign for every word (`PairingData.moveTheta`,
+`PairingData.extendCoeff`).
 -/
 
 @[expose] public section
@@ -23,6 +24,7 @@ open scoped Classical
 variable {R ι β γ : Type} [Ring R] [Algebra ℂ R] {H T : ℕ}
   (G : PairingData ι H T) (P : Parameters R)
 
+/-- The map `ξ ↦ θ ξ`, where `θ` is moved past the fields to the coefficients. -/
 def moveTheta : In G.odd H ⊗[ℂ] R →ₗ[ℂ] In G.odd H ⊗[ℂ] Ext P.parity :=
   TensorProduct.map (reflectIn G.odd H)
     ((LinearMap.mulLeft ℂ (gen P.parity)).comp (base P.parity).toLinearMap)
@@ -30,6 +32,7 @@ def moveTheta : In G.odd H ⊗[ℂ] R →ₗ[ℂ] In G.odd H ⊗[ℂ] Ext P.pari
 variable (X : β → JetWord ι H) (v : β → ℕ) (c : β → R)
   (Y : γ → JetWord ι H) (u : γ → ℕ) (r : γ → R)
 
+/-- The coefficients of the words of `g + θ ξ`. -/
 def extendCoeff : β ⊕ γ → Ext P.parity :=
   Sum.elim (base P.parity ∘ c)
     (fun j => (-1 : ℂ)^degree G.odd (Y j) • (gen P.parity * base P.parity (r j)))
@@ -61,6 +64,7 @@ theorem coeff_extendCoeff (j : γ) : coeff P.parity (G.extendCoeff P c Y r (.inr
   rw [extendCoeff,Sum.elim_inr,map_smul,coeff_mul,coeff_base,body_base,← pair_gen,coeff_pair,
     mul_zero,zero_add,one_mul]
 
+/-- The parities of these coefficients. -/
 theorem extendCoeff_eigen (ht : ∀ i, P.parity (c i) = (-1 : ℂ)^v i • c i)
     (hs : ∀ j, P.parity (r j) = (-1 : ℂ)^u j • r j) (i : β ⊕ γ) :
     P.extend.parity (G.extendCoeff P c Y r i) =
@@ -75,6 +79,7 @@ theorem extendCoeff_eigen (ht : ∀ i, P.parity (c i) = (-1 : ℂ)^v i • c i)
     erw [neg_mul (gen P.parity),mul_smul_comm ((-1 : ℂ)^u j),shiftedDegree,
       Sum.elim_inr,pow_succ,mul_neg_one,neg_smul,smul_neg,smul_comm]
 
+/-- The total parity of the words of `g + θ ξ` is that of `g`. -/
 theorem shift_parity
     (hp : ∀ i, (-1 : ℂ)^(degree G.odd (X i) + v i) = (-1 : ℂ)^(H+T))
     (hq : ∀ j, (-1 : ℂ)^(degree G.odd (Y j) + u j) = (-1 : ℂ)^(H+T+1))
@@ -88,6 +93,7 @@ theorem shift_parity
 
 variable [Fintype β] [Fintype γ]
 
+/-- The sum of these words is `g + θ ξ`. -/
 theorem present_extend :
     G.present (Sum.elim X Y) (G.extendCoeff P c Y r) =
       (base P.parity).toLinearMap.lTensor _ (G.present X c) + G.moveTheta P (G.present Y r) := by
@@ -97,6 +103,7 @@ theorem present_extend :
   rw [moveTheta,TensorProduct.map_tmul,reflect_class,TensorProduct.smul_tmul]
   rfl
 
+/-- **The coupling `g + θ ξ`** over the parameters with a new odd parameter `θ`. -/
 def shiftCoupling (g : G.SpaceAt P (H+T)) (z : G.SpaceAt P (H+T+1)) :
     G.SpaceAt P.extend (H+T) :=
   ⟨(base P.parity).toLinearMap.lTensor _ g.val + G.moveTheta P z.val,by

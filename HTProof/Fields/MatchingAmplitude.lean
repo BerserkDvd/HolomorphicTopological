@@ -1,8 +1,6 @@
 module
 
 public import HTProof.Fields.ExteriorLetters
-public import HTProof.Fields.ConnectedAmplitude
-public import HTProof.Fields.WordPermutation
 
 /-!
 # Independence of the enumeration of a connected matching

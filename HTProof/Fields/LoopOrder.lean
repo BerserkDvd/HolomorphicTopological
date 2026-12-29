@@ -5,12 +5,17 @@ public import HTProof.Fields.PresentedCoupling
 public import HTProof.Fields.ScaledPairing
 
 /-!
-# Order of the loop corrections
+# The order of the terms of eta with loops
 
-D1, F2. Each input contributes one power of the parameter ideal. If ħ
-belongs to its q-th power, each loop contributes q more. For q = 0
-there is no condition on ħ. For q = 1 the first possible correction
-has order H+2 for T = 0 and at least 2(H+T)+2 for T > 0.
+Layer F, for statement F2 of `SPEC.md`, section 4. Let `𝔪` be the ideal of the parameters, and let
+the loop parameter `ħ` be in `𝔪^q`. For `q = 0` this is no condition. A term of eta with `b ≥ 1`
+loops has `2 + (H+T-1) b` inputs with coefficients in `𝔪` and the factor `ħ^b`, and for `T > 0` the
+number `b` is even. So its coefficient is in `𝔪^N`, where `N` is `2 + (H+T-1+q)` for `T = 0` and
+`2 + 2 (H+T-1+q)` for `T > 0` (`loopOrder`).
+
+* `eta_loop_order`: the values of eta for the loop parameters `s ħ` and `t ħ`, with complex numbers
+  `s` and `t`, differ by an interaction with coefficients in `𝔪^N`.
+* `eta_loop_cutoff`: if `𝔪^N = 0`, then eta is the quadratic term without loops.
 -/
 
 @[expose] public section
@@ -33,7 +38,8 @@ private theorem loop_mul_mem {I : Ideal R} {h c : R} (hh : h ∈ I^q)
       Submodule.pow_add _ (by omega : b*q + (n+1) ≠ 0)]
     exact Ideal.mul_mem_mul hh ih
 
-/-- A dimension-dependent lower bound on the order of all positive loops. -/
+/-- The lowest order in the ideal of the parameters in which terms with loops can occur, if the loop
+parameter is in the `q`-th power of the ideal. -/
 def loopOrder (H T q : ℕ) : ℕ :=
   2 + (H + T - 1 + q) * (if T = 0 then 1 else 2)
 
@@ -78,7 +84,9 @@ private theorem wordBracket_loop_order (I : Ideal R) {h h' : R} (hh : h ∈ I^q)
 
 variable (hG : G.fields.Compatible) (P : Parameters R) (g : G.SpaceAt P (H+T))
 
-/-- Changing the loop scale preserves eta modulo this power, even off shell. -/
+/-- **The dependence of eta on the loop parameter.** The values for two multiples of `ħ` are equal
+up to terms with coefficients in the power `loopOrder H T q` of the ideal. No equation on the
+coupling is assumed. -/
 theorem eta_loop_order (hh : P.hbar ∈ P.ideal^q) (s t : ℂ) :
     (G.eta hd hG (P.withLoop s) g).val - (G.eta hd hG (P.withLoop t) g).val ∈
       couplings P.parity G.odd H (P.ideal ^ loopOrder H T q) (H+T+1) := by
@@ -101,8 +109,8 @@ theorem eta_loop_order (hh : P.hbar ∈ P.ideal^q) (s t : ℂ) :
   rw [Finset.sum_sub_distrib, smul_sub] at hs
   exact hs
 
-/-- Below the loop threshold, eta is exactly the classical quadratic sum on
-any homogeneous presentation, including mixtures with odd coefficients. -/
+/-- **Eta without loops.** If the power `loopOrder H T q` of the ideal is zero, eta is the quadratic
+sum over pairs of words of any presentation of the coupling. -/
 theorem eta_loop_cutoff (hh : P.hbar ∈ P.ideal^q) (hn : P.ideal ^ loopOrder H T q = ⊥)
     (s : ℂ) (X : G.Presentation P (H+T) g) :
     (G.eta hd hG (P.withLoop s) g).val = (2 : ℂ)⁻¹ • ∑ e : Fin 2 → X.Index,

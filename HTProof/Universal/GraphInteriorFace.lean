@@ -1,7 +1,8 @@
 module
 
-public import HTProof.Universal.GraphCollision
-public import HTProof.Analysis.BoxResidue
+public import HTProof.Analysis.BoxMajorant
+public import HTProof.Universal.GraphBoxWord
+public import HTProof.Universal.GraphTestFace
 
 /-!
 # Bounds on faces inside a Schwinger cube

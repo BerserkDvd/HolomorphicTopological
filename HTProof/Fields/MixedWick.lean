@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Fields.MixedParity
+public import HTProof.Fields.WickWeights
 
 /-!
 # The insertion sign for mixed field parities

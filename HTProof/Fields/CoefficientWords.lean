@@ -7,9 +7,10 @@ public import Mathlib.RingTheory.Ideal.Operations
 # Coefficients of ordered words and the marked slot
 
 Layers F and D, statements F2 and D1. Collect coefficients in the
-inherited order on any subset of the inputs. At a final input of
-field degree p each preceding coefficient acquires its crossing
-sign with p. Nilpotence bounds the number of inputs.
+inherited order on any subset of the inputs. For two inputs of parity
+zero this is their product (`collect_two`). At a final input of field
+degree p each preceding coefficient acquires its crossing sign with p.
+Nilpotence bounds the number of inputs.
 -/
 
 @[expose] public section
@@ -49,8 +50,28 @@ theorem indices_univ :
   rw [indices_eq _ hc,← Finset.orderEmbOfFin_unique hc (f := id)
     (fun _ => Finset.mem_univ _) strictMono_id]
 
+/-- The product of two coefficients in their order, with the sign of the first coefficient and the
+second word. -/
+theorem collect_two_signed (f t : Fin 2 → ℕ) (r : Fin 2 → R) :
+    collect f t r Finset.univ = interchange (t 0) (f 1) • (r 0 * r 1) := by
+  rw [collect,indices_univ]
+  simp [koszulPairs]
+
+/-- The product of two coefficients of parity zero, in their order. -/
+theorem collect_two (f : Fin 2 → ℕ) (r : Fin 2 → R) :
+    collect f (fun _ => 0) r Finset.univ = r 0 * r 1 := by
+  rw [collect_two_signed,interchange,zero_mul,pow_zero,one_smul]
+
+/-- A sum over a set, along its increasing enumeration. -/
+theorem sum_restrict {M : Type*} [AddCommMonoid M] (u : Fin n → M) (B : Finset (Fin n))
+    (hb : B.card = k) : ∑ i, (u ∘ B.orderEmbOfFin hb) i = ∑ i ∈ B, u i := by
+  rw [← Finset.sum_coe_sort B]
+  exact Fintype.sum_equiv (B.orderIsoOfFin hb).toEquiv _ _ fun _ => rfl
+
 variable (f t : Fin n → ℕ) (r : Fin n → R) (B : Finset (Fin n))
 
+/-- The product of the coefficients with places in `B`, as a product over the increasing enumeration
+of `B`. -/
 theorem collect_restrict (hb : B.card = k) :
     collect (f ∘ B.orderEmbOfFin hb) (t ∘ B.orderEmbOfFin hb)
       (r ∘ B.orderEmbOfFin hb) Finset.univ = collect f t r B := by
@@ -83,14 +104,13 @@ theorem collect_final (p : ℕ) (y : R) :
       interchange (∑ i, t i) p • (collect f t r Finset.univ * y) :=
   collect_final_any _ _ _ _ _ 0
 
+/-- The product of the coefficients with places in `B` and a last factor one, for a last word of
+degree `p`. -/
 theorem collect_mark (p : ℕ) :
     collect (finalWord (f ∘ B.orderEmbOfFin rfl) p) (finalWord (t ∘ B.orderEmbOfFin rfl) 0)
       (finalWord (r ∘ B.orderEmbOfFin rfl) 1) Finset.univ =
       interchange (∑ i ∈ B, t i) p • collect f t r B := by
-  have ht : ∑ i, (t ∘ B.orderEmbOfFin rfl) i = ∑ i ∈ B, t i := by
-    rw [← Finset.sum_coe_sort B]
-    exact Fintype.sum_equiv (B.orderIsoOfFin rfl).toEquiv _ _ fun _ => rfl
-  rw [collect_final,ht,collect_restrict,mul_one]
+  rw [collect_final,sum_restrict,collect_restrict,mul_one]
 
 theorem collect_mem {I : Ideal R} (hr : ∀ i, r i ∈ I) :
     collect f t r Finset.univ ∈ I^n := by

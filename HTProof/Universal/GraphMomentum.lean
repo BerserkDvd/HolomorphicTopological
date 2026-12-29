@@ -1,8 +1,7 @@
 module
 
 public import HTProof.Analysis.GaussianRecursion
-public import HTProof.Universal.GraphPlaneCurrent
-public import HTProof.Universal.GraphScalarCollision
+public import HTProof.Universal.GraphSplitMoment
 
 /-!
 # Gaussian moments of a graph in momentum variables
