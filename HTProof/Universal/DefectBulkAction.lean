@@ -3,11 +3,19 @@ module
 public import HTProof.Universal.DefectMarkedAction
 
 /-!
-# Unmarked clusters in a mixed exterior
+# Contraction of a set of vertices in the bulk
 
-Section 7, U8(d). In this channel the centre ranges over the entire
-bulk. Use the original bulk insertion polynomial, with the last
-vertex omitted in accordance with HTProof's momentum convention.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `C` be a nonempty set of
+vertices in the bulk, such that `Γ[C]` is connected and `τ(Γ[C]) = 0`. When the times of the edges
+of `Γ[C]` tend to zero, the vertices in `C` meet at a point, which can be anywhere in the bulk. The
+contribution of `C` to the anomaly is that of the bulk: up to a constant factor, the polynomial of
+statement U6 for `Γ[C]` acts, by derivatives in the positions of the vertices in `C`, on the product
+of the test form and the propagators of the other edges (`Diagram.insertion_bulk`,
+`Diagram.bulk_symbol`). It is zero if `Γ[C]` is not a Laman graph. As in U6, the momentum of the
+last vertex does not occur in the polynomial (`bulkPoly`).
+
+This is deduced from the case in which the graph has no other vertices (`local_bulkAction`). There
+the test form is a function `g` of the positions times a constant form `b`.
 -/
 
 @[expose] public section
@@ -17,11 +25,15 @@ open MeasureTheory MvPolynomial
 open scoped Classical
 variable {n m H T h t r s : ℕ}
 
+/-- The action of polynomials in the momenta of all vertices on a function `g` of their positions: a
+monomial gives the integral over the bulk of the corresponding holomorphic derivative of `g`, with
+all vertices at the same point. -/
 def bulkAction (g : Positions n H T → ℂ) :
     Module.Dual ℂ (MvPolynomial (Fin n × Fin H) ℂ) :=
   (basisMonomials _ ℂ).constr ℂ fun d =>
     ∫ z : Space H T, positionWord (Finsupp.toMultiset d).toList g (fun _ => z)
 
+/-- The action of a product of momenta, given as a word. -/
 theorem bulkAction_word {g : Positions n H T → ℂ} (hg : BoundedDerivs g)
     (l : List (Fin n × Fin H)) :
     bulkAction g (variablesOf l) = ∫ z : Space H T, positionWord l g (fun _ => z) := by
@@ -29,8 +41,11 @@ theorem bulkAction_word {g : Positions n H T → ℂ} (hg : BoundedDerivs g)
   rw [hd,← positionWord_perm hg hl]
   exact Module.Basis.constr_basis (basisMonomials _ ℂ) ℂ _ d
 
+/-- The momentum of one of the first `n` vertices, as the momentum of a vertex among `n+1`. -/
 def nonroot (i : Fin n × Fin H) : Fin (n+1) × Fin H := (i.1.castSucc,i.2)
 
+/-- The action `diagonalJet` of the bulk, in which the last vertex has no momentum, in terms of
+`bulkAction`. -/
 theorem diagonalJet_bulk {g : Positions (n+1) H T → ℂ} (hg : BoundedDerivs g) (c : ℂ)
     (P : MvPolynomial (Fin n × Fin H) ℂ) :
     diagonalJet (fun x => g x * c) P = c * bulkAction g (rename nonroot P) := by
@@ -48,14 +63,21 @@ theorem diagonalJet_bulk {g : Positions (n+1) H T → ℂ} (hg : BoundedDerivs g
     simp only [Fintype.sum_unique] at he
     exact he
 
+/-- The coefficient of the volume of one point in the constant form `b`, after the differentials of
+all positions are identified, with the sign and the normalization of the term of the whole graph in
+the bulk. -/
 def bulkMass : {n : ℕ} → Grassmann (PosDir n H T) → ℂ
   | 0, _ => 0
   | _+1, b => ∑ I, diagonalVolume I * Grassmann.coeff I b
 
+/-- The polynomial of statement U6 for the graph `G` and the word `q` of derivatives in the shifts,
+as a polynomial in the momenta of all vertices. It is zero if `G` is not a Laman graph. -/
 def bulkPoly (G : Graph n m) (T : ℕ) (q : List (Fin m × Fin H)) :
     MvPolynomial (Fin n × Fin H) ℂ :=
   if G.Laman H T then G.substituteI T q MvPolynomial.X else 0
 
+/-- **The limit of the upper faces at small scales, without vertices on the defect**, for a test
+form which is a function `g` times a constant form `b`: the polynomial `bulkPoly` acts on `g`. -/
 theorem local_bulkAction (G : Graph n m) (q : List (Fin m × Fin (h+r)))
     (B : Probe n h t r s) (hg : G.Connected) (hc : 0 < r+s)
     {b : Grassmann (PosDir n (h+r) (t+s))} {g : Positions n (h+r) (t+s) → ℂ}
@@ -94,6 +116,7 @@ theorem local_bulkAction (G : Graph n m) (q : List (Fin m × Fin (h+r)))
         rw [Form.coeff,he,map_smul,smul_eq_mul]
       rw [LinearMap.smul_apply,smul_eq_mul,hx,diagonalJet_bulk hf,mul_assoc]
 
+/-- If no vertex lies on the defect, derivatives in all directions are allowed. -/
 theorem allowed_empty (P : Momenta n h r) : P ∈ allowedSpan (emptySet n) h r := by
   induction P using MvPolynomial.induction_on' with
   | add P Q hp hq => exact Submodule.add_mem _ hp hq
@@ -103,6 +126,8 @@ theorem allowed_empty (P : Momenta n h r) : P ∈ allowedSpan (emptySet n) h r :
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_,by simp [Allowed,emptySet],rfl⟩)
 
 
+/-- The action `bulkAction` is the action `orbitAction` for the space of all translations of the
+bulk. -/
 theorem bulk_orbit {D C : Finset (Fin n)}
     (O : Orbit (innerMarks D C) h t r s (Space (h+r) (t+s))) (ho : ∀ z, O.e z = z)
     (g : Positions C.card (h+r) (t+s) → ℂ) :
@@ -116,6 +141,9 @@ variable (d : Diagram h t r s) (C : Finset (Fin d.n)) (hc : 0 < r+s)
 
 include hc ht hn hg hd
 
+/-- **The contribution of a set `C` of vertices in the bulk** at fixed times of the other edges is,
+up to a constant factor, the action of the polynomial `bulkPoly` of `Γ[C]` on the test form times
+the propagators of the other edges. -/
 theorem insertion_bulk
     (O : Orbit (innerMarks d.D C) h t r s (Space (h+r) (t+s))) (ho : ∀ z, O.e z = z)
     (b : Grassmann (PosDir C.card (h+r) (t+s)))
@@ -134,6 +162,8 @@ theorem insertion_bulk
   congr 1
   rw [hd,local_bulkAction _ _ B hg hc hf hB]
 
+/-- There are a space `O` of all translations of the bulk and constant forms `b` and `y`, such that
+the formula of `insertion_bulk` holds for all positive times of the other edges. -/
 theorem bulk_symbol :
     ∃ (O : Orbit (innerMarks d.D C) h t r s (Space (h+r) (t+s)))
       (b : Grassmann (PosDir C.card (h+r) (t+s)))

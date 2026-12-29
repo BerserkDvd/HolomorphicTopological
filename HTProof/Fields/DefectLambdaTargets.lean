@@ -3,11 +3,13 @@ module
 public import HTProof.Fields.DefectLambdaPermutation
 
 /-!
-# The spaces of interactions for total momenta which are equal
+# Outputs of mixed brackets at momentum zero
 
-Layer F, section 7 of `SPEC.md`, for a defect without fields of its own. The output of a mixed bracket
-has the sum of the momenta of the inputs along the defect. The spaces for equal momenta are
-identified, and at momentum zero this is the identity.
+Layer F, for statement D8 of `SPEC.md`, section 7, for a defect without fields of its own. The
+output of a mixed bracket has the sum of the momenta of the inputs along the defect. The spaces of
+the possible outputs (`Momentum.Target`) are in `DefectLambdaTerms.lean`, and their identifications
+(`Momentum.identify`) are in `DefectLambdaPermutation.lean`. If all inputs have momentum zero, a
+permutation of the inputs does not change the output (`Momentum.identify_zero`).
 -/
 
 @[expose] public section
@@ -24,6 +26,8 @@ open Oriented
 
 variable [Ring R] [Algebra ℂ R] {G : PairingData ι (h+r) (t+s)}
 
+/-- For inputs without momenta the identification for a permutation of the inputs is the identity.
+-/
 theorem identify_zero (G : PairingData ι (h+r) (t+s)) (π : Equiv.Perm (Fin (n+1)))
     (x : Target G.odd h r (0 : Fin (n+1) → Lambda.Mom (h+r)) R) :
     identify G π 0 x = x := by

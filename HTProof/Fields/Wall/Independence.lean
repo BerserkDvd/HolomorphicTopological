@@ -7,7 +7,7 @@ public import HTProof.Fields.Wall.Variation
 /-!
 # The sums for a wall depend only on the couplings
 
-Layer F, for statement D13 of `SPEC.md`. Let words present small bulk couplings `g₀` below and `g₁`
+Layer D, for statement D13 of `SPEC.md`. Let words present small bulk couplings `g₀` below and `g₁`
 above the wall and a coupling on the wall (`WallFamilies`). The action and the anomaly for the wall,
 with sufficiently many vertices, do not depend on the words (`Quantity.wall_independent`).
 

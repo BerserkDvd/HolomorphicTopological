@@ -1,13 +1,15 @@
 module
 
-public import HTProof.Universal.Wall.SmoothValues
+public import HTProof.Fields.Wall.FreeLetters
 public import HTProof.Fields.Wall.LetterSums
-public import HTProof.Fields.Wall.SourceLetters
+public import HTProof.Fields.Wall.TupleValues
+public import HTProof.Universal.Wall.LeafAlgebra
+public import HTProof.Universal.Wall.SmoothValues
 
 /-!
 # Words with letters `e` and without sources
 
-Layer F, for statement D13 of `SPEC.md`. Let the theory `F'` have a new even letter `e` which is not
+Layer D, for statement D13 of `SPEC.md`. Let the theory `F'` have a new even letter `e` which is not
 paired with the letters of the theory `F` and with itself. Take a tuple of words of `F` with letters
 `P(∂) e` in front of them. The difference of the sums over the graphs for the test fields `(φ, E)`
 and `(0, E)` is the sum over the graphs of `F` for the words without the letters `e`, where the test

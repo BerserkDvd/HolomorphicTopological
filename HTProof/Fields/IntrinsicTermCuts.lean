@@ -1,13 +1,21 @@
 module
 
 public import HTProof.Fields.IntrinsicEvaluation
+public import HTProof.Fields.IntrinsicVolumePhase
 
 /-!
-# The mixed Wick sum over pairs of matchings
+# Proper subsets of vertices and pairs of matchings
 
-Section 7, F1 and D3. Reindex each proper cut by an inside
-matching and a matching on the unused letters. The degree
-condition is imposed on the actual coloured graph of their join.
+Layer F, for statement D8 of `SPEC.md`, section 7. At a positive scale the anomaly of a graph `Γ`
+with bulk and defect vertices is the contribution of the whole graph plus a sum over the proper
+subsets `C` of its vertices, which is computed by `evaluate`. The term of `C` is the amplitude of
+the contracted graph `Γ(C)` with the polynomial of `Γ[C]` inserted at the new vertex. It is zero
+unless `Γ[C]` is connected and has an edge and `τ(Γ[C]) = 0`.
+
+This file takes the sum over the matchings of the letters of given words (`matching_cuts`). For a
+fixed `C` a matching of all letters is the same as a pair of matchings: one of letters at the
+vertices in `C`, and one of the letters which remain, between different vertices of the contracted
+graph. The signs of the graphs are those of `faceOrientation`.
 -/
 
 @[expose] public section
@@ -23,11 +31,18 @@ variable {n m h t r s k : ℕ} {ι κ σ R J : Type}
   (ℏ : R) (z : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (u : Fin (n+1) → ℕ)
   (c : Fin (n+1) → R) (L : ℝ)
 
+/-- The amplitude of the graph of the matching `p` after the contraction of the vertices in `C` to
+one vertex, with the polynomial of the graph on `C` inserted at this vertex. It is a linear function
+of the coefficient. The signs and the Wick factor are not included. -/
 def matchingMap (p : Matching (JetWord.owner z)) : R →ₗ[ℂ] Response σ R :=
   let y := JetWord.labels z
   jetMap φ D C (graph p) (colors D (JetWord.owner z) y p) (allowed D _ y p) hc L
     (y ∘ freeLabel p) (freeOwner p) (differences _ _ _ (arrange p (tensorJets (jets z))))
 
+/-- The term of the subset `C` of vertices for the matching `p`: the amplitude `matchingMap` with
+the sign `faceOrientation` of the graph, the sign `insertionOrientation` of the contraction, the
+Wick factor, the power of `ℏ` for the loops and the product of the coefficients. It is zero if `τ`
+of the graph on `C` is not zero. -/
 def tightTerm (p : Matching (JetWord.owner z)) : Response σ R :=
   let w := JetWord.owner z
   let a := JetWord.labels z
@@ -42,6 +57,7 @@ def tightTerm (p : Matching (JetWord.owner z)) : Response σ R :=
 
 variable (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
 
+/-- The contributions of the proper subsets of vertices to the anomaly for one matching. -/
 theorem term_cuts (p : Matching (JetWord.owner z)) :
     evaluate hc L (term D hd hu G A φ (faceOrientation h t r s) ℏ z u c p) =
       ∑ B ∈ Finset.univ.erase Finset.univ,
@@ -65,11 +81,17 @@ theorem term_cuts (p : Matching (JetWord.owner z)) :
       fun h => hp ⟨h.1.1,h.2⟩
     simp only [hz,↓reduceIte,map_zero,Finset.sum_const_zero]
 
+/-- The contributions of the subset `C` of vertices for all matchings, as a sum over pairs of
+matchings. The first one, `x`, pairs letters at the vertices in `C`. Its graph is connected and has
+an edge. The second one, `y`, pairs letters which remain. Its graph is connected too, and at least
+one letter is left. -/
 def nestedCut : Response σ R :=
   ∑ x : Inside (JetWord.owner z) C, if firstActive C x then
     ∑ y : Next C x.val, if (graph y).Connected ∧ 0 < (unused y).card then
       tightTerm D C hc G A φ ℏ z u c L (joined C x y) else 0 else 0
 
+/-- **The contributions of the proper subsets of vertices for all matchings** are a sum over the
+subsets `B` and over pairs of matchings. -/
 theorem matching_cuts :
     evaluate hc L (∑ p, term D hd hu G A φ (faceOrientation h t r s) ℏ z u c p) =
       ∑ B ∈ Finset.univ.erase Finset.univ, nestedCut D B hc G A φ ℏ z u c L := by

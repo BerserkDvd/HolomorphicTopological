@@ -1,14 +1,24 @@
 module
 
-public import HTProof.Universal.IntrinsicPlaneRank
+public import HTProof.Universal.IntrinsicOrder
 
 /-!
-# Projective plane-wave weights with intrinsic propagators
+# The plane-wave integral of a graph with bulk and defect edges
 
-Section 7, U6. The tangent plane wave has one translation mode
-removed. The normal graph is rooted at the collapsed defect and
-carries momenta only at unconfined vertices. Its time differentials
-are included in the original edge order before taking the wedge.
+Layer U, for statement U6 of `SPEC.md` with a defect (section 7).
+
+Let `A` be a graph in the tangential directions, with all vertices and edges, and `B` a graph in the
+normal directions, whose edges are a subset `i` of those of `A`, the bulk edges. In both graphs the
+last vertex is at the origin. For `B` this vertex is the defect, and the others are the bulk
+vertices, which have normal momenta.
+
+* `omega`: the product of the plane-wave integrals of `A` and `B` over the positions, as a form in
+  the Schwinger times of all edges.
+* `faceDensity`, `planeWeight`: the integral of this form over the times modulo scaling, as the sum
+  over the edges `e` of integrals over the faces `t_e = 1` of the unit cube. Up to a sign this is
+  the integral `I_Γ` of statement U6 for the graph, as is shown in `IntrinsicWeightValues.lean`.
+* `u6`: if `A` and `B` are connected, `B` has an edge and the inequality `Rank` holds, these
+  integrals converge absolutely.
 -/
 
 @[expose] public section
@@ -36,6 +46,9 @@ private theorem overlap (S K : Finset (Fin (m+1))) (U : Finset (Fin (b+1)))
   · linear_combination hx / 2
   · linear_combination hx / 3
 
+/-- Let two forms, in the times of all edges and in those of the bulk edges, have bounds in every
+order of the times (`Controlled`), and let the inequality `Rank` hold. Then all coefficients of
+their product have the bound `Majorized`. -/
 theorem wedge {F : TimeForm (m+1)} {V : TimeForm (b+1)}
     (hf : Controlled A d F) (hv : Controlled B c V)
     (hr : Rank A B j d c) (S : Finset (Fin (m+1))) :
@@ -65,15 +78,26 @@ variable (A' : Graph (n+1) (m+1)) (B' : Graph (p+1) b) (i : Fin b ↪ Fin (m+1))
   (z : Fin (m+1) → Fin h → ℂ) (w : Fin b → Fin r → ℂ)
   (q : Fin k → Fin (m+1) × Fin h) (u : Fin l → Fin b × Fin r)
 
+/-- The product of the plane-wave integral of the tangential graph at the times `x` and that of the
+normal graph at the times of its edges. The momenta are `lam` and `mu`, the shifts are `z` and `w`,
+and `q` and `u` are words of derivatives in the shifts. -/
 def omega (t s : ℕ) : TimeForm (m+1) :=
   fun x => A'.omegaD t lam z q x * Grassmann.ext i (B'.omegaD s mu w u (x ∘ i))
 
+/-- The density of the form `omega` on the face `t_e = 1` of the unit cube, at the times `x` of the
+other edges: the coefficient of all time differentials in `dt_e` times `omega`. -/
 def faceDensity (t s : ℕ) (e : Fin (m+1)) (x : Times m) : ℂ :=
   coeff Finset.univ (θ e * omega A' B' i lam mu z w q u t s (faceTimes e x))
 
+/-- **The plane-wave integral of a graph with bulk and defect edges**: the integral of `omega` over
+the times modulo scaling, as a sum over the faces of the unit cube. For the graphs `G` and
+`G.contract D` it is at zero shifts, up to a sign, the integral `I_Γ` of `SPEC.md` for the graph `G`
+(`relativeWeight_eq`). -/
 def planeWeight (t s : ℕ) : ℂ :=
   ∑ e, ∫ x in timeCube m, faceDensity A' B' i lam mu z w q u t s e x
 
+/-- **Statement U6, the convergence.** The densities on the faces are absolutely integrable, if both
+graphs are connected, the normal graph has an edge and the inequality `Rank` holds. -/
 theorem u6 (hg : A'.Connected) (hb : B'.Connected) (hp : 0 < b)
     (hr : Rank A' B' i (h+t) (r+s)) (e : Fin (m+1)) :
     IntegrableOn (faceDensity A' B' i lam mu z w q u t s e) (timeCube m) volume := by

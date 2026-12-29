@@ -4,7 +4,14 @@ public import HTProof.Fields.IntrinsicVertexMatching
 public import HTProof.Fields.IntrinsicResidual
 
 /-!
-# The ordered mixed amplitude is invariant under simultaneous vertex exchange
+# The sum over the matchings does not depend on the order of the vertices
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let words with coefficients be at the vertices,
+some in the bulk and some on the defect. The sum `evaluate` over the matchings of their letters at
+the scale `L` does not change if the vertices are permuted together with their words and
+coefficients (`permute`). It is assumed that a word and its coefficient have together the parity of
+the dimension of the bulk or of the defect, that the coefficients commute up to the signs given by
+their parities, and that the propagators are graded symmetric.
 -/
 
 @[expose] public section
@@ -24,13 +31,18 @@ variable {ι κ σ J R : Type} [LinearOrder σ] [Fintype σ] [Fintype J] [Ring R
 include he
 
 omit he in
+/-- The sum over the matchings of the letters of the words `x` at the scale `L`, with the product of
+the coefficients `c`, whose parities are `u`. -/
 def evaluate (x : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (u : Fin (n+1) → ℕ) (c : Fin (n+1) → R) :=
   amplitude G A φ ℏ L D (collect (degree (Sum.elim G.odd A.odd) ∘ x) u c Finset.univ)
     (JetWord.owner x) (JetWord.labels x) (tensorJets (jets x))
 
+/-- **The sum over the matchings does not change if the vertices are permuted** together with their
+words and coefficients. -/
 theorem permute (hG : G.fields.Compatible) (hA : A.fields.Compatible) (hd : 0 < h+t)
     (x : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (u : Fin (n+1) → ℕ) (c : Fin (n+1) → R)
-    (hp : Profile (degree (Sum.elim G.odd A.odd) ∘ x) u (profile D h t r s)) (hr : SuperCommutes u c) :
+    (hp : Profile (degree (Sum.elim G.odd A.odd) ∘ x) u (width D h t r s))
+    (hr : SuperCommutes u c) :
     evaluate G A φ ℏ L E (x ∘ π.symm) (u ∘ π.symm) (c ∘ π.symm) =
       evaluate G A φ ℏ L D x u c := by
   have ha (i) : Reads (π ∘ JetWord.owner x) (JetWord.labels x) (jets x) i

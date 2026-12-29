@@ -9,28 +9,30 @@ public import HTProof.Fields.PinnedEta
 /-!
 # The vector field squares to zero at pinned couplings
 
-For D1 in section 7 of `SPEC.md`. Let `(g, δ)` be couplings of a theory with a linear defect, and
-suppose that every word of a presentation contains a letter which is not paired, for example a
-background field (`Pinned`, `PinnedLine`). Then the vector field `V = (bulkEta, defectEta)` squares
-to zero at `(g, δ)`: the `θ`-coefficient of its value at the shifted couplings `(g, δ) + θ V(g, δ)`
-is zero (`square_pinned`). The general case follows from this one (`PlaneWaveSquare.lean`).
+Layer D, for statement D8 of `SPEC.md`, section 7 (its part D1, that the vector field squares to
+zero). Let `(g, δ)` be couplings of a theory with a linear defect, and suppose that every word of a
+presentation contains a letter which is not paired, for example a background field (`Pinned`,
+`PinnedLine`). Then the vector field `V = (bulkEta, defectEta)` squares to zero at `(g, δ)`: the
+`θ`-coefficient of its value at the shifted couplings `(g, δ) + θ V(g, δ)` is zero
+(`square_pinned`). The general case follows from this one (`PlaneWaveSquare.lean`).
 
 The proof uses the Ward identity twice, on the shifted couplings and with a varied test field.
 
-1. The anomaly at the scale `L` is the sum of the terms with the heat kernel `K_L` on one edge
-   minus the kinetic terms (`wickAnomaly_split`). The kinetic terms are minus the first variation of
-   the action under `φ ↦ φ + θ' dφ` (`wickKinetic_eq`). By the Ward identity the `θ`-coefficient of
-   this variation at the shifted couplings is, up to a sign, the variation of the anomaly at
-   `(g, δ)`. There the kinetic terms drop out because `d² = 0` (`wickKinetic_varied`).
+1. The anomaly at the scale `L` is the sum of the terms with the heat kernel `K_L` on one edge minus
+   the kinetic terms (`wickAnomaly_split`). The kinetic terms are minus the first variation of the
+   action under `φ ↦ φ + θ' dφ` (`wickKinetic_eq`). By the Ward identity the `θ`-coefficient of this
+   variation at the shifted couplings is, up to a sign, the variation of the anomaly at `(g, δ)`.
+   There the kinetic terms drop out because `d² = 0` (`wickKinetic_varied`).
 2. So the `θ`-coefficient of the anomaly at the shifted couplings is a combination of terms with
    `K_L` on one edge. If the couplings are pinned, so are the shifted ones (`eta_pinned`). Then
    every test form has compact support in the positions of all vertices, and these terms tend to
    zero for `L → ∞` (`shifted_large`).
-3. By the Ward identity at the shifted couplings the same coefficient is the variation of the action
-   along `V` twice, which is zero, plus its variation along the square of `V`
-   (`oddVariation_twice`). If the square has coefficients in the power `m` of the ideal, the latter
-   is, modulo the next power, the integral of the square and does not depend on `L`
-   (`shifted_leading`). So the square has coefficients in the power `m+1`. By induction it is zero.
+3. By the Ward identity at the shifted couplings the same coefficient is, up to a sign, the
+   variation of the action along `V` twice, which is zero (`oddVariation_twice`), plus its variation
+   along the square of `V`. If the square has coefficients in the power `m` of the ideal, the latter
+   is, modulo the next power and up to signs, the integral of the square. So it does not depend on
+   `L` (`shifted_leading`), and it is zero by step 2. Hence the square has coefficients in the power
+   `m+1`. By induction it is zero.
 -/
 
 @[expose] public section
@@ -45,22 +47,30 @@ open scoped Classical
 section General
 variable {R M : Type} [Ring R] [Algebra ℂ R] [AddCommGroup M] [Module ℂ M] {P : Parameters R}
 
-/-- A functional of the coefficient of `θ`. -/
+/-- The functional `p` of the parameters, applied to the coefficient of `θ`, is a functional of the
+parameters with `θ`. -/
 theorem parameterCoeff_coeff (p : Module.Dual ℂ R) (x : M ⊗[ℂ] Ext P.parity) :
     parameterCoeff p ((coeff P.parity).lTensor M x) =
       parameterCoeff (p.comp (coeff P.parity)) x := by
   rw [parameterCoeff, parameterCoeff, LinearMap.comp_apply, LinearMap.comp_apply,
     ← LinearMap.comp_apply (f := p.lTensor M), ← LinearMap.lTensor_comp]
 
+/-- Let the functional `p` of the parameters vanish on the power `m` of the ideal. Then the
+functional which maps an element of `P.extend` to the value of `p` at its coefficient of `θ`
+vanishes on the power `m+1` of the ideal of `P.extend`. This ideal contains `θ`. -/
 theorem vanish_extend (p : Module.Dual ℂ R) {m : ℕ} (hp : ∀ x ∈ P.ideal^m, p x = 0) :
     ∀ x ∈ P.extend.ideal^(m+1), (p.comp (coeff P.parity)) x = 0 := fun x hx =>
   hp _ (ideal_power P.parity P.ideal P.invol P.graded P.stable m x hx).2
 
+/-- If the coefficients over `P.extend` are in the power `m+1` of the ideal, the coefficient of `θ`
+has its coefficients in the power `m` of the ideal of `P`. -/
 theorem coeff_order {x : M ⊗[ℂ] Ext P.parity} {m : ℕ} (hx : OrderAt P.extend (m+1) x) :
     OrderAt P m ((coeff P.parity).lTensor M x) :=
   (orderAt_iff P m _).mpr fun p hp => (parameterCoeff_coeff p x).trans
     ((orderAt_iff P.extend (m+1) x).mp hx _ (vanish_extend p hp))
 
+/-- An element of the power `m` of the ideal of `P` is in the power `m` of the ideal of
+`P.extend`. -/
 theorem base_mem {m : ℕ} {x : R} (hx : x ∈ P.ideal^m) : base P.parity x ∈ P.extend.ideal^m := by
   induction m generalizing x with
   | zero => simp only [Submodule.pow_zero, Ideal.one_eq_top, Submodule.mem_top]
@@ -74,6 +84,8 @@ theorem base_mem {m : ℕ} {x : R} (hx : x ∈ P.ideal^m) : base P.parity x ∈ 
     · rw [map_add]
       exact add_mem ha hb
 
+/-- If `x` is in the power `m` of the ideal of `P`, its product with `θ` is in the power `m+1` of
+the ideal of `P.extend`. -/
 theorem mark_mem {m : ℕ} {x : R} (hx : x ∈ P.ideal^m) :
     mark P.parity x ∈ P.extend.ideal^(m+1) := by
   rw [Submodule.pow_succ]
@@ -82,6 +94,8 @@ theorem mark_mem {m : ℕ} {x : R} (hx : x ∈ P.ideal^m) :
   rw [← pair_gen, body_pair]
   exact zero_mem _
 
+/-- Coefficients in the power `m` of the ideal of `P` are in the power `m` of the ideal of
+`P.extend`. -/
 theorem base_order {x : M ⊗[ℂ] R} {m : ℕ} (hx : OrderAt P m x) :
     OrderAt P.extend m ((base P.parity).toLinearMap.lTensor M x) := by
   refine (orderAt_iff P.extend m _).mpr fun p hp => ?_
@@ -90,7 +104,8 @@ theorem base_order {x : M ⊗[ℂ] R} {m : ℕ} (hx : OrderAt P m x) :
   rw [parameterCoeff, LinearMap.comp_apply, LinearMap.lTensor_comp, LinearMap.comp_apply] at h1
   exact h1
 
-/-- The part with `θ` of an element, and its order. -/
+/-- If the coefficients of `x` are in the power `m` of the ideal of `P`, those of its product with
+`θ` are in the power `m+1` of the ideal of `P.extend`. -/
 theorem mark_order {x : M ⊗[ℂ] R} {m : ℕ} (hx : OrderAt P m x) :
     OrderAt P.extend (m+1) ((mark P.parity).lTensor M x) := by
   refine (orderAt_iff P.extend (m+1) _).mpr fun p hp => ?_
@@ -98,25 +113,30 @@ theorem mark_order {x : M ⊗[ℂ] R} {m : ℕ} (hx : OrderAt P m x) :
   rw [parameterCoeff, LinearMap.comp_apply, LinearMap.lTensor_comp, LinearMap.comp_apply] at h1
   exact h1
 
+/-- The coupling `x` shifted by `θ` times the direction `z`, as the sum of the parts without and
+with `θ`. In the second part `θ` is moved to the right, which gives a sign. -/
 theorem shiftCoupling_split {ι : Type} {H T : ℕ} (F : PairingData ι H T) (x : F.SpaceAt P (H+T))
     (z : F.SpaceAt P (H+T+1)) : (F.shiftCoupling P x z).val =
       (base P.parity).toLinearMap.lTensor _ x.val +
         (-1 : ℂ)^(H+T+1) • (mark P.parity).lTensor _ z.val := by
   simp only [shiftCoupling, moveTheta_val]
 
-/-- A direction of order two, over the odd extension. -/
+/-- If the coefficients of a direction are in the square of the ideal of `P`, they are also in the
+square of the ideal of `P.extend`. -/
 theorem over_quadratic {ι : Type} {H T d : ℕ} (F : PairingData ι H T) {z : F.SpaceAt P d}
     (hz : z.val ∈ couplings P.parity F.odd H (P.ideal^2) d) :
     (F.over z).val ∈ couplings P.extend.parity F.odd H (P.extend.ideal^2) d :=
   ⟨base_order (P := P) hz.1, (F.over z).prop.2⟩
 
+/-- For `θ = 0` the shifted coupling is `x`. -/
 theorem forget_shiftCoupling {ι : Type} {H T : ℕ} (F : PairingData ι H T) (x : F.SpaceAt P (H+T))
     (z : F.SpaceAt P (H+T+1)) : transport F (Change.forget P) (F.shiftCoupling P x z) = x := by
   apply Subtype.ext
   change (body P.parity).lTensor _ (F.shiftCoupling P x z).val = _
   rw [shiftCoupling_split, ← map_smul, ← F.over_val x, reduce_perturbation]
 
-/-- Two shifts along one direction are the base change of one shift. -/
+/-- Two shifts along the direction `z`, with two odd parameters `θ` and `θ'`, are one shift with the
+parameter `θ + θ'`. -/
 theorem shift_shift {ι : Type} {H T : ℕ} (F : PairingData ι H T) (x : F.SpaceAt P (H+T))
     (z : F.SpaceAt P (H+T+1)) : F.shiftCoupling P.extend (F.shiftCoupling P x z) (F.over z) =
       transport F (Change.diagonal P) (F.shiftCoupling P x z) := by
@@ -133,13 +153,15 @@ variable {ι κ R : Type} [Ring R] [Algebra ℂ R]
   (hG : G.fields.Compatible) (hA : A.fields.Compatible) (hd : 0 < h+t) (hc : 0 < r+s)
   (g : G.SpaceAt P (h+r+(t+s))) (δ : Coupling G.odd A P r)
 
-/-- The bulk coupling shifted along the vector field. -/
+/-- The bulk coupling `g + θ η(g)`, shifted along the vector field. -/
 def flowBulk : G.SpaceAt P.extend (h+r+(t+s)) := G.shiftCoupling P g (bulkEta hG (dim_pos hc) g)
 
-/-- The coupling of the defect shifted along the vector field. -/
+/-- The coupling `δ + θ η_Y(g, δ)` on the defect, shifted along the vector field. -/
 def flowLine : Coupling G.odd A P.extend r :=
   (theory G.odd A r).shiftCoupling P δ (defectEta hA hd hc g δ)
 
+/-- The coefficients of the second component of the vector field are in the square of the ideal of
+the parameters. -/
 theorem defectEta_quadratic : (defectEta hA hd hc g δ).val ∈
     couplings P.parity (theory G.odd A r).odd h (P.ideal ^ 2) (h+t+1) := by
   rw [defectEta]
@@ -157,7 +179,8 @@ def squareLine : Local G.odd A r ⊗[ℂ] R :=
 
 variable {g δ} {B : Presentation G P (h+r+(t+s)) g} {Y : Presentation (theory G.odd A r) P (h+t) δ}
 
-/-- **The anomaly of the shifted couplings at large scales.** -/
+/-- **The `θ`-coefficient of the anomaly of the shifted couplings tends to zero at large scales**,
+if the couplings and the shifted couplings are pinned. -/
 theorem shifted_large (hB : Pinned B) (hY : PinnedLine Y)
     {B' : Presentation G P.extend (h+r+(t+s)) (flowBulk hG hc g)} (hB' : Pinned B')
     {Y' : Presentation (theory G.odd A r) P.extend (h+t) (flowLine hA hd hc g δ)}
@@ -227,7 +250,10 @@ theorem oddVariation_twice {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype 
     exact (congrArg (a ⊗ₜ[ℂ] ·) (Change.no_mixed P b)).trans (tmul_zero _ _)
   | add a b ha hb => rw [map_add, map_add, map_add, ha, hb, zero_add]
 
-/-- **The leading part of the anomaly of the shifted couplings** does not depend on the scale. -/
+/-- **The leading part of the anomaly of the shifted couplings.** Let the square of the vector field
+have coefficients in the power `m ≥ 1` of the ideal. Modulo the next power the `θ`-coefficient of
+the anomaly is the integral of this square over the bulk and over the defect, with the signs
+`(-1)^d` and `(-1)^p` for their dimensions `d` and `p`. It does not depend on the scale. -/
 theorem shifted_leading {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
     (φ : TestField G.odd (h+r) (t+s) σ J) (ψ : TestField A.odd h t σ J)
     (B' : Presentation G P.extend (h+r+(t+s)) (flowBulk hG hc g))

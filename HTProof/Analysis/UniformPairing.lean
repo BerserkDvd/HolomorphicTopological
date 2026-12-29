@@ -4,11 +4,15 @@ public import HTProof.Analysis.SmoothFamily
 public import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
 
 /-!
-# Uniform estimates for families of test functions
+# Uniform bounds for families of test functions
 
-Layer A for U8. Apply uniform boundedness to the operators on
-ℓ¹ of the parameter set. This uses only an estimate for individual
-smooth tests. The kernel need be integrable only at fixed parameters.
+Layer A, for statement U8 of `SPEC.md`, section 3. Let `K_t` be integrable kernels and `weight t`
+positive numbers. Suppose that for every smooth function `g` with bounded derivatives the integrals
+`∫ g K_t` are bounded by a constant times `weight t`. Then for a family of functions `f_i` with
+uniformly bounded derivatives there is one constant for all `i` (`uniform`).
+
+The proof applies the theorem of Banach and Steinhaus to the functionals `w ↦ ∫ (∑_i w_i f_i) K_t`
+on `ℓ¹` (`pairing`).
 -/
 
 @[expose] public section
@@ -24,12 +28,14 @@ variable {E I : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpac
 
 include hf hK
 
+/-- The product of a combination `∑_i w_i f_i` and an integrable kernel is integrable. -/
 theorem integrable_mix (w : Weights I) :
     Integrable (fun x => combine f w x * K x) μ := by
   obtain ⟨C,_,h⟩ := combine_bound hf
   exact hK.bdd_mul (combine_smooth hf w).1.continuous.aestronglyMeasurable
     (.of_forall (h w))
 
+/-- The continuous linear functional `w ↦ ∫ (∑_i w_i f_i) K dμ` on `ℓ¹`. -/
 def pairing (hf : Family f) (hK : Integrable K μ) : Weights I →L[ℂ] ℂ := by
   let A : Weights I →ₗ[ℂ] ℂ := {
     toFun := fun w => ∫ x, combine f w x * K x ∂μ
@@ -51,10 +57,16 @@ def pairing (hf : Family f) (hK : Integrable K μ) : Weights I →L[ℂ] ℂ := 
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right (h w x) (norm_nonneg _)
 
+/-- The value of the functional `pairing` at the weights `w` is the integral `∫ (∑_i w_i f_i) K dμ`.
+-/
 theorem pairing_apply (w : Weights I) :
     pairing hf hK w = ∫ x, combine f w x * K x ∂μ := rfl
 
 omit hK in
+/-- **A bound for every smooth function gives a uniform bound for a family.** If for every smooth
+function `g` with bounded derivatives there is a constant `C` with `|∫ g K_t| ≤ C · weight t` for
+all `t`, then for a family `f_i` with uniformly bounded derivatives one constant is enough for all
+`i`. -/
 theorem uniform {D : Type} (kernel : D → E → ℂ) (h : ∀ t, Integrable (kernel t) μ)
     (weight : D → ℝ) (hw : ∀ t, 0 < weight t)
     (bound : ∀ g, Enveloped (fun _ => 1) g → ∃ C : ℝ, ∀ t,

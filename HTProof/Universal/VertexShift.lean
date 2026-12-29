@@ -1,7 +1,5 @@
 module
 
-public import HTProof.Universal.AmplitudeSum
-public import HTProof.Universal.GraphCollisionDensity
 public import HTProof.Universal.PositionChain
 
 /-!

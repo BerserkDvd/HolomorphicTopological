@@ -4,10 +4,12 @@ public import HTProof.Analysis.SecondDeriv
 public import HTProof.Universal.EdgeForms
 
 /-!
-# Holomorphic jets commute with the spatial differential
+# Holomorphic derivatives commute with the differential
 
-The two constant frames need not be the same. Smoothness suffices for their second derivatives to
-commute, so every word of holomorphic derivatives commutes with the spatial differential
+Layer U, for statement D8 of `SPEC.md`, section 7. Let the coefficients of a form be smooth. The
+derivative of all coefficients along a constant direction commutes with the differential, also if
+the two belong to different frames (`Form.mapCoeff_deriv_dOn_comm`). So the holomorphic derivatives
+along a word commute with the differential of forms on the relative position of an edge
 (`holJetForm_dOn_comm`).
 -/
 
@@ -21,6 +23,9 @@ namespace Form
 
 variable {E J A : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [LinearOrder J] [Fintype J]
 
+/-- The coefficient `K` of the differential of a form is a sum over the directions `j` and the sets
+`I`: the derivative in the direction `j` of the coefficient `I` of the form, times the coefficient
+`K` of the product of `θ j` and the monomial `I`. -/
 theorem coeff_dOn_sum (F : Frame E J) (s : Finset J) (ω : Form E J) (K : Finset J) :
     coeff K (dOn F s ω) = fun x => ∑ j ∈ s, ∑ I,
       Grassmann.coeff K (θ j * monomial I) * F.deriv j (coeff I ω) x := by
@@ -29,11 +34,14 @@ theorem coeff_dOn_sum (F : Frame E J) (s : Finset J) (ω : Form E J) (K : Finset
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun I _ => ?_
   ring
 
+/-- The derivative of a smooth function along a direction of a frame is smooth. -/
 theorem frameDeriv_smooth (F : Frame E A) (a : A) {f : E → ℂ}
     (hf : ContDiff ℝ (⊤ : ℕ∞) f) : ContDiff ℝ (⊤ : ℕ∞) (F.deriv a f) :=
   ((hf.fderiv_right (by simp)).clm_apply contDiff_const).add
     (contDiff_const.mul ((hf.fderiv_right (by simp)).clm_apply contDiff_const))
 
+/-- The differential commutes with the derivative of all coefficients along a direction of a second
+frame. -/
 theorem mapCoeff_deriv_dOn_comm (F : Frame E J) (F' : Frame E A) (a : A)
     (s : Finset J) (ω : Form E J)
     (hs : ∀ I, ContDiff ℝ (⊤ : ℕ∞) (coeff I ω)) :
@@ -71,6 +79,8 @@ end Form
 
 variable {H T : ℕ}
 
+/-- **The holomorphic derivatives along a word commute with the differential** of forms with smooth
+coefficients. -/
 theorem holJetForm_dOn_comm (q : List (Fin H)) (F : Frame (Space H T) (Dir H T))
     (s : Finset (Dir H T)) (ω : Form (Space H T) (Dir H T))
     (hs : ∀ I, ContDiff ℝ (⊤ : ℕ∞) (Form.coeff I ω)) :

@@ -1,14 +1,28 @@
 module
 
-public import HTProof.Universal.IntrinsicRoot
 public import HTProof.Universal.IntrinsicExteriorAction
+public import HTProof.Universal.IntrinsicMarkedPoly
+public import HTProof.Universal.IntrinsicRoot
+public import HTProof.Universal.IntrinsicSpecimen
 
 /-!
-# Canonical two-species insertion
+# The contribution of a subgraph as an action on the exterior test form
 
-Section 7, U8(d). Express every tight connected insertion directly
-on the exterior test. The compact probe has disappeared from all
-three channels.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `C` be a set of vertices of
+a graph with defect edges, with a connected induced graph `G[C]` and `τ(G[C]) = 0`. Fix positive
+times of the edges outside `G[C]`. The test form times the propagators of these edges is called the
+exterior test form. At the volume form `relativeVolume` of the relative positions and the times of
+`G[C]` it gives a function of all positions. The contribution of `C` to the limit of the lower faces
+(`insertion`) is the action of a polynomial in the momenta of the vertices in `C` on this function
+(`exteriorAction`).
+
+* `canonical_marked`: if a vertex of `C` is on the defect, the polynomial is `markedPoly`, and the
+  vertices of `C` meet at a point of the defect. This includes the case that all vertices of `C` are
+  on the defect.
+* `canonical_bulk`: if all vertices of `C` are in the bulk, the polynomial is `bulkPoly`, and they
+  meet at a point of the bulk.
+
+The defect has positive dimension and is smaller than the bulk.
 -/
 
 @[expose] public section
@@ -17,6 +31,8 @@ namespace HTProof.Graph.Defect.Intrinsic
 open scoped Classical
 open MeasureTheory Filter Topology
 
+/-- A graph without vertices on the defect has no defect edges, so its contribution is the one which
+is defined for graphs without defect edges. -/
 theorem local_empty {n m k h t r s : ℕ} {D : Finset (Fin n)} {E : Finset (Fin m)}
     {G : Graph n m} (u : Fin k → Fin m × Fin (h+r)) (a : Probe n h t r s)
     (hd : D = ∅) (had : E ⊆ G.edgeSet D) (hg : G.Connected) (hp₀ : 0 < h+t) (hc : 0 < r+s) :
@@ -30,6 +46,8 @@ theorem local_empty {n m k h t r s : ℕ} {D : Finset (Fin n)} {E : Finset (Fin 
 namespace Diagram
 variable {h t r s : ℕ} (d : Diagram h t r s) (C : Finset (Fin d.n))
 
+/-- **The contribution of a set `C` with a vertex on the defect** is the action of `markedPoly` on
+the exterior test form, up to the factor `relativeFactor`. -/
 theorem canonical_marked (hp₀ : 0 < h+t) (hc : 0 < r+s) (ht : tau d.D d.G d.E C h t r s = 0)
     (hg : (d.G.induced C).Connected) {v : Fin C.card} (hv : v ∈ innerMarks d.D C)
     (τ : ↥(d.G.edgeSet C)ᶜ → ℝ) (hτ : ∀ i, 0 < τ i) :
@@ -50,6 +68,9 @@ theorem canonical_marked (hp₀ : 0 < h+t) (hc : 0 < r+s) (ht : tau d.D d.G d.E 
     marked_polynomial _ _ _ (d.G.innerWord C d.q) hg ⟨v,hv⟩ he hc hp₀ hi,
     scalar_orbit hv B g hB,hp _ (marked_allowed _ _ _ _ hg ⟨v,hv⟩ he hc)]
 
+/-- **The contribution of a set `C` of vertices in the bulk** is the action of the polynomial
+`bulkPoly` of a graph in the bulk on the exterior test form, up to the constant factors
+`relativeFactor` and `bulkMass`. -/
 theorem canonical_bulk (hp₀ : 0 < h+t) (hc : 0 < r+s) (ht : tau d.D d.G d.E C h t r s = 0)
     (hg : (d.G.induced C).Connected) (hd : innerMarks d.D C = ∅)
     (O : Orbit (innerMarks d.D C) h t r s (Space (h+r) (t+s))) (ho : ∀ z, O.e z = z)

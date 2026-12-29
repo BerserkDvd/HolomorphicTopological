@@ -3,11 +3,20 @@ module
 public import HTProof.Universal.DefectForm
 
 /-!
-# Splitting the restricted propagator product
+# The propagator of the bulk as a product of factors along the defect and normal to it
 
-Section 7, U0 and U4. Keep the same time coordinate in both
-projections. Moving the normal dy past the tangential ds costs r*t
-per edge. Grouping the edges then costs (r+s)*(h+t) per inversion.
+Layer U, for statements U0, U6 and U8 of `SPEC.md` with a defect (section 7). The bulk is
+`ℂ^(h+r) × ℝ^(t+s)` and the defect `ℂ^h × ℝ^t`. The projections of the bulk to the directions along
+the defect and normal to it, with the same Schwinger time, are `along` and `across`.
+
+* `split_edge`: the propagator of the bulk is `(-1)^(r t)` times the product of the propagators of
+  the two projections. The sign comes from moving the normal forms `dy^a` past the forms `ds^b`
+  along the defect.
+* `split_product`: the ordered product of the propagators of several edges is the product of the
+  factors along the defect times the product of the normal factors, with the sign `shuffleSign`.
+
+Both statements hold at positive times for the pull-backs of the propagators to any space, so also
+for a graph with some vertices on the defect.
 -/
 
 @[expose] public section
@@ -17,18 +26,26 @@ namespace HTProof.Graph.Defect
 variable {m n h t r s H T : ℕ}
   {E I : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fintype I] [LinearOrder I]
 
+/-- The projection of space and time which keeps the time, the complex coordinates with the numbers
+`i` and the real coordinates with the numbers `j`. -/
 def block (i : Fin h → Fin H) (j : Fin t → Fin T) : SpaceTime H T →L[ℝ] SpaceTime h t :=
   LinearMap.toContinuousLinearMap
     { toFun := fun p => ((p.1.1 ∘ i,p.1.2 ∘ j),p.2)
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
 
+/-- The projection `block` in coordinates. -/
 theorem block_apply (i : Fin h → Fin H) (j : Fin t → Fin T) (p : SpaceTime H T) :
     block i j p = ((p.1.1 ∘ i,p.1.2 ∘ j),p.2) := rfl
 
+/-- The projection of the bulk to the directions along the defect. It keeps the time. -/
 def along (h t r s : ℕ) := block (Fin.castAdd (n := h) r) (Fin.castAdd (n := t) s)
+
+/-- The projection of the bulk to the directions normal to the defect. It keeps the time. -/
 def across (h t r s : ℕ) := block (Fin.natAdd (m := r) h) (Fin.natAdd (m := s) t)
 
+/-- The Gaussian factor of the propagator of the bulk is the product of those of the two
+projections. -/
 theorem weight_split (z : Fin (h+r) → ℂ) (p : SpaceTime (h+r) (t+s)) :
     weightAt z p = weightAt (z ∘ Fin.castAdd r) (along h t r s p) *
       weightAt (z ∘ Fin.natAdd h) (across h t r s p) := by
@@ -57,6 +74,8 @@ private theorem shuffle {I : Type} (a b c d : List (I → ℂ)) :
   rw [← mul_assoc _ _ ((d.map (ExteriorAlgebra.ι ℂ)).prod),
     Grassmann.prod_mul_prod_comm b c,smul_mul_assoc,mul_smul_comm,mul_assoc]
 
+/-- **The propagator of the bulk** is the product of the propagators along the defect and normal to
+it, at the same time, with the sign `(-1)^(r t)`. The shift `z` is split in the same way. -/
 theorem split_edge (F : Frame E I) (φ : E →L[ℝ] SpaceTime (h+r) (t+s))
     (z : Fin (h+r) → ℂ) {p : E} (hp : 0 < (φ p).2) :
     propagatorAlong F φ z p =
@@ -72,7 +91,9 @@ theorem split_edge (F : Frame E I) (φ : E →L[ℝ] SpaceTime (h+r) (t+s))
   rw [list_split y,list_split u,shuffle,List.length_ofFn,List.length_ofFn,smul_comm]
   rfl
 
-private theorem move (F : Frame E I) (ψ : E →L[ℝ] SpaceTime r s)
+/-- A propagator in the normal directions can be moved past an ordered product of `k` propagators
+along the defect, with the sign `(-1)^((r+s) k (h+t))`. -/
+theorem propagator_mul_prod (F : Frame E I) (ψ : E →L[ℝ] SpaceTime r s)
     (w : Fin r → ℂ) (φ : Fin m → E →L[ℝ] SpaceTime h t) (z : Fin m → Fin h → ℂ)
     (l : List (Fin m)) {p : E} (hp : 0 < (ψ p).2) (ht : ∀ e, 0 < (φ e p).2) :
     propagatorAlong F ψ w p * (l.map fun e => propagatorAlong F (φ e) (z e)).prod p =
@@ -83,9 +104,13 @@ private theorem move (F : Frame E I) (ψ : E →L[ℝ] SpaceTime r s)
     mul_comm (weightAt w _),smul_comm]
   simp [List.length_flatMap,vecsAlong_length,mul_comm]
 
+/-- The sign `(-1)^(m r t + m (m-1)/2 (r+s) (h+t))` of splitting the propagators of `m` edges and
+moving the factors along the defect to the front. -/
 def shuffleSign (m h t r s : ℕ) : ℂ :=
   (-1 : ℂ) ^ (m * (r*t) + m.choose 2 * ((r+s)*(h+t)))
 
+/-- **The ordered product of the propagators** of the edges in `l` is the ordered product of their
+factors along the defect times that of their normal factors, with the sign `shuffleSign`. -/
 theorem split_product (F : Frame E I) (φ : Fin m → E →L[ℝ] SpaceTime (h+r) (t+s))
     (z : Fin m → Fin (h+r) → ℂ) (l : List (Fin m)) {p : E} (hp : ∀ e, 0 < (φ e p).2) :
     (l.map fun e => propagatorAlong F (φ e) (z e)).prod p =
@@ -99,7 +124,7 @@ theorem split_product (F : Frame E I) (φ : Fin m → E →L[ℝ] SpaceTime (h+r
   | cons e l ih =>
     let A := fun i => (along h t r s).comp (φ i)
     let B := fun i => (across h t r s).comp (φ i)
-    have hm := move F (B e) (z e ∘ Fin.natAdd h) A (fun i => z i ∘ Fin.castAdd r)
+    have hm := propagator_mul_prod F (B e) (z e ∘ Fin.natAdd h) A (fun i => z i ∘ Fin.castAdd r)
       l (p := p) (hp e) hp
     simp only [List.map_cons,List.prod_cons,Pi.mul_apply,List.length_cons]
     rw [ih,split_edge F (φ e) (z e) (hp e),smul_mul_smul_comm,mul_assoc,

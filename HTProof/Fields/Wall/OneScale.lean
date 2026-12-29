@@ -7,7 +7,7 @@ public import HTProof.Fields.Wall.Theorem
 /-!
 # One scale is enough
 
-Layer F, D4 for a wall, for statement D13 of `SPEC.md`. If the anomaly of the effective action for a
+Layer D, D4 for a wall, for statement D13 of `SPEC.md`. If the anomaly of the effective action for a
 wall vanishes on all test fields at one scale `L > 0`, then the three couplings are a zero of the
 vector field, and so the anomaly vanishes at all scales (`consistency_one_scale`).
 

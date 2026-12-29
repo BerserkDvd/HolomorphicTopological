@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Universal.IntrinsicPureLimit
 public import HTProof.Universal.IntrinsicWeightLimit
 public import HTProof.Universal.IntrinsicWeightWave
 
@@ -34,6 +35,11 @@ momenta are those of the integrand of `planeWeight`, and integrates over the rat
 convergence (`Diagram.critical_limit`). In `planeWeight` the tangential positions come before the
 normal ones. The integral with the positions in the order of `SPEC.md` and the sign `σ(Γ)` are in
 `IntrinsicWeightWhole.lean`.
+
+**Sources.** Graphs with vertices in the bulk and on a defect, and their weights, are in
+Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Defect Integrals"). For `H = 0` see Kontsevich
+(q-alg/9709040, section 6.2) for a half plane and its boundary line, and Idrissi (arXiv:1809.07667,
+section 4.2) for `ℝ^t` in `ℝ^(t+s)`, `s ≥ 2`.
 -/
 
 @[expose] public section

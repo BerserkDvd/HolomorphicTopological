@@ -1,10 +1,10 @@
 module
 
-public import HTProof.Universal.Wall.FormValues
-public import HTProof.Universal.Wall.LocalLimit
-public import HTProof.Universal.AmplitudeSum
+public import HTProof.Universal.AmplitudeRules
 public import HTProof.Universal.FaceMajorants
 public import HTProof.Universal.HeatFaceIntegrand
+public import HTProof.Universal.TestIntegral
+public import HTProof.Universal.Wall.LocalLimit
 
 /-!
 # The values of graphs as linear functions of the test form
@@ -88,7 +88,7 @@ theorem Graph.WL_linear (G : Graph n (m+1)) (hg : G.Connected) (hd : 0 < H+T)
     (a : ι → TestForm n H T) (ha : ∀ i, IsTestData (a i)) :
     G.WL (∑ i ∈ S, c i • a i) q L = ∑ i ∈ S, c i * G.WL (a i) q L := by
   rw [Decay.WL_finsetSum G S (fun i => c i • a i) (fun i _ => (hg.decay (ha i)).smul (c i)) q hd hL]
-  simp only [WL_smul_test]
+  simp only [WL_scale]
 
 /-- The integral over an upper face is linear in the test form. -/
 theorem Graph.upperFace_linear (G : Graph n (m+1)) (hg : G.Connected) (hd : 0 < H+T)

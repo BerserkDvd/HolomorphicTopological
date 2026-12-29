@@ -7,7 +7,7 @@ public import HTProof.Universal.Wall.SmoothLetters
 /-!
 # The sums over graphs in which the additional letters are functions
 
-Layer F, for statement D13 of `SPEC.md`. For `q : Quantity` the sum `q.letters` is the action or the
+Layer D, for statement D13 of `SPEC.md`. For `q : Quantity` the sum `q.letters` is the action or the
 anomaly of the words without the letters `e`, where every letter `P(∂) e` gives the function
 `letterWeight` of the position of its vertex. The numbers of the graphs with these functions are
 `q.bulkLetterGraph` for the vertices in the bulk, `q.wallLetterGraph` for the vertices on the wall,

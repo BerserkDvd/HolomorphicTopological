@@ -4,11 +4,14 @@ public import HTProof.Fields.DefectSquareTrace
 public import HTProof.Fields.DefectJacobiGraph
 
 /-!
-# The radial limit of the double collision
+# The upper faces of the contracted graphs tend to zero at small scales
 
-Section 7, D1. The adjusted upper sum vanishes in the limit. Nontight terms
-vanish separately. All other terms share a common phase times
-the graph Jacobi relation.
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). The sum `traced` over the upper
+faces of the contracted graphs of a graph tends to zero for `L → 0` (`traced_limit`). The term of a
+set `B` of vertices tends to the action of the term `Marked.nested` of the quadratic identity on the
+test form, up to a sign and the normalization of the volume (`traced_eq`, `Marked.paired_limit`). If
+this term is not zero, the sign does not depend on `B` (`trace_support`). So the sum of the limits
+is zero by the quadratic identity (`Marked.jacobi_test`).
 -/
 
 @[expose] public section
@@ -21,10 +24,14 @@ variable {n m k l h t r s : ℕ}
 
 variable (hc : 0 < r+s) (d : Diagram h t r s)
 
+/-- The factor `adjustment` of the graph with `B` contracted, divided by the sign of the term of `B`
+in the quadratic identity. -/
 def traceFactor (B : Finset (Fin d.n)) :=
   adjustment (Upper.mk 0) (outerMarks d.D B) h t r s *
     (-1 : ℂ)^Rim.degree d.D B h t r s
 
+/-- The sum over the upper faces of the contracted graphs is the sum of the terms
+`Graph.Defect.Diagram.paired` of Stokes' theorem, each multiplied by its factor `traceFactor`. -/
 theorem traced_eq (L : ℝ) :
     traced hc d L =
       ∑ B ∈ Finset.univ.erase Finset.univ, traceFactor d B * d.paired hc B L := by
@@ -32,6 +39,8 @@ theorem traced_eq (L : ℝ) :
   rw [traceFactor,Diagram.paired,mul_assoc,← mul_assoc ((-1 : ℂ)^_),negOne_sq,one_mul]
   rfl
 
+/-- If the term of `B` in the quadratic identity is not zero, the factor `traceFactor` is the sign
+`globalPhase`, which does not depend on `B`. -/
 theorem trace_support (B : Finset (Fin d.n)) :
     traceFactor d B • Marked.nested d.D d.G B t hc d.q =
       globalPhase h t r s • Marked.nested d.D d.G B t hc d.q := by
@@ -47,6 +56,8 @@ theorem trace_support (B : Finset (Fin d.n)) :
     decide
   rw [traceFactor,upper_phase _ _ _ _ d.marked hc ho,mul_assoc,negOne_sq,mul_one]
 
+/-- **The sum over the upper faces of the contracted graphs** of a graph tends to zero for
+`L → 0`. -/
 theorem traced_limit :
     Tendsto (traced hc d) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
   let a : Probe d.n h t r s := ⟨d.a,d.test⟩
@@ -63,6 +74,8 @@ theorem traced_limit :
   simp only [he,← Finset.mul_sum,← map_sum,hz,mul_zero] at hl
   exact hl.congr' (Eventually.of_forall fun L => (traced_eq hc d L).symm)
 
+/-- For a formal sum `x` of graphs the sum over the upper faces of the contracted graphs tends to
+zero for `L → 0`, after any linear function `p` of the values. -/
 theorem traced_series {M : Type} [AddCommGroup M] [Module ℂ M] (p : Module.Dual ℂ M)
     (x : Series h t r s M) :
     Tendsto (fun L => p (Series.eval (fun d => traced hc d L) x)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by

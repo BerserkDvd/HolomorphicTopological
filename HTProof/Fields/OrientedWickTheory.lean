@@ -1,19 +1,18 @@
 module
 
-public import HTProof.Universal.IntrinsicWickAmplitude
-public import HTProof.Fields.IntrinsicWickAction
 public import HTProof.Fields.DefectCollisionDescent
+public import HTProof.Fields.IntrinsicWickTheory
 
 /-!
 # The signs of Wick's theorem for a defect without fields of its own
 
-For statement D8 of `SPEC.md`, section 7. The bulk has dimension `d = h+r+t+s` and the defect
-dimension `p = h+t`, which can be zero. The defect has no fields of its own, so every edge is a bulk
-edge. In the sums of `DefectOriented.lean`, called the auxiliary sums below, the raw term of a graph
-is multiplied by `volumeSign` in the action and by `faceSign` in the anomaly. The signs of Wick's
-theorem are `mixedOrder` and `mixedMaster`, for the empty set of defect edges. What they mean is
-proved in `IntrinsicWickAmplitude.lean`. This applies here, because the raw amplitudes and anomalies
-are the same (`withoutFields_density`, `withoutFields_anomalyAt`).
+Layer F, for statement D8 of `SPEC.md`, section 7. The bulk has dimension `d = h+r+t+s` and the
+defect dimension `p = h+t`, which can be zero. The defect has no fields of its own, so every edge is
+a bulk edge. In the sums of `DefectOriented.lean`, called the auxiliary sums below, the raw term of
+a graph is multiplied by `volumeSign` in the action and by `faceSign` in the anomaly. The signs of
+Wick's theorem are `mixedOrder` and `mixedMaster`, for the empty set of defect edges. What they mean
+is proved in `IntrinsicWickAmplitude.lean`. This applies here, because the raw amplitudes and
+anomalies are the same (`withoutFields_density`, `withoutFields_anomalyAt`).
 
 For `d` odd the two kinds of signs agree, up to a global sign of the anomaly. For `d` even multiply
 the pairing by `c = i` or `c = -i`, and for `p` odd also the coupling on the defect. A graph with
@@ -50,12 +49,14 @@ gives zero (`Graph.Defect.Intrinsic.direct_zero`). -/
 def withoutFields : Graph.Defect.Intrinsic.Diagram h t r s :=
   ⟨d.n, d.m, d.k, d.D, d.marked, hu, d.G, d.connected, ∅, Finset.empty_subset _, d.a, d.test, d.q⟩
 
+/-- For the empty set of defect edges the densities of the two definitions agree. -/
 theorem density_empty (a : TestForm d.n (h+r) (t+s)) (K : Finset (Fin (d.m+1))) :
     Graph.Defect.Intrinsic.density d.D d.G ∅ h t r s d.q a K =
       Graph.Defect.componentDensity d.D d.G h t r s d.q a K := by
   unfold Graph.Defect.Intrinsic.density Graph.Defect.componentDensity
   rw [Graph.Defect.Intrinsic.no_intrinsic]
 
+/-- For the empty set of defect edges the integrands of the two definitions agree. -/
 theorem integrand_empty (a : TestForm d.n (h+r) (t+s)) :
     Graph.Defect.Intrinsic.density d.D d.G ∅ h t r s d.q a Finset.univ =
       Graph.Defect.integrand d.D d.G h t r s d.q a := by
@@ -90,10 +91,13 @@ edges. -/
 def orient (χ : Orientation) : Mixed h t r s σ R →ₗ[ℂ] Mixed h t r s σ R :=
   Finsupp.lsum ℂ fun d => χ d.D d.G ∅ • Finsupp.lsingle d
 
+/-- The raw term of one graph is multiplied by the value of the orientation. -/
 theorem orient_single (χ : Orientation) (d : Diagram h t r s) (z : Response σ R) :
     orient χ (Finsupp.single d z) = χ d.D d.G ∅ • Finsupp.single d z := by
   simp [orient]
 
+/-- A functional of the graphs on the sum with orientation is the functional with the orientation as
+an additional factor. -/
 theorem eval_orient (χ : Orientation) (f : Diagram h t r s → ℂ) (x : Mixed h t r s σ R) :
     Series.eval f (orient χ x) = Series.eval (fun d => χ d.D d.G ∅ * f d) x := by
   induction x using Finsupp.induction_linear with
@@ -103,12 +107,15 @@ theorem eval_orient (χ : Orientation) (f : Diagram h t r s → ℂ) (x : Mixed 
     rw [orient_single, map_smul]
     simp [Series.eval, smul_smul]
 
+/-- The sum depends only on the values of the orientation for the empty set of defect edges. -/
 theorem orient_congr {χ χ' : Orientation}
     (hχ : ∀ d : Diagram h t r s, χ d.D d.G ∅ = χ' d.D d.G ∅) (x : Mixed h t r s σ R) :
     orient χ x = orient χ' x := by
   unfold orient
   simp only [hχ]
 
+/-- A linear combination of sums with two orientations is the sum with the linear combination of the
+orientations. -/
 theorem orient_combine (χ χ' ω : Orientation) (y z : ℂ) (x : Mixed h t r s σ R) :
     y • orient ω (orient χ x) + z • orient ω (orient χ' x) =
       orient (fun D F E => (y * χ D F E + z * χ' D F E) * ω D F E) x := by
@@ -134,6 +141,8 @@ variable {odd : ι → Bool} (φ : TestField odd (h+r) (t+s) σ J) (D : Finset (
   (hd : D.Nonempty) (a : Fin k → ι) (w : Fin k → Fin (n+1)) (b : R) (A : Graph (n+1) m)
   (hg : A.Connected) (hk : 0 < k)
 
+/-- All raw terms of a matching belong to the same graph, so they are multiplied by the same
+number. -/
 theorem polynomial_orient (χ : Orientation) (Q : EdgeJets m (Fin k) (h+r)) :
     orient χ (polynomial (t := t) (s := s) φ D hd a w b A hg hk Q) =
       χ D A ∅ • polynomial φ D hd a w b A hg hk Q := by
@@ -145,6 +154,7 @@ theorem polynomial_orient (χ : Orientation) (Q : EdgeJets m (Fin k) (h+r)) :
     | succ m => simp only [edgeWord, map_sum, orient_single, Finset.smul_sum]
   simp only [polynomial, map_sum, map_smul, he, Finset.smul_sum, smul_comm (χ D A ∅)]
 
+/-- If the coefficient is multiplied by a number `z`, the raw terms are multiplied by `z`. -/
 theorem polynomial_smul (z : ℂ) (Q : EdgeJets m (Fin k) (h+r)) :
     polynomial (t := t) (s := s) φ D hd a w (z • b) A hg hk Q =
       z • polynomial φ D hd a w b A hg hk Q := by
@@ -162,6 +172,7 @@ variable (G : PairingData ι (h+r) (t+s)) (D : Finset (Fin (n+1))) (hd : D.Nonem
   (ψ : TestField G.odd (h+r) (t+s) σ J) (ℏ : R) (x : Fin (n+1) → JetWord ι (h+r))
   (u : Fin (n+1) → ℕ) (c : Fin (n+1) → R) (p : Matching (JetWord.owner x))
 
+/-- The raw terms of a matching are multiplied by the value of the orientation at its graph. -/
 theorem term_orient (χ : Orientation) : orient χ (term D hd G ψ ℏ x u c p) =
     χ D (graph p) ∅ • term D hd G ψ ℏ x u c p := by
   unfold term
@@ -314,7 +325,8 @@ theorem auxiliary_even (hd : Even (h+r+(t+s))) (hc : 0 < h+r+(t+s)) :
       ho.neg_one_pow]
     simp [hd, hp, pow_add]
 
-/-- The same for a bulk of odd dimension. -/
+/-- For a bulk of odd dimension the auxiliary signs and the weights of the rescaled theories are
+one. -/
 theorem auxiliary_odd (hd : ¬Even (h+r+(t+s))) : volumeSign D h t r s = 1 ∧ faceSign D h t r s = 1 ∧
     ∀ c, factors h t r s c D A ∅ = 1 := by
   have he : Even (h+r+(t+s)-1) := by
@@ -432,6 +444,8 @@ def sumAt (f : Weight) (c : ℂ) : Mixed h t r s σ R :=
   weighted (G := G.scale (pairingFactor h t r s c)) φ (presentBulk B _)
     (presentLine Y _ (lineFactor h t r s c)) f b
 
+/-- The auxiliary sum of the rescaled theory is the sum of the raw terms with the weights `factors`
+and `f`. -/
 theorem sumAt_eq (f : Weight) (c : ℂ) : sumAt B Y φ b f c =
     orient (fun D _ _ => f D) (orient (factors h t r s c) (expansion φ B Y b)) :=
   (weighted_eq (G := G.scale (pairingFactor h t r s c)) _ _ φ b _).trans
@@ -464,7 +478,7 @@ def etaOf (χ : Orientation) (codim : 0 < r+s) : Local G.odd h r ⊗[ℂ] R :=
           (Sum.elim B.coeff Y.coeff ∘ e) p
       else 0
 
-/-- Its integral over the defect is the sum of the collisions of all vertices. -/
+/-- The integral of `etaOf` over the defect is the sum of the collisions of all vertices. -/
 theorem collision_etaOf (χ : Orientation) : (orient χ (expansion φ B Y P.bound)).collision =
     (integral G.odd h t r s φ).rTensor R (etaOf B Y χ hc) := by
   simp only [expansion, order, etaOf, Series.collision, map_sum, map_smul]
@@ -476,7 +490,8 @@ theorem collision_etaOf (χ : Orientation) : (orient χ (expansion φ B Y P.boun
   · simp only [map_zero]
 
 omit [LinearOrder σ] [Fintype σ] [Fintype J] in
-/-- The auxiliary vector field of the rescaled theory. -/
+/-- The auxiliary vector field of the rescaled theory is a multiple of `etaOf` for the signs of
+Wick's theorem. -/
 theorem eta_rescaled {c : ℂ} (h2 : c = I ∨ c = -I) :
     eta (presentBulk B (pairingFactor h t r s c))
         (presentLine Y (pairingFactor h t r s c) (lineFactor h t r s c)) hc =
@@ -510,8 +525,10 @@ variable {ι R : Type} [Ring R] [Algebra ℂ R]
   (B B' : Presentation G P (h+r+(t+s)) g) (Y Y' : Presentation (labels G.odd h t r) P (h+t) δ)
   (hG : G.fields.Compatible) (hc : 0 < r+s)
 
+/-- A sign is not zero. -/
 theorem sign_ne_zero (k : ℕ) : (-1 : ℂ) ^ k ≠ 0 := pow_ne_zero _ (by norm_num)
 
+/-- The factors of the rescaled theory are not zero. -/
 theorem factor_ne_zero {c : ℂ} (h0 : c ≠ 0) :
     pairingFactor h t r s c * lineFactor h t r s c ≠ 0 := by
   refine mul_ne_zero (Intrinsic.defectFactor_ne_zero _ _ h0) ?_
@@ -520,6 +537,8 @@ theorem factor_ne_zero {c : ℂ} (h0 : c ≠ 0) :
   · exact h0
   · exact one_ne_zero
 
+/-- The sum `etaOf` has the parity of `h+t+1`, and its coefficients are in the square of the ideal
+of the parameters. -/
 theorem etaOf_quadratic : etaOf B Y (masterOrientation h t r s) hc ∈
     couplings P.parity (labels G.odd h t r).odd h (P.ideal ^ 2) (h+t+1) := by
   let a : ℂ := (-1) ^ (r+s) * (pairingFactor h t r s I * lineFactor h t r s I) * (-1) ^ (h+t)
@@ -537,11 +556,14 @@ def defectEtaOf (codim : 0 < r+s) : (labels G.odd h t r).SpaceAt P (h+t+1) :=
   (-1 : ℂ) ^ (h+t) • ⟨etaOf B Y (masterOrientation h t r s) codim,
     couplings_mono _ _ _ _ (Ideal.pow_le_self two_ne_zero) (etaOf_quadratic B Y codim)⟩
 
+/-- The coefficients of the vector field on the coupling of the defect are in the square of the
+ideal of the parameters. -/
 theorem defectEtaOf_quadratic : (defectEtaOf B Y hc).val ∈
     couplings P.parity (labels G.odd h t r).odd h (P.ideal ^ 2) (h+t+1) :=
   Submodule.smul_mem _ _ (etaOf_quadratic B Y hc)
 
-/-- The auxiliary vector field of the rescaled theory on the coupling of the defect. -/
+/-- The auxiliary vector field of the rescaled theory on the coupling of the defect is a multiple of
+`defectEtaOf B Y`. -/
 theorem eta_scaled {c : ℂ} (h2 : c = I ∨ c = -I) :
     eta (presentBulk B (pairingFactor h t r s c))
         (presentLine Y (pairingFactor h t r s c) (lineFactor h t r s c)) hc =
@@ -549,7 +571,8 @@ theorem eta_scaled {c : ℂ} (h2 : c = I ∨ c = -I) :
         (defectEtaOf B Y hc).val :=
   (eta_rescaled B Y hc h2).trans (mul_smul _ _ _)
 
-/-- The auxiliary vector field of the rescaled theory on the bulk coupling. -/
+/-- The vector field of the rescaled theory on the bulk coupling is `pairingFactor` times the one of
+the given theory. -/
 theorem bulkEta_scaled {c : ℂ} (h2 : c = I ∨ c = -I) (hd : 0 < h+r+(t+s)) :
     ((G.scale (pairingFactor h t r s c)).eta hd (G.scale_compatible _ hG) P g).val =
       pairingFactor h t r s c • (Intrinsic.bulkEta hG hd g).val := by
@@ -574,7 +597,8 @@ def defectEta (codim : 0 < r+s) (g : G.SpaceAt P (h+r+(t+s))) (δ : Coupling G.o
     (Classical.choice (presentation_exists (labels G.odd h t r) P _ δ)) codim
 
 include hG in
-/-- It can be computed from any presentation of the two couplings. -/
+/-- The vector field on the coupling of the defect can be computed from any presentations of the two
+couplings. -/
 theorem defectEta_eq : defectEta hc g δ = defectEtaOf B Y hc :=
   defectEtaOf_independent _ _ _ _ hG hc
 

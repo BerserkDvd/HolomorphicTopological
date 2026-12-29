@@ -1,9 +1,19 @@
 module
 
 public import HTProof.Fields.IntrinsicCutOutput
+public import HTProof.Fields.IntrinsicVolumeCut
 
 /-!
-# Summing over matchings of the selected two-species word
+# The contribution of a set of vertices as a sum over the matchings of its letters
+
+Layer F, for statement D8 of `SPEC.md`, section 7. `selected` is the contribution of a set `B` of
+vertices to the anomaly, for words `z` at all vertices.
+
+* `cluster` is the contribution of a matching `q` of the letters at the vertices in `B`. Its result
+  `output` is placed at the vertex which replaces `B`, and the sum over the outer matchings is the
+  amplitude of the contracted graphs.
+* `selected_clusters`: `selected` is the sum of `cluster` over all matchings `q`. The matchings
+  whose graph is not connected or has `τ ≠ 0`, or which leave no letter, contribute zero.
 -/
 
 @[expose] public section
@@ -23,6 +33,8 @@ variable {n m h t r s k l : ℕ} {ι κ σ R J : Type}
 
 open Transfer
 
+/-- The coefficient of an inner matching, with the sign and the condition `τ = 0` as one factor
+`faceScalar`. -/
 theorem coefficient_scalar (x : Inside (JetWord.owner z) B) :
     innerCoefficient D B G A ℏ z u c x =
       (faceScalar (innerMarks D B) (insideGraph B x)
@@ -36,6 +48,9 @@ theorem coefficient_scalar (x : Inside (JetWord.owner z) B) :
   · rfl
   · rw [zero_mul,zero_smul]
 
+/-- **The contribution of a matching `q` of the letters at the vertices in `B`**: the amplitude of
+the contracted graphs, with the result of `q` at the vertex which replaces `B`. The coefficient
+contains the coefficients of all words and the power of the loop parameter for the graph of `q`. -/
 def cluster :=
   let w := JetWord.owner z
   let a := JetWord.labels z
@@ -49,6 +64,7 @@ def cluster :=
         (output G A (Marked.resize hB (innerMarks D B)) hc (a ∘ sectionLabel w B) q
           (tensorJets (U ∘ sectionLabel w B))))
 
+/-- The term of the inner matching `includeMatching q` is `cluster`. -/
 theorem residual_cluster (ho : 0 < Bᶜ.card) :
     (if firstActive B (includeMatching q) then
       residualInput D B hc G A φ ℏ z u c L (includeMatching q)
@@ -71,6 +87,8 @@ theorem residual_cluster (ho : 0 < Bᶜ.card) :
       fun he => ha ((Marked.active_include q).mpr ⟨he.1,he.2.1⟩)
     simp [output,hz]
 
+/-- **The contribution of the set `B`** is the sum over the matchings of the letters at its
+vertices. -/
 theorem selected_clusters (hm : D.Nonempty) (hB : B.card = k+1) (ho : 0 < Bᶜ.card)
     (hd : 0 < h+t) (hL : 0 < L) (hz : Confined D (JetWord.owner z) (JetWord.labels z)) :
     selected D B hc G A φ ℏ z u c L =

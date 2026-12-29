@@ -1,7 +1,7 @@
 module
 
 public import HTProof.Fields.SortedTerms
-public import HTProof.Fields.Wall.SourceEdge
+public import HTProof.Fields.WallSelection
 public import HTProof.Universal.PendantVertices
 
 /-!

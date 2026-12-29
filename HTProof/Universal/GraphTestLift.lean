@@ -1,6 +1,7 @@
 module
 
-public import HTProof.Universal.GraphTestIntegrable
+public import HTProof.Universal.GraphLaman
+public import HTProof.Universal.GraphTestTerms
 
 /-!
 # A graph with test data as a graph with one more vertex at the origin

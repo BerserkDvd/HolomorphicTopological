@@ -1,14 +1,25 @@
 module
 
+public import HTProof.Analysis.TranslationTest
+public import HTProof.Universal.DefectObserved
 public import HTProof.Universal.DefectOrbit
 
 /-!
-# A genuine test form for the induced graph
+# A test form in place of the other vertices
 
-Section 7, U8(d). Normalize the integral of a scalar test over the
-translation orbit. Its representative is supported in a compact set
-at one vertex. It works simultaneously for all integrable invariant
-kernels.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The kernel of a graph with the
+vertices `D` on the defect is invariant under the common translations of all vertices along the
+defect, and under all common translations if `D` is empty (`translations`). So only the integral of
+a function `f` of the positions over these translations matters when the kernel is integrated
+against `f`. A test form is a `Representative` of `f` if it is a function times a given constant
+form, and this function has the same integrals as `f` against all invariant functions.
+
+* If the integral of `f` over the translations is smooth with bounded derivatives, then `f` has a
+  representative which is a test form with compact support in the position of one vertex
+  (`compactify`).
+* This applies to the following situation. Let `C` be a nonempty set of vertices of a connected
+  graph. A function of all positions which decays outside `C` is integrated over the positions of
+  the vertices outside `C`. The result has such a representative (`DecaysOutside.representative`).
 -/
 
 @[expose] public section
@@ -19,19 +30,17 @@ open scoped Classical
 
 variable {n m k h t r s : ℕ} (D : Finset (Fin n))
 
-local instance configBorel {p : ℕ} : @BorelSpace (JointSpace n p h t r s) _
-    (MeasureSpace.toMeasurableSpace) := Prod.borelSpace
-
-local instance configHaar {p : ℕ} : (volume : Measure (JointSpace n p h t r s)).IsAddHaarMeasure :=
-  Measure.prod.instIsAddHaarMeasure (volume : Measure (Positions n h t))
-    (volume : Measure (Positions p r s))
-
+/-- On the configurations with the vertices `D` on the defect the test form `a` is a function `g`
+times the constant form `b`. Every function which is invariant under the translations has the same
+integral against `f` and against `g`, if the first one converges absolutely. -/
 def Representative (f : Config D h t r s → ℂ) (b : Grassmann (PosDir n (h+r) (t+s)))
     (a : Probe n h t r s) :=
   ∃ g : Config D h t r s → ℂ, (∀ x, a.a (merge D h t r s x) = g x • b) ∧
     ∀ K : Config D h t r s → ℂ, (∀ x (w : translations D h t r s), K (x + w.val) = K x) →
       Integrable (fun x => K x * f x) → (∫ x, K x * f x) = ∫ x, K x * g x
 
+/-- A smooth function with bounded derivatives, which vanishes unless the position of the vertex `v`
+lies in a compact set, gives a test form when it is multiplied by a constant form. -/
 theorem scalar_test {H T : ℕ} (f : Positions n H T → ℂ) (hf : Enveloped 1 f)
     (v : Fin n) {S : Set (Space H T)} (hs : IsCompact S) (hz : ∀ x, x v ∉ S → f x = 0)
     (b : Grassmann (PosDir n H T)) : IsTestData (fun x => f x • b) := by
@@ -44,6 +53,9 @@ theorem scalar_test {H T : ℕ} (f : Positions n H T → ℂ) (hf : Enveloped 1 
   refine ⟨fun I => (hc I).1,fun I k => ?_,v,S,hs,fun x hx => by simp only [hz x hx,zero_smul]⟩
   simpa using (hc I).2 k
 
+/-- **A representative with compact support in the position of one vertex** exists, if the integral
+of `f` over the translations is smooth with bounded derivatives. If there are vertices on the
+defect, the vertex `v` must be one of them. -/
 theorem compactify (v : Fin n) (hv : D.Nonempty → v ∈ D)
     (μ : Measure (translations D h t r s)) [μ.IsAddHaarMeasure]
     (f : Config D h t r s → ℂ)
@@ -70,13 +82,13 @@ theorem compactify (v : Fin n) (hv : D.Nonempty → v ∈ D)
   exact TranslationTest.invariant μ (translations D h t r s).subtypeL P hp hi hm
     (K := K) (F := f) hK hI
 
-theorem smear_compact (G : Graph n m) (C : Finset (Fin n))
-    (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
-    (y : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s))
-    (τ : ↥(G.edgeSet C)ᶜ → ℝ)
-    (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e) (hn : C.Nonempty)
-    (b : Grassmann (PosDir C.card (h+r) (t+s))) :
-    ∃ a', Representative (innerMarks D C) (smear D G C u a y τ) b a' := by
+/-- **A test form in place of the vertices outside `C`.** The integral of a function which decays
+outside `C` over the positions of the vertices outside `C` has a representative with compact support
+in one position. -/
+theorem DecaysOutside.representative {G : Graph n m} {C : Finset (Fin n)}
+    {F : Positions n (h+r) (t+s) → ℂ} (hF : DecaysOutside G C F) (hg : G.Connected)
+    (hn : C.Nonempty) (b : Grassmann (PosDir C.card (h+r) (t+s))) :
+    ∃ a, Representative (innerMarks D C) (overSpectators D C F) b a := by
   let M := innerMarks D C
   let W := translations M h t r s
   obtain ⟨v,hv⟩ : ∃ v : Fin C.card, M.Nonempty → v ∈ M := by
@@ -85,7 +97,7 @@ theorem smear_compact (G : Graph n m) (C : Finset (Fin n))
     · exact ⟨⟨0,Finset.card_pos.mpr hn⟩,fun h' => (h h').elim⟩
   let μ : Measure W := Measure.addHaar
   apply compactify M v hv μ
-  exact average_test D G C u a y τ μ W.subtypeL hg ha ht W.subtype_injective (fun w => w.prop)
+  exact hF.average D hg μ (ρ := W.subtypeL) W.subtype_injective (fun w => w.prop)
 
 end HTProof.Graph.Defect
 end

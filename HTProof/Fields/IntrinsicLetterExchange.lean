@@ -1,13 +1,18 @@
 module
 
+public import HTProof.Fields.IntrinsicLambdaExchange
 public import HTProof.Fields.IntrinsicPermutationWick
 
 /-!
-# Exchange of two letters in the mixed terms: the condition on the integrals
+# Permutations of the letters at the vertices of a mixed graph
 
-Layer F, section 7 of `SPEC.md`. If the integrals of the graphs change by the right sign under a
-permutation of the edges, the mixed terms of the vector field change by the Koszul sign if two
-neighbouring letters of a word are exchanged.
+Layer F, for statement D8 of `SPEC.md`, section 7. If the letters of each word are permuted, the
+edges of the graph of a matching get other numbers. Assume that the weights with the orientation `χ`
+change under a new numbering of the edges by the sign for the order of propagators of the degrees
+`d-1` and `p-1` (`Momentum.EdgeCovariant`). Then the contributions of the matchings change by the
+sign of the permutation of the odd letters (`Momentum.matching_exchange`,
+`Momentum.graph_exchange`). So the mixed terms of the vector field are graded symmetric in the
+letters.
 -/
 
 @[expose] public section
@@ -23,8 +28,9 @@ set_option maxHeartbeats 900000
 variable {ι κ : Type} {n m m' l h t r s : ℕ}
 variable (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t) (χ : Orientation)
 
-/-- Transport of the oriented collision under a renumbering of edges.
-The exponent at an inversion is the product of the two suspended degrees. -/
+/-- The weights of the graphs with vertices of both kinds, with the orientation `χ`, change under a
+new numbering of the edges by the sign for the exchange of propagators, which have the degrees `d-1`
+for the bulk edges and `p-1` for the defect edges. -/
 def EdgeCovariant (χ : Orientation) (h t r s n : ℕ) : Prop :=
   ∀ (D : Finset (Fin (n+1))), D.Nonempty → Dᶜ.Nonempty →
     ∀ {m m' : ℕ} (B : Graph (n+1) m) (E : Finset (Fin m))
@@ -37,6 +43,8 @@ def EdgeCovariant (χ : Orientation) (h t r s n : ℕ) : Prop :=
 variable (hd : 0 < h+t) (he : EdgeCovariant χ h t r s n)
 include hd he
 
+/-- The contribution of a matching with a connected graph changes by the sign of the permutation of
+the odd letters. -/
 theorem matching_exchange (D : Finset (Fin (n+1))) (hm : D.Nonempty) (hu : Dᶜ.Nonempty)
     (a : Fin l → ι ⊕ κ) {w : Fin l → Fin (n+1)} {π : Equiv.Perm (Fin l)}
     (u : Reindex w w π) (hv : Within w π) (p : Matching w) (hp : (graph p).Connected) :
@@ -53,6 +61,7 @@ theorem matching_exchange (D : Finset (Fin (n+1))) (hm : D.Nonempty) (hu : Dᶜ.
     (freeSign G A a u p * letterSign (oddPlaces (Sum.elim G.odd A.odd) a) π *
       wickFactor (oddPlaces (Sum.elim G.odd A.odd) a) (pair G A D w a) p) * ht
 
+/-- The condition `GraphExchange` on all matchings follows from the rule for the edges. -/
 theorem graph_exchange : GraphExchange G A χ n := by
   intro D hm hu l w _ a i j hij hv p hp _
   rw [← adjacentSign _ _ _ _ hij]

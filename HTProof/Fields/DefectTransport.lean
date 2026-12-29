@@ -3,11 +3,12 @@ module
 public import HTProof.Fields.DefectEvaluate
 
 /-!
-# Transporting an insertion to the surviving letters
+# The contraction of an induced graph after a change of the letters
 
-Section 7, F1. Include the active letters into a larger word.
-Extra letters can be assigned to any exterior vertex. In particular
-the transport works when the mixed root has independent normal jets.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). The contraction `insert` of the
+edges of a graph commutes with an inclusion `f` of the free letters into a larger set of letters
+(`insert_transport`). The additional letters have to be at vertices which do not belong to the
+graph. A special case is a renaming of the free letters (`insert_along`).
 -/
 
 @[expose] public section
@@ -20,6 +21,8 @@ variable {n m k h t r s : ℕ}
 variable {ι κ : Type} {N N' m' : ℕ} (D : Finset (Fin n)) (A : Graph n m)
   (hc : 0 < r+s) (f : ι ↪ κ)
 
+/-- The contraction `reduce` commutes with a renaming `f` of the free letters, if the polynomials
+which are put in for the momenta of the vertices are renamed too. -/
 theorem reduce_rename (v : Fin n × Fin (h+r) → Jets ι (h+r))
     (w : Fin n × Fin (h+r) → Jets κ (h+r))
     (hw : ∀ i, rename (Prod.map f id) (v i) = w i) (Q : EdgeJets m ι (h+r)) :
@@ -43,6 +46,9 @@ theorem reduce_rename (v : Fin n × Fin (h+r) → Jets ι (h+r))
 
 variable [Fintype ι] [Fintype κ]
 
+/-- **The contraction commutes with an inclusion `f` of the free letters.** The graph `F` is `A`
+with another name for the number of its edges. The letters `i` and `f i` are at the same vertices of
+the graph, and the letters which are not in the image of `f` are not at vertices of the graph. -/
 theorem insert_transport (F : Graph n m') (u : Fin n ↪ Fin N) (u' : Fin n ↪ Fin N')
     (ρ : ι → Fin N) (ρ' : κ → Fin N') (e : m = m')
     (hs : ∀ i, F.src (Fin.cast e i) = A.src i) (ht : ∀ i, F.tgt (Fin.cast e i) = A.tgt i)
@@ -72,6 +78,8 @@ theorem insert_transport (F : Graph n m') (u : Fin n ↪ Fin N) (u' : Fin n ↪ 
   · intro j
     simp [hf,apply_ite (rename (Prod.map f id))]
 
+/-- The contraction commutes with a bijection `g` of the free letters which respects their
+vertices. -/
 theorem insert_along (F : Graph n m') (u : Fin n ↪ Fin N)
     (ρ : ι → Fin N) (ρ' : κ → Fin N) (e : m = m') (g : ι ≃ κ)
     (hs : ∀ i, F.src (Fin.cast e i) = A.src i) (ht : ∀ i, F.tgt (Fin.cast e i) = A.tgt i)

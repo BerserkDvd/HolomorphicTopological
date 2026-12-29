@@ -5,11 +5,17 @@ public import HTProof.Analysis.TopPermutation
 public import HTProof.Universal.AmplitudeSymmetry
 
 /-!
-# Reordering and reversing the edges of a restricted graph
+# Reordering and reversing the edges of a graph with vertices on the defect
 
-Section 7, U4. The displacement of the time variables contributes
-one further permutation sign, independently of which position
-directions survived the restriction.
+Layer U, for statement U4(a) of `SPEC.md` with a defect (section 7). Let `d = h+r+t+s` be the
+dimension of the bulk. A permutation `σ` of the edges multiplies the integral `graphValue` of a
+graph at a scale `L` by `sgn(σ)^(d+1)` (`graphValue_permEdges`). Here `sgn(σ)^d` comes from the
+order of the propagators, as in U4(a), and one more sign from the order of the `dt_e` in the top
+coefficient (`top_perm`). This does not depend on which vertices lie on the defect.
+
+Reversing the edges in a set `S` gives the factor `(-1)^d` for every edge in `S`, and the factor
+`-1` for every derivative in the shift of such an edge (`graphValue_orient`). `graphValue_scale`
+says that a constant factor of the test form is a factor of the value.
 -/
 
 @[expose] public section
@@ -21,10 +27,12 @@ variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (C : Finset (F
 
 open MeasureTheory
 
+/-- The map which sends an edge `e` to the generator `dt_e` on the defect. -/
 def timeEmbedding (m h t r s : ℕ) : Fin m ↪ Dir D m h t r s where
   toFun e := ⟨time e,by simp [Kept,time,pos]⟩
   inj' := by intro i j he; simpa [time] using congrArg Subtype.val he
 
+/-- A permutation of the edges acts on the generators on the defect as in the bulk. -/
 theorem time_val (σ : Equiv.Perm (Fin m)) (i : Dir D m h t r s) :
     (σ.viaFintypeEmbedding (timeEmbedding D m h t r s) i).val = permDir σ i.val := by
   by_cases hi : i ∈ Set.range (timeEmbedding D m h t r s)
@@ -37,6 +45,7 @@ theorem time_val (σ : Equiv.Perm (Fin m)) (i : Dir D m h t r s) :
   | inl p => rfl
   | inr e => exact (hi ⟨e,rfl⟩).elim
 
+/-- **A permutation of the edges multiplies the top coefficient by its sign.** -/
 theorem top_perm (σ : Equiv.Perm (Fin m)) (x : Grassmann (J n m h t r s)) :
     top D m h t r s (relabel (permDir σ) x) =
       (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ℂ) * top D m h t r s x := by
@@ -63,6 +72,8 @@ theorem top_perm (σ : Equiv.Perm (Fin m)) (x : Grassmann (J n m h t r s)) :
 
 variable {k : ℕ} (a : TestForm n (h+r) (t+s)) (q : Fin k → Fin m × Fin (h+r))
 
+/-- The integrand at positive times is the top coefficient of the form of the graph with its test
+form. -/
 theorem position_top {τ : Times m} (ht : ∀ i, 0 < τ i) (z : Config D h t r s) :
     positionKernel D G q a τ z =
       top D m h t r s (source G q a (merge D h t r s z,τ)) := by
@@ -70,6 +81,8 @@ theorem position_top {τ : Times m} (ht : ∀ i, 0 < τ i) (z : Config D h t r s
     projected _ _ _ _ _ ht,map_smul,smul_eq_mul,smul_eq_mul]
   exact mul_assoc _ _ _
 
+/-- A permutation `σ` of the edges multiplies the integral over the positions at fixed times by
+`sgn(σ)^(d+1)`. The times and the derivatives in the shifts are renumbered. -/
 theorem fibre_permEdges (σ : Equiv.Perm (Fin m)) {τ : Times m} (ht : ∀ i, 0 < τ i) :
     positionFibre D (G.permEdges σ) q a τ =
       (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ℂ) ^ (h+r+(t+s)+1) *
@@ -87,6 +100,8 @@ theorem fibre_permEdges (σ : Equiv.Perm (Fin m)) {τ : Times m} (ht : ∀ i, 0 
   simp only [relabel_permDir_posEmbed,permTimes_apply,smul_eq_mul,Function.comp_def,pow_succ]
   ring
 
+/-- Reversing the edges in `S` multiplies the integral over the positions at fixed times by `(-1)^d`
+for every edge in `S` and by `-1` for every derivative in the shift of an edge in `S`. -/
 theorem fibre_orient (S : Finset (Fin m)) {τ : Times m} (ht : ∀ i, 0 < τ i) :
     positionFibre D (G.orient S) q a τ =
       (Graph.orientation S (h+r+(t+s)) * reflectWord S q) * positionFibre D G q a τ := by
@@ -107,6 +122,8 @@ theorem fibre_orient (S : Finset (Fin m)) {τ : Times m} (ht : ∀ i, 0 < τ i) 
 
 variable (L : ℝ)
 
+/-- **A permutation `σ` of the edges** multiplies the value of a graph by `sgn(σ)^(d+1)`, where `d`
+is the dimension of the bulk. The derivatives in the shifts are renumbered. -/
 theorem graphValue_permEdges (σ : Equiv.Perm (Fin m)) :
     graphValue D (G.permEdges σ) q a L =
       (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ℂ) ^ (h+r+(t+s)+1) *
@@ -133,6 +150,8 @@ theorem graphValue_permEdges (σ : Equiv.Perm (Fin m)) :
   refine setIntegral_congr_fun (BoxTrace.measurableSet_region _ _) fun τ ht => ?_
   rw [fibre_permEdges D G a q σ (fun e => (ht e (Set.mem_univ _)).1),he]
 
+/-- **Reversing the edges in `S`** multiplies the value of a graph by `(-1)^d` for every edge in `S`
+and by `-1` for every derivative in the shift of an edge in `S`. -/
 theorem graphValue_orient (S : Finset (Fin m)) :
     graphValue D (G.orient S) q a L =
       (Graph.orientation S (h+r+(t+s)) * reflectWord S q) * graphValue D G q a L := by
@@ -140,6 +159,7 @@ theorem graphValue_orient (S : Finset (Fin m)) :
   refine setIntegral_congr_fun (BoxTrace.measurableSet_region _ _) fun τ ht => ?_
   exact fibre_orient D G a q S (fun e => (ht e (Set.mem_univ _)).1)
 
+/-- A constant factor of the test form is a factor of the value of the graph. -/
 theorem graphValue_scale (c : ℂ) :
     graphValue D G q (c • a) L = c * graphValue D G q a L := by
   simp only [graphValue,positionFibre,positionKernel,Pi.smul_apply,map_smul,smul_mul_assoc,

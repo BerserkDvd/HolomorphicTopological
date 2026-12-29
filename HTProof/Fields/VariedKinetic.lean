@@ -3,14 +3,15 @@ module
 public import HTProof.Fields.VariedLetters
 public import HTProof.Fields.WickUpper
 public import HTProof.Universal.FaceMajorants
+public import HTProof.Universal.IntrinsicWickAmplitude
 
 /-!
 # The kinetic term as a variation of the test field
 
-For D1 in section 7 of `SPEC.md`. The kinetic part of the anomaly of a theory without a defect is
-the sum over the connected graphs in which the test form `a` is replaced by its differential `da`.
-Let the test field `Φ` vary `φ` along its differential (`TestField.Varies`), for example
-`Φ = φ + θ dφ`. Then
+Layer D, for statement D8 of `SPEC.md`, section 7, in particular for D1. The kinetic part of the
+anomaly of a theory without a defect is the sum over the connected graphs in which the test form `a`
+is replaced by its differential `da`. Let the test field `Φ` vary `φ` along its differential
+(`TestField.Varies`), for example `Φ = φ + θ dφ`. Then
 
 * the kinetic part for `φ`, with the signs `masterOrder`, is minus the coefficient of `θ` in the
   effective action for `Φ`, with the signs `wickOrder` (`value_kinetic`, `kinetic_wickAction`),
@@ -91,7 +92,7 @@ theorem Connected.WL_tensor (hg : G.Connected) (hd : 0 < H+T) {I V : Type} [Fint
     funext x
     simp only [map_sum, Pairing.parameterCoeff_tmul, Finset.sum_apply, Pi.smul_apply]
   rw [h1, Decay.WL_finsetSum G _ _ (fun i _ => (hg.decay (hA i)).smul _) q hd hL]
-  simp only [map_sum, map_smul, G.WL_smul_test, smul_eq_mul, mul_comm]
+  simp only [map_sum, map_smul, G.WL_scale, smul_eq_mul, mul_comm]
 
 end Graph
 

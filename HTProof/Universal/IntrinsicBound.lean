@@ -1,12 +1,22 @@
 module
 
 public import HTProof.Universal.IntrinsicExcess
+public import HTProof.Universal.IntrinsicGain
+public import HTProof.Universal.IntrinsicTest
 
 /-!
-# The gain for ordered test integrals
+# Bounds with a power of the largest time, for graphs with defect edges
 
-Section 7, U8(d). At fixed output times the exponent depends on
-the mixed excess and the number of omitted time differentials.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `G` be a connected graph
+with vertices in the bulk and on the defect, and with defect edges `E`. The integral over the
+positions of the coefficient of the times of the edges in `K` is a function of the times with an
+integrable bound, from which a power of the square root of the largest time can be split off
+(`Sharp`). The exponent is `rate`, that is `τ(Γ) + |Γ_1| - |K|`, or zero if this number is negative.
+
+The estimate is proved step by step: for the product of a monomial in the tangential differentials
+and one in the normal differentials (`paired_sharp`, `mixed_sharp`), for the restriction of a
+monomial in the differentials of the positions in the bulk (`pulled_sharp`), and for every test form
+(`test_sharp`).
 -/
 
 @[expose] public section
@@ -21,6 +31,10 @@ variable {n m b k l h t r s : ℕ} (D : Finset (Fin n))
 variable {G : Graph n (m+1)} {j : Fin b ↪ Fin (m+1)}
   {B : Graph (Dᶜ.card+1) b} {f : JointSpace n Dᶜ.card h t r s → ℂ}
 
+/-- The bound for the product of a connected graph `G` along the defect, with all edges, and a
+connected graph `B` in the normal directions, with the `b` bulk edges, if their ranks satisfy the
+inequality `Rank`. The exponent is that of `rate`, written with the numbers of the vertices and of
+the edges. -/
 theorem paired_sharp (hg : G.Connected) (hb : B.Connected) (hp : 0 < b)
     (hr : Rank G.lift B j (h+t) (r+s)) (v : Fin n)
     (hf : Enveloped (fun z => envelope (pin v) 1 z.1) f)
@@ -51,6 +65,8 @@ variable {D} {G : Graph n (m+1)}
   (hf : Enveloped (fun z => envelope (pin v) 1 z.1) f)
 
 include hg hd hb hf in
+/-- The bound for a function `f` of the configuration times a monomial in the tangential and a
+monomial in the normal differentials. -/
 theorem mixed_sharp (K : Finset (Fin (m+1))) (I : Finset (PosDir n h t))
     (J : Finset (PosDir Dᶜ.card r s)) :
     Sharp (rate D G (G.edgeSet D) h t r s K) (mixed D G q w f K (leftTest D (m+1) r s I * rightTest D (m+1) h t J)) := by
@@ -74,6 +90,8 @@ theorem mixed_sharp (K : Finset (Fin (m+1))) (I : Finset (PosDir n h t))
 variable (hu : Dᶜ.Nonempty)
 
 include hg hd hu in
+/-- The bound for a function `f` of the configuration times the restriction of a monomial in the
+differentials of the positions in the bulk. -/
 theorem pulled_sharp (K : Finset (Fin (m+1))) (M : Finset (PosDir n (h+r) (t+s)))
     {f : JointSpace n Dᶜ.card h t r s → ℂ} (v : Fin n)
     (hf : Enveloped (fun z => envelope (pin v) 1 z.1) f) :
@@ -99,6 +117,8 @@ variable {E : Finset (Fin (m+1))} (he : E ⊆ G.edgeSet D) (hc : 0 < r+s)
   {a : Form (Positions n (h+r) (t+s)) (PosDir n (h+r) (t+s))} (ha : IsTestData a)
 
 include hg hd hu he hc ha in
+/-- **The bound for every test form**, every set `E` of defect edges and every set `K` of edges,
+with the power `rate` of the square root of the largest time. -/
 theorem test_sharp (K : Finset (Fin (m+1))) :
     Sharp (rate D G E h t r s K) (density D G E h t r s u a K) := by
   by_cases hi : E = G.edgeSet D

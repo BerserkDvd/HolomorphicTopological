@@ -1,13 +1,24 @@
 module
 
+public import HTProof.Universal.GraphPositionSymbol
 public import HTProof.Universal.IntrinsicCurrent
 
 /-!
-# Momentum substitution for the ambient extension
+# Derivatives in the positions as multiplication by polynomials
 
-Section 7, U8(d). Differentiate a product with any existing word of
-position and shift derivatives. The result is multiplication by a
-linear momentum polynomial, before restriction to the diagonal.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+Fix positive Schwinger times, and consider polynomials in two kinds of variables (`EdgeVar`): one
+for each holomorphic derivative of the test form in the position of a vertex, and one for each
+derivative in the shift of an edge. The linear functional `edgeDual` assigns to a monomial the value
+at the positions `x` of the function `pieceTest`, a linear functional of the test form times the
+propagators, with these derivatives.
+
+The derivative of this value in a holomorphic coordinate `i` of a vertex is the value for the
+polynomial multiplied by `Graph.vertexSymbol` (`vertexSymbol_deriv`). This is the variable of `i`
+plus the sum over the edges at the vertex, with the sign of their direction, of the variables of
+their shifts. In this way the momentum `λ_v` in statement U8(d) acts on the test form and, by `∂_v`,
+on the shifts. The positions of the vertices need not coincide here.
 -/
 
 @[expose] public section
@@ -21,16 +32,23 @@ open MvPolynomial
 variable (L : Module.Dual ℂ (Grassmann (GraphDir n m (h+r) (t+s))))
   (q : List (Fin m × Fin (h+r))) (a : TestForm n (h+r) (t+s)) (x : Fin n → Space (h+r) (t+s))
 
+/-- The value at the positions `x` of the linear functional `L` on the test form times the
+propagators, for a word `w` of derivatives of the test form in the positions and of derivatives in
+the shifts. The word `q` contains further derivatives in the shifts. -/
 def edgeWordAt (w : List (EdgeVar n m (h+r))) :=
   pieceTest G E τ L (q ++ w.filterMap Sum.getRight?)
     (partialJet id (w.filterMap Sum.getLeft?) a) x
 
+/-- The linear functional on the polynomials in the derivatives whose values on monomials are given
+by `edgeWordAt`. -/
 def edgeDual : Module.Dual ℂ (MvPolynomial (EdgeVar n m (h+r)) ℂ) :=
   (basisMonomials _ ℂ).constr ℂ fun d => edgeWordAt G E τ L q a x (Finsupp.toMultiset d).toList
 
 variable {a} (ha : IsTestData a)
 
 include ha in
+/-- The value of `edgeDual` on the product of the variables of a word is `edgeWordAt` for this word,
+in any order. -/
 theorem edgeDual_variables (w : List (EdgeVar n m (h+r))) :
     edgeDual G E τ L q a x (variablesOf w) = edgeWordAt G E τ L q a x w := by
   obtain ⟨d,hd,hp⟩ := variablesOf_monomial w
@@ -48,6 +66,8 @@ theorem edgeDual_variables (w : List (EdgeVar n m (h+r))) :
   exact congrArg (· * _) (hh.map _).prod_eq
 
 include ha in
+/-- The value of `edgeDual` on the product of the variables of a word and a further variable is
+`edgeWordAt` for the word with this variable at the end. -/
 theorem edgeDual_next (w : List (EdgeVar n m (h+r))) (i : EdgeVar n m (h+r)) :
     edgeDual G E τ L q a x (variablesOf w * MvPolynomial.X i) = edgeWordAt G E τ L q a x (w ++ [i]) := by
   rw [← edgeDual_variables G E τ L q x ha]
@@ -56,6 +76,8 @@ theorem edgeDual_next (w : List (EdgeVar n m (h+r))) (i : EdgeVar n m (h+r)) :
 variable (i : Fin n × Fin (h+r)) (ht : ∀ e, 0 < τ e)
 include ha ht
 
+/-- The derivative in a holomorphic coordinate of a vertex is the multiplication by
+`Graph.vertexSymbol`, for a product of variables. -/
 theorem vertexSymbol_word (w : List (EdgeVar n m (h+r))) :
     DifferentiableAt ℝ (fun y => edgeDual G E τ L q a y (variablesOf w)) x ∧
     wirt i.1 i.2 (fun y => edgeDual G E τ L q a y (variablesOf w)) x =
@@ -67,6 +89,8 @@ theorem vertexSymbol_word (w : List (EdgeVar n m (h+r))) :
   exact ⟨(pieceTest_deriv G E τ L _ (ha.partialJet id _) i.1 i.2 x ht),
     pieceTest_word G E τ L _ ha i.1 i.2 x ht _⟩
 
+/-- **The derivative in a holomorphic coordinate `i` of a vertex is the multiplication by
+`Graph.vertexSymbol`**, for every polynomial `P` in the derivatives, at positive times. -/
 theorem vertexSymbol_deriv (P : MvPolynomial (EdgeVar n m (h+r)) ℂ) :
     DifferentiableAt ℝ (fun y => edgeDual G E τ L q a y P) x ∧
     wirt i.1 i.2 (fun y => edgeDual G E τ L q a y P) x =

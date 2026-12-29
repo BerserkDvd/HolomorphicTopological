@@ -4,11 +4,17 @@ public import HTProof.Analysis.Leibniz
 public import HTProof.Analysis.FibreIntegral
 
 /-!
-# Stokes for compact smooth forms with an arbitrary exterior trace
+# Stokes' theorem for smooth forms with compact support
 
-The positional frame can be complex (including Wirtinger
-directions). Each term is an integral of a constant-direction
-derivative and hence zero by ordinary real integration by parts.
+Layer A, for statement D8 of `SPEC.md`, section 7. The differential `d` is taken along the
+directions of a frame, which can be complex, for example `∂/∂x̄`.
+
+* `Form.d_mul_involute`: the Leibniz rule `d(a b) = da b + ā db`, where `ā` is the grade involution
+  of `a`. The form `a` need not have a definite degree.
+* `Form.integral_frameDeriv_compact`: the integral of the derivative of a smooth function with
+  compact support along a direction of the frame is zero.
+* `Form.integral_trace_d_zero`: for a smooth form `a` with compact support and a linear functional
+  `l` on the Grassmann algebra the integral of `l(da)` is zero.
 -/
 
 @[expose] public section
@@ -21,8 +27,8 @@ namespace Form
 variable {E J : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [LinearOrder J] [Fintype J]
 
-/-- Full Leibniz rule, retaining the involution of the left factor
-rather than requiring it to be homogeneous. -/
+/-- **The Leibniz rule for two forms of any degrees**: `d(a b) = da b + ā db` with the grade
+involution `ā` of `a`. -/
 theorem d_mul_involute (F : Frame E J) {a b : Form E J} {x : E}
     (ha : DiffAt a x) (hb : DiffAt b x) :
     d F (a*b) x = d F a x * b x + Grassmann.involute (a x) * d F b x := by
@@ -39,6 +45,8 @@ variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
   (μ : Measure E) [μ.IsAddHaarMeasure]
 
 omit [LinearOrder J] [Fintype J] in
+/-- The derivative of a smooth function with compact support along a direction of a frame is
+integrable, and its integral is zero. -/
 theorem integral_frameDeriv_compact (F : Frame E J) (j : J) {f : E → ℂ}
     (hs : ContDiff ℝ (⊤ : ℕ∞) f) (hc : HasCompactSupport f) :
     Integrable (F.deriv j f) μ ∧ (∫ x, F.deriv j f x ∂μ) = 0 := by
@@ -55,6 +63,8 @@ theorem integral_frameDeriv_compact (F : Frame E J) (j : J) {f : E → ℂ}
   exact ⟨(hint _).add ((hint _).const_mul _), by
     rw [integral_add (hint _) ((hint _).const_mul _),integral_const_mul,hz,hz,mul_zero,add_zero]⟩
 
+/-- **Stokes' theorem.** For a smooth form `a` with compact support every linear functional of `da`
+has the integral zero. -/
 theorem integral_trace_d_zero (F : Frame E J) (a : Form E J) (l : Grassmann J →ₗ[ℂ] ℂ)
     (hs : ∀ I, ContDiff ℝ (⊤ : ℕ∞) (coeff I a))
     (hc : ∀ I, HasCompactSupport (coeff I a)) :

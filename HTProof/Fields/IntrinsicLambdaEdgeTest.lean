@@ -3,12 +3,19 @@ module
 public import HTProof.Fields.IntrinsicLambdaSurvivors
 
 /-!
-# Lifting a scalar comparison of coloured graphs
+# Comparing the contractions of two mixed graphs
 
-Test the two weighted graphs on scalar probes, including the change
-of sign for each derivative of a reversed edge. This suffices for
-equality after arbitrary momentum substitution and projection, without
-requiring equality of chosen polynomial representatives.
+Layer F, for statement D8 of `SPEC.md`, section 7. Let `G` and `F` be two mixed graphs, that is,
+connected graphs with vertices in the bulk and on the defect. Their edges are identified by a
+bijection `e`, where the edges in the set `S` are reversed.
+
+* `EdgeTest` says that the weights of the two graphs are equal up to numerical factors `c` and `c'`,
+  for all derivatives of the edges. The weights are compared by their actions on test forms. For
+  each derivative of a reversed edge there is a sign.
+* `exterior_edges`: then the contractions of the two graphs at any external momenta are equal up to
+  the same factors.
+* `exterior_move`: the same if the remaining letters are also numbered in another order, with the
+  Koszul sign of this change.
 -/
 
 @[expose] public section
@@ -29,6 +36,10 @@ variable (odd : ι → Bool) (A : PairingData κ h t) (D : Finset (Fin (n+1)))
 variable (F : Graph (n+1) m') (J : Finset (Fin m')) (hf : F.Connected) (hJ : J ⊆ F.edgeSet D)
   (e : Fin m ≃ Fin m') (S : Finset (Fin m)) (c c' : ℂ)
 
+/-- The weights of the graphs `G` and `F`, with the defect edges `E` and `J`, are equal up to
+numerical factors: `c'` times the weight of `F` is `c` times the weight of `G`, for all derivatives
+`q` of the edges and all test forms `b`. The bijection `e` identifies the edges, and `S` is the set
+of the reversed edges, which give a sign for each derivative. -/
 def EdgeTest (h t r s : ℕ) (D : Finset (Fin (n+1)))
     (G : Graph (n+1) m) (E : Finset (Fin m)) (F : Graph (n+1) m') (J : Finset (Fin m'))
     (e : Fin m ≃ Fin m') (S : Finset (Fin m)) (c c' : ℂ) : Prop :=
@@ -40,6 +51,8 @@ def EdgeTest (h t r s : ℕ) (D : Finset (Fin (n+1)))
 variable (ht : EdgeTest h t r s D G E F J e S c c')
 include ht
 
+/-- The comparison for given derivatives `q` of the edges and a polynomial `P` in the derivatives of
+the remaining letters. -/
 theorem edge_word (q : List (Fin m × Fin (h+r))) (P : Jets (Fin k) (h+r)) :
     (c' * reflectWord S q.get) • toClass odd A a hk μ
       (P * aeval (Defect.Momentum.source ρ μ) (symbol D F J hc hf hd hu hJ t
@@ -52,6 +65,8 @@ theorem edge_word (q : List (Fin m × Fin (h+r))) (P : Jets (Fin k) (h+r)) :
     ← Graph.Defect.Intrinsic.local_polynomial,← Graph.Defect.Intrinsic.local_polynomial]
   exact ht q b
 
+/-- The contractions of the two graphs are equal up to the factors `c` and `c'`, for the same
+remaining letters. -/
 theorem exterior_edges (U : Jets (Letter m (Fin k)) (h+r)) :
     c' • exterior odd A D hc hd hu μ a ρ hk F J hf hJ
       (rename (Prod.map (moveSlots e (Equiv.refl _)) id)
@@ -72,6 +87,8 @@ theorem exterior_edges (U : Jets (Letter m (Fin k)) (h+r)) :
       reduce_word]
     exact edge_word odd A D hc hd hu μ a ρ hk G E hg had F J hf hJ e S c c' ht w P
 
+/-- **The contractions of the two graphs**, where the remaining letters are numbered in another
+order by the bijection `τ`, are equal up to the factors `c` and `c'` and the Koszul sign of `τ`. -/
 theorem exterior_move (τ : Fin k ≃ Fin k') (b : Fin k' → ι ⊕ κ)
     (ρ' : Fin k' → Fin (n+1)) (hk' : 0 < k')
     (hb : ∀ i, b (τ i) = a i) (hr : ∀ i, ρ' (τ i) = ρ i)

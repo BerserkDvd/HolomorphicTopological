@@ -3,11 +3,21 @@ module
 public import HTProof.Universal.DefectGraphValue
 
 /-!
-# Integration by parts for the surviving directions
+# Integration by parts in the position of one vertex
 
-Section 7, U4 and F3. Shift a vertex along a tangent direction,
-or in a normal direction when it is unmarked. The real derivatives
-of the restricted current are integrable by the Gaussian bounds.
+Layer U, for statement U4(b) of `SPEC.md` with a defect (section 7). The bulk is
+`ℂ^(h+r) × ℝ^(t+s)`, the defect is `ℂ^h × ℝ^t`, and `D` is the set of the vertices on the defect.
+The graph is connected. A vertex in the bulk can be moved in every holomorphic direction `j`, and a
+vertex on the defect only in the directions `j < h` along the defect. These are the allowed pairs of
+a vertex and a direction (`Allowed`).
+
+* `integrated_wirt`: at fixed positive Schwinger times the integral over all positions of the
+  holomorphic derivative of the integrand in an allowed direction is zero.
+* `position_vertex`, `graphValue_vertex`: hence the integral with the holomorphic derivative of the
+  test form in an allowed direction of the position of `v` is minus the signed sum of the integrals
+  with one more derivative in the shift of an edge at `v`. The first statement is at fixed times,
+  and the second one is for the integral over the times in `(0,L]`. Here the graph has an edge and a
+  vertex on the defect, and the defect is smaller than the bulk.
 -/
 
 @[expose] public section
@@ -18,8 +28,10 @@ open scoped Classical
 variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (C : Finset (Fin n))
 
 open MeasureTheory
-attribute [local instance] jointBorel jointHaar
 
+/-- If `v` is in the bulk or `j` is a direction along the defect, there is a configuration with the
+vertices `D` on the defect in which the holomorphic coordinate `j` of `v` is `c` and all other
+coordinates of the vertices are zero. -/
 theorem direction (v : Fin n) (j : Fin (h+r)) (hv : Allowed D h r (v,j)) (c : ℂ) :
     ∃ b : Config D h t r s, merge D h t r s b = Pi.single v (Pi.single j c,0) := by
   induction j using Fin.addCases with
@@ -35,6 +47,8 @@ variable {τ : Times m} (ht : ∀ i, 0 < τ i) (q : List (Fin m × Fin (h+r)))
   (a : TestForm n (h+r) (t+s))
 
 include ht in
+/-- At positive times the integrand `positionKernel` is the function `edgeTest` of the positions of
+all vertices, for the linear functional `top` on the forms. -/
 theorem position_edge (z : Config D h t r s) :
     positionKernel D G q.get a τ z =
       G.edgeTest τ (top D m h t r s) q a (merge D h t r s z) := by
@@ -48,6 +62,9 @@ theorem position_edge (z : Config D h t r s) :
   exact mul_assoc _ _ _
 
 include ht in
+/-- **Integration by parts.** For a connected graph and a test form, at positive times, the integral
+over the configurations of the holomorphic derivative of `edgeTest` in an allowed direction `j` of
+the position of `v` is zero, for every linear functional `l` on the forms. -/
 theorem integrated_wirt (hg : G.Connected) (ha : IsTestData a)
     (v : Fin n) (j : Fin (h+r)) (hv : Allowed D h r (v,j))
     (l : Grassmann (J n m h t r s) →ₗ[ℂ] ℂ) :
@@ -90,6 +107,10 @@ variable (hg : G.Connected) (hm : 0 < m) (hd : D.Nonempty) (hc : 0 < r+s)
 include hg hm hd hc ha hv
 
 include ht in
+/-- **U4(b) at fixed times.** The integral with the derivative of the test form in an allowed
+direction `j` of the position of `v` is minus the sum over the edges `e` of `incidence e v` times
+the integral with one more derivative in the shift of `e`. The factor `incidence e v` is `1` if `e`
+starts at `v`, `-1` if it ends there, and zero otherwise. -/
 theorem position_vertex :
     positionFibre D G q.get (partialJet id [(v,j)] a) τ =
       ∑ e, -(G.lift.incidence e v : ℂ) * positionFibre D G ((e,j)::q).get a τ := by
@@ -106,6 +127,9 @@ theorem position_vertex :
   refine integral_congr_ae (.of_forall fun z => ?_)
   simp only [position_edge _ _ ht,(G.edgeTest_deriv τ _ q ha v j _ ht).2]
 
+/-- **U4(b) for the integral over the times** in `(0,L]`: the integral with the derivative of the
+test form in an allowed direction `j` of the position of `v` is minus the signed sum of the
+integrals with one more derivative in the shift of an edge at `v`. -/
 theorem graphValue_vertex {L : ℝ} (hL : 0 < L) :
     graphValue D G q.get (partialJet id [(v,j)] a) L =
       ∑ e, -(G.lift.incidence e v : ℂ) * graphValue D G ((e,j)::q).get a L := by

@@ -5,11 +5,21 @@ public import HTProof.Fields.DefectSquareLimit
 public import HTProof.Fields.DefectCollisionClasses
 
 /-!
-# The right coefficient of the coupled MC map
+# The derivative of the vector field along itself: the component on the defect
 
-Section 7, D1. Pair with arbitrary bulk tests, take the upper-face limit after
-extracting the odd coefficient and use separation of interactions.
-There is no assumption that the couplings solve the MC equations.
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7), for a defect without fields of its
+own. Shift the couplings by an odd parameter `θ` times the vector field, whose component on the
+defect has the sign `(-1)^(r+s)` of the codimension (`defectDirection`). The coefficient of `θ` in
+the component `defectMC` of the vector field on the defect is zero at the shifted couplings
+(`defect_square`). No equation for the couplings is assumed. The signs are those of
+`DefectOriented.lean`.
+
+The proof. The sum over the upper faces at the shifted couplings tends for `L → 0` to the integral
+of the vector field on a test field. The coefficient of `θ` is, for `L > 0`, the sum over the upper
+faces of the contracted graphs (`trace_shift`), which tends to zero (`traced_series`). So the
+integral of the coefficient of `θ` in the vector field is zero for all test fields (`square_test`),
+and this coefficient is zero because test fields detect interactions on the defect
+(`square_presentation`).
 -/
 
 @[expose] public section
@@ -35,6 +45,8 @@ variable (hd : 0 < h+r+(t+s))
   (hz : ∀ i, Z.coeff i ∈ P.ideal^2) (hw : ∀ i, W.coeff i ∈ P.ideal^2)
 
 include hz hw in
+/-- For every test field the coefficient of `θ` is zero in the limit of the upper faces at the
+shifted couplings. -/
 theorem square_test :
     (coeff P.parity).lTensor _ (faces φ (shift B Z) (shift Y W) P.extend.bound).collision = 0 := by
   by_contra hn
@@ -53,6 +65,8 @@ theorem square_test :
   exact (smul_ne_zero (pow_ne_zero _ (by norm_num : (-1 : ℂ) ≠ 0)) hp) hu
 
 include hz hw in
+/-- The coefficient of `θ` in the component of the vector field on the defect is zero at the shifted
+couplings, which are given by presentations. -/
 theorem square_presentation :
     (coeff P.parity).lTensor _ (eta (shift B Z) (shift Y W) hc) = 0 := by
   refine (integral_eq_zero_iff G.odd t s _).mp ?_
@@ -68,17 +82,23 @@ theorem square_presentation :
   rw [hm]
   exact he
 
+/-- **The component on the defect of the direction** in which the couplings are shifted: the vector
+field `defectMC` with the sign `(-1)^(r+s)` of the codimension. -/
 def defectDirection (P : Parameters R) (g : G.SpaceAt P (h+r+(t+s)))
     (δ : Coupling G.odd P h t r) (hc : 0 < r+s) :=
   (-1 : ℂ)^(r+s) • defectMC P g δ hc
 
 include B Y hG in
+/-- The direction `defectDirection` can be computed from any presentations `B` and `Y` of the
+couplings. -/
 theorem direction_eq : defectDirection P g δ hc = direction B Y hc := by
   apply Subtype.ext
   change (-1 : ℂ)^(r+s) • (defectMC P g δ hc).val = (-1 : ℂ)^(r+s) • eta B Y hc
   rw [defectMC_eq B Y hG hc]
   rfl
 
+/-- **The component of the vector field on the defect squares to zero**: its derivative along the
+vector field, the coefficient of `θ` at the shifted couplings, is zero. -/
 theorem defect_square (P : Parameters R) (g : G.SpaceAt P (h+r+(t+s)))
     (δ : Coupling G.odd P h t r) :
     (coeff P.parity).lTensor _

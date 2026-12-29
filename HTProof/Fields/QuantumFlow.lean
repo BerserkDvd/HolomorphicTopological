@@ -4,11 +4,17 @@ public import HTProof.Fields.QuantumOddSum
 public import HTProof.Fields.TangentBase
 
 /-!
-# D1. The odd flow of the collision vector field
+# The flow of the odd vector field on the couplings
 
-Two successive shifts along eta are the base change of a single shift
-by addition of odd parameters. The absence of a mixed term uses the
-interacting square identity through eta_shift.
+Layer D, for statements D1 and D5 of `SPEC.md`, section 5. Let `g` be a coupling over the parameters
+`P`, and let `θ` be a new odd parameter. The flow of the vector field eta is the coupling
+`g + θ η(g)` over `P.extend` (`flow`).
+
+* The flow commutes with changes of the parameters (`flow_natural`).
+* The flow does not change `g` if and only if `η(g) = 0` (`flow_eq_iff`).
+* The flow with `θ` followed by the flow with a second odd parameter `θ'` is the flow with `θ + θ'`
+  (`flow_twice`). The proof uses statement D1 in the form `η(g + θ η(g)) = η(g)`
+  (`PairingData.eta_shift`).
 -/
 
 @[expose] public section
@@ -26,27 +32,23 @@ variable {R V : Type} [Ring R] [Algebra ℂ R] [Ring V] [Algebra ℂ V]
 variable {ι : Type} {H T : ℕ} (G : PairingData ι H T) (hd : 0 < H+T)
   (hG : G.fields.Compatible)
 
-/-- The coupling after a change of parameters. -/
-def transport {P : Parameters R} {Q : Parameters V} (f : Change P Q)
-    (g : G.SpaceAt P (H+T)) : G.SpaceAt Q (H+T) :=
-  G.mapCoupling P Q f.alg f.ideal f.graded g
-
 /-- The flow `g + θ η(g)` with a new odd parameter `θ`. -/
 def flow (g : G.SpaceAt P (H+T)) : G.SpaceAt P.extend (H+T) :=
   G.shiftCoupling P g (G.eta hd hG P g)
 
+/-- The flow with `θ` on the right of the vector field: `g + (-1)^(H+T+1) η(g) θ`. -/
 theorem flow_val (g : G.SpaceAt P (H+T)) :
     (flow P G hd hG g).val = (base P.parity).toLinearMap.lTensor _ g.val +
       (-1 : ℂ)^(H+T+1) • (mark P.parity).lTensor _ (G.eta hd hG P g).val := by
   simp only [flow,shiftCoupling,moveTheta_val]
 
-/-- Read the vector field from a single odd step. -/
+/-- The coefficient of `θ` in the flow is the vector field at `g`, up to the sign `(-1)^(H+T+1)`. -/
 theorem coeff_flow (g : G.SpaceAt P (H+T)) :
     (coeff P.parity).lTensor _ (flow P G hd hG g).val =
       (-1 : ℂ)^(H+T+1) • (G.eta hd hG P g).val := by
   rw [flow_val, map_add, coeff_base_tensor, zero_add, map_smul, coeff_mark_tensor]
 
-/-- The stationary points of the odd flow are exactly the solutions. -/
+/-- **The flow does not change a coupling if and only if it is a zero of eta.** -/
 theorem flow_eq_iff (g : G.SpaceAt P (H+T)) :
     flow P G hd hG g = transport G (inclusion P) g ↔ G.eta hd hG P g = 0 := by
   constructor
@@ -61,6 +63,7 @@ theorem flow_eq_iff (g : G.SpaceAt P (H+T)) :
     rw [flow_val, h, Submodule.coe_zero, map_zero, smul_zero, add_zero]
     rfl
 
+/-- For `θ = 0` the flow is the coupling `g`. -/
 theorem forget_flow (g : G.SpaceAt P (H+T)) :
     transport G (Change.forget P) (flow P G hd hG g) = g := by
   apply Subtype.ext
@@ -70,6 +73,7 @@ theorem forget_flow (g : G.SpaceAt P (H+T)) :
 section Coefficients
 variable {M : Type} [AddCommGroup M] [Module ℂ M]
 
+/-- The change `θ ↦ θ + θ'` does not change the elements of `M ⊗ R`. -/
 theorem diagonal_base_tensor (x : M ⊗[ℂ] R) :
     (Change.diagonal P).alg.toLinearMap.lTensor _ ((base P.parity).toLinearMap.lTensor _ x) =
     (base P.extend.parity).toLinearMap.lTensor _ ((base P.parity).toLinearMap.lTensor _ x) := by
@@ -77,6 +81,7 @@ theorem diagonal_base_tensor (x : M ⊗[ℂ] R) :
   | tmul v r => simp only [LinearMap.lTensor_tmul,AlgHom.toLinearMap_apply,Change.diagonal_base]
   | add _ _ ha hb => simp only [map_add,ha,hb]
 
+/-- The change `θ ↦ θ + θ'` maps `x θ` to `x θ + x θ'`, for `x` in `M ⊗ R`. -/
 theorem diagonal_mark_tensor (x : M ⊗[ℂ] R) :
     (Change.diagonal P).alg.toLinearMap.lTensor _ ((mark P.parity).lTensor _ x) =
     (base P.extend.parity).toLinearMap.lTensor _ ((mark P.parity).lTensor _ x) +
@@ -88,6 +93,8 @@ theorem diagonal_mark_tensor (x : M ⊗[ℂ] R) :
 
 variable {P Q} (f : Change P Q)
 
+/-- The extension of a change `f` to `θ` maps `x` to `f(x)` and `x θ` to `f(x) θ`, for `x` in
+`M ⊗ R`. -/
 theorem prolong_tensor (x : M ⊗[ℂ] R) :
     f.prolong.alg.toLinearMap.lTensor _ ((base P.parity).toLinearMap.lTensor _ x) =
     (base Q.parity).toLinearMap.lTensor _ (f.alg.toLinearMap.lTensor _ x) ∧
@@ -120,11 +127,14 @@ theorem prolong_shift {P : Parameters R} {Q : Parameters V} (f : Change P Q)
     (prolong_tensor f _).2]
   rfl
 
+/-- **The flow commutes with changes of the parameters.** -/
 theorem flow_natural (f : Change P Q) (g : G.SpaceAt P (H+T)) :
     transport G f.prolong (flow P G hd hG g) = flow Q G hd hG (transport G f g) :=
   Subtype.ext ((prolong_shift G f g.val _).trans (congrArg (fun z => _ + G.moveTheta Q z.val)
     (G.eta_natural hd hG P Q f.alg f.ideal f.graded f.hbar g)))
 
+/-- **Two flows with odd parameters `θ` and `θ'` are the flow with `θ + θ'`.** There is no term with
+the product of the two parameters, because eta squares to zero. -/
 theorem flow_twice (g : G.SpaceAt P (H+T)) :
     flow P.extend G hd hG (flow P G hd hG g) =
       transport G (Change.diagonal P) (flow P G hd hG g) := by

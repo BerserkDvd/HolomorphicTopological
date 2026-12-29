@@ -1,7 +1,6 @@
 module
 
 public import HTProof.Fields.PlaneWaveBulk
-public import HTProof.Fields.VertexCount
 public import HTProof.Fields.WickAction
 public import HTProof.Fields.WordFamily
 

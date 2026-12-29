@@ -1,9 +1,15 @@
 module
 
 public import HTProof.Fields.IntrinsicPlaneAmplitude
+public import HTProof.Fields.IntrinsicResidual
 
 /-!
-# Inserting the last word recovers the autonomous slot average
+# The last word in sums over matchings with all vertices on the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let all vertices be on the defect. The sum over
+the matchings, as a function `last` of the word at the last vertex, is the sum of the theory on the
+defect in which this word is at any of the vertices, averaged over its position with the signs for
+moving it (`slotAverage`, `plane_last`).
 -/
 
 @[expose] public section
@@ -20,6 +26,8 @@ variable [Fintype σ] [Fintype J] (G : PairingData ι (h+r) (t+s)) (A : PairingD
   (b : R) (hG : G.fields.Compatible) (hA : A.fields.Compatible) (ht : 0 < h+t)
   (x : Fin (n+1) → JetWord (Label ι κ r) h) (y : JetWord (Label ι κ r) h)
 
+/-- The letters of the words `z` on the defect, written as fields of the bulk and of the defect, are
+those of the words `defectWord (z i)`. -/
 theorem plane_reads (z : Fin (n+1) → JetWord (Label ι κ r) h) (i : Fin (n+1)) :
     Reads (JetWord.owner z) (Prod.fst ∘ asJet ∘ JetWord.labels z)
       (fun j => rename (Fin.castAdd r) (jets z j) *
@@ -33,6 +41,9 @@ theorem plane_reads (z : Fin (n+1) → JetWord (Label ι κ r) h) (i : Fin (n+1)
     rfl
 
 include hc hG hA ht in
+/-- **The sum over the matchings with the word `y` at the last vertex**, for the words `x` at the
+other vertices, all on the defect, is the average `slotAverage` of the theory on the defect. The
+propagators are assumed to be graded symmetric. -/
 theorem plane_last :
     last G A (ambientTest G A φ ψ) ℏ L Finset.univ (defectWord ∘ x) (fun _ => b)
         (defectWord y).label (tensorJets (defectWord y).jet) =

@@ -4,10 +4,17 @@ public import HTProof.Fields.IntrinsicJetInsert
 public import HTProof.Fields.DefectTransport
 
 /-!
-# Transporting the coloured insertion to survivors
+# Contractions and the numbering of the remaining letters
 
-Section 7, F1 and D3. Transport both the graph and its set of
-intrinsic edges along the canonical order isomorphism.
+Layer F, for statement D8 of `SPEC.md`, section 7. The contraction `insert` of
+`IntrinsicJetReduce.lean` does not depend on the numbering of the remaining letters. The graphs `A`
+and `F` have the same edges in the same order and the same defect edges `E` and `E'`. Only the
+number of the edges is written in two ways, as `m` and as `m'`, with a proof `e` of `m = m'`.
+
+* `insert_transport`: the remaining letters `ι` are embedded by `f` into a larger set of letters.
+  The letters outside the image of `f` are not at vertices of the graph. Then these do not take part
+  in the contraction. `reduce_rename` is the statement for the contraction of the edges.
+* `insert_along`: the statement for a bijection `g` of the remaining letters.
 -/
 
 @[expose] public section
@@ -20,6 +27,8 @@ variable {n m k h t r s : ℕ}
 variable {ι κ : Type} {N N' m' : ℕ} (D : Finset (Fin n)) (A : Graph n m) (E : Finset (Fin m))
   (hc : 0 < r+s) (f : ι ↪ κ)
 
+/-- The contraction of the edges commutes with an embedding `f` of the remaining letters, if the
+polynomials which replace the momenta correspond to each other. -/
 theorem reduce_rename (v : Fin n × Fin (h+r) → Jets ι (h+r))
     (w : Fin n × Fin (h+r) → Jets κ (h+r))
     (hw : ∀ i, rename (Prod.map f id) (v i) = w i) (Q : EdgeJets m ι (h+r)) :
@@ -43,6 +52,9 @@ theorem reduce_rename (v : Fin n × Fin (h+r) → Jets ι (h+r))
 
 variable [Fintype ι] [Fintype κ]
 
+/-- **Letters at other vertices do not take part in a contraction.** The contraction with the
+letters `κ` is the image under `f` of the contraction with the letters `ι`, if the letters outside
+the image of `f` are not at vertices of the graph. -/
 theorem insert_transport (F : Graph n m') (E' : Finset (Fin m')) (u : Fin n ↪ Fin N) (u' : Fin n ↪ Fin N')
     (ρ : ι → Fin N) (ρ' : κ → Fin N') (e : m = m')
     (he : ∀ i, Fin.cast e i ∈ E' ↔ i ∈ E)
@@ -75,6 +87,8 @@ theorem insert_transport (F : Graph n m') (E' : Finset (Fin m')) (u : Fin n ↪ 
   · intro j
     simp [hf,apply_ite (rename (Prod.map f id))]
 
+/-- The contraction commutes with a bijection `g` of the remaining letters which preserves their
+vertices. -/
 theorem insert_along (F : Graph n m') (E' : Finset (Fin m')) (u : Fin n ↪ Fin N)
     (ρ : ι → Fin N) (ρ' : κ → Fin N) (e : m = m') (g : ι ≃ κ)
     (he : ∀ i, Fin.cast e i ∈ E' ↔ i ∈ E)

@@ -1,15 +1,24 @@
 module
 
-public import HTProof.Universal.DefectLocalKernel
+public import HTProof.Universal.DefectCoordinates
+public import HTProof.Universal.DefectSlices
+public import HTProof.Universal.SingleVertex
 
 /-!
-# Finite holomorphic differential operators supported on the defect diagonal
+# Integrals over the defect of holomorphic derivatives
 
-Section 7, U8(d). Such a differential operator, applied to test forms, is
-in the algebraic span of integrated jets of restricted coefficients. A
-parameterized formula retains a single finite set of such jets for all
-parameters, even if some separate summands would fail to be integrable.
-The integral only needs to exist on the sum.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The vertices in `D` lie on the
+defect. Take a coefficient of a test form, restricted to these configurations, and apply holomorphic
+derivatives: along the defect in the positions of all vertices, and in the normal directions in the
+positions of the vertices in the bulk (`Derived`). Then put all vertices at the same point of the
+defect and integrate over the defect (`diagonal`). The finite linear combinations of these
+functionals of the test form make up the space `jetSpan`. The limit of a graph in which all vertices
+collide lies in this space (`DefectCollision.lean`).
+
+A family of functionals with a parameter `x` is a `Formula` if it is a finite sum of such
+functionals with coefficients which are functions of `x`. If the family is integrable in `x` for
+every test form, its integral lies in `jetSpan` (`Formula.integrate`). The single terms of the sum
+need not be integrable.
 -/
 
 @[expose] public section
@@ -19,17 +28,27 @@ open MeasureTheory
 open scoped Classical
 variable {n p m h t r s k l : ℕ} {D : Finset (Fin n)} {X : Type}
 
+/-- A test form on the positions of `n` vertices in the bulk. -/
 structure Probe (n h t r s : ℕ) where
+  /-- The form. -/
   a : TestForm n (h+r) (t+s)
+  /-- Its coefficients are smooth with bounded derivatives, and its support is compact in the
+  position of one vertex. -/
   test : IsTestData a
 
+/-- A function of the positions of the vertices, with those in `D` on the defect, which depends on a
+test form. -/
 abbrev Coefficient (D : Finset (Fin n)) (h t r s : ℕ) :=
   Probe n h t r s → JointSpace n Dᶜ.card h t r s → ℂ
 
+/-- The coefficient of the monomial `M` in a test form, as a function of the positions with the
+vertices in `D` on the defect. -/
 def restrictCoeff (D : Finset (Fin n)) (h t r s : ℕ) (M : Finset (PosDir n (h+r) (t+s))) :
     Coefficient D h t r s :=
   fun a => Form.coeff M a.a ∘ merge D h t r s
 
+/-- The iterated holomorphic derivatives of the coefficients of test forms: along the defect in the
+positions of all vertices, and in the normal positions of the vertices in the bulk. -/
 inductive Derived (D : Finset (Fin n)) : Coefficient D h t r s → Prop
   | coeff (M) : Derived D (restrictCoeff D h t r s M)
   | tangent {f} (hf : Derived D f) (j : Fin n) (a : Fin h) :
@@ -37,11 +56,17 @@ inductive Derived (D : Finset (Fin n)) : Coefficient D h t r s → Prop
   | normal {f} (hf : Derived D f) (j : Fin Dᶜ.card) (a : Fin r) :
       Derived D (fun b => normalDeriv j a (f b))
 
+/-- The integral over the defect of the value of `f` where all vertices are at the same point of the
+defect. -/
 def diagonal (f : Coefficient D h t r s) (b : Probe n h t r s) := ∫ z, f b (fun _ => z,0)
 
+/-- The finite linear combinations of the functionals `diagonal f`, where `f` is an iterated
+holomorphic derivative of a coefficient of the test form. -/
 def jetSpan (D : Finset (Fin n)) (h t r s : ℕ) : Submodule ℂ (Probe n h t r s → ℂ) :=
   Submodule.span ℂ {p | ∃ f : Coefficient D h t r s, Derived D f ∧ p = diagonal f}
 
+/-- A family of functionals of the test form with a parameter `x` in `X`: a finite sum of
+functionals `diagonal f` as in `jetSpan`, multiplied by functions of `x`. -/
 inductive Formula (D : Finset (Fin n)) : (X → Probe n h t r s → ℂ) → Prop
   | jet {f : Coefficient D h t r s} (hf : Derived D f) : Formula D (fun _ => diagonal f)
   | zero : Formula D (fun _ _ => 0)
@@ -53,6 +78,7 @@ inductive Formula (D : Finset (Fin n)) : (X → Probe n h t r s → ℂ) → Pro
 namespace Formula
 variable {P : X → Probe n h t r s → ℂ}
 
+/-- Such a family remains one under a change of the parameter. -/
 theorem pull (hp : Formula D P) {Y : Type} (g : Y → X) : Formula D (fun y => P (g y)) := by
   induction hp with
   | jet hf => exact .jet hf
@@ -60,6 +86,8 @@ theorem pull (hp : Formula D P) {Y : Type} (g : Y → X) : Formula D (fun y => P
   | mul hp c ih => exact ih.mul (fun y => c (g y))
   | sum hp ih => exact .sum ih
 
+/-- If a linear functional `L` is applied to such a family as a function of the parameter, the
+result lies in `jetSpan`. -/
 theorem contract (hp : Formula D P) (L : (X → ℂ) →ₗ[ℂ] ℂ) :
     (fun b => L (fun x => P x b)) ∈ jetSpan D h t r s := by
   induction hp generalizing L with
@@ -84,7 +112,8 @@ theorem contract (hp : Formula D P) (L : (X → ℂ) →ₗ[ℂ] ℂ) :
     rw [he]
     exact Submodule.sum_mem _ fun i _ => ih i L
 
-/-- Only the values on integrable functions will be used. -/
+/-- **The integral over the parameter lies in `jetSpan`**, if the family is integrable for every
+test form. The single terms of the sum need not be integrable. -/
 theorem integrate [MeasurableSpace X] (μ : Measure X) (hp : Formula D P)
     (hi : ∀ b, Integrable (fun x => P x b) μ) :
     (fun b => ∫ x, P x b ∂μ) ∈ jetSpan D h t r s := by

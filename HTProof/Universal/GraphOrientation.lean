@@ -1,7 +1,8 @@
 module
 
-public import HTProof.Universal.GraphSeries
 public import HTProof.Universal.GraphContract
+public import HTProof.Universal.GraphEnvelope
+public import HTProof.Universal.GraphSeries
 
 /-!
 # Reversing any set of edges in a formal weight

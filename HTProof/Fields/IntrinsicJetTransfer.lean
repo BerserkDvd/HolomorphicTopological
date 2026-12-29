@@ -3,10 +3,15 @@ module
 public import HTProof.Fields.IntrinsicExteriorValue
 
 /-!
-# The contracted graph as a composition on jets
+# The contribution of a set of vertices as two successive contractions
 
-Section 7, D3. For any polynomial of field derivatives first evaluate
-the inner collision and then contract the exterior letters.
+Layer F, for statement D8 of `SPEC.md`, section 7. Let `B` be a set of vertices of a graph `G`.
+
+* `cut_polynomial` extends the formula `cut_word` of `IntrinsicExteriorValue.lean` to all
+  polynomials in the derivatives of the edges and of the letters.
+* `cut_evaluation`: for a polynomial in the derivatives of all letters, the contribution `jetMap` of
+  `B` is computed in two steps. First the pairs with both letters at vertices in `B` are contracted
+  (`insert`), and then the contracted graph is integrated (`exteriorValue`).
 -/
 
 @[expose] public section
@@ -29,6 +34,8 @@ variable (b : R) (hk : 0 < k) (hd : D.Nonempty)
 
 include hk hd hG hn hp hdim hL
 
+/-- The contribution of the set `B` for a polynomial `U` in the derivatives of the edges and of the
+letters. -/
 theorem cut_polynomial (U : EdgeJets (m+1) (Fin k) (h+r)) :
     jetMap φ D B G F he hc L a ρ U b =
       evaluateEdges φ a (Graph.collapse B ∘ ρ) (outerMarks D B) (G.contract B) (outerSpecies G F B) L
@@ -43,6 +50,8 @@ theorem cut_polynomial (U : EdgeJets (m+1) (Fin k) (h+r)) :
       rw [← map_smul,smul_eq_mul,mul_one],map_smul,map_smul,map_smul,
     ← TensorProduct.smul_tmul']
 
+/-- **The contribution of the set `B`** is the integral of the contracted graph after the
+contraction of the pairs with both letters at vertices in `B`. -/
 theorem cut_evaluation (P : Jets (Letter (m+1) (Fin k)) (h+r)) :
     jetMap φ D B G F he hc L a ρ (differences _ _ _ P) b =
       exteriorValue φ a (Graph.collapse B ∘ ρ) (outerMarks D B) (G.contract B) (outerSpecies G F B) L

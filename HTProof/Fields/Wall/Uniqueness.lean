@@ -6,7 +6,7 @@ public import HTProof.Fields.Wall.Separation
 /-!
 # The variation of the action for a wall determines the direction
 
-Layer F, for statement D13 of `SPEC.md`. At small scales the action for a wall tends to the sum of
+Layer D, for statement D13 of `SPEC.md`. At small scales the action for a wall tends to the sum of
 the integrals of the two bulk couplings over the two half spaces and of the coupling on the wall
 over the wall (`couplingIntegral`, `effectiveAction_small`). So the coefficient of an odd parameter
 `θ` in the action for the couplings shifted by `θ z₀`, `θ z₁` and `θ w` determines `z₀`, `z₁` and

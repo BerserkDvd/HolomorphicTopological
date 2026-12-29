@@ -1,14 +1,30 @@
 module
 
+public import HTProof.Universal.IntrinsicContract
+public import HTProof.Universal.IntrinsicOrientation
 public import HTProof.Universal.IntrinsicShufflePhase
 
 /-!
-# A coherent edge orientation for every cut
+# A sign for each graph which simplifies the signs of the subgraphs
 
-Section 7, U8(d). One phase on the ordered edges converts the
-computed insertion orientation into a vertex shuffle and an edge
-shuffle using suspended degrees. The phase is trivial for uniform
-edge degrees.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The bulk is `ℂ^(h+r) × ℝ^(t+s)`
+and the defect is `ℂ^h × ℝ^t`.
+
+The sign `insertionOrientation` of the contribution of a set `C` of vertices contains the
+interchange of all propagators in `C` with all propagators and time differentials outside `C`. If
+all propagators have the same degree, this interchange gives no sign, but the propagators of bulk
+edges and of defect edges have different degrees.
+
+Let `wickPhase` be the sign `(-1)^phaseCount` for the list `degrees` of the degrees of the
+propagators of a graph. If the integral of every graph is multiplied by this sign, the sign of the
+contribution of `C` becomes a product of two signs (`wick_orientation`). One is that for separating
+the positions of the vertices in `C` from the others (`positionInv`). The other one, `wickShuffle`,
+is that for separating the edges in `C` from the others, where each edge counts with the degree of
+its propagator at a fixed Schwinger time.
+
+If all edges have the same degree, `wickPhase` is one (`uniform_phase`). The edges of the induced
+and of the contracted graph have the same degrees as in the graph itself (`inner_degrees`,
+`outer_degrees`).
 -/
 
 @[expose] public section
@@ -19,14 +35,18 @@ open Grassmann
 variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m)
   (E : Finset (Fin m)) (C : Finset (Fin n))
 
+/-- The list of the degrees of the propagators of all edges, in the order of the edges. -/
 def degrees (h t r s : ℕ) := (List.finRange m).map (edgeDegree E h t r s)
 
+/-- The sign `(-1)^phaseCount` for the list of the degrees of the propagators of a graph. -/
 def wickPhase (h t r s : ℕ) : ℂ :=
   (-1)^phaseCount (degrees E h t r s)
 
+/-- The square of the sign `wickPhase` is one. -/
 theorem wickPhase_sq : wickPhase E h t r s * wickPhase E h t r s = 1 := by
   rw [wickPhase,← mul_pow,neg_mul_neg,one_mul,one_pow]
 
+/-- If the propagators of all edges have the same degree, the sign `wickPhase` is one. -/
 theorem uniform_phase {d : ℕ} (he : ∀ i, edgeDegree E h t r s i = d) :
     wickPhase E h t r s = 1 := by
   unfold wickPhase degrees
@@ -42,6 +62,8 @@ theorem uniform_phase {d : ℕ} (he : ∀ i, edgeDegree E h t r s i = d) :
     rw [hs,List.length_map,show d*(d*l.length+l.length) = (d+1)*d*l.length by ring]
     exact ((show Even ((d+1)*d) by simpa using Nat.even_mul_pred_self (d+1)).mul_right _).neg_one_pow
 
+/-- The sum of the degrees of the propagators: `h+t` for every edge, and `r+s` more for every bulk
+edge. -/
 theorem sum_degrees :
     (degrees E h t r s).sum = (h+t)*m + (r+s)*Eᶜ.card := by
   have he (i) : edgeDegree E h t r s i = h+t + if i ∈ Eᶜ then r+s else 0 := by
@@ -52,6 +74,7 @@ theorem sum_degrees :
     Finset.univ_inter,Finset.sum_const,smul_eq_mul,Finset.card_univ,Fintype.card_fin]
   ring
 
+/-- The degrees of the edges in `C` are those of the edges of the induced graph, in their order. -/
 theorem inner_degrees :
     (((List.finRange m).filter fun i => i ∈ G.edgeSet C).map (edgeDegree E h t r s)) =
       degrees (innerSpecies G E C) h t r s := by
@@ -60,6 +83,8 @@ theorem inner_degrees :
   simp only [Function.comp_def,edgeDegree,innerSpecies,Finset.mem_filter,Finset.mem_univ,true_and]
   rfl
 
+/-- The degrees of the edges outside `C` are those of the edges of the contracted graph, in their
+order. -/
 theorem outer_degrees :
     ((spectatorsList G C).map (edgeDegree E h t r s)) = degrees (outerSpecies G E C) h t r s := by
   rw [spectatorsList,filter_bulk,List.map_map,degrees]
@@ -67,9 +92,14 @@ theorem outer_degrees :
   simp only [Function.comp_def,edgeDegree,outerSpecies,Finset.mem_filter,Finset.mem_univ,true_and]
   rfl
 
+/-- The sign for moving the edges in `C` in front of the others, where each edge counts with the
+degree of its propagator at a fixed time, that is, the degree of `𝒫_e` minus one. -/
 def wickShuffle (h t r s : ℕ) : ℂ :=
   (-1)^crossings (G.edgeSet C) (reduced (edgeDegree E h t r s)) (List.finRange m)
 
+/-- **The sign of the contribution of `C` after the multiplication by `wickPhase`.** The sign of the
+graph times `insertionOrientation` is the product of the signs `wickPhase` of the induced and of the
+contracted graph, of the sign for separating the positions, and of `wickShuffle`. -/
 theorem wick_orientation :
     wickPhase E h t r s * insertionOrientation D G E C h t r s =
       wickPhase (innerSpecies G E C) h t r s * wickPhase (outerSpecies G E C) h t r s *

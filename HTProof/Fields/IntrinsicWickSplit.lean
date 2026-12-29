@@ -1,12 +1,24 @@
 module
 
+public import HTProof.Fields.DefectFactor
+public import HTProof.Fields.IntrinsicColor
 public import HTProof.Fields.IntrinsicEdgeShuffle
+public import HTProof.Universal.IntrinsicShufflePhase
 
 /-!
-# Splitting a Wick matching with two propagator degrees
+# The Wick factor of a matching and of its two parts
 
-Section 7, F1 and D3. The internal edge contribution to the
-spectator sign is the sum of its individual suspended degrees.
+Layer F, for statement D8 of `SPEC.md`, section 7. Let `C` be a set of vertices. A matching of
+letters consists of a matching `x` of letters at the vertices in `C` and a matching `y` of the
+letters which remain. If the letters are listed in the order of their vertices, the Wick factor of
+the whole matching is the product of those of `x` and `y`, up to signs (`wick_split`). These are the
+signs for moving the words at `C` behind the others, for moving the pairs in `C` in front of the
+others, and for the exchange of these pairs with the words outside `C`. The pairs can have different
+parities `d i`.
+
+In a theory with a defect these are the parities of the propagators. If the product of the pairings
+is not zero, a pair has the parity of the dimension of the defect plus one for a defect edge, and
+that of the dimension of the bulk plus one for a bulk edge (`rank_degree`).
 -/
 
 @[expose] public section
@@ -21,11 +33,15 @@ variable {d : Fin m → ℕ}
 
 include he
 
+/-- The number of the odd letters in the pairs of the set `E` has the parity of the sum of their
+degrees `d i`. -/
 theorem weighted_paired :
     (-1 : ℂ) ^ (s.filter fun i => e i ∈ marked E).card = (-1 : ℂ)^(∑ i ∈ E, d i) := by
   rw [fibres_pow,marked,Finset.prod_map,← Finset.prod_pow_eq_pow_sum]
   exact Finset.prod_congr rfl fun i _ => he i
 
+/-- The sign for the exchange of the odd letters in the pairs of the set `E` with the odd letters at
+the vertices in `B`. -/
 theorem weighted_spectator :
     (∏ i ∈ s, ∏ j ∈ s, if e i ∈ marked E ∧ w j ∈ B then (-1 : ℂ) else 1) =
       interchange (∑ i ∈ B, count s w i) (∑ i ∈ E, d i) := by
@@ -38,6 +54,8 @@ theorem weighted_spectator :
   rw [← pow_mul,parity_mul (field_pow B s w) (weighted_paired E he)]
   rfl
 
+/-- The signs for sorting the letters of a matching and of its two parts, if the letters of the
+pairs in the set `E` are at the vertices in `B`. -/
 theorem weighted_cross (h : ∀ i, e i ∈ marked E → w i ∈ B) :
     nestedSigns s w e B E * interchange (∑ i ∈ Bᶜ, count s w i) (∑ i ∈ E, d i) =
       vertexShuffle (count s w) Bᶜ * signs s (grouped w) (grouped e) *
@@ -61,6 +79,10 @@ variable {n l h t r s : ℕ} {w : Fin l → Fin (n+1)}
   (C : Finset (Fin (n+1))) (x : Inside w C) (y : Next C x.val)
   (σ : Finset (Fin l)) (η : Edge l → ℂ)
 
+/-- **The Wick factor of a matching which consists of the parts `x` and `y`.** It is the product of
+the Wick factors of the two parts, up to the signs for the new order of the words, of the pairs, and
+of the words outside `C` and the pairs in `C`. The letters are listed in the order of their
+vertices, and the number of the odd letters in the pair `i` has the parity of `d i`. -/
 theorem wick_split (hw : Monotone w) {d : Fin (joined C x y).val.card → ℕ}
     (he : (∏ e ∈ (joined C x y).val, η e) ≠ 0 → ∀ i : Fin (joined C x y).val.card,
       (-1 : ℂ)^(count σ (rankOf (joined C x y)) i.castSucc) = (-1 : ℂ)^(d i)) :
@@ -81,6 +103,9 @@ theorem wick_split (hw : Monotone w) {d : Fin (joined C x y).val.card → ℕ}
 variable {ι κ : Type} (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
   (D : Finset (Fin (n+1))) (a : Fin l → ι ⊕ κ)
 
+/-- **The parity of a pair of letters.** If the product of the pairings is not zero, the number of
+the odd letters in the pair `i` has the parity of the dimension of the defect plus one for a defect
+edge and that of the dimension of the bulk plus one for a bulk edge. -/
 theorem rank_degree (p : Matching w) (hd : 0 < h+t)
     (hne : (∏ e ∈ p.val, pair G A D w a e) ≠ 0) (i : Fin p.val.card) :
     (-1 : ℂ)^(count (oddPlaces (Sum.elim G.odd A.odd) a) (rankOf p) i.castSucc) =

@@ -4,10 +4,16 @@ public import HTProof.Universal.DefectRimIntegral
 public import HTProof.Universal.DefectRimFibre
 
 /-!
-# The marked quotient in its own position coordinates
+# The integral over the positions of the contracted graph with a marked edge
 
-Section 7, U7. Both orbit charts have unit Jacobian. The marked
-quotient integral therefore equals the exterior fibre action.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). The differential of the Schwinger
+time of an edge `j` outside the set `C` of vertices is inserted into the integrand of the contracted
+graph. The integral `quotientIntegral` is taken over the orbit, the space of the common translations
+of the vertices in `C`, and over the positions of the other vertices. The functional `fibreDual` is
+the integral over the positions of the vertices of the contracted graph. By `chart_action` the two
+agree on every polynomial, if the two kinds of coordinates are related by a map which preserves the
+volume, as in `DefectRootMeasure.lean`. For each polynomial the integral converges absolutely
+(`integral_onQuotient`).
 -/
 
 @[expose] public section
@@ -22,11 +28,14 @@ open MeasureTheory MvPolynomial
 variable {k : ℕ} (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
   (τ : ↥(G.edgeSet C)ᶜ → ℝ)
 
+/-- The integrand of the contracted graph with the marked edge `j` at the positions `z` of its
+vertices, as a functional on polynomials. -/
 def onQuotient (z : Config (outerMarks D C) h t r s) :
     Module.Dual ℂ (MvPolynomial (G.InsertionVar C (h+r)) ℂ) :=
   normalization (outerMarks D C) h r •
     quotientAt D G C j u a τ (merge (outerMarks D C) h t r s z)
 
+/-- On a monomial the functional `onQuotient` is the integrand `outerKernel`. -/
 theorem onQuotient_monomial (d : G.InsertionVar C (h+r) →₀ ℕ)
     (z : Config (outerMarks D C) h t r s) :
     onQuotient D G C j u a τ z (monomial d 1) =
@@ -38,6 +47,8 @@ theorem onQuotient_monomial (d : G.InsertionVar C (h+r) →₀ ℕ)
   rw [onQuotient,LinearMap.smul_apply,smul_eq_mul,he,quotientValue,outerKernel,positionKernel]
   exact (mul_assoc _ _ _).symm
 
+/-- For every polynomial the integral over the positions of the contracted graph converges
+absolutely, and it is `fibreDual`. -/
 theorem integral_onQuotient (hg : G.Connected) (hd : D.Nonempty) (hc : 0 < r+s)
     (hn : C.Nonempty) (hp : C ≠ Finset.univ) (ha : IsTestData a) (ht : ∀ i, 0 < τ i)
     (P : MvPolynomial (G.InsertionVar C (h+r)) ℂ) :
@@ -56,6 +67,9 @@ theorem integral_onQuotient (hg : G.Connected) (hd : D.Nonempty) (hc : 0 < r+s)
     simp only [map_add]
     exact ⟨hP.1.add hQ.1,by rw [integral_add hP.1 hQ.1,hP.2,hQ.2]⟩
 
+/-- **Change of coordinates.** Let `E` be a map which preserves the volume and gives the positions
+of the contracted graph from the point of the orbit and the positions of the vertices outside `C`.
+Then `quotientIntegral` is `fibreDual`. -/
 theorem chart_action {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W] [MeasureSpace W]
     (O : Orbit (innerMarks D C) h t r s W)
     (E : (W × Spectators D C h t r s) ≃ᵐ Config (outerMarks D C) h t r s)

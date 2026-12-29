@@ -1,12 +1,21 @@
 module
 
+public import HTProof.Universal.DefectSharp
+public import HTProof.Universal.IntrinsicConvergence
 public import HTProof.Universal.IntrinsicSharpSector
 
 /-!
-# Uniform gain after joint integration
+# A power of the largest time in the bound for the integral over the positions
 
-Section 7, U8(d). Sort the clocks once, pull that order back to
-the normal graph, and apply the improved estimate in each sector.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The integral of a graph with
+defect edges is described by a graph `G` along the defect, with all edges, and a graph `B` in the
+normal directions, with the bulk edges only, as in `IntrinsicConvergence.lean`. Let their ranks
+satisfy the inequality `Rank` of the power counting. If for the set of all edges it also holds with
+a number `d` added to the smaller side (`Extra`), the bound for the integral over the positions
+contains the factor `(√t)^d`, where `t` is the largest of the times (`joint_sharp`).
+
+The times are first sorted by a permutation `σ`, which induces an order of the times of the bulk
+edges. For a fixed order the bound is proved in `IntrinsicSharpSector.lean`.
 -/
 
 @[expose] public section
@@ -26,6 +35,9 @@ variable {n p m b h t r s k l a d : ℕ}
   (he : ∀ σ, Extra (G.permEdges σ) (B.permEdges (order j σ)) (h+t) (r+s) d K U)
 
 include hg hb hτ hf hr hd he in
+/-- **The bound with a power of the largest time** for the integral over the tangential and the
+normal positions, if the inequality `Extra` holds with the number `d` for every order of the
+edges. -/
 theorem joint_sharp : Sharp d (jointIntegrand G B j I J K U q w f) := by
   refine ⟨converges j I J K U q w A hg hb hτ hf hr hd,?_⟩
   let R {m : ℕ} (σ : Equiv.Perm (Fin m)) (V : Finset (Fin m)) := V.map σ.symm.toEmbedding

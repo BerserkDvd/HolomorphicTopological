@@ -5,7 +5,16 @@ public import HTProof.Fields.IntrinsicReindexAmplitude
 public import HTProof.Fields.IntrinsicConfinement
 
 /-!
-# Transport the colors, pairings and vertex phase of one matching
+# The contribution of a matching under a permutation of the vertices
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let the vertices be renumbered by a permutation
+`π` which maps the set `D` of the defect vertices to the set `E`, and let the letters keep their
+order. Every matching of the letters is then a matching for the new vertices, with the same pairs.
+
+* `vertex_phase`: the sign `sign` of the graph does not change.
+* `match_vertices`: the contribution of the matching to the sum of the amplitudes is multiplied by
+  the sign of the permutation of the words, with the numbers of their odd letters, and by that of
+  the permutation of the volume forms of the vertices.
 -/
 
 @[expose] public section
@@ -25,6 +34,8 @@ variable {ι κ σ J R : Type} [LinearOrder σ] [Fintype σ] [Fintype J] [Ring R
 include he
 
 
+/-- The sign of a graph does not change if the vertices are renumbered, because it depends only on
+the numbers of the vertices of both kinds and on the edges. -/
 theorem vertex_phase (F : Finset (Fin m)) (face : ℕ) :
     sign E F face h t r s = sign D F face h t r s := by
   have hcard : E.card = D.card := by
@@ -36,10 +47,11 @@ theorem vertex_phase (F : Finset (Fin m)) (face : ℕ) :
   simp only [sign,bulkPhase,countPhase,reducedBulk,Finset.card_compl,hcard,
     ← Finset.card_pos]
 
+/-- **The contribution of a matching after a renumbering `π` of the vertices.** -/
 theorem match_vertices (b : R) (w : Fin l → Fin (n+1)) (a : Fin l → ι ⊕ κ)
     (U : Jets (Fin l) (h+r)) (p : Matching w) :
     matching G A φ ℏ L E b a (relabel π w p) U =
-      (fieldMove (count (oddPlaces (Sum.elim G.odd A.odd) a) w) π * fieldMove (profile D h t r s) π) •
+      (fieldMove (count (oddPlaces (Sum.elim G.odd A.odd) a) w) π * fieldMove (width D h t r s) π) •
         matching G A φ ℏ L D b a p U := by
   have hh : (graph (relabel π w p)).Connected ↔ (graph p).Connected := by
     rw [graph_relabel]

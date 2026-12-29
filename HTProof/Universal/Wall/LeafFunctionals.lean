@@ -66,7 +66,7 @@ variable {n m k k' : ℕ} {D : Finset (Fin n)} {G : Graph n m} {E : Finset (Fin 
 theorem wickDensity_perm (hu : (List.ofFn u).Perm (List.ofFn u')) (b : TestForm n (h+0) (t+1))
     (f : Fin m → Form (X n m h t 0 1) (Dir D m h t 0 1)) (z : Points D h t 0 1 m) :
     wickDensity D G u b f z = wickDensity D G u' b f z := by
-  rw [wickDensity, wickDensity, zFactor_perm G hu]
+  rw [wickDensity, wickDensity, G.lift.zFactor_perm hu]
 
 theorem wickFaces_perm (hu : (List.ofFn u).Perm (List.ofFn u')) (b : TestForm n (h+0) (t+1)) :
     wickFaces D G E u b L = wickFaces D G E u' b L := by

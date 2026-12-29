@@ -1,14 +1,20 @@
 module
 
-public import HTProof.Universal.DefectSlices
-public import HTProof.Analysis.DefectDiagonal
+public import HTProof.Universal.DefectJoint
 
 /-!
-# Joint moments for fixed Schwinger times
+# Gaussian moments of a function of the positions
 
-Section 7, U8(d). The powers of holomorphic currents are kept in both
-factors. Fubini applies before any integration by parts, even for a test
-which couples all positions.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The function `kernel` of a
+graph at fixed Schwinger times is the product of its Gaussian, of the functions `y = x̄/t` for a
+word of edges and holomorphic directions, and of the functions `s = x/√t` for a set of edges and
+topological directions. For a connected graph it is integrable (`kernel_integrable`).
+
+Let `f` be a function of the positions of points along the defect and of normal positions. Its
+`moment` is the integral of `f` times the kernel of a graph `G` along the defect and the kernel of a
+graph `B` in the normal directions. Let `B` be connected, let all derivatives of `f` be bounded by
+multiples of the Gaussian of an auxiliary graph `A` at fixed times, and let `G` be connected
+together with the edges of `A`. Then this integral converges absolutely (`moment_fibre`).
 -/
 
 @[expose] public section
@@ -17,10 +23,13 @@ namespace HTProof.Graph.Defect
 open MeasureTheory Filter Topology
 variable {n p m h t r s k l a : ℕ} {G : Graph (n+1) m} {B : Graph (p+1) m}
 
+/-- The Gaussian of a graph at the times `u`, times the functions `y` for the word `q` and the
+functions `s` for the set `R` of edges and topological directions. -/
 def kernel (G : Graph (n+1) m) (q : Fin k → Fin m × Fin h)
     (R : Finset (Fin m × Fin t)) (u : Times m) (x : Positions n h t) :=
   G.ysProd Finset.univ q R (x,u) * G.anchoredWeight 0 0 (x,u)
 
+/-- The kernel of a graph is continuous in the positions. -/
 theorem kernel_cont (q : Fin k → Fin m × Fin h) (R : Finset (Fin m × Fin t))
     {u : Times m} (hu : ∀ i, 0 < u i) : Continuous (kernel G q R u) :=
   continuous_fibre_of_differentiableAt
@@ -28,6 +37,7 @@ theorem kernel_cont (q : Fin k → Fin m × Fin h) (R : Finset (Fin m × Fin t))
       G.ysProd Finset.univ q R z * G.anchoredWeight 0 0 z)
     fun x => G.differentiableAt_ysProd_weight hu Finset.univ q R x
 
+/-- For a connected graph the kernel is integrable over the positions. -/
 theorem kernel_integrable (hg : G.Connected) (q : Fin k → Fin m × Fin h)
     (R : Finset (Fin m × Fin t)) {u : Times m} (hu : ∀ i, 0 < u i) :
     Integrable (kernel G q R u) volume := by
@@ -35,6 +45,8 @@ theorem kernel_integrable (hg : G.Connected) (q : Fin k → Fin m × Fin h)
     (G.poly1_ysProd Finset.univ q R)).integrable_fibre (μ := volume) hu
   exact hi.congr (.of_forall fun x => mul_comm _ _)
 
+/-- The Gaussian of an auxiliary graph `A` times the kernel has a Gaussian bound in the positions,
+uniformly for times in a compact set of positive times. -/
 theorem kernel_gauss (A : Graph (n+1) a) (hg : (G.append A).Connected)
     {τ : Times a} (hτ : ∀ i, 0 < τ i)
     (R : Finset (Fin m × Fin t)) (q : Fin k → Fin m × Fin h)
@@ -55,12 +67,15 @@ theorem kernel_gauss (A : Graph (n+1) a) (hg : (G.append A).Connected)
   simp only [kernel,norm_mul,Real.norm_of_nonneg (norm_nonneg _)]
   ring
 
+/-- The function `f` times the kernel of `B` in the normal positions and the kernel of `G` in the
+positions along the defect. -/
 def integrandMoment (G : Graph (n+1) m) (B : Graph (p+1) m)
     (q : Fin k → Fin m × Fin h) (w : Fin l → Fin m × Fin r)
     (R : Finset (Fin m × Fin t)) (S : Finset (Fin m × Fin s))
     (f : JointSpace n p h t r s → ℂ) (u : Times m) (z : JointSpace n p h t r s) :=
   f z * kernel B w S u z.2 * kernel G q R u z.1
 
+/-- The integral of `f` times the two kernels over all positions. -/
 def moment (G : Graph (n+1) m) (B : Graph (p+1) m)
     (q : Fin k → Fin m × Fin h) (w : Fin l → Fin m × Fin r)
     (R : Finset (Fin m × Fin t)) (S : Finset (Fin m × Fin s))
@@ -74,6 +89,8 @@ variable (q : Fin k → Fin m × Fin h) (w : Fin l → Fin m × Fin r)
   {f : JointSpace n p h t r s → ℂ} (hf : Enveloped (fun z => envelope A τ z.1) f)
 
 include hg hb hτ hu hf in
+/-- The integral `moment` converges absolutely at positive times, if `B` is connected, `G` is
+connected together with the edges of `A`, and `f` decays as the Gaussian of `A`. -/
 theorem moment_fibre : Integrable (integrandMoment G B q w R S f u) volume := by
   obtain ⟨D,c,C,hc,hgk⟩ := kernel_gauss A hg hτ R q (isCompact_singleton (x := u))
     (Set.singleton_subset_iff.mpr hu)

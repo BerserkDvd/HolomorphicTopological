@@ -1,24 +1,24 @@
 module
 
-public import HTProof.Universal.GraphInteriorFace
-public import HTProof.Universal.TestData
+public import HTProof.Analysis.BoxTrace
+public import HTProof.Universal.GraphBoxLimit
 
 /-!
-# Heat graphs with auxiliary edges
+# Convergence for graphs which are not connected
 
-Layer U, statement U8.
+Layer U, for statement U8 of `SPEC.md`, section 3. The graph `G` need not be connected. Let `A` be
+an auxiliary graph with the same vertices and one additional vertex at the origin, such that `G` and
+`A` together are connected. Suppose that the coefficients of the test form and their derivatives
+have a Gaussian bound along the edges of `A`. Then the integrand is integrable over the times
+(`Graph.aux_integrable`), and the amplitude with the lower cutoff `ε` converges for `ε → 0`
+(`Graph.aux_cutoff`). The edges of `A` do not enter the amplitude.
 
-Allow disconnected heat graphs after some edges have been put in
-a fixed smooth test form. Auxiliary edges control the support or
-decay of that form. They enter neither the amplitude nor the sparsity
-condition. Graph.compact_cutoff suffices after compact localization
-of all vertices. Graph.finite_range_cutoff only needs bounded
-displacements along the auxiliary edges, which include pins.
+* `Graph.compact_cutoff`: the test form is smooth with compact support. Then `A` is the graph
+  `Graph.starPins`.
+* `Graph.finite_range_cutoff`: the test form has bounded derivatives, and the differences of the
+  positions along the edges of `A` are bounded on its support.
 
-The position integral is taken before integration in the heat times.
-These lemmas do not identify the result with contraction of a
-product of separately defined limiting distributions. They impose
-no identities on the vertex couplings.
+In all these integrals the positions are integrated first, at fixed times.
 -/
 
 @[expose] public section
@@ -32,11 +32,13 @@ variable {n m H T k : ℕ}
 
 namespace Graph
 
+/-- The graph with one edge from each of the `n` vertices to one additional vertex. -/
 def starPins (n : ℕ) : Graph (n+1) n where
   src i := i.castSucc
   tgt _ := Fin.last _
   src_ne_tgt i := i.castSucc_ne_last
 
+/-- Every graph together with the edges of `starPins` is connected. -/
 theorem connected_pins (G : Graph n m) :
     (G.lift.append (starPins n)).Connected := by
   have h (i : Fin n) : (G.lift.append (starPins n)).Adj i.castSucc (Fin.last n) :=
@@ -54,6 +56,8 @@ theorem connected_pins (G : Graph n m) :
     obtain ⟨e,he⟩ := h j
     exact .single ⟨e,he.symm⟩
 
+/-- A smooth function with compact support and its derivatives are bounded by multiples of `e^(-g)`,
+for every continuous function `g`. -/
 theorem envelope_compact {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℂ} (hs : ContDiff ℝ (⊤ : ℕ∞) f) (hc : HasCompactSupport f)
     {g : E → ℝ} (hg : Continuous g) : Enveloped (fun x => Real.exp (-g x)) f := by
@@ -69,6 +73,8 @@ theorem envelope_compact {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable {a : Form (Fin n → Space H T) (PosDir n H T)}
 variable {r : ℕ} (A : Graph (n+1) r) {τ : Fin r → ℝ}
 
+/-- **The integral over the positions is integrable over the times in `(0, L]`**, if the test form
+has a Gaussian bound along the edges of `A`, and `G` and `A` together are connected. -/
 theorem aux_integrable (G : Graph n (m+1)) (hd : 0 < H+T)
     (hG : (G.lift.append A).Connected) (ht : ∀ e, 0 < τ e)
     (ha : ∀ I, Enveloped (fun x => Real.exp (-A.quad x τ)) (Form.coeff I a))
@@ -85,6 +91,8 @@ theorem aux_integrable (G : Graph n (m+1)) (hd : 0 < H+T)
     intro t hu
     simp only [G.wD_eq_zero hd S hS ht a q (fun i => (hu i (Set.mem_univ _)).1),map_zero]
 
+/-- **The amplitude with the lower cutoff `ε` converges for `ε → 0`**, if the test form has a
+Gaussian bound along the edges of `A`, and `G` and `A` together are connected. -/
 theorem aux_cutoff (G : Graph n m) (hd : 0 < H+T)
     (hG : (G.lift.append A).Connected) (ht : ∀ e, 0 < τ e)
     (ha : ∀ I, Enveloped (fun x => Real.exp (-A.quad x τ)) (Form.coeff I a))
@@ -99,6 +107,7 @@ theorem aux_cutoff (G : Graph n m) (hd : 0 < H+T)
     exact tendsto_const_nhds
   | succ m => exact tendsto_setIntegral_Icc_const (aux_integrable A G hd hG ht ha q hL)
 
+/-- The amplitude converges for every graph, if the test form is smooth with compact support. -/
 theorem compact_cutoff (G : Graph n m) (hd : 0 < H+T)
     (hs : ∀ I, ContDiff ℝ (⊤ : ℕ∞) (Form.coeff I a))
     (hc : ∀ I, HasCompactSupport (Form.coeff I a))
@@ -107,8 +116,8 @@ theorem compact_cutoff (G : Graph n m) (hd : 0 < H+T)
   aux_cutoff (starPins n) G hd G.connected_pins (fun _ => one_pos)
     (fun I => envelope_compact (hs I) (hc I) ((starPins n).continuous_quad _)) q hL
 
-/-- Bounded displacement along each auxiliary edge on the support of
-the coefficient. The heat edges themselves have no range restriction. -/
+/-- A function with bounded derivatives has a Gaussian bound along the edges of `A`, if the
+differences of the positions along these edges are bounded where it is not zero. -/
 theorem finite_range_envelope {f : (Fin n → Space H T) → ℂ}
     (hf : BoundedDerivs f) (R : Fin r → ℝ)
     (hR : ∀ x, f x ≠ 0 → ∀ e, Space.esq (A.anchoredDiff x e) ≤ R e) :
@@ -132,6 +141,9 @@ theorem finite_range_envelope {f : (Fin n → Space H T) → ℂ}
     rw [he,norm_zero]
     positivity
 
+/-- The amplitude converges, if `G` and `A` together are connected, the test form has bounded
+derivatives, and the differences of the positions along the edges of `A` are bounded where it is not
+zero. -/
 theorem finite_range_cutoff (G : Graph n m) (hd : 0 < H+T)
     (hG : (G.lift.append A).Connected)
     (ha : ∀ I, BoundedDerivs (Form.coeff I a)) (R : Fin r → ℝ)

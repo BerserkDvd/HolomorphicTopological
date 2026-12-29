@@ -1,6 +1,8 @@
 module
 
+public import HTProof.Universal.GraphConverge
 public import HTProof.Universal.GraphMomentum
+public import HTProof.Universal.GraphPlaneCurrent
 
 /-!
 # No loops with two topological directions

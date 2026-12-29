@@ -5,11 +5,23 @@ public import HTProof.Universal.IntrinsicOrder
 public import HTProof.Universal.DefectConvergence
 
 /-!
-# Convergence with intrinsic clocks and a joint test
+# Convergence of the integral over the tangential and the normal positions
 
-Section 7, U8(a,b). The induced sector of the normal graph has
-fewer clocks. Divide by its bound, integrate the normal positions,
-then apply the tangential estimate to the resulting family of tests.
+Layer U, for statements U8(a) and U8(b) of `SPEC.md` with a defect (section 7). The integral of a
+graph with defect edges is described by two graphs: `G` has all `m+1` edges and gives the
+propagators along the defect, and `B` has only the `b+1` bulk edges and gives the propagators in the
+normal directions. Their edges are related by the inclusion `j`, and corresponding edges have the
+same time. The test function `f` depends on the tangential and the normal positions together. In the
+tangential positions it decays like a Gaussian along the edges of an auxiliary graph `A`. The graph
+`B` is connected, and so is `G` with the edges of `A` added.
+
+* `joint_estimate`: let the times be in the order `σ`. The integral over the normal positions,
+  divided by the power counting bound of `B`, is a family of test functions of the tangential
+  positions with uniform bounds. So the integral over the tangential positions satisfies the bound
+  of `G` (`Estimate`).
+* `converges`: suppose that the ranks of the two graphs satisfy the inequality `Rank` and that no
+  time differential is taken from both factors. Then the integral over the positions converges
+  absolutely and is bounded by an integrable function of the times (`Converges`).
 -/
 
 @[expose] public section
@@ -27,6 +39,9 @@ variable {n p m b h t r s k l a : ℕ}
   (hf : Enveloped (fun z => envelope A τ z.1) f) {L : ℝ} (hL : 0 < L)
 
 include hg hb hτ hf hL in
+/-- **The bound for one order `σ` of the times**: the integral over all positions, divided by the
+bound of the normal graph `B`, satisfies the power counting bound of the graph `G` along the
+defect. -/
 theorem joint_estimate (σ : Equiv.Perm (Fin (m+1))) :
     Estimate (G.permEdges σ) K (h+t)
       (fun u => (multiplier (B.permEdges (order j σ)) U (r+s) (u ∘ sub j σ) : ℂ) *
@@ -53,6 +68,8 @@ theorem joint_estimate (σ : Equiv.Perm (Fin (m+1))) :
 variable (hr : Rank G B j (h+t) (r+s)) (hd : Disjoint K (U.map j))
 include hg hb hτ hf hr hd
 
+/-- **The integral over the positions and the times converges**, if the ranks of the two graphs
+satisfy `Rank` and the sets `K` and `U` of time differentials are disjoint. -/
 theorem converges : Converges (jointIntegrand G B j I J K U q w f) := by
   refine ⟨fun hs hp => joint_absolute j _ _ _ _ _ _ A hg hb hτ hf hs hp,
     fun hu => joint_fibre j _ _ _ _ _ _ A hg hb hτ hf hu,?_⟩

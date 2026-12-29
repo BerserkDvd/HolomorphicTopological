@@ -1,14 +1,21 @@
 module
 
-public import HTProof.Universal.DefectVertex
 public import HTProof.Analysis.NormalJets
+public import HTProof.Universal.DefectKernel
+public import HTProof.Universal.GraphPartialJet
 
 /-!
-# Derivatives of a product in independent positions
+# Derivatives of a product of functions at different points
 
-Section 7, U8(d). Each derivative hits just the factor at its own
-position. Group a word of derivatives into one multi-index per letter
-before identifying the positions.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `f i` be smooth functions
+on `ℂ^H × ℝ^T`, and let `x i` be the positions of `k` points. A holomorphic derivative of the
+product `∏ f i (x i)` (`independent`) in the position `x i` acts only on the factor `f i`
+(`independent_wirt`). So an iterated derivative of the product is the product of iterated
+derivatives of the factors (`letterWord`), for a word of derivatives (`independent_word`) and for a
+multi-index (`independent_multi`). The order of the derivatives of a factor does not matter
+(`letter_perm`).
+
+In layer F the factors are the letters which are left after the contractions.
 -/
 
 @[expose] public section
@@ -18,13 +25,16 @@ namespace HTProof.Graph.Defect
 open scoped Classical
 variable {k H T : ℕ}
 
+/-- The holomorphic derivatives `∂/∂x^a` of functions on `ℂ^H × ℝ^T`. -/
 def holFrame (H T : ℕ) : Frame (Space H T) (Fin H) where
   re j := (2 : ℝ)⁻¹ • (Pi.single j 1,0)
   im j := (2 : ℝ)⁻¹ • (Pi.single j (-Complex.I),0)
 
+/-- The iterated holomorphic derivative of `f` along the word `l` of directions. -/
 def letterWord (l : List (Fin H)) (f : Space H T → ℂ) :=
   l.foldl (fun u a => (holFrame H T).deriv a u) f
 
+/-- The iterated derivatives of a smooth function are smooth. -/
 theorem letter_smooth {f : Space H T → ℂ} (hf : ContDiff ℝ (⊤ : ℕ∞) f)
     (l : List (Fin H)) : ContDiff ℝ (⊤ : ℕ∞) (letterWord l f) := by
   induction l generalizing f with
@@ -34,6 +44,14 @@ theorem letter_smooth {f : Space H T → ℂ} (hf : ContDiff ℝ (⊤ : ℕ∞) 
     have h := hf.fderiv_right (m := (⊤ : ℕ∞)) (by simp)
     exact (h.clm_apply contDiff_const).add (contDiff_const.mul (h.clm_apply contDiff_const))
 
+/-- The derivatives of the function zero are zero. -/
+theorem letterWord_zero (l : List (Fin H)) : letterWord l (0 : Space H T → ℂ) = 0 := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    exact (congrArg (letterWord l) (funext fun x => Frame.deriv_const _ _ 0 x)).trans ih
+
+/-- The order of the derivatives does not matter. -/
 theorem letter_perm {f : Space H T → ℂ} (hf : ContDiff ℝ (⊤ : ℕ∞) f)
     {l l' : List (Fin H)} (hl : l.Perm l') : letterWord l f = letterWord l' f := by
   induction hl generalizing f with
@@ -48,12 +66,15 @@ theorem letter_perm {f : Space H T → ℂ} (hf : ContDiff ℝ (⊤ : ℕ∞) f)
     exact congrArg (fun g => letterWord l g) hd
   | trans _ _ ih ih' => exact (ih hf).trans (ih' hf)
 
+/-- The product of functions of the positions of `k` different points. -/
 def independent (f : Fin k → Space H T → ℂ) (x : Positions k H T) :=
   ∏ i, f i (x i)
 
 variable (f : Fin k → Space H T → ℂ) (hs : ∀ i, ContDiff ℝ (⊤ : ℕ∞) (f i))
 include hs
 
+/-- The derivative of the product in the position of the point `i` is the derivative of the factor
+`f i` times the other factors. -/
 theorem independent_deriv (i : Fin k) (x : Positions k H T) (v : Space H T) :
     fderiv ℝ (independent f) x (Pi.single i v) =
       (∏ j ∈ Finset.univ.erase i, f j (x j)) * fderiv ℝ (f i) (x i) v := by
@@ -67,6 +88,7 @@ theorem independent_deriv (i : Fin k) (x : Positions k H T) (v : Space H T) :
   · intro j _ hj
     simp [e,hj]
 
+/-- A holomorphic derivative in the position of the point `i` acts only on the factor `f i`. -/
 theorem independent_wirt (i : Fin k) (a : Fin H) :
     wirt i a (independent f) = independent
       (Function.update f i ((holFrame H T).deriv a (f i))) := by
@@ -82,6 +104,8 @@ theorem independent_wirt (i : Fin k) (a : Fin H) :
   simp only [Frame.deriv,holFrame,map_smul,Complex.real_smul,Complex.ofReal_inv,Complex.ofReal_ofNat]
   ring
 
+/-- An iterated derivative of the product is a product of iterated derivatives of the factors. The
+derivatives of the factor `i` are those in the position of the point `i`. -/
 theorem independent_word (l : List (Fin k × Fin H)) :
     ∃ w : Fin k → List (Fin H), (∀ i a, (w i).count a = l.count (i,a)) ∧
       positionWord l (independent f) = independent (fun i => letterWord (w i) (f i)) := by
@@ -111,6 +135,8 @@ theorem independent_word (l : List (Fin k × Fin H)) :
         simp [g,letterWord]
       simp [g,hi]
 
+/-- The iterated derivative of the product with the multi-index `d` is the product of iterated
+derivatives of the factors. The factor `i` has the multi-index `a ↦ d (i, a)`. -/
 theorem independent_multi (d : Fin k × Fin H →₀ ℕ) :
     positionWord (Finsupp.toMultiset d).toList (independent f) = independent
       (fun i => letterWord (Normal.indices (fun a => d (i,a))) (f i)) := by

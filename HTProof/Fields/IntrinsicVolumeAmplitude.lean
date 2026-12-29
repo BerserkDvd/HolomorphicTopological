@@ -3,7 +3,19 @@ module
 public import HTProof.Fields.IntrinsicVolumeExchange
 
 /-!
-# The two-species volume amplitude respects local jet relations
+# The sum over the matchings of the amplitudes at a positive scale
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let letters `a i` be at the vertices `w i`. The
+vertices in `D` are on the defect and the others in the bulk. Every matching of the letters with a
+connected graph and at least one remaining letter contributes the amplitude of its graph at the
+scale `L`, with the sign `volumeOrientation`, the Wick factor and the power of `ℏ` for the loops.
+The sum `amplitude` is a linear function of polynomials in the derivatives of the letters. It has
+the two properties of an operation on interactions:
+
+* `amplitude_total`: a total derivative at a vertex gives zero. At a vertex on the defect the
+  direction has to be along the defect.
+* `amplitude_move`: if the letters are permuted within their vertices, it changes by the sign of the
+  permutation of the odd letters.
 -/
 
 @[expose] public section
@@ -22,6 +34,9 @@ variable {ι κ σ J R : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
 
 variable (b : R) (a : Fin l → ι ⊕ κ) {w : Fin l → Fin (n+1)}
 
+/-- The contribution of the matching `p` to the sum, as a linear function of polynomials in the
+derivatives of the letters. The number `b` is a coefficient. The contribution is zero if the graph
+is not connected or if no letter remains. -/
 def matching (p : Matching w) : Jets (Fin l) (h+r) →ₗ[ℂ] Response σ R :=
   let E := colors D w a p
   if (graph p).Connected ∧ 0 < (unused p).card then
@@ -32,6 +47,7 @@ def matching (p : Matching w) : Jets (Fin l) (h+r) →ₗ[ℂ] Response σ R :=
           (arrange p).toLinearMap)
   else 0
 
+/-- The contribution of a matching, written out. -/
 theorem matching_eq (p : Matching w) (U : Jets (Fin l) (h+r)) :
     matching G A φ ℏ L D b a p U =
       if (graph p).Connected ∧ 0 < (unused p).card then
@@ -44,10 +60,14 @@ theorem matching_eq (p : Matching w) (U : Jets (Fin l) (h+r)) :
   dsimp only
   split <;> rfl
 
+/-- **The sum over the matchings** of the letters `a i` at the vertices `w i` of the amplitudes at
+the scale `L`, with the coefficient `b`. -/
 def amplitude (w : Fin l → Fin (n+1)) (a : Fin l → ι ⊕ κ) :
     Jets (Fin l) (h+r) →ₗ[ℂ] Response σ R :=
   ∑ p : Matching w, matching G A φ ℏ L D b a p
 
+/-- **A total derivative at a vertex gives zero**, if there are at least two vertices and one of
+them is on the defect. At a vertex on the defect the direction `j` is along the defect. -/
 theorem amplitude_total (hn : 0 < n) (hm : D.Nonempty) (hd : 0 < h+t) (hc : 0 < r+s)
     (hL : 0 < L) (v : Fin (n+1)) (j : Fin (h+r)) (hv : Allowed D h r (v,j))
     (P : Jets (Fin l) (h+r)) :
@@ -64,12 +84,14 @@ theorem amplitude_total (hn : 0 < n) (hm : D.Nonempty) (hd : 0 < h+t) (hc : 0 < 
       hpos hm (allowed D w a p) v j hv,TensorProduct.zero_tmul,smul_zero]
   · rfl
 
-private theorem cancel_sign {M : Type} [AddCommGroup M] [Module ℂ M]
+/-- The sign `u` of a reversal cancels, if it appears twice. -/
+theorem cancel_sign {M : Type} [AddCommGroup M] [Module ℂ M]
     (o o' τ u f z : ℂ) (x y : M) (hu : u*u = 1) (he : (τ*o') • y = u • (o • x)) :
     (o' * (f*z*(τ*u))) • y = f • ((o*z) • x) := by
   rw [show o'*(f*z*(τ*u)) = f*z*u*(τ*o') by ring,mul_smul,he,smul_smul,smul_smul,
     smul_smul,show f*z*u*u = f*z by rw [mul_assoc,hu,mul_one],mul_assoc,mul_comm z o]
 
+/-- The contribution of a matching after a permutation of the letters within their vertices. -/
 theorem matching_move (hd : 0 < h+t) {π : Equiv.Perm (Fin l)}
     (u : Reindex w w π) (hv : Within w π) (p : Matching w) (U : Jets (Fin l) (h+r)) :
     matching G A φ ℏ L D b (a ∘ π.symm) (u.move p) (rename (Prod.map π id) U) =
@@ -96,6 +118,8 @@ theorem matching_move (hd : 0 < h+t) {π : Equiv.Perm (Fin l)}
     · rw [TensorProduct.smul_tmul',TensorProduct.smul_tmul',TensorProduct.smul_tmul',hx,freeSign]
   · rw [ite_eq_right (mt hm.mp hp),ite_eq_right hp,smul_zero]
 
+/-- **The sum over the matchings after a permutation of the letters within their vertices** changes
+by the sign of the permutation of the odd letters. -/
 theorem amplitude_move (hd : 0 < h+t) {π : Equiv.Perm (Fin l)}
     (u : Reindex w w π) (hv : Within w π) (U : Jets (Fin l) (h+r)) :
     amplitude G A φ ℏ L D b w (a ∘ π.symm) (rename (Prod.map π id) U) =

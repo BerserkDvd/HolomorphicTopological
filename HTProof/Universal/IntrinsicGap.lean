@@ -4,12 +4,22 @@ public import HTProof.Universal.IntrinsicConvergence
 public import HTProof.Universal.DefectGap
 
 /-!
-# Marked estimate with reduced normal clock set
+# The bound for a face in one order of the times
 
-Section 7, U8(d). In the ordered tangent variables the normal power
-is extended by zero after subtracting its own time Jacobian. A missing
-clock and strict rank on the intervening prefixes give the same gain
-for a bulk mark and an intrinsic mark.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7), for graphs with bulk and defect
+edges.
+
+The integral over the positions is estimated as a product `f(t) g(t ∘ ι)`. The bound of `f` is that
+of the graph in the tangential directions, which has all edges. The bound of `g` is that of the
+graph in the normal directions. Its edges are the bulk edges, given by the embedding `ι`. In the
+region `0 < t_0 ≤ … ≤ t_m ≤ 1` both bounds are monomials in the square roots of the Schwinger times
+(`Estimate`). On the face where the time of the edge `e` is fixed, neither factor contains `dt_e`.
+
+The inequality `Rank` compares the number of the first `N` edges with their ranks in the two graphs.
+`Gap` is the same inequality with one more unit, for those `N` for which the first `N` edges contain
+`e` but not a given edge `j`, or, in a second version, both of them. Under this condition
+`gap_sector` bounds the product on the face, multiplied by all times. The bound is
+`C √t_0 t_e / √t_j` in the first case and `C √t_j t_e` in the second one.
 -/
 
 @[expose] public section
@@ -23,12 +33,21 @@ variable {m b n p d c : ℕ}
 
   {e j : Fin (m+1)}
 
+/-- The strict rank inequality at the edge `e`. It is required for all `N` and `M` for which the
+first `N` edges of `A` contain exactly the first `M` edges of `B`, and contain `e`. If `tail` is
+false, only those `N` count for which `j` is not among the first `N` edges, and if `tail` is true,
+only those for which it is. The inequality of `Rank` has `1` in place of `2`. -/
 def Gap (tail : Bool) (A : Graph (n+1) (m+1)) (B : Graph (p+1) b)
     (ι : Fin b ↪ Fin (m+1)) (d c : ℕ) (e j : Fin (m+1)) : Prop :=
   ∀ N M, M ≤ b → (∀ i, (ι i).val < N ↔ i.val < M) → e.val < N →
     (if tail then j.val < N ∧ N ≤ m+1 else N ≤ j.val) →
       d*N + c*M + 2 ≤ d * rk A N + c * rk B M + N
 
+/-- **The bound for a face in the region `0 < t_0 ≤ … ≤ t_m ≤ 1`.** Let `ι` preserve the order of
+the edges. Let `f` and `g` satisfy `Estimate` for disjoint sets `K` and `U` of time differentials
+which do not contain `dt_e`. Assume the inequality of `Rank` for this order, and `Gap`. Then
+`‖f(t) g(t ∘ ι)‖ ∏ t_i` is at most `C √t_j t_e` if `tail` is true, and `C √t_0 t_e / √t_j` if `tail`
+is false. -/
 theorem gap_sector {tail : Bool} (ι : Fin (b+1) ↪ Fin (m+1)) (hj : Monotone ι)
     (hf : Estimate A K d f) (hg : Estimate B U c g) (hd : Disjoint K (U.map ι))
     (hr : ∀ N M, 1 ≤ N → N ≤ m+1 → M ≤ b+1 → (∀ i, (ι i).val < N ↔ i.val < M) →

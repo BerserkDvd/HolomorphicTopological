@@ -5,7 +5,7 @@ public import HTProof.Fields.Wall.Independence
 /-!
 # The action for a wall as a function of the couplings
 
-Layer F, for statement D13 of `SPEC.md`. The bulk couplings `g₀` below the wall and `g₁` above it
+Layer D, for statement D13 of `SPEC.md`. The bulk couplings `g₀` below the wall and `g₁` above it
 and the coupling `δ` on the wall determine the action (`effectiveAction`) and its anomaly
 (`effectiveAnomaly`). Both are defined here with chosen words which present the couplings. By
 `action_eq` and `anomaly_eq` other words give the same sums over graphs. For `g₀ = g₁` they are the

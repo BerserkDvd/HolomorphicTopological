@@ -1,23 +1,23 @@
 module
 
-public import HTProof.Fields.VariedTestField
-public import HTProof.Fields.TestSigns
-public import HTProof.Fields.DefectDifferentials
-public import HTProof.Universal.IntrinsicWeightList
-public import HTProof.Analysis.FormPullback
+public import HTProof.Analysis.GeneratorMaps
 public import HTProof.Analysis.SpatialStokes
+public import HTProof.Analysis.TopCut
+public import HTProof.Fields.DefectDifferentials
+public import HTProof.Fields.IntrinsicLift
+public import HTProof.Fields.VariedTestField
 public import HTProof.Universal.ExternalJets
 
 /-!
 # The letters of a varied test field
 
-For D1 in section 7 of `SPEC.md`. Let `φ` be a test field and `θ` a new odd parameter. A test field
-`Φ` varies `φ` along its differential if each letter of `Φ` is that of `φ` plus `θ` times its
-differential, `Φ_i(x) = φ_i(x) + θ dφ_i(x)`. This is `Varies`. `VariesAt` says it for one letter
-near one position, `VariesUnder` after a holomorphic derivative and a map of forms. Three examples
-are `φ.vary e` (`varies_vary`), the restriction of a varied bulk field to the defect
-(`varies_test`), and the test fields of a mixed graph, for letters of the defect at positions on the
-defect (`variesAt_ambient`).
+Layer F, for statement D8 of `SPEC.md`, section 7, in particular for D1. Let `φ` be a test field and
+`θ` a new odd parameter. A test field `Φ` varies `φ` along its differential if each letter of `Φ` is
+that of `φ` plus `θ` times its differential, `Φ_i(x) = φ_i(x) + θ dφ_i(x)`. This is `Varies`.
+`VariesAt` says it for one letter near one position, `VariesUnder` after a holomorphic derivative
+and a map of forms. Three examples are `φ.vary e` (`varies_vary`), the restriction of a varied bulk
+field to the defect (`varies_test`), and the test fields of a mixed graph, for letters of the defect
+at positions on the defect (`variesAt_ambient`).
 
 Consider a word of letters `a i` at the positions `x (ρ i)`, with the holomorphic derivatives `l`.
 Its value is `∑ j, φ.remainderForm a j ρ l x ⊗ φ.coefficient a j`, with the forms on the left. Since
@@ -42,6 +42,7 @@ open scoped Classical
 
 namespace Pairing
 
+/-- The ordered product of no coefficients is one. -/
 theorem Koszul.collect_nil {R : Type} [Ring R] [Algebra ℂ R] (f t : Fin 0 → ℕ) (r : Fin 0 → R) :
     collect f t r Finset.univ = 1 := by
   rw [collect, indices_univ]
@@ -198,6 +199,7 @@ variable {ι σ J J' : Type} [LinearOrder σ] {odd : ι → Bool} {H T n k : ℕ
 def formAt (v : Fin n) : Grassmann (Directions H T) →ₐ[ℂ] Grassmann (PosDir n H T) :=
   Grassmann.ext (directionsAt v)
 
+/-- The map `formAt` commutes with the grade involution. -/
 theorem involute_formAt (v : Fin n) (w : Grassmann (Directions H T)) :
     involute (formAt v w) = formAt v (involute w) := involute_map _ w
 
@@ -234,6 +236,7 @@ theorem remainder_letters (ρ : Fin k → Fin n) (l : List (Fin k × Fin H)) :
 section Differential
 variable (φ : TestField odd H T σ J) (i : ι) (j : J) (q : List (Fin H))
 
+/-- The holomorphic derivatives of a component of a test field are differentiable. -/
 theorem letter_differentiable : Differentiable ℝ (holWord q (φ.fn i j)) :=
   (holWord_smooth q (φ.smooth i j)).differentiable (by simp)
 
@@ -277,11 +280,11 @@ theorem d_wedge (A : Fin k → TestForm n H T) (x : Fin n → Space H T)
 
 end Differential
 
-/-- The old parameters in the algebra of all parameters. -/
+/-- The inclusion of the original parameters into the algebra with one more odd parameter. -/
 def oldMap (σ : Type) [LinearOrder σ] : Grassmann σ →ₐ[ℂ] Grassmann (Unit ⊕ₗ σ) :=
   Grassmann.ext (oldParam σ)
 
-/-- The new parameter `θ`. -/
+/-- The additional odd parameter `θ`. -/
 def newParam (σ : Type) [LinearOrder σ] : Grassmann (Unit ⊕ₗ σ) := θ (Sum.inlₗ ())
 
 variable [Fintype σ]

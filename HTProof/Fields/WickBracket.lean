@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Fields.InputPermutation
+public import HTProof.Fields.QuadraticPairings
 
 /-!
 # The bracket on ordered lists of letters

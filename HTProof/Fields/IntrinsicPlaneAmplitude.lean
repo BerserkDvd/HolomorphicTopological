@@ -1,9 +1,18 @@
 module
 
 public import HTProof.Fields.IntrinsicPlaneExterior
+public import HTProof.Fields.IntrinsicPlaneNormals
+public import HTProof.Fields.IntrinsicPurePhase
+public import HTProof.Fields.IntrinsicVolumeAmplitude
 
 /-!
-# Comparison with the autonomous connected expansion matching by matching
+# The sum over the matchings with all vertices on the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let letters on the defect be at vertices which
+are all on the defect. Then the sum over the matchings at the scale `L` (`Volume.amplitude`) is that
+of the theory on the defect (`letterAmplitude`), for the test field `test` which belongs to `φ` and
+`ψ` (`plane_amplitude`). The two sums agree for each matching (`plane_matching`). A matching with an
+edge which is not a defect edge contributes zero to both.
 -/
 
 @[expose] public section
@@ -21,6 +30,8 @@ variable [Fintype σ] [Fintype J] (G : PairingData ι (h+r) (t+s)) (A : PairingD
 
 include hc
 
+/-- The contribution of a matching is the same in the theory with the bulk and in the theory on the
+defect, if all vertices are on the defect. -/
 theorem plane_matching (p : Matching w) (U : Jets (Fin l) h) :
     Volume.matching G A (ambientTest G A φ ψ) ℏ L Finset.univ b (Prod.fst ∘ asJet ∘ a) p
         (liftJets h (asJet ∘ a) U) =
@@ -42,6 +53,8 @@ theorem plane_matching (p : Matching w) (U : Jets (Fin l) h) :
       rw [hw,unsupported_exterior _ _ _ _ _ _ hc hs.2 he,zero_smul,TensorProduct.zero_tmul,smul_zero]
   · rfl
 
+/-- **The sum over the matchings with all vertices on the defect** is that of the theory on the
+defect. -/
 theorem plane_amplitude (v : Fin l → Fin (n+1)) (U : Jets (Fin l) h) :
     Volume.amplitude G A (ambientTest G A φ ψ) ℏ L Finset.univ b v (Prod.fst ∘ asJet ∘ a)
         (liftJets h (asJet ∘ a) U) =

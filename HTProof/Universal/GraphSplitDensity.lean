@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Universal.GraphCollisionDensity
 public import HTProof.Universal.GraphContract
 public import HTProof.Universal.GraphSplitSlots
 public import HTProof.Universal.GraphSplitSymbol

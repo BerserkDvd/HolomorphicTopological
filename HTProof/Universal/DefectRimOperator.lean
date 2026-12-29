@@ -1,12 +1,19 @@
 module
 
+public import HTProof.Universal.DefectCutOperator
 public import HTProof.Universal.DefectRimChart
 
 /-!
-# The inner collision as the cut polynomial
+# The contribution of a set of vertices as one polynomial, with a marked edge
 
-Section 7, U7. This identification holds at arbitrary positive exterior
-times. Only the location of the upper mark is specified.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). Let `B` be a nonempty proper set
+of vertices of a graph `Γ`, such that `Γ[B]` is connected and `τ(Γ[B]) = 0`. The polynomial
+`cutOperator` combines the two cases, that `B` contains a vertex on the defect and that it does not.
+It is the polynomial of `Γ[B]` with the substitution `momentumOperator`, including the constant
+factors. By `positive_insertion` the contribution `insertion` of `B`, that is, the limit for small
+Schwinger times of the edges in `B`, is the value of the functional `fibreDual` of the contracted
+graph on this polynomial, at all positive times of the other edges. The differential of the time of
+an edge `j` which does not have both ends in `B` is inserted on both sides.
 -/
 
 @[expose] public section
@@ -18,6 +25,10 @@ open MvPolynomial
 variable {h t r s : ℕ} (d : Diagram h t r s) (B : Finset (Fin d.n))
   (j : Fin (d.G.edgeSet B)ᶜ.card)
 
+/-- **The contribution of a set `B` of vertices**, with a marked edge `j` outside it, is the
+integral over the positions of the contracted graph for the polynomial `cutOperator`, at all
+positive times of the edges outside the set. The set is nonempty and proper, its induced graph is
+connected, and `τ(Γ[B]) = 0`. -/
 theorem positive_insertion (hT : tau d.D d.G B h t r s = 0 ∧ B.Nonempty) (hc : 0 < r+s) (hb : B ∈ d.cuts)
     (τ : ↥(d.G.edgeSet B)ᶜ → ℝ) (hτ : ∀ i, 0 < τ i) :
     insertion d (d.G.outerEdge B j).val B τ = fibreDual d.D d.G B j d.q d.a (outerTimes d.G B τ)

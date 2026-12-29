@@ -1,42 +1,39 @@
 module
 
 public import HTProof.Examples.Consistency
-public import HTProof.Fields.TreeDensities
+public import HTProof.Fields.CoefficientFactors
 
 /-!
 # Terms with one loop
 
-Layer D, for statement D6 of `SPEC.md`. Let the letters of a theory be of two types, such that only
-letters of different types are paired, for example momenta and fields. Take words with at most one
-letter of the first type.
+Layer D, for statements D6, D9 and D21 of `SPEC.md`. Let the letters of a theory be of two types,
+such that only letters of different types are paired, for example momenta and fields. Take words
+with at most one letter of the first type.
 
 * A matching which contributes to a bracket has at most as many pairs as there are words
-  (`HolomorphicGauge.pairs_le`). So there is at most one loop, and the terms with one loop are the
-  only ones which contain the loop parameter (`HolomorphicGauge.wordBracket_loop`).
+  (`PairingData.pairs_le`). So there is at most one loop, and the terms with one loop are the only
+  ones which contain the loop parameter (`PairingData.wordBracket_loop`).
 * Without topological directions only the brackets of `H+1` words have terms with a loop
-  (`HolomorphicGauge.loopPart_degree`).
+  (`PairingData.loopPart_degree`).
 * So eta of a density with such words is its value at the loop parameter zero, plus one term
-  (`ChiralDefect.eta_loop`).
+  (`PairingData.eta_one_loop`).
 
-These facts are used for the holomorphic gauge theories in `HolomorphicGauge.lean`, for fields on a
-defect in `ChiralDefect.lean`, and for theories with more fields in `AddedFields.lean`.
+These facts are used for the holomorphic gauge theories in `Examples/HolomorphicGauge.lean`, for
+fields on a defect in `Examples/ChiralDefect.lean`, and for theories with more fields in
+`AddedFields.lean`.
 -/
 
 @[expose] public section
 noncomputable section
 
-namespace HTProof.Pairing.Examples
+namespace HTProof.Pairing.Operator.PairingData
 
-open Operator Koszul TensorProduct
+open Koszul TensorProduct
 open scoped Classical
-
-namespace HolomorphicGauge
-
-variable {H n : ℕ}
 
 section Bracket
 
-variable {κ B R : Type} [Ring R] [Algebra ℂ R] {T : ℕ}
+variable {κ B R : Type} [Ring R] [Algebra ℂ R] {H T n : ℕ}
 
 /-- Let every nonzero pairing be between a letter of type `β` and a letter which is not of type `β`,
 and let every word have at most one letter of type `β`. Then a contributing matching has at most as
@@ -86,22 +83,6 @@ theorem wordBracket_loop (G : PairingData κ H T) (hd : 0 < H + T) (x : Fin (n +
     · rw [show loops (n + 1) p.val.card = 0 by unfold loops; omega, pow_zero, pow_zero, zero_tmul,
         add_zero]
 
-/-- Coefficients which are multiples of one parameter of parity zero. -/
-theorem collect_smul (f : Fin n → ℕ) (c : Fin n → ℂ) (r : R) :
-    collect f (fun _ => 0) (fun v => c v • r) Finset.univ = (∏ v, c v) • r ^ n := by
-  have h : koszulPairs (fun i j => interchange 0 (f j)) (indices (Finset.univ : Finset (Fin n))) =
-      1 := by
-    rw [indices, pairs_ofFn]
-    simp [interchange]
-  have hl (l : List (Fin n)) : (l.map fun v => c v • r).prod = (l.map c).prod • r ^ l.length := by
-    induction l with
-    | nil => simp
-    | cons i l ih =>
-      rw [List.map_cons, List.prod_cons, ih, List.map_cons, List.prod_cons, List.length_cons,
-        smul_mul_smul_comm, pow_succ']
-  rw [collect, h, one_smul, hl, indices_prod, indices, List.length_ofFn, Finset.card_univ,
-    Fintype.card_fin]
-
 /-- Without topological directions only `H+1` words can form a closed loop. -/
 theorem loopPart_degree (G : PairingData κ H 0) (hH : 0 < H) (hn : n ≠ H)
     (x : Fin (n + 1) → JetWord κ H) : loopPart G x = 0 := by
@@ -128,7 +109,19 @@ theorem parameter_ne_zero (H : ℕ) :
     Finsupp.degree_single]
   omega
 
-/-- A vector vanishes if its product with a nonzero parameter vanishes. -/
+/-- The coefficient `ħ x²` is small. -/
+theorem _root_.HTProof.Pairing.Parameters.unit_mem {R : Type} [Ring R] [Algebra ℂ R]
+    (P : Parameters R) {x : R} (hx : x ∈ P.ideal) : P.hbar * x ^ 2 ∈ P.ideal := by
+  rw [pow_two]
+  exact P.ideal.mul_mem_left _ (P.ideal.mul_mem_left _ hx)
+
+/-- The coefficient `ħ x²` is even. -/
+theorem _root_.HTProof.Pairing.Parameters.unit_even {R : Type} [Ring R] [Algebra ℂ R]
+    (P : Parameters R) {x : R} (hx' : P.parity x = x) :
+    P.parity (P.hbar * x ^ 2) = P.hbar * x ^ 2 := by
+  rw [map_mul, map_pow, hx', P.even]
+
+/-- A vector is zero if its tensor product with a nonzero parameter is zero. -/
 theorem zero_of_tmul {M R : Type} [AddCommGroup M] [Module ℂ M] [Ring R] [Algebra ℂ R] {x : M}
     {r : R} (hr : r ≠ 0) (h : x ⊗ₜ[ℂ] r = 0) : x = 0 := by
   obtain ⟨f, hf⟩ := not_forall.mp (mt (Module.forall_dual_apply_eq_zero_iff ℂ r).mp hr)
@@ -138,30 +131,10 @@ theorem zero_of_tmul {M R : Type} [AddCommGroup M] [Module ℂ M] [Ring R] [Alge
 
 end Parameters
 
-end HolomorphicGauge
-
-namespace ChiralDefect
-
-open HolomorphicGauge (loopPart loopPart_degree pairs_le wordBracket_loop)
-
 section OneLoop
 
-variable {ν B R : Type} [Ring R] [Algebra ℂ R] {H T n : ℕ} {β : ν → Prop} {X : B → JetWord ν H}
-
-/-- Coefficients which are multiples of one even parameter, if the nonzero ones have parity zero. -/
-theorem collect_even (f t : Fin n → ℕ) (c : Fin n → ℂ) (ht : ∀ v, c v ≠ 0 → t v = 0) (r : R) :
-    collect f t (fun v => c v • r) Finset.univ = (∏ v, c v) • r ^ n := by
-  by_cases h : ∀ v, c v ≠ 0
-  · rw [funext fun v => ht v (h v)]
-    exact HolomorphicGauge.collect_smul f c r
-  · push Not at h
-    obtain ⟨v, hv⟩ := h
-    have h0 : ((indices (Finset.univ : Finset (Fin n))).map fun v => c v • r).prod = 0 :=
-      List.prod_eq_zero (List.mem_map.mpr ⟨v, (mem_indices _ _).mpr (Finset.mem_univ v),
-        by rw [hv, zero_smul]⟩)
-    rw [collect, h0, smul_zero, Finset.prod_eq_zero (Finset.mem_univ v) hv, zero_smul]
-
-variable [Fintype B] (y : B → ℂ)
+variable {ν B R : Type} [Ring R] [Algebra ℂ R] {H T : ℕ} {β : ν → Prop} {X : B → JetWord ν H}
+  [Fintype B] (y : B → ℂ)
 
 variable (X) in
 /-- The sum of the terms with one loop in the brackets of `H+1` words `X i` with the coefficients
@@ -189,7 +162,7 @@ theorem finiteEta_loop (t : B → ℕ) (ht : ∀ i, y i ≠ 0 → t i = 0) (r h 
     refine (wordBracket_loop G hH (X ∘ u) (fun p hp => (pairs_le (M := fun _ => True) G hβ hX
       (fun _ _ _ => trivial) u p hp).1) _ _ h).trans (congrArg _ ?_)
     rw [← smul_tmul', ← tmul_smul, ← mul_smul_comm]
-    exact congrArg _ (congrArg _ (collect_even _ (t ∘ u) (y ∘ u) (fun v => ht (u v)) r))
+    exact congrArg _ (congrArg _ (collect_multiples_even _ (t ∘ u) (y ∘ u) (fun v => ht (u v)) r))
   obtain ⟨d, rfl⟩ : ∃ d, H = d + 1 := ⟨H - 1, by omega⟩
   rw [PairingData.finiteEta, PairingData.finiteEta, Finset.sum_congr rfl fun k _ => h1 k,
     Finset.sum_add_distrib]
@@ -201,7 +174,7 @@ theorem finiteEta_loop (t : B → ℕ) (ht : ∀ i, y i ≠ 0 → t i = 0) (r h 
 /-- **Eta at one loop.** Without topological directions let the density `F` be the sum of the words
 `X i` with the coefficients `y i`, with at most one letter of type `β` in each word. Then eta of
 `F ⊗ r` is the sum of its value at `ħ = 0` and of the terms with one loop. -/
-theorem eta_loop (hG : G.fields.Compatible) (P : Parameters R) {F : Alg G.odd H}
+theorem eta_one_loop (hG : G.fields.Compatible) (P : Parameters R) {F : Alg G.odd H}
     (hF : Homogeneous G.odd (H + 0) F) {r : R} (hr : r ∈ P.ideal) (he : P.parity r = r)
     (hy : ∀ i, y i ≠ 0 → (-1 : ℂ) ^ JetWord.degree G.odd (X i) = (-1) ^ (H + 0))
     (hw : G.present X (fun i => y i • r) = G.localClass F ⊗ₜ[ℂ] r) :
@@ -230,7 +203,5 @@ theorem eta_loop (hG : G.fields.Compatible) (P : Parameters R) {F : Alg G.odd H}
 
 end OneLoop
 
-end ChiralDefect
-
-end HTProof.Pairing.Examples
+end HTProof.Pairing.Operator.PairingData
 end

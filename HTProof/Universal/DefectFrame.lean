@@ -4,10 +4,18 @@ public import HTProof.Analysis.GaussRestriction
 public import HTProof.Universal.DefectCoordinates
 
 /-!
-# Tangent lifts to the mixed position space
+# Derivatives along the configurations with vertices on the defect
 
-Section 7, U1 and U8(c). The only ambient derivatives needed after
-projection are along the image of the linear parametrization.
+Layer U, for statements U1 and U8(c) of `SPEC.md` with a defect (section 7). The configurations with
+the vertices `D` on the defect form a linear subspace of the space of all positions and times. The
+linear map `inclusion` describes it by the tangential positions of all vertices, the normal
+positions of the vertices outside `D`, and the times. Its inverse on the subspace is `resolve`
+(`inclusion_resolve`).
+
+The derivatives which belong to the differentials on this subspace are derivatives in directions of
+the subspace (`tangent_vectors`). So they can be computed in the coordinates (`lifted`). Since the
+map to the bulk does not decrease the norm (`merge_norm`), Gaussian bounds in the bulk give Gaussian
+bounds in the coordinates.
 -/
 
 @[expose] public section
@@ -18,9 +26,12 @@ open scoped Classical
 
 variable {n m h t r s : ℕ} (D : Finset (Fin n))
 
+/-- The configuration in the bulk, with the times, as a linear function of the tangential positions
+of all vertices, the normal positions of the vertices outside `D`, and the times. -/
 def inclusion (h t r s m : ℕ) : Points D h t r s m →L[ℝ] X n m h t r s :=
   (merge D h t r s).prodMap (ContinuousLinearMap.id ℝ _)
 
+/-- The norm of the coordinates is at most that of the configuration in the bulk. -/
 theorem merge_norm (z : JointSpace n Dᶜ.card h t r s) :
     ‖z‖ ≤ ‖merge D h t r s z‖ := by
   have hx (v) := norm_le_pi_norm (merge D h t r s z) v
@@ -52,9 +63,12 @@ theorem merge_norm (z : JointSpace n Dᶜ.card h t r s) :
         (norm_le_pi_norm (merge D h t r s z (outerVertex D v)).2 (Fin.natAdd t i)).trans
           (norm_snd_le _)
 
+/-- The coordinates of a configuration: the tangential positions of all vertices, the normal
+positions of the vertices outside `D`, and the times. -/
 def resolve (q : X n m h t r s) : Points D h t r s m :=
   (((tangentPoint q).1,(normalPoint D q).1),q.2)
 
+/-- If the vertices in `D` lie on the defect, a configuration is determined by its coordinates. -/
 theorem inclusion_resolve {q : X n m h t r s} (hq : On D q) :
     inclusion D h t r s m (resolve D q) = q := by
   refine Prod.ext (funext fun v => ?_) rfl
@@ -67,10 +81,15 @@ theorem inclusion_resolve {q : X n m h t r s} (hq : On D q) :
   rw [he]
   exact Prod.ext Fin.append_castAdd_natAdd Fin.append_castAdd_natAdd
 
+/-- The derivatives in the positions and times as derivatives in the coordinates: the directions of
+the frame of the bulk are replaced by their coordinates. For a normal direction of a vertex in `D`
+this is zero. -/
 def lifted (m h t r s : ℕ) : Frame (Points D h t r s m) (J n m h t r s) where
   re j := resolve D ((graphFrame n m (h+r) (t+s)).re j)
   im j := resolve D ((graphFrame n m (h+r) (t+s)).im j)
 
+/-- The directions of the derivatives which belong to the differentials on the defect are directions
+of the subspace where the vertices in `D` lie on the defect. -/
 theorem tangent_vectors (j : J n m h t r s) (hj : Kept D j) :
     On D ((graphFrame n m (h+r) (t+s)).re j) ∧
     On D ((graphFrame n m (h+r) (t+s)).im j) := by

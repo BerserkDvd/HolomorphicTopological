@@ -4,11 +4,23 @@ public import HTProof.Analysis.BoxWeak
 public import HTProof.Analysis.BoxSliceLimit
 
 /-!
-# Separating interior and exterior times at one cutoff
+# The flux through the faces at a small height, for outer variables above this height
 
-Layer A. Integrate the lower flux over exterior times above the
-shrinking scale. Boxwise limits and a common ray bound imply convergence
-also when the exterior box touches zero.
+Layer A, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `S` be a set of coordinates
+which tend to zero together. `slicedInner F S r` is the flux through the faces where one of them is
+`r`, integrated over the ratios of the others, as a function of the outer variables. The function
+`cut F L S r` is equal to it if all outer variables are in `(r, L]`, and zero otherwise. The box
+`(r, L]^(Sᶜ)` is called `window S r L`.
+
+The hypothesis `UniformSlices F L S` is an integrable bound for the integrand of the flux, for all
+outer variables above `r` and uniformly in `r`. From it the file proves:
+
+* the functions `cut F L S r` have a common integrable bound (`UniformSlices.dom`),
+* for small `r` their integral over the outer variables of a box with the zeros `S` is the flux
+  `inner F x y r` through the faces of this box at the height `r` (`UniformSlices.integral`),
+* if the flux converges for `r → 0` on every box with the zeros `S`, the functions `cut F L S r`
+  satisfy `Weak` (`UniformSlices.weak`). So their integrals converge also over boxes of outer
+  variables which touch zero.
 -/
 
 @[expose] public section
@@ -19,6 +31,9 @@ open scoped Classical
 variable {m : ℕ} {S : Finset (Fin (m+1))} {L : ℝ} {x y : Fin (m+1) → ℝ}
   {F : Fin (m+1) → ℝ → (Fin m → ℝ) → ℂ}
 
+/-- For every `e ∈ S` the integrand `ray F x e r` of the flux, in terms of the ratios of the inner
+variables to `r`, is integrable and bounded by one integrable function, for all boxes with the
+zeros `S` and all `r` in `(0, L]` which are not above the lower endpoints of the outer variables. -/
 def UniformSlices (F : Fin (m+1) → ℝ → (Fin m → ℝ) → ℂ) (L : ℝ)
     (S : Finset (Fin (m+1))) : Prop :=
   ∀ e : ↥S, ∃ B : (Fin m → ℝ) → ℝ, IntegrableOn B (cube _ (max L 1)) ∧
@@ -26,13 +41,18 @@ def UniformSlices (F : Fin (m+1) → ℝ → (Fin m → ℝ) → ℂ) (L : ℝ)
       (∀ i ∉ S, r ≤ x i) → IntegrableOn (ray F x e.val r) (ratios x y e.val) ∧
       ∀ u ∈ ratios x y e.val, ‖ray F x e.val r u‖ ≤ B u
 
+/-- The box `(r, L]^(Sᶜ)` of the outer variables. -/
 def window (S : Finset (Fin (m+1))) (r L : ℝ) :=
   region (fun _ : ↥(Sᶜ) => r) (fun _ => L)
 
+/-- The flux through the faces at the height `r`, as a function of the outer variables, continued by
+zero outside the box `(r, L]^(Sᶜ)`. -/
 def cut (F : Fin (m+1) → ℝ → (Fin m → ℝ) → ℂ) (L : ℝ)
     (S : Finset (Fin (m+1))) (r : ℝ) : Density S :=
   (window S r L).indicator (slicedInner F S r)
 
+/-- The functions `cut F L S r` have a common integrable bound on the cube of the outer
+variables. -/
 theorem UniformSlices.dom (hd : UniformSlices F L S) (hL : 0 < L) :
     ∃ B, Dom L (cut F L S) B := by
   choose B hi hb using hd
@@ -84,6 +104,8 @@ theorem UniformSlices.dom (hd : UniformSlices F L S) (hL : 0 < L) :
     · rw [cut,Set.indicator_of_notMem h,norm_zero]
       exact Finset.sum_nonneg fun _ _ => norm_nonneg _
 
+/-- For small `r` the integral of `cut F L S r` over the outer variables of a box with the zeros `S`
+is the flux through its faces at the height `r`. -/
 theorem UniformSlices.integral (hd : UniformSlices F L S) (hL : 0 < L)
     (hv : Valid L x y) (hx : zeros x = S) :
     (fun r => ∫ t in exterior S x y, cut F L S r t) =ᶠ[𝓝[>] 0] inner F x y := by
@@ -106,6 +128,9 @@ theorem UniformSlices.integral (hd : UniformSlices F L S) (hL : 0 < L)
     hx,← Finset.sum_attach S,Finset.attach_eq_univ]
   exact Finset.sum_congr rfl fun e _ => (hh e).2
 
+/-- **Convergence on all boxes of outer variables.** If the flux through the faces at the height `r`
+converges for `r → 0` on every box with the zeros `S`, the functions `cut F L S r` satisfy
+`Weak`. -/
 theorem UniformSlices.weak (hd : UniformSlices F L S) (hL : 0 < L)
     (ht : ∀ x y, Valid L x y → zeros x = S → ∃ z, Tendsto (inner F x y) (𝓝[>] 0) (𝓝 z)) :
     Weak L (cut F L S) := by

@@ -1,15 +1,19 @@
 module
 
-public import HTProof.Fields.WordSpan
-public import HTProof.Fields.DefectZeros
 public import HTProof.Fields.DefectWardSum
 
 /-!
-# The ideal order of a proper insertion
+# The order in the parameters of the terms with a contraction
 
-Section 7, D4. Every exterior map has an ordinary vertex in
-addition to the inserted one. Test its value against a parameter
-functional that kills the next ideal power.
+Layer F, for statement D4 of `SPEC.md` with a defect (section 7). Let `𝔪` be the ideal of the
+parameters. An element of a space `M ⊗ R` has the order `m` if its coefficients are in `𝔪^m`
+(`OrderAt`). An element which has every order is zero (`orderAt_zero`), because `𝔪` is nilpotent.
+
+The function `properValue` of `DefectWardSum.lean` is a sum over graphs with a new vertex, which
+carries an interaction `a` in the bulk or `z` on the defect, and with at least one other vertex. The
+coefficients of the couplings at the other vertices are in `𝔪`. So its value has the order `m+1` if
+`a` and `z` have the order `m` (`proper_deeper`). This is used to conclude that the vector field is
+zero if the anomaly is zero.
 -/
 
 @[expose] public section
@@ -28,10 +32,14 @@ variable {ι R σ J : Type} [Ring R] [Algebra ℂ R] [LinearOrder σ] [Fintype �
 open Koszul JetWord LoopPolynomial
 variable {n k : ℕ} {L : ℝ} (hL : 0 < L)
 
+/-- **The element `a` of `M ⊗ R` has the order `m`**: its coefficients are in the power `𝔪^m` of the
+ideal of the parameters. -/
 abbrev OrderAt {M : Type} [AddCommGroup M] [Module ℂ M] (P : Parameters R) (m : ℕ)
     (a : M ⊗[ℂ] R) :=
   a ∈ LinearMap.range (((P.ideal^m).restrictScalars ℂ).subtype.lTensor M)
 
+/-- An element has the order `m` if and only if every linear function on `R` which is zero on `𝔪^m`
+is zero on its coefficients. -/
 theorem orderAt_iff {M : Type} [AddCommGroup M] [Module ℂ M] (P : Parameters R) (m : ℕ)
     (a : M ⊗[ℂ] R) :
     OrderAt P m a ↔
@@ -43,6 +51,7 @@ theorem orderAt_iff {M : Type} [AddCommGroup M] [Module ℂ M] (P : Parameters R
     rw [LinearMap.lTensor_tmul,parameterCoeff_tmul,Submodule.subtype_apply,hp _ y.prop,zero_smul]
   | add u v hu hv => rw [map_add,map_add,hu,hv,zero_add]
 
+/-- An element which has every order is zero. -/
 theorem orderAt_zero {M : Type} [AddCommGroup M] [Module ℂ M] {a : M ⊗[ℂ] R}
     (ha : ∀ m, OrderAt P (m+1) a) : a = 0 := by
   have hb := P.nil_of_le P.bound.le_succ
@@ -51,6 +60,7 @@ theorem orderAt_zero {M : Type} [AddCommGroup M] [Module ℂ M] {a : M ⊗[ℂ] 
   rw [hb,Ideal.mem_bot] at hr
   rw [hr,map_zero]
 
+/-- The product of the coefficients of at least one word is in the ideal of the parameters. -/
 theorem scalar_mem (x : Fin (n+1) → B.Index ⊕ Y.Index) :
     scalarProduct B Y x ∈ P.ideal := by
   have hc' : ∀ i, scalars B Y x i ∈ P.ideal := by
@@ -67,6 +77,9 @@ variable {m : ℕ} (hm : 0 < m) (p : Module.Dual ℂ R) (hp : ∀ r ∈ P.ideal^
 
 include hm hp
 
+/-- The amplitude with the words of `x` at the first vertices, multiplied by a coefficient `z` in
+`𝔪^m`, has coefficients in `𝔪^(m+1)`, for `m > 0`. Here `p` is a linear function which is zero on
+`𝔪^(m+1)`. -/
 theorem last_deeper (D : Finset (Fin (n+1+1))) {l : ℕ}
     (a : Fin l → ι) (U : Jets (Fin l) (h+r)) (z : R) (hz : z ∈ P.ideal^m) :
     parameterCoeff p (times z (Marked.last G φ P.hbar L D (input B Y x)
@@ -84,6 +97,8 @@ theorem last_deeper (D : Finset (Fin (n+1+1))) {l : ℕ}
   · rw [map_zero]
 
 omit hm hp [LinearOrder σ] [Fintype σ] in
+/-- If a linear map on interactions raises the order of the coefficients for all words, it does so
+for all interactions `w` of the order `m`. -/
 theorem carry_deeper {α : Type} {H T : ℕ} (A : PairingData α H T)
     (F : In A.odd H →ₗ[ℂ] Response σ R)
     (hF : ∀ y z, z ∈ P.ideal^m → parameterCoeff p (times z (F (A.wordClass y))) = 0)
@@ -101,6 +116,9 @@ theorem carry_deeper {α : Type} {H T : ℕ} (A : PairingData α H T)
     · intro c a ha
       rw [map_smul,map_smul,map_smul,ha,smul_zero]
 
+/-- **The terms with a contraction have a higher order.** If `a` and `z` have the order `m > 0`, the
+value `properValue` has the order `m+1`, that is, every linear function `p` which is zero on
+`𝔪^(m+1)` is zero on it. -/
 theorem proper_deeper {a : In G.odd (h+r) ⊗[ℂ] R} {z : Local G.odd h r ⊗[ℂ] R}
     (ha : OrderAt P m a) (hz : OrderAt P m z) :
     parameterCoeff p (properValue φ B Y hG hc hL a z) = 0 := by

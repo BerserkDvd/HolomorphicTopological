@@ -3,11 +3,15 @@ module
 public import HTProof.Fields.DefectFinalSlot
 
 /-!
-# Descent of the effective action in both couplings
+# The action depends only on the two couplings
 
-Section 7, D2. Combine two finite presentations to put every
-generator in the same alphabet. Separate linearity in the local
-quotients makes the sum invariant under replacing either list.
+Layer F, for statement D2 of `SPEC.md` with a defect (section 7), for the action of
+`DefectOriented.lean`. It is defined for presentations of the couplings `g` in the bulk and `δ` on
+the defect, that is, for finite sums of words. It does not depend on the presentations
+(`action_congr`). The proof compares two pairs of presentations in their union (`combine`). There
+the sum over the tuples of words is linear in each word, as an interaction (`value_slot`), so it
+depends only on the sum of the words (`order_congr`). This also holds for the sums over the upper
+faces.
 -/
 @[expose] public section
 noncomputable section
@@ -26,6 +30,7 @@ variable {ι R σ J : Type} [Ring R] [Algebra ℂ R] [LinearOrder σ] [Fintype �
 section
 variable {A : Type} {H T d : ℕ} {F : PairingData A H T} {a b : F.SpaceAt P d}
 
+/-- The presentation of the sum `a + b` of two couplings by the words of both. -/
 def combine (X : Presentation F P d a) (Z : Presentation F P d b) :
     Presentation F P d (a+b) where
   Index := X.Index ⊕ Z.Index
@@ -51,18 +56,24 @@ end
 variable (B' : Presentation G P (h+r+(t+s)) g)
   (Y' : Presentation (labels G.odd h t r) P (h+t) δ)
 
+/-- The words of the two couplings, as pairs of interactions, add up to the pair of the
+couplings. -/
 theorem element_sum :
     ∑ i, element B Y i = (g.val,δ.val) := by
   rw [Fintype.sum_sum_type,← B.presents,← Y.presents]
   ext <;> simp [Prod.fst_sum,Prod.snd_sum,element,PairingData.present,PairingData.wordClass]
   rfl
 
+/-- The set of the vertices on the defect does not change under maps which take words in the bulk to
+words in the bulk and words on the defect to words on the defect. -/
 theorem marked_map {α β γ ε : Type} (f : α → γ) (g : β → ε) (x : Fin n → α ⊕ β) :
     marked (Sum.map f g ∘ x) = marked x := by
   ext i
   rw [marked,marked,Finset.mem_filter,Finset.mem_filter,Function.comp_apply]
   cases x i <;> rfl
 
+/-- The contribution of a tuple of words does not change if the words are taken from larger
+presentations. -/
 theorem value_map {g' : G.SpaceAt P (h+r+(t+s))} {δ' : Coupling G.odd P h t r}
     (X : Presentation G P (h+r+(t+s)) g')
     (Z : Presentation (labels G.odd h t r) P (h+t) δ')
@@ -80,6 +91,8 @@ theorem value_map {g' : G.SpaceAt P (h+r+(t+s))} {δ' : Coupling G.odd P h t r}
     hm,hm,hm,hw,hu,hb,Function.comp_assoc liftWord Z.word j,hz,hv,hc']
 
 include hG hc hradius in
+/-- **The sum over all tuples of `n+1` words does not depend on the presentations** of the two
+couplings, for `n > 0`. -/
 theorem order_congr (hn : 0 < n) :
     ∑ x : Fin (n+1) → B.Index ⊕ Y.Index, value φ B Y x radius =
       ∑ x : Fin (n+1) → B'.Index ⊕ Y'.Index, value φ B' Y' x radius := by
@@ -104,6 +117,7 @@ theorem order_congr (hn : 0 < n) :
   simpa only [ha,hb] using hh
 
 include hG hc hL in
+/-- The sum over the graphs in the action does not depend on the presentations of the couplings. -/
 theorem volumes_congr (b : ℕ) :
     (volumes φ B Y b).effective L = (volumes φ B' Y' b).effective L := by
   rw [volumes_eq,volumes_eq]
@@ -111,6 +125,7 @@ theorem volumes_congr (b : ℕ) :
   rw [order_congr φ B Y hG hc hL B' Y' (Nat.succ_pos k)]
 
 include hL in
+/-- **The action at the scale `L` does not depend on the presentations** of the couplings. -/
 theorem action_congr :
     action φ B Y hG hc L = action φ B' Y' hG hc L := by
   rw [action,action,volumes_congr φ B Y hG hc hL B' Y']

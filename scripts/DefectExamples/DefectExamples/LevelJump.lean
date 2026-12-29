@@ -7,8 +7,8 @@ public import HTProof.Examples.GaugeInterface
 # The jump of a Chern–Simons level at chiral matter
 
 The gauge theory of `gl_n` on `ℂ × ℝ`, with matter in any representation `V`. On the surface `u = 0`
-there are `N₀` `βγ` systems and `N₁` chiral fermions in `ℂ^n`. The level is `k₀` for `u < 0` and `k₁`
-for `u > 0`, in units of `ħ x²`.
+there are `N₀` `βγ` systems and `N₁` chiral fermions in `ℂ^n`. The level is `k₀` for `u < 0` and
+`k₁` for `u > 0`, in units of `ħ x²`.
 
 * For `k₀ - k₁ = N₁ - N₀` this is a solution over every parameter algebra (`jump`).
 * One chiral fermion without a jump of the level is not a theory (`fermion_needs_jump`).
@@ -18,7 +18,7 @@ for `u > 0`, in units of `ħ x²`.
 noncomputable section
 namespace DefectExamples
 
-open HTProof HTProof.Pairing HTProof.Pairing.Examples Operator GaugeInterface
+open HTProof HTProof.Pairing HTProof.Pairing.Examples Operator GaugeInterface ChiralSurface
 open ChernSimons (matrixForm)
 open ChiralDefect (flavors flavorParity)
 open LevelInterface (flavors_even)
@@ -32,13 +32,13 @@ variable {n α β V : Type} [Fintype n] [DecidableEq n] [Nonempty n] [Fintype α
 /-- The three couplings are a solution. -/
 abbrev IsSolution {R : Type} [Ring R] [Algebra ℂ R] (P : Parameters R) {x : R} (hx : x ∈ P.ideal)
     (hx' : P.parity x = x) : Prop :=
-  Defect.Interface.Solution (bulk α β) (cotangent 1 0 (flavorParity n N₀ N₁)) one_pos
+  Defect.Interface.Solution (bulk α β 0 1) (cotangent 1 0 (flavorParity n N₀ N₁)) one_pos
     (cotangent_compatible _ _ _) P
-    (gaugeCoupling b e (zero_mem _) Homogeneous.zero hx hx' (unit_mem hx) (unit_even hx')
+    (gaugeCoupling b e (zero_mem _) Homogeneous.zero hx hx' (P.unit_mem hx) (P.unit_even hx')
       (matrixForm k₀ 0))
-    (gaugeCoupling b e (zero_mem _) Homogeneous.zero hx hx' (unit_mem hx) (unit_even hx')
+    (gaugeCoupling b e (zero_mem _) Homogeneous.zero hx hx' (P.unit_mem hx) (P.unit_even hx')
       (matrixForm k₁ 0))
-    (chiralCoupling β b (flavors n N₀ N₁) (flavors_even N₀ N₁) hx hx')
+    (chiralCoupling β 0 1 b (flavors n N₀ N₁) (flavors_even N₀ N₁) hx hx')
 
 /-- **The jump cancels the anomaly**: these are solutions over all parameter algebras if and only if
 `k₀ - k₁ = N₁ - N₀`. -/

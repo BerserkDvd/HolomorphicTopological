@@ -11,11 +11,12 @@ public import HTProof.Fields.DefectResidual
 /-!
 # The mixed part of the vector field does not depend on the order of the vertices
 
-For D8 in section 7 of `SPEC.md`. A term of the mixed part of the vector field on the coupling of
-the defect belongs to a tuple of terms of the bulk coupling and of the coupling on the defect. It is
-the sum over the matchings of their letters. `etaTuple_perm`: this sum does not change when the
-tuple is permuted. The orientation may be any `Counted` one. This is proved for families of words
-with any coefficients (`Finite.etaTuple_perm`).
+Layer F, for statement D8 of `SPEC.md`, section 7. The mixed part of the vector field on the
+coupling of the defect is the sum over the tight graphs with bulk and defect vertices. Each of its
+terms belongs to a tuple of terms of the bulk coupling and of the coupling on the defect, and is the
+sum over the matchings of their letters. `etaTuple_perm`: this sum does not change when the tuple is
+permuted. The orientation may be any `Counted` one. This is proved for families of words whose
+coefficients need not be nilpotent (`Finite.etaTuple_perm`).
 
 The proof has two steps.
 
@@ -24,7 +25,7 @@ The proof has two steps.
   graphs and of the Wick factor compensate, up to the sign of the change of order within each word.
 * `contribution_vertices`: if the vertices are renumbered and the letters stay in their order, the
   polynomial of the graph changes by a sign and by total derivatives (`symbol_vertices`). The signs
-  are those of the permutation of the coefficients (`wick_permute`).
+  cancel those of the permutation of the coefficients (`wick_permute`).
 -/
 
 @[expose] public section
@@ -48,7 +49,8 @@ variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {l : ℕ} {χ : Orientation}
 
 include hχ hG hA hp₀
 
-/-- The contribution of a matching when the letters are read in another order. -/
+/-- The contribution of a matching when the letters are read in another order. It is multiplied by
+the signs of the permutations of the odd letters at each vertex. -/
 theorem contribution_reindex (u : Reindex w w' π) (p : Matching w) (P : Jets (Fin l) (h+r)) :
     contribution D hd hu hc G A χ ℏ b μ (a ∘ π.symm) (u.move p) (rename (Prod.map π id) P) =
       withinSign (oddPlaces (Sum.elim G.odd A.odd) a) w π •
@@ -84,6 +86,8 @@ theorem contribution_reindex (u : Reindex w w' π) (p : Matching w) (P : Jets (F
         χ D (graph p) (colors D w a p)) * hs
   · rw [dite_eq_right (mt hm.mp hp), dite_eq_right hp, smul_zero]
 
+/-- The sum over the matchings when the letters are read in another order. It is multiplied by the
+signs of the permutations of the odd letters at each vertex. -/
 theorem wick_letters (u : Reindex w w' π) (P : Jets (Fin l) (h+r)) :
     wick D hd hu hc G A χ ℏ b μ (a ∘ π.symm) w' (rename (Prod.map π id) P) =
       withinSign (oddPlaces (Sum.elim G.odd A.odd) a) w π • wick D hd hu hc G A χ ℏ b μ a w P := by
@@ -123,7 +127,7 @@ include he
 derivatives along the defect, up to the sign of the permutation of the positions. -/
 theorem symbol_vertices (t : ℕ) (q : List (Fin m × Fin (h+r))) :
     substitute π (h+r) (symbol E (B.permVertices π) F hc hg' hd' hu' hf' t q) -
-      fieldMove (profile D h t r s) π • symbol D B F hc hg hd hu hf t q ∈
+      fieldMove (width D h t r s) π • symbol D B F hc hg hd hu hf t q ∈
         Defect.Momentum.ideal (n+1) r (0 : Lambda.Mom h) := by
   refine Defect.Momentum.action_kernel (t := t) (s := s) 0 _ fun a => ?_
   have h1 := action_substitute a π [] (symbol E (B.permVertices π) F hc hg' hd' hu' hf' t q)
@@ -136,10 +140,12 @@ theorem symbol_vertices (t : ℕ) (q : List (Fin m × Fin (h+r))) :
 
 variable (ρ : Fin k → Fin (n+1)) (μ : Fin (n+1) → Lambda.Mom (h+r))
 
+/-- The insertion of the polynomial of a graph after a renumbering of the vertices changes by the
+sign of the permutation of the positions, modulo total derivatives along the defect. -/
 theorem reduce_vertices (t : ℕ) (U : EdgeJets m (Fin k) (h+r)) :
     reduce E (B.permVertices π) F hc hg' hd' hu' hf'
         (Defect.Momentum.source (π ∘ ρ) (μ ∘ π.symm)) t U -
-      fieldMove (profile D h t r s) π •
+      fieldMove (width D h t r s) π •
         reduce D B F hc hg hd hu hf (Defect.Momentum.source ρ μ) t U ∈
         Defect.Momentum.ideal k r (Defect.Momentum.tangent μ) := by
   induction U using wordJet_induction with
@@ -154,10 +160,12 @@ theorem reduce_vertices (t : ℕ) (U : EdgeJets m (Fin k) (h+r)) :
     simpa only [map_sub, map_smul, mul_sub, mul_smul_comm, Defect.Momentum.source_substitute]
       using H
 
+/-- The interaction on the defect which a graph gives, as a function of the derivatives of all
+letters, changes by the sign of the permutation of the positions if the vertices are renumbered. -/
 theorem exterior_vertices {ι κ : Type} (odd : ι → Bool) (A : PairingData κ h t) (a : Fin k → ι ⊕ κ)
     (hk : 0 < k) (U : Jets (Letter m (Fin k)) (h+r)) :
     exterior odd A E hc hd' hu' 0 a (π ∘ ρ) hk (B.permVertices π) F hg' hf' U =
-      fieldMove (profile D h t r s) π • exterior odd A D hc hd hu 0 a ρ hk B F hg hf U := by
+      fieldMove (width D h t r s) π • exterior odd A D hc hd hu 0 a ρ hk B F hg hf U := by
   have H := reduce_vertices D E π he hd hu hd' hu' hc B F hg hg' hf hf' ρ 0 t
     (differences m (Fin k) (h+r) U)
   rw [show (0 : Fin (n+1) → Lambda.Mom (h+r)) ∘ π.symm = 0 from rfl] at H
@@ -185,12 +193,13 @@ variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {l : ℕ} {χ : Orientation}
 include hχ he
 
 /-- The contribution of a matching when the vertices are permuted and the letters stay in their
-order. -/
+order. It is multiplied by the signs of the permutation of the words, with the numbers of their odd
+letters, and of the positions of the vertices. -/
 theorem contribution_vertices (a : Fin l → ι ⊕ κ) {w : Fin l → Fin (n+1)} (p : Matching w)
     (U : Jets (Fin l) (h+r)) :
     contribution E hd' hu' hc G A χ ℏ b 0 a (relabel π w p) U =
       (fieldMove (count (oddPlaces (Sum.elim G.odd A.odd) a) w) π *
-        fieldMove (profile D h t r s) π) • contribution D hd hu hc G A χ ℏ b 0 a p U := by
+        fieldMove (width D h t r s) π) • contribution D hd hu hc G A χ ℏ b 0 a p U := by
   have hh : (graph (relabel π w p)).Connected ↔ (graph p).Connected := by
     rw [graph_relabel]
     refine ⟨fun h => ?_, fun h => h.permVertices π⟩
@@ -223,7 +232,7 @@ theorem contribution_vertices (a : Fin l → ι ⊕ κ) {w : Fin l → Fin (n+1)
     have hx (F : Finset (Fin p.val.card)) (hF : F ⊆ ((graph p).permVertices π).edgeSet E)
         (h1 : F = colors D w a p) : exterior G.odd A E hc hd' hu' 0 (a ∘ freeLabel p)
           (π ∘ freeOwner p) hp.2 ((graph p).permVertices π) F hp'.1 hF (arrange p U) =
-        fieldMove (profile D h t r s) π • exterior G.odd A D hc hd hu 0 (a ∘ freeLabel p)
+        fieldMove (width D h t r s) π • exterior G.odd A D hc hd hu 0 (a ∘ freeLabel p)
           (freeOwner p) hp.2 (graph p) (colors D w a p) hp.1 (allowed D w a p) (arrange p U) := by
       subst h1
       exact exterior_vertices D E π he hd hu hd' hu' hc _ _ hp.1 hp'.1 _ hF _ _ _ _ hp.2 _
@@ -239,10 +248,12 @@ theorem contribution_vertices (a : Fin l → ι ⊕ κ) {w : Fin l → Fin (n+1)
     rw [dite_eq_right hp', dite_eq_right hp, smul_zero]
 
 /-- **The sum over the matchings does not change when the vertices are permuted** together with
-their words and coefficients. -/
+their words and coefficients. A word and its coefficient have together the parity of the dimension
+of the bulk or of the defect, and the coefficients commute up to the signs given by their
+parities. -/
 theorem wick_permute (hG : G.fields.Compatible) (hA : A.fields.Compatible) (hp₀ : 0 < h+t)
     (x : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (u : Fin (n+1) → ℕ) (c : Fin (n+1) → R)
-    (hp : Profile (degree (Sum.elim G.odd A.odd) ∘ x) u (profile D h t r s))
+    (hp : Profile (degree (Sum.elim G.odd A.odd) ∘ x) u (width D h t r s))
     (hr : SuperCommutes u c) :
     wick E hd' hu' hc G A χ ℏ (collect (degree (Sum.elim G.odd A.odd) ∘ (x ∘ π.symm))
         (u ∘ π.symm) (c ∘ π.symm) Finset.univ) 0 (JetWord.labels (x ∘ π.symm))
@@ -280,8 +291,10 @@ variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {n h t r s : ℕ} {P : Parame
 
 include hχ hG hA hd
 
-/-- **The term of a tuple does not depend on the order of the vertices**, for families of words with
-any coefficients. -/
+/-- **The term of a tuple does not depend on the order of the vertices**, for families of words. A
+word of the bulk and its coefficient have together the parity of the dimension of the bulk, and a
+word on the defect and its coefficient that of the dimension of the defect. The coefficients need
+not be nilpotent. -/
 theorem Finite.etaTuple_perm {b : Family ι (h+r) R} {y : Family (Label ι κ r) h R}
     (h1 : b.Homogeneous G P (h+r+(t+s))) (h2 : y.Homogeneous (theory G.odd A r) P (h+t)) (ℏ : R)
     (e : Fin (n+1) → b.Index ⊕ y.Index) (π : Equiv.Perm (Fin (n+1))) :

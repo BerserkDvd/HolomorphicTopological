@@ -5,7 +5,14 @@ public import HTProof.Fields.IntrinsicReindexExterior
 public import HTProof.Fields.IntrinsicVolumeAmplitude
 
 /-!
-# The two-species amplitude is independent of global lettering
+# The sum over the matchings for another order of the letters
+
+Layer F, for statement D8 of `SPEC.md`, section 7. If the letters are listed in another order and
+stay at their vertices, the sum `amplitude` over the matchings changes only by the signs of the
+permutations of the odd letters at each vertex (`amplitude_reindex`). The signs for the reversal and
+the renumbering of the edges occur in the amplitudes of the graphs and in the Wick factors, and they
+compensate each other. The propagators of the bulk and of the defect are assumed to be graded
+symmetric.
 -/
 
 @[expose] public section
@@ -23,12 +30,8 @@ variable {ι κ σ J R : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
 
 variable (b : R) (a : Fin l → ι ⊕ κ) {w w' : Fin l → Fin (n+1)}
 
-private theorem cancel_reversal {M : Type} [AddCommGroup M] [Module ℂ M]
-    (o o' τ u f z : ℂ) (x y : M) (hu : u*u = 1) (he : (τ*o') • y = u • (o • x)) :
-    (o' * (f*z*(τ*u))) • y = f • ((o*z) • x) := by
-  rw [show o'*(f*z*(τ*u)) = f*z*u*(τ*o') by ring,mul_smul,he,smul_smul,smul_smul,
-    smul_smul,show f*z*u*u = f*z by rw [mul_assoc,hu,mul_one],mul_assoc,mul_comm z o]
-
+/-- The contribution of a matching for another order of the letters. It changes by the signs of the
+permutations of the odd letters at each vertex. -/
 theorem matching_reindex (hG : G.fields.Compatible) (hA : A.fields.Compatible)
     (hd : 0 < h+t) {π : Equiv.Perm (Fin l)}
     (u : Reindex w w' π) (p : Matching w) (U : Jets (Fin l) (h+r)) :
@@ -49,11 +52,13 @@ theorem matching_reindex (hG : G.fields.Compatible) (hA : A.fields.Compatible)
     have hc : (u.move p).val.card = p.val.card := by simp [Reindex.move]
     rw [u.arrange_move,wick_transport G A D a u p hG hA hd,
       show loops (n+1) (u.move p).val.card = loops (n+1) p.val.card by rw [hc]]
-    apply cancel_reversal
+    apply cancel_sign
     · rw [mul_mul_mul_comm,letterSign_sq,reversal_sq,one_mul]
     · rw [TensorProduct.smul_tmul',TensorProduct.smul_tmul',TensorProduct.smul_tmul',hx]
   · rw [ite_eq_right (mt hm.mp hp),ite_eq_right hp,smul_zero]
 
+/-- **The sum over the matchings for another order of the letters.** The permutation `π` maps the
+letter `i` at the vertex `w i` to a letter at the same vertex. -/
 theorem amplitude_reindex (hG : G.fields.Compatible) (hA : A.fields.Compatible)
     (hd : 0 < h+t) {π : Equiv.Perm (Fin l)}
     (u : Reindex w w' π) (U : Jets (Fin l) (h+r)) :

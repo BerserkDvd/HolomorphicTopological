@@ -1,10 +1,18 @@
 module
 
 public import HTProof.Fields.IntrinsicPlaneJets
+public import HTProof.Fields.IntrinsicVolumeRelabel
 public import HTProof.Universal.AmplitudeRules
+public import HTProof.Universal.IntrinsicPlaneValue
 
 /-!
-# Evaluation of one exterior monomial on the defect plane
+# The amplitude of a graph on the defect for one test form
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let all vertices of a graph be on the defect, let
+all edges be defect edges, and let the derivatives in their shifts be along the defect. For the test
+form of some letters with derivatives, the amplitude at the scale `L` is that of the same graph in
+the theory on the defect, for the restricted test field (`plane_edge`). This amplitude is zero if a
+differential of the test form is normal to the defect (`plane_zero`).
 -/
 
 @[expose] public section
@@ -16,6 +24,8 @@ open Graph Graph.Defect Operator MvPolynomial Marked
 open Graph.Defect.Intrinsic (restrictForm includePlane planeTest extendIndex graphValue_plane planeValue)
 variable {ι κ σ J : Type} [LinearOrder σ] {odd : ι → Bool} {h t r s k n m : ℕ}
 
+/-- A monomial in the derivatives along the defect, times the normal derivatives of the letters `a`,
+is a monomial `u` in the derivatives of the bulk. -/
 theorem lift_power (a : Fin k → Jet ι r) (d : Fin k × Fin h →₀ ℕ) :
     ∃ u : Fin k × Fin (h+r) →₀ ℕ, tangentIndex u = d ∧
       jetLabels (Prod.fst ∘ a) (normalIndex u) = a ∧
@@ -41,6 +51,8 @@ variable (F : Graph n m) (ρ : Fin k → Fin n) (L : ℝ) (hc : 0 < r+s)
   (φ : TestField odd (h+r) (t+s) σ J) (x : Fin k → ι) (j : Fin k → J)
 
 include hc in
+/-- **The amplitude of a graph with all vertices and edges on the defect** for one test form is the
+amplitude in the theory on the defect for the restricted test field. -/
 theorem plane_edge (hk : 0 < k) (q : List (Fin m × Fin h)) (d : Fin k × Fin (h+r) →₀ ℕ) :
     edgeValue Finset.univ F Finset.univ ρ (φ.separated x j) L
         (wordJet (q.map (extendIndex r)).get (monomial d 1)) =
@@ -63,6 +75,8 @@ theorem plane_edge (hk : 0 < k) (q : List (Fin m × Fin h)) (d : Fin k × Fin (h
   rw [← variablesOf_list,edgeValue_wordJet _ _ _ _ _ _ (φ.separated_regular x hk j)]
   exact (graphValue_plane _ F _ L _ b rfl he hc).trans (by rw [planeValue,dite_eq_left hh,hq,ht])
 
+/-- If a differential of the test form is normal to the defect, the amplitude in the theory on the
+defect is zero. -/
 theorem plane_zero (q : List (Fin m × Fin h)) (d : Fin k × Fin (h+r) →₀ ℕ)
     (ha : ¬ Tangential h t r s φ x j) :
     F.WL (partialJet ρ (Finsupp.toMultiset (tangentIndex d)).toList

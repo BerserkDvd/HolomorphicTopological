@@ -1,9 +1,22 @@
 module
 
 public import HTProof.Fields.IntrinsicLastParity
+public import HTProof.Fields.IntrinsicValidClass
+public import HTProof.Fields.IntrinsicValidOutput
 
 /-!
-# Insertion of a mixed collision into an arbitrary marked exterior amplitude
+# Mixed inner graphs insert the vector field on the defect at the last vertex
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The inner graphs are the graphs on a contracted
+set of vertices, with words `y` at these vertices. `contracted` is the sum over all matchings of the
+words `y`, where the result of a matching is placed at the last vertex of a graph with the words `x`
+at the other vertices, at the scale `L`. The coefficients of all words and the signs for moving them
+are included.
+
+`mixed_contract`: let the words `y` be at vertices in the bulk and on the defect, and let the fields
+of the defect be at vertices on the defect and have no normal derivatives. Then this sum is the
+amplitude with the terms `etaTerm` of the vector field on the defect at the last vertex, summed over
+the matchings of `y`.
 -/
 
 @[expose] public section
@@ -24,16 +37,22 @@ variable (ht : 0 < h+t) (hc : 0 < r+s) (hL : 0 < L) (hn : 0 < n) (hd : D.Nonempt
 variable (d : ℕ) (c : R) (E : Finset (Fin (k+1))) (y : Fin (k+1) → JetWord (ι ⊕ κ) (h+r))
   (u : Fin (k+1) → ℕ) (v : Fin (k+1) → R)
 
+/-- The sum over the matchings of the words `y`, with the coefficients `v` of the parities `u`, of
+the amplitude with the result of the matching at the last vertex and the words `x` at the other
+vertices. `c` is the product of the coefficients of `x`, and `d` is its parity. `E` contains the
+vertices of the words `y` on the defect. -/
 def contracted : Response σ R :=
   interchange d (rootDegree E Finset.univ h t r s + 1 + ∑ i, u i) •
     full G A φ ℏ L D x (fun m =>
       c * (ℏ ^ loops (k+1) m * collect (degree (Sum.elim G.odd A.odd) ∘ y) u v Finset.univ))
       hc E (JetWord.owner y) (JetWord.labels y) (jets y)
 
+/-- **The inner graphs with vertices in the bulk and on the defect** insert the sum of their terms
+`etaTerm` in the vector field at the last vertex. -/
 theorem mixed_contract (he : E.Nonempty) (hu : Eᶜ.Nonempty)
-    (hp : Profile (degree (Sum.elim G.odd A.odd) ∘ y) u (profile E h t r s))
+    (hp : Profile (degree (Sum.elim G.odd A.odd) ∘ y) u (width E h t r s))
     (hf : Confined E (JetWord.owner y) (JetWord.labels y))
-    (hv : tensorJets (jets y) ∈ JetsAllowed.permitted (JetsAllowed.valid h r (JetWord.labels y))) :
+    (hv : tensorJets (jets y) ∈ VariableSubset.permitted (JetsAllowed.valid h r (JetWord.labels y))) :
     LoopPolynomial.carry (defectMap G A φ ℏ L D x (Marked.crossed d c) ht hc hL hn hd)
       (∑ q, etaTerm E he hu hc G A (faceOrientation h t r s) ℏ y u v q) =
     contracted G A φ ℏ L D x hc d c E y u v := by

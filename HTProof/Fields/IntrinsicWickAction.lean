@@ -6,17 +6,16 @@ public import HTProof.Fields.IntrinsicFiltration
 /-!
 # The effective action of a theory with a defect, with the signs of Wick's theorem
 
-For statement D8 of `SPEC.md`, section 7. The action is the sum over the connected graphs with bulk
-vertices only, with defect vertices only and with both. Every graph has the sign of Wick's theorem:
-`wickOrder` for the first two kinds and `mixedOrder` for the third. The anomaly, that is, the left
-side of the master equation, is the sum over the same graphs of the terms with the heat kernel on
-one edge and of the kinetic terms, with the signs `masterOrder` and `mixedMaster`.
+Layer D, for statement D8 of `SPEC.md`, section 7. The action is the sum over the connected graphs
+with bulk vertices only, with defect vertices only and with both. Every graph has the sign of Wick's
+theorem: `wickOrder` for the first two kinds and `mixedOrder` for the third. The anomaly, that is,
+the left side of the master equation, is the sum over the same graphs of the terms with the heat
+kernel on one edge and of the kinetic terms, with the signs `masterOrder` and `mixedMaster`.
 
-The mixed sums run over all orders of the `a+b` vertices with the factor `1/(a+b)!`. `SPEC.md` puts
-the bulk vertices first, with the factor `1/(a! b!)`. The two agree if a term does not depend on the
-order of the vertices. This is proved for the vector field (`IntrinsicWeightOrdered.lean`). For the
-action it is proved only for the sums with other signs and without the cutoff `ε`
-(`Volume.value_perm`).
+The sums over the graphs with both kinds of vertices run over all tuples of `n` words of the two
+couplings, with the factor `1/n!`, as in `SPEC.md`. In the formula of `SPEC.md` for the vector field
+the bulk vertices come first, with the factor `1/(a! b!)`. That this is the same sum is proved in
+`IntrinsicWeightOrdered.lean`.
 
 The regulated sums converge without counterterms (`tendsto_wickAction`, `tendsto_wickAnomaly`), and
 the action tends to the integral of the two couplings at small scales (`wickAction_small`). The
@@ -42,6 +41,7 @@ variable {ν R σ J : Type} [Ring R] [Algebra ℂ R] [LinearOrder σ] [Fintype �
   {H T : ℕ} {P : Parameters R} (F : PairingData ν H T) (φ : TestField F.odd H T σ J)
   (f : F.SpaceAt P (H+T)) (hF : F.fields.Compatible) (hH : 0 < H+T) (L : ℝ)
 
+/-- In odd dimension the rescaled pairing is the original one. -/
 theorem scale_odd (hT : ¬Even (H+T)) (c : ℂ) : (F.scale (defectFactor H T c)).pair = F.pair := by
   funext i j
   change defectFactor H T c * _ = _
@@ -87,7 +87,8 @@ variable {ι κ σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J] {h t r s 
   (φ : TestField G.odd (h+r) (t+s) σ J) (ψ : TestField A.odd h t σ J)
   (B : Presentation G P (h+r+(t+s)) g) (Y : Presentation (theory G.odd A r) P (h+t) δ)
 
-/-- The regulated sum over connected graphs, with the signs of Wick's theorem. -/
+/-- The regulated sum over the connected graphs with fewer than `b` vertices, for times between `ε`
+and `L`, with the signs of Wick's theorem. -/
 def wickRegulated (b : ℕ) (ε L : ℝ) : Response σ R :=
   value (TestIntegral.regulated ε L) (G.weightedExpansion φ P.hbar B.word B.parity B.coeff
       (wickOrder (h+r+(t+s))) b) +
@@ -122,7 +123,8 @@ section Limits
 variable {N : Type} [AddCommGroup N] [Module ℂ N] [TopologicalSpace N]
   [IsTopologicalAddGroup N] [ContinuousSMul ℂ N] (p : Response σ R →ₗ[ℂ] N)
 
-/-- D2: the regulated sums converge to the action, without counterterms. -/
+/-- D2: if the power `b` of the ideal of the parameters is zero, the regulated sums converge to the
+action for `ε → 0`, without counterterms. -/
 theorem tendsto_wickAction {b : ℕ} (hb : P.ideal ^ b = ⊥) {L : ℝ} (hL : 0 < L) :
     Tendsto (fun ε => p (wickRegulated φ ψ B Y b ε L)) (𝓝[>] 0)
       (𝓝 (p (wickAction φ ψ B Y hG hA hd hc L))) := by
@@ -133,7 +135,8 @@ theorem tendsto_wickAction {b : ℕ} (hb : P.ideal ^ b = ⊥) {L : ℝ} (hL : 0 
   simp only [wickRegulated, wickAction, map_add, independent φ ψ B Y _ hb P.nil]
   exact (h1.add h2).add ((expansion φ ψ B Y _ P.bound).limit p hc hL)
 
-/-- D3: the anomalies of the regulated sums converge. -/
+/-- D3: if the power `b` of the ideal of the parameters is zero, the anomalies of the regulated sums
+converge to `wickAnomaly` for `ε → 0`. -/
 theorem tendsto_wickAnomaly {b : ℕ} (hb : P.ideal ^ b = ⊥) {L : ℝ} (hL : 0 < L) :
     Tendsto (fun ε => p (wickRegulatedAnomaly φ ψ B Y b ε L)) (𝓝[>] 0)
       (𝓝 (p (wickAnomaly φ ψ B Y hG hA hd hc L))) := by
@@ -161,23 +164,29 @@ section Lines
 
 variable (c : ℂ) (L : ℝ)
 
-/-- The part of the action of a rescaled theory with vertices on the defect. -/
+/-- The part of the action of a rescaled theory with vertices on the defect: the sum over the graphs
+with defect vertices only and over those with both kinds of vertices. -/
 def lineSum : Response σ R :=
   (theory (bulkAt G c).odd (defectAt A c) r).effectiveAction (test G.odd A φ ψ) P (lineAt c δ)
       (compatible _ _ (lineCompatibleAt c hA) r) hd L +
     (expansionAt φ ψ B Y (volumeOrientation h t r s) P.bound c).effective L
 
-/-- The part of the anomaly of a rescaled theory with vertices on the defect. -/
+/-- The part of the anomaly of a rescaled theory with vertices on the defect: the sum over the
+graphs with defect vertices only and over those with both kinds of vertices. -/
 def lineAnomaly : Response σ R :=
   (theory (bulkAt G c).odd (defectAt A c) r).quantumDefect (test G.odd A φ ψ) P (lineAt c δ)
       (compatible _ _ (lineCompatibleAt c hA) r) hd L +
     (expansionAt φ ψ B Y (faceOrientation h t r s) P.bound c).anomaly L
 
+/-- The pairing of the theory on the defect in the rescaled theory is multiplied by
+`defectFactor`. -/
 theorem line_pair : (theory (bulkAt G c).odd (defectAt A c) r).pair =
     ((theory G.odd A r).scale (defectFactor h t c)).pair :=
   congrArg PairingData.pair (theory_scale (r := r) G.odd A (defectFactor h t c))
 
 variable {φ ψ} in
+/-- The effective action of the theory on the defect in the rescaled theory is that of the theory
+with the rescaled pairing. -/
 theorem line_action :
     (theory (bulkAt G c).odd (defectAt A c) r).effectiveAction (test G.odd A φ ψ) P (lineAt c δ)
         (compatible _ _ (lineCompatibleAt c hA) r) hd L =
@@ -187,6 +196,8 @@ theorem line_action :
     ((theory G.odd A r).scale _).parity (line_pair c) hd (test G.odd A φ ψ) L _ _ δ
 
 variable {φ ψ} in
+/-- The anomaly of the theory on the defect in the rescaled theory is that of the theory with the
+rescaled pairing. -/
 theorem line_defect :
     (theory (bulkAt G c).odd (defectAt A c) r).quantumDefect (test G.odd A φ ψ) P (lineAt c δ)
         (compatible _ _ (lineCompatibleAt c hA) r) hd L =
@@ -240,7 +251,8 @@ theorem wickAnomaly_eq : wickAnomaly φ ψ B Y hG hA hd hc L =
   rw [wickAnomaly, h1, h2, lineAnomaly, lineAnomaly, smul_add, smul_add, add_assoc,
     add_add_add_comm]
 
-/-- The anomaly of a rescaled theory is linear in its vector field. -/
+/-- The part `lineAnomaly` of the anomaly of a rescaled theory is linear in the vector field of this
+theory: it is the sum over the graphs in which one vertex carries the value of the vector field. -/
 theorem lineAnomaly_slots (hL : 0 < L) : lineAnomaly φ ψ B Y hA hd c L =
     (theory (bulkAt G c).odd (defectAt A c) r).actionVariation (test G.odd A φ ψ) P (lineAt c δ)
         (compatible _ _ (lineCompatibleAt c hA) r) hd
@@ -263,12 +275,14 @@ section Consistency
 
 variable (L : ℝ) (hL : 0 < L)
 
+/-- If eta of the bulk theory is zero, so is eta of the rescaled bulk theory. -/
 theorem bulkAt_eta_zero {c : ℂ} (h2 : c ^ 2 = -1) (hd' : 0 < h+r+(t+s))
     (hz : bulkEta hG hd' g = 0) :
     (bulkAt G c).eta hd' (compatibleAt c hG) P (couplingAt c g) = 0 :=
   Subtype.ext ((bulkEta_scaled h2 hG hd' g).trans (by rw [hz]; exact smul_zero _))
 
 omit [LinearOrder σ] [Fintype σ] [Fintype J] in
+/-- If the vector field on the coupling of the defect is zero, so is that of the rescaled theory. -/
 theorem defectAt_eta_zero {c : ℂ} (h2 : c = I ∨ c = -I) (hw : defectEtaOf B Y hA hd hc = 0) :
     defectMC (presentBulk c B) (presentLine c Y) (faceOrientation h t r s) hd hc
       (lineCompatibleAt c hA) = 0 :=
@@ -297,7 +311,9 @@ section Leading
 variable {m : ℕ} (hm : 0 < m) (p : Module.Dual ℂ R) (hp : ∀ x ∈ P.ideal ^ (m+1), p x = 0)
 
 include hL hm hp in
-/-- The leading part of the anomaly of a theory without a defect. -/
+/-- The leading part of the anomaly of a theory without a defect. If the coefficients of eta are in
+the power `m > 0` of the ideal, the anomaly is modulo the next power the integral of eta, with the
+sign `(-1)^d` for the dimension `d`. -/
 theorem _root_.HTProof.Pairing.Operator.PairingData.wickDefect_mod {ν : Type} {H T : ℕ}
     (F : PairingData ν H T) (a : TestField F.odd H T σ J)
     (f : F.SpaceAt P (H+T)) (hF : F.fields.Compatible) (hH : 0 < H+T)
@@ -324,7 +340,9 @@ theorem _root_.HTProof.Pairing.Operator.PairingData.wickDefect_mod {ν : Type} {
     exact congrArg Neg.neg h2
 
 include hL hm hp in
-/-- The leading part of the anomaly of a rescaled theory. -/
+/-- The leading part of the anomaly of a rescaled theory. If the coefficients of the vector field
+are in the power `m > 0` of the ideal, `lineAnomaly` is modulo the next power a multiple of the
+integral of `defectEtaOf` over the defect. -/
 theorem lineAnomaly_mod {c : ℂ} (h2 : c = I ∨ c = -I)
     (hz : Oriented.OrderAt P m (bulkEta hG (dim_pos hc) g).val)
     (hw : Oriented.OrderAt P m (defectEtaOf B Y hA hd hc).val) :
@@ -356,7 +374,10 @@ theorem lineAnomaly_mod {c : ℂ} (h2 : c = I ∨ c = -I)
   exact (congrArg₂ (· + ·) (h3.trans h5) h4).trans (add_zero _)
 
 include hL hm hp in
-/-- The leading part of the anomaly. -/
+/-- The leading part of the anomaly. If the coefficients of the vector field are in the power
+`m > 0` of the ideal, the anomaly is modulo the next power the sum of the integrals of the two
+components over the bulk and over the defect, with the signs `(-1)^d` and `(-1)^p` for their
+dimensions. -/
 theorem wickAnomaly_mod
     (hz : Oriented.OrderAt P m (bulkEta hG (dim_pos hc) g).val)
     (hw : Oriented.OrderAt P m (defectEtaOf B Y hA hd hc).val) :

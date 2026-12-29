@@ -1,12 +1,23 @@
 module
 
 public import HTProof.Universal.DefectEstimate
+public import HTProof.Universal.GraphTestCont
+public import HTProof.Universal.GraphTestFace
 
 /-!
-# Simultaneous sectors for two graphs on the same edges
+# Bounds on the form of a graph for all orders of the times
 
-Section 7, U6 and U8. Reordering the Schwinger variables reorders
-both graphs. The bounds below apply to each coefficient separately.
+Layer U, for statements U6 and U8 of `SPEC.md` with a defect (section 7). The estimate of
+`DefectEstimate.lean` is about times which are ordered as the edges. Other orders of the times are
+treated by a permutation of the edges. So a form in the times is called `Controlled` if its
+coefficients are continuous at positive times and satisfy the estimate for every order. This is used
+for the forms of two graphs with the same edges, which are multiplied in `DefectProduct.lean`.
+
+The following forms are controlled:
+
+* the form `ω_Γ(λ, z)` of a connected graph, with derivatives in the shifts (`plane`),
+* the form of a graph with a test form with Gaussian decay (`test`), also with all times multiplied
+  by a scale (`scaled_test`).
 -/
 
 @[expose] public section
@@ -16,14 +27,21 @@ open Grassmann Function
 
 variable {n m H T k a : ℕ} {G : Graph (n+1) (m+1)} {K : Finset (Fin (m+1))} {d : ℕ}
 
+/-- The times of `m` edges. -/
 abbrev Times (m : ℕ) := Fin m → ℝ
+/-- The forms on the space of the times of `m` edges. -/
 abbrev TimeForm (m : ℕ) := Times m → Grassmann (Fin m)
 
+/-- The coefficients of the form `f` are continuous at positive times, and for every permutation `σ`
+of the edges they satisfy the bound `Estimate` for times in this order, for the graph `G` in `d`
+dimensions. -/
 def Controlled (G : Graph (n+1) (m+1)) (d : ℕ) (f : TimeForm (m+1)) : Prop :=
   (∀ K, ∀ t : Times (m+1), (∀ i, 0 < t i) → ContinuousAt (fun x => coeff K (f x)) t) ∧
   (∀ (σ : Equiv.Perm (Fin (m+1))) K, Estimate (G.permEdges σ) K d
     (fun t => coeff (K.map σ.toEmbedding) (f (t ∘ σ.symm))))
 
+/-- The estimate passes to a function whose absolute value at positive times is a constant multiple
+of that of the given function. -/
 theorem Estimate.transfer {u v : Times (m+1) → ℂ} (hu : Estimate G K d u)
     (b : ℝ) (hb : 0 ≤ b) (he : ∀ t, (∀ i, 0 < t i) → ‖v t‖ = b * ‖u t‖) :
     Estimate G K d v := by
@@ -37,6 +55,8 @@ private theorem sign_norm (σ : Equiv.Perm (Fin (m+1))) (d : ℕ) :
   rw [norm_pow]
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
 
+/-- **The form `ω_Γ(λ, z)`** of a connected graph, with derivatives in the shifts along the word
+`q`, is controlled. -/
 theorem plane (hg : G.Connected) (lam : Fin n → Fin H → ℂ)
     (z : Fin (m+1) → Fin H → ℂ) (q : Fin k → Fin (m+1) × Fin H) :
     Controlled G (H+T) (G.omegaD T lam z q) := by
@@ -50,6 +70,8 @@ theorem plane (hg : G.Connected) (lam : Fin n → Fin H → ℂ)
   rw [G.omegaD_permEdges T hg σ lam z _ ht,hq,map_smul,norm_smul,sign_norm,one_mul,hc,norm_mul]
   rfl
 
+/-- **The form of a graph with the test form `u`** is controlled, if the derivatives of `u` have
+Gaussian bounds given by the edges of a second graph `A`, and `G` and `A` together are connected. -/
 theorem test (A : Graph (n+1) a) (hg : (G.append A).Connected)
     {τ : Fin a → ℝ} (hτ : ∀ i, 0 < τ i) {u : Form (Fin n → Space H T) (PosDir n H T)}
     (hu : ∀ I, Enveloped (fun x => Real.exp (-A.quad x τ)) (Form.coeff I u))
@@ -65,6 +87,7 @@ theorem test (A : Graph (n+1) a) (hg : (G.append A).Connected)
   rw [G.coeff_wA_permEdges σ u _ ht,hq,norm_mul,sign_norm,one_mul,hc,norm_mul]
   rfl
 
+/-- The form of `test` at the times `L t`, for a scale `L > 0`, is controlled as a form in `t`. -/
 theorem scaled_test (A : Graph (n+1) a) (hg : (G.append A).Connected)
     {τ : Fin a → ℝ} (hτ : ∀ i, 0 < τ i) {u : Form (Fin n → Space H T) (PosDir n H T)}
     (hu : ∀ I, Enveloped (fun x => Real.exp (-A.quad x τ)) (Form.coeff I u))

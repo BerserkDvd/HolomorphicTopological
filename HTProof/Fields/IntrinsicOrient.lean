@@ -4,12 +4,21 @@ public import HTProof.Fields.IntrinsicScaled
 public import HTProof.Fields.IntrinsicEquations
 
 /-!
-# The orientation as a weight of the diagrams
+# The orientation as a weight of the graphs
 
-Section 7 of `SPEC.md`. The orientation of a mixed sum multiplies the coefficient of each diagram
-(`expansion_orient`). At small scales only the tight diagrams contribute. So the mixed part of the
-equation of the defect depends only on the values of the orientation on tight diagrams
-(`mixedEta_congr`), and it is linear in the orientation.
+Layer F, for statement D8 of `SPEC.md`, section 7. An orientation `χ` gives a number, for example a
+sign, for every graph with a set of vertices on the defect and a set of defect edges. In the sum
+over the mixed graphs, which have vertices in the bulk and on the defect, it multiplies the
+coefficient of each graph (`expansion_orient`). So this sum is linear in the orientation
+(`expansion_combine`).
+
+At small scales only the tight graphs contribute. So the mixed part of the vector field on the
+defect depends only on the values of the orientation on tight graphs (`mixedEta_congr`). A constant
+factor of the orientation is a factor of it (`mixedEta_smul`).
+
+`mixedEta_scale`: if the bulk coupling is multiplied by `u`, the pairing of the bulk by `α` and the
+pairing of the fields of the defect by `β`, the term of a graph with `b` bulk vertices, `x` bulk
+edges and `y` defect edges in this mixed part gets the factor `u^b α^x β^y`.
 -/
 
 @[expose] public section
@@ -24,7 +33,8 @@ open scoped Classical
 variable {ι κ σ J : Type} [LinearOrder σ] {h t r s k n m : ℕ}
 variable {R : Type} [Ring R] [Algebra ℂ R] [Fintype σ] [Fintype J]
 
-/-- Multiply the coefficient of each diagram by the value of the orientation. -/
+/-- The linear map on sums of graphs which multiplies the coefficient of each graph by the value of
+the orientation `χ`. -/
 def orient (χ : Orientation) : Mixed h t r s σ R →ₗ[ℂ] Mixed h t r s σ R :=
   Finsupp.lsum ℂ fun d => χ d.D d.G d.E • Finsupp.lsingle d
 
@@ -34,6 +44,8 @@ theorem orient_single (χ : Orientation) (d : Diagram h t r s) (z : Response σ 
   simp [orient]
 
 omit [LinearOrder σ] [Fintype σ] in
+/-- To evaluate the graphs by `f` after the multiplication by the orientation `χ` is to evaluate
+them by `χ * f`. -/
 theorem eval_orient (χ : Orientation) (f : Diagram h t r s → ℂ) (x : Mixed h t r s σ R) :
     Series.eval f (orient χ x) = Series.eval (fun d => χ d.D d.G d.E * f d) x := by
   induction x using Finsupp.induction_linear with
@@ -65,6 +77,8 @@ theorem orient_polynomial {odd : ι → Bool} (φ : TestField odd (h+r) (t+s) σ
 variable {P : Parameters R} {G : PairingData ι (h+r) (t+s)} {A : PairingData κ h t}
   {g : G.SpaceAt P (h+r+(t+s))} {δ : Coupling G.odd A P r}
 
+/-- The term of a matching with the orientation `χ` is `orient χ` of the term with the orientation
+one. -/
 theorem orient_term (D : Finset (Fin (n+1))) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (F : TestField (Sum.elim G.odd A.odd) (h+r) (t+s) σ J) (χ : Orientation) (ℏ : R)
     (x : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (v : Fin (n+1) → ℕ) (c : Fin (n+1) → R)
@@ -80,7 +94,7 @@ variable (φ : TestField G.odd (h+r) (t+s) σ J) (ψ : TestField A.odd h t σ J)
   (B : Presentation G P (h+r+(t+s)) g) (Y : Presentation (theory G.odd A r) P (h+t) δ)
   (χ χ' : Orientation)
 
-/-- The orientation multiplies the coefficient of each diagram. -/
+/-- The orientation multiplies the coefficient of each graph in the sum over the mixed graphs. -/
 theorem expansion_orient (b : ℕ) : orient χ (expansion φ ψ B Y (fun _ _ _ => 1) b) =
     expansion φ ψ B Y χ b := by
   have hq {n : ℕ} (e : Fin (n+1) → B.Index ⊕ Y.Index) :
@@ -91,7 +105,7 @@ theorem expansion_orient (b : ℕ) : orient χ (expansion φ ψ B Y (fun _ _ _ =
     · exact map_zero _
   simp only [expansion, order, map_sum, map_smul, hq]
 
-/-- The expansion is linear in the orientation. -/
+/-- The sum over the mixed graphs is linear in the orientation. -/
 theorem expansion_combine (b : ℕ) (y z : ℂ) :
     y • expansion φ ψ B Y χ b + z • expansion φ ψ B Y χ' b =
       expansion φ ψ B Y (fun D F E => y * χ D F E + z * χ' D F E) b := by
@@ -118,7 +132,8 @@ theorem expansion_congr (hχ : ∀ d : Diagram h t r s, χ d.D d.G d.E = χ' d.D
 variable (hc : 0 < r+s)
 
 include hc in
-/-- The collisions of a mixed sum depend only on the orientation of the tight diagrams. -/
+/-- The limit of the anomaly of the mixed graphs at small scales depends only on the values of the
+orientation on tight graphs. -/
 theorem collision_congr (hχ : ∀ d : Diagram h t r s, d.Tight → χ d.D d.G d.E = χ' d.D d.G d.E)
     (b : ℕ) : (expansion φ ψ B Y χ b).collision = (expansion φ ψ B Y χ' b).collision := by
   rw [← expansion_orient, ← expansion_orient φ ψ B Y χ', Series.collision, Series.collision,
@@ -128,8 +143,8 @@ theorem collision_congr (hχ : ∀ d : Diagram h t r s, d.Tight → χ d.D d.G d
   · rw [hχ d hd]
   · rw [d.collision_zero hc hd, mul_zero, mul_zero]
 
-/-- **The mixed part of the equation of the defect depends only on the orientation of the tight
-diagrams.** -/
+/-- **The mixed part of the vector field on the defect depends only on the values of the orientation
+on tight graphs.** -/
 theorem mixedEta_congr (hχ : ∀ d : Diagram h t r s, d.Tight → χ d.D d.G d.E = χ' d.D d.G d.E) :
     mixedEta B Y χ hc = mixedEta B Y χ' hc := by
   rw [← sub_eq_zero]
@@ -137,6 +152,7 @@ theorem mixedEta_congr (hχ : ∀ d : Diagram h t r s, d.Tight → χ d.D d.G d.
   rw [map_zero, zero_add, map_sub, ← obstruction_eta, ← obstruction_eta, sub_eq_zero]
   exact collision_congr φ ψ B Y hc hχ P.bound
 
+/-- A constant factor of the orientation is a factor of the mixed part of the vector field. -/
 theorem mixedEta_smul (c : ℂ) :
     mixedEta B Y (fun D F E => c * χ D F E) hc = c • mixedEta B Y χ hc := by
   rw [← sub_eq_zero]
@@ -151,8 +167,8 @@ theorem mixedEta_smul (c : ℂ) :
   rw [he]
   exact map_smul _ _ _
 
-/-- **Rescaling** the coupling and the pairings gives the character `u^b α^x β^y` as weight in the
-mixed part of the equation of the defect. -/
+/-- **Rescaling** the coupling and the pairings multiplies the orientation in the mixed part of the
+vector field by `u^b α^x β^y`, for `b` bulk vertices, `x` bulk edges and `y` defect edges. -/
 theorem mixedEta_scale (u α β : ℂ) {g' : (G.scale α).SpaceAt P (h+r+(t+s))}
     {δ' : Coupling G.odd (A.scale β) P r}
     (hg : (G.scale α).present B.word (fun i => u • B.coeff i) = g'.val)

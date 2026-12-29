@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Universal.GraphPlaneScale
+public import HTProof.Universal.GraphSplitOperators
 
 /-!
 # Localization with prescribed edge currents

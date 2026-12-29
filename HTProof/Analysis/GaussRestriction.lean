@@ -3,10 +3,12 @@ module
 public import HTProof.Analysis.Growth
 
 /-!
-# Gaussian estimates on a linear subspace of the fibre
+# Restriction of the fibre to a subspace
 
-Layer A, for Section 7, U1 and U8(c). Jointly control the restriction
-and its full derivative, keeping the parameter unchanged.
+Layer A, for statements U1 and U8(c) of `SPEC.md` with a defect (section 7). Let `f` be a function
+on `X × M` with Gaussian decay along `X`, uniformly over compact subsets of `M` (`Growth.lean`), and
+let `i : Y → X` be a linear map with `‖y‖ ≤ ‖i y‖`. Then `f (i y, t)` has Gaussian decay along `Y`
+(`Gauss1.restrict_fibre`).
 -/
 
 @[expose] public section
@@ -19,6 +21,8 @@ variable {X Y M V W : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 omit [NormedAddCommGroup M] [NormedSpace ℝ M] in
 include hi in
+/-- A function on `Y × M` which is bounded by a multiple of `f (i y, t)` has Gaussian decay along
+`Y`. -/
 theorem GaussOn.restrict_bound {f : X × M → V} (hf : GaussOn S f)
     {g : Y × M → W} {D : ℝ} (hD : 0 ≤ D)
     (hb : ∀ y, ∀ t ∈ S, ‖g (y,t)‖ ≤ D * ‖f (i y,t)‖) : GaussOn S g := by
@@ -32,6 +36,8 @@ theorem GaussOn.restrict_bound {f : X × M → V} (hf : GaussOn S f)
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (hi y) 2) hc.le)
 
 include hi in
+/-- The restriction of a function with Gaussian decay along the fibre to a subspace of the fibre has
+the same property, together with its derivative. -/
 theorem Gauss1.restrict_fibre {f : X × M → ℂ} (hf : Gauss1 U f) :
     Gauss1 U (fun z : Y × M => f (i z.1,z.2)) := by
   let j := i.prodMap (ContinuousLinearMap.id ℝ M)

@@ -18,7 +18,8 @@ The identity is due to Budzik–Gaiotto–Kulp–Wu–Yu, arXiv:2207.14321, for 
 Gaiotto–Kulp–Wu, arXiv:2403.13049, in general. They prove it geometrically, for the regions of
 integration: the two ends of a one-dimensional family of configurations cancel. The proof here is by
 Stokes' theorem on the space of Schwinger times. For `T = 0` the identity is also Theorem 7 of Wang,
-arXiv:2401.08113.
+arXiv:2401.08113, by the same method. In Gui–Wang–Williams, arXiv:2510.26608, Theorem 2.25, it gives
+the `L∞` relations of the chiral operations on affine space, with any number of inputs.
 -/
 
 @[expose] public section

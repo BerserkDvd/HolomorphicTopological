@@ -5,12 +5,19 @@ public import HTProof.Universal.GraphExteriorBound
 public import HTProof.Analysis.BoxWindow
 
 /-!
-# Integration up to exterior collisions
+# Limits at fixed times of the other edges
 
-Section 7, U8(d). Above a maximal cluster every larger prefix is
-strict. This supplies an integrable bound uniform as exterior times
-approach zero. Only the fixed positive exterior calculation is needed
-to determine the contribution of such a cluster.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `S` be a proper maximal set
+of edges as in `DefectEliminate.lean`. Its contribution to the anomaly is a limit in which the times
+of the edges in `S` tend to zero together. It is enough to know this limit at fixed positive times
+`τ` of the other edges (`Diagram.SliceLimit`): it is an integrable function of `τ`
+(`Diagram.slice_integrable`), and its integral over the times in `(0, L]` is the contribution of `S`
+(`Diagram.anomaly_of_slices`).
+
+For this one needs a bound which holds uniformly when also the times `τ` tend to zero
+(`Diagram.exterior_bound`, `Diagram.uniform_slices`). It follows from the fact that `S` is maximal:
+the inequality for the ranks is strict for all sets of edges which contain `S` and further edges
+(`Diagram.tail_gap`).
 -/
 
 @[expose] public section
@@ -21,12 +28,17 @@ open scoped Classical
 variable {h t r s : ℕ} (d : Diagram h t r s) (hc : 0 < r+s)
   {S : Finset (Fin (d.m+1))} {L : ℝ} {x y : Times (d.m+1)}
 
+/-- For all fixed positive times `τ` of the edges outside `S`, the sum over the edges `e` in `S` of
+the integrals over the face `{t_e = a}`, with the other times of `S` in `(0, a]`, tends to `f τ` as
+`a → 0`. -/
 def SliceLimit (S : Finset (Fin (d.m+1))) (f : Density S) : Prop :=
   ∀ τ : ↥(Sᶜ) → ℝ, (∀ i, 0 < τ i) →
     Tendsto (fun a => slicedInner d.faces S a τ) (𝓝[>] 0) (𝓝 (f τ))
 
 include hc
 
+/-- For a maximal set `S` the inequality for the ranks is strict for the first `N` edges in the
+order `σ`, if these edges contain `S` and the edge at the place `j` outside `S`. -/
 theorem tail_gap (hs : d.Maximal S) (e : Fin (d.m+1))
     (σ : Equiv.Perm (Fin (d.m+1))) (j : Fin (d.m+1))
     (hj : σ j ∉ S) (hp : ∀ i, σ i ∈ S → i < j) :
@@ -42,6 +54,8 @@ theorem tail_gap (hs : d.Maximal S) (e : Fin (d.m+1))
   obtain ⟨l,rfl⟩ := σ.surjective i
   exact (he _).mpr (lt_trans (show l.val < j.val from hp l hi) hjN)
 
+/-- For every edge `i` outside `S` whose time is larger than the times of the edges in `S`, the
+integrand on the lower faces has a bound with the factor `√t_i`. -/
 theorem exterior_bound (hs : d.Maximal S) (hL : 0 < L) (e : Fin (d.m+1)) :
     ExteriorBound d.faces S L e := by
   obtain ⟨C,hC,hb⟩ := d.sector_bound hc true hL e
@@ -60,6 +74,9 @@ theorem exterior_bound (hs : d.Maximal S) (hL : 0 < L) (e : Fin (d.m+1)) :
   rw [d.faces_eq e ha hp]
   simpa only [v,prod_erase_insertNth,weightFactor,↓reduceIte,mul_one,σ.apply_symm_apply] using h
 
+/-- **A uniform bound.** The integrands on the lower faces, after the scaling of the times of `S`,
+are bounded by one integrable function, for all times of the other edges which are not smaller than
+the scale. -/
 theorem uniform_slices (hs : d.Maximal S) (hL : 0 < L) : UniformSlices d.faces L S := by
   intro e
   obtain ⟨B,hi,hb⟩ := BoxTrace.maximal_ray_bound d.faces hL e (d.marked_bound hc hL)
@@ -73,11 +90,13 @@ theorem uniform_slices (hs : d.Maximal S) (hL : 0 < L) : UniformSlices d.faces L
     (continuous_rescale (x ∘ e.val.succAbove) a).continuousOn
     (fun _ hu => rescale_mem hv ha hle hu)).const_smul (∏ i, BoxTrace.factor (x ∘ e.val.succAbove) a i)
 
+/-- The limit at fixed times of the other edges is an integrable function of these times. -/
 theorem slice_integrable (hs : d.Maximal S) (hL : 0 < L) {f : Density S}
     (hf : d.SliceLimit S f) : IntegrableOn f (BoxTrace.cube _ L) := by
   exact integrableOn_of_slices d.faces hL (d.uniform_slices hc hs hL) _
     (fun τ hτ => hf τ (fun i => (hτ i (Set.mem_univ _)).1))
 
+/-- The integrals over the lower faces of a box tend to the integral of the limit at fixed times. -/
 theorem inner_of_slices (hL : 0 < L) (hv : Valid L x y) (hx : zeros x = S)
     {f : Density S} (hf : d.SliceLimit S f) :
     Tendsto (inner d.faces x y) (𝓝[>] 0) (𝓝 (mass S f x y)) := by
@@ -93,6 +112,9 @@ theorem inner_of_slices (hL : 0 < L) (hv : Valid L x y) (hx : zeros x = S)
     (continuous_rescale (x ∘ e.val.succAbove) a).continuousOn
     (fun _ hu => rescale_mem hv ha hle hu)).const_smul (∏ i, BoxTrace.factor (x ∘ e.val.succAbove) a i)
 
+/-- **The anomaly from the limits at fixed times of the other edges.** If the limits `f S` at fixed
+times exist for all proper maximal sets `S` of edges, then the anomaly is `collision` plus the sum
+of the integrals of the `f S` over the times in `(0, L]` of the edges outside `S`. -/
 theorem anomaly_of_slices (hL : 0 < L)
     (f : ∀ S : Finset (Fin (d.m+1)), Density S)
     (hf : ∀ S ∈ d.blocks, d.SliceLimit S (f S)) :

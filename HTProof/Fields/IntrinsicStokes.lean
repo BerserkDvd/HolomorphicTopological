@@ -4,11 +4,16 @@ public import HTProof.Fields.IntrinsicAnomaly
 public import HTProof.Universal.IntrinsicStokes
 
 /-!
-# Lower faces of the coupled Wick sum
+# Stokes' theorem for the sums over graphs of a theory with a defect
 
-Section 7, U8(c) and D3. The bulk, intrinsic and mixed lower faces
-give the regulated variation at every positive cutoff. Their sum
-has a limit independent of the nilpotence bound.
+Layer F, for statement D8 of `SPEC.md`, section 7. With a cut-off `ε` the anomaly is the sum of the
+upper faces `t_e = L` of the box `[ε, L]^m` of the times and of the kinetic terms. By the theorem of
+Stokes this is the sum of the lower faces `t_e = ε` (`lower`, `stokes`). The sums run over the
+graphs with bulk vertices only, with defect vertices only, and with both. For `ε → 0` the lower
+faces tend to the anomaly at the scale `L` without cut-off (`lower_limit`).
+
+The sums contain the graphs with fewer than `b` vertices. If the power `b` of the ideal of the
+parameters is zero, the limit does not depend on `b`.
 -/
 
 @[expose] public section
@@ -26,6 +31,9 @@ variable {R : Type} [Ring R] [Algebra ℂ R] [Fintype σ] [Fintype J]
   (Y : Presentation (theory G.odd A r) P (h+t) δ)
   (χ : Orientation)
 
+/-- The sum of the lower faces `t_e = ε` over all graphs with fewer than `b` vertices: those with
+bulk vertices only, with defect vertices only, and with both. The other times run from `ε` to
+`L`. -/
 def lower (b : ℕ) (ε L : ℝ) : Response σ R :=
   IntegralSum.value (TestIntegral.lower ε L) (G.expansion φ P.hbar B.word B.parity B.coeff b) +
     IntegralSum.value (TestIntegral.lower ε L) ((theory G.odd A r).expansion
@@ -35,6 +43,7 @@ def lower (b : ℕ) (ε L : ℝ) : Response σ R :=
 variable (hG : G.fields.Compatible) (hA : A.fields.Compatible) (hd : 0 < h+t) (hc : 0 < r+s)
 
 include hc in
+/-- **Stokes' theorem**: the anomaly with the cut-off `ε` is the sum of the lower faces. -/
 theorem stokes (b : ℕ) {ε L : ℝ} (hε : 0 < ε) (hle : ε ≤ L) :
     regulatedAnomaly φ ψ B Y χ b ε L = lower φ ψ B Y χ b ε L := by
   rw [regulatedAnomaly,G.regulatedDefect_eq _ _ _ _ _ _ hε hle,
@@ -42,6 +51,7 @@ theorem stokes (b : ℕ) {ε L : ℝ} (hε : 0 < ε) (hle : ε ≤ L) :
     Graph.Defect.Intrinsic.Series.stokes _ hc hε hle]
   rfl
 
+/-- The sum of the lower faces tends to the anomaly at the scale `L` for `ε → 0`. -/
 theorem lower_limit {N : Type} [AddCommGroup N] [Module ℂ N] [TopologicalSpace N]
     [IsTopologicalAddGroup N] [ContinuousSMul ℂ N] (p : Response σ R →ₗ[ℂ] N)
     {b : ℕ} (hb : P.ideal^b = ⊥) {L : ℝ} (hL : 0 < L) :

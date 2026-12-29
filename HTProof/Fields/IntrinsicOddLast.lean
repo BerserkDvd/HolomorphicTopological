@@ -3,7 +3,17 @@ module
 public import HTProof.Fields.IntrinsicOddSelection
 
 /-!
-# The unique odd insertion in the final bulk or defect slot
+# The term with the odd direction at the last vertex
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The notation is that of
+`IntrinsicOddSelection.lean`. Let the last vertex carry the word `y` of a direction and let the
+other vertices carry the words `x` of the couplings. `chosen_last`: the coefficient of `θ` in this
+term is the term without `θ`, times `(-1)^(q+1)` for the dimension `q` of the last vertex. This is
+the dimension of the bulk or of the defect. The term is zero unless there are vertices of both
+kinds.
+
+`oldIndex` and `newIndex` are the inclusions of the words of the couplings and of the directions
+into the words of the shifted couplings.
 -/
 
 @[expose] public section
@@ -34,9 +44,11 @@ variable {z : G.SpaceAt P (h+r+(t+s)+1)}
 
 variable (x : Fin (n+1) → B.Index ⊕ Y.Index)
 
+/-- A word of the couplings as a word of the shifted couplings. -/
 def oldIndex : B.Index ⊕ Y.Index → (shift B Z).Index ⊕ (shift Y W).Index :=
   Sum.map Sum.inl Sum.inl
 
+/-- A word of the directions as a word of the shifted couplings. -/
 def newIndex : Z.Index ⊕ W.Index → (shift B Z).Index ⊕ (shift Y W).Index :=
   Sum.map Sum.inr Sum.inr
 
@@ -50,6 +62,8 @@ theorem tagged_eq (y : Z.Index ⊕ W.Index) :
     cases x i <;> rfl
   · cases y <;> rfl
 
+/-- The words of the couplings keep their letters and parities in the shifted couplings, and their
+coefficients do not contain `θ`. -/
 theorem old_words :
     words (shift B Z) (shift Y W) (oldIndex B Y Z W ∘ x) = words B Y x ∧
     parities (shift B Z) (shift Y W) (oldIndex B Y Z W ∘ x) = parities B Y x ∧
@@ -57,10 +71,13 @@ theorem old_words :
   refine ⟨?_,?_,?_⟩ <;> funext i <;>
     simp only [words,parities,coefficients,Function.comp_apply] <;> cases x i <;> rfl
 
+/-- **The coefficient of `θ` if the last vertex carries the word `y` of a direction** and the other
+vertices carry the words `x` of the couplings. It is the term without `θ`, times `(-1)^(q+1)` for
+the dimension `q` of the last vertex, and zero unless there are vertices of both kinds. -/
 theorem chosen_last (y : Z.Index ⊕ W.Index) :
     picked φ ψ B Y L Z W (tagged x y) =
       if (extended x y.isRight).Nonempty ∧ (extended x y.isRight)ᶜ.Nonempty then
-          ((-1 : ℂ)^(profile (extended x y.isRight) h t r s (Fin.last _)+1) •
+          ((-1 : ℂ)^(width (extended x y.isRight) h t r s (Fin.last _)+1) •
             evaluate G A (ambientTest G A φ ψ) P.hbar L (extended x y.isRight)
               (finalWord (words B Y x) (Sum.elim (bulkWord κ ∘ Z.word) (defectWord ∘ W.word) y))
               (finalWord (parities B Y x) (Sum.elim Z.parity W.parity y))
@@ -81,13 +98,13 @@ theorem chosen_last (y : Z.Index ⊕ W.Index) :
   · cases y with
     | inl i =>
       simp only [Sum.isRight_inl,Bool.false_eq_true,Sum.elim_inl]
-      rw [profile,ite_eq_right (by simp [Oriented.extended_last]),
+      rw [width,ite_eq_right (by simp [Oriented.extended_last]),
         show h+t+(r+s)+1 = h+r+(t+s)+1 by omega]
       exact last_coefficient G A (ambientTest G A φ ψ) L (P := P) (words B Y x) (parities B Y x) (coefficients B Y x) (extended x False) (bulkWord κ (Z.word i)) (Z.parity i) _ (Z.coeff i)
         (Z.degree_eq i) (Z.homogeneous i) (Z.parity i+1)
     | inr i =>
       simp only [Sum.isRight_inr,eq_self,Sum.elim_inr]
-      rw [profile,ite_eq_left (by simp [Oriented.extended_last]),add_zero]
+      rw [width,ite_eq_left (by simp [Oriented.extended_last]),add_zero]
       have he := last_coefficient G A (ambientTest G A φ ψ) L (P := P)
         (words B Y x) (parities B Y x) (coefficients B Y x) (extended x True)
         (defectWord (W.word i)) (W.parity i) (h+t+1) (W.coeff i)

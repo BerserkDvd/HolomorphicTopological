@@ -1,15 +1,21 @@
 module
 
-public import HTProof.Fields.IntrinsicDegree
-public import HTProof.Fields.DefectPhase
-public import HTProof.Universal.IntrinsicWickPhase
+public import HTProof.Fields.KoszulBlocks
+public import HTProof.Universal.IntrinsicShuffle
 
 /-!
-# Koszul signs for propagators of different degrees
+# The Koszul sign for moving some of the pairs to the front
 
-Section 7, F1. The suspended form shuffle is exactly the permutation
-that brings the fields contracted inside the cluster to the front
-of the edge order. The unused fields form the final block.
+Layer F, for statement D8 of `SPEC.md`, section 7. No field appears here. Letters are arranged in
+pairs, in the order of the edges of a graph, and the remaining letters come last. With a defect the
+numbers of odd letters in two pairs can have different parities, since the propagators of bulk edges
+and of defect edges have different degrees. Let `d i` have the parity of the number of odd letters
+in the pair `i`.
+
+* `edge_shuffle`: moving the pairs in the set `S` in front of the other letters gives the sign
+  `(-1)^(crossings S d (List.finRange m))`. The exponent is the sum of `d i * d j` over the edges
+  `i < j` with `i` not in `S` and `j` in `S`.
+* `weighted_shuffle` writes this sign as a product over the pairs of edges.
 -/
 
 @[expose] public section
@@ -19,6 +25,8 @@ open Graph.Defect.Intrinsic
 open scoped Classical
 variable {n m l : ℕ}
 
+/-- The sign `(-1)^(crossings S d L)` as a product over the pairs of entries of the increasing list
+`L`. -/
 theorem weighted_shuffle (S : Finset (Fin m)) (d : Fin m → ℕ)
     (L : List (Fin m)) (hL : L.Pairwise (· < ·)) :
     (-1 : ℂ)^(crossings S d L) =
@@ -46,6 +54,9 @@ theorem weighted_shuffle (S : Finset (Fin m)) (d : Fin m → ℕ)
     have hai := ha i (List.mem_toFinset.mp hi)
     by_cases hs : i ∈ S <;> simp [crossFactor,hs,h,hai,← pow_mul,mul_comm]
 
+/-- **The sign for moving the pairs in `S` to the front.** The odd letters are the elements of `σ`.
+The letter `i` belongs to the pair `e i`, and the last value of `e` stands for the remaining
+letters. -/
 theorem edge_shuffle {σ : Finset (Fin l)} {e : Fin l → Fin (m+1)} {d : Fin m → ℕ}
     (he : ∀ i, (-1 : ℂ)^(count σ e i.castSucc) = (-1 : ℂ)^(d i)) (S : Finset (Fin m)) :
     signs σ (grouped e) (front (fun i => e i ∈ marked S) (grouped e)) =

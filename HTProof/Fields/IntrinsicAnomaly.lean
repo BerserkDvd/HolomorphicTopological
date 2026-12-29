@@ -4,12 +4,21 @@ public import HTProof.Universal.IntrinsicFlux
 public import HTProof.Fields.IntrinsicExpansion
 
 /-!
-# Existence of the BRST variation on presentations
+# The anomaly of a theory with a defect and its limit without cutoff
 
-Section 7, D3 (limit). The mixed part is the signed upper heat
-flux minus the kinetic differential. Each has a limit separately.
-Identification with the derivative along a coupled vector field is
-a further statement.
+Layer F, for statement D8 of `SPEC.md`, section 7: the limit in statement D3. The anomaly is defined
+for presentations `B` and `Y` of the two couplings. It is a sum over the graphs with bulk vertices
+only, with defect vertices only, and with both kinds of vertices. The latter are called mixed. The
+term of a graph contains the upper faces of the box of the times, where one of the times is `L`, and
+the kinetic term with the differential of the test form.
+
+* `regulatedAnomaly φ ψ B Y χ b ε L` is the anomaly for times between `ε` and `L`.
+* `anomaly φ ψ B Y χ hG hA hd hc L` is the anomaly for times between `0` and `L`.
+* `anomaly_limit`: the first tends to the second for `ε → 0`. No equation for the couplings is
+  assumed.
+
+The mixed graphs have the orientation `χ`, and the other graphs do not have the sign `χ'` of
+`SPEC.md`. The anomaly with the signs of `SPEC.md` is `wickAnomaly` in `IntrinsicWickAction.lean`.
 -/
 
 @[expose] public section
@@ -27,11 +36,16 @@ variable {R : Type} [Ring R] [Algebra ℂ R] [Fintype σ] [Fintype J]
   (Y : Presentation (theory G.odd A r) P (h+t) δ)
   (χ : Orientation)
 
+/-- The anomaly for times between `ε` and `L`: the sum over the graphs with bulk vertices only, with
+defect vertices only and with both, with fewer than `b` vertices. -/
 def regulatedAnomaly (b : ℕ) (ε L : ℝ) : Response σ R :=
   G.regulatedDefect φ P.hbar B.word B.parity B.coeff b ε L +
     (theory G.odd A r).regulatedDefect (test G.odd A φ ψ) P.hbar Y.word Y.parity Y.coeff b ε L +
     (expansion φ ψ B Y χ b).anomalyAt ε L
 
+/-- **The anomaly at the scale `L`**, for times between `0` and `L`: the anomaly of the bulk theory,
+the anomaly of the theory on the defect, and the sum over the mixed graphs with the orientation
+`χ`. -/
 def anomaly (hg : G.fields.Compatible) (ha : A.fields.Compatible)
     (ht : 0 < h+t) (hr : 0 < r+s) (L : ℝ) : Response σ R :=
   G.quantumDefect φ P g hg (Nat.lt_of_lt_of_le hr (by omega)) L +
@@ -40,6 +54,9 @@ def anomaly (hg : G.fields.Compatible) (ha : A.fields.Compatible)
 
 variable (hG : G.fields.Compatible) (hA : A.fields.Compatible) (hd : 0 < h+t) (hc : 0 < r+s)
 
+/-- **The anomaly has a limit without cutoff.** For `ε → 0` the regulated anomaly tends to
+`anomaly`, after every linear map `p` to a topological vector space. The bound `b` for the number of
+vertices can be any number for which the power `b` of the ideal is zero. -/
 theorem anomaly_limit {N : Type} [AddCommGroup N] [Module ℂ N] [TopologicalSpace N]
     [IsTopologicalAddGroup N] [ContinuousSMul ℂ N] (p : Response σ R →ₗ[ℂ] N)
     {b : ℕ} (hb : P.ideal^b = ⊥) {L : ℝ} (hL : 0 < L) :

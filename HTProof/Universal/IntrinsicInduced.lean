@@ -1,19 +1,25 @@
 module
 
 public import HTProof.Universal.DefectInduced
-public import HTProof.Universal.IntrinsicEliminate
+public import HTProof.Universal.IntrinsicLaman
 
 /-!
-# Species and connectedness of a tight subgraph
+# Induced graphs, and the connectedness of graphs with the counting conditions
 
-Section 7, U8(d). Taking the induced graph preserves the two edge
-species and the excess of every subset. Across a disconnected cut
-the intrinsic edge correction is additive. So a tight graph in which
-every vertex has an edge is connected (`Laman.connected`).
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
 
-If the defect has positive dimension, every tight graph with an edge is connected
-(`Laman.connected_of_edge`): a vertex without edges cannot occur, because the count for the rest of
-the graph would be negative (`Laman.full`).
+Let `C` be a set of vertices of a graph with bulk and defect edges. In the induced graph
+`G.induced C` the vertices on the defect are `innerMarks D C`, and the defect edges are
+`innerSpecies G E C`: those of `G` which join two vertices in `C`.
+
+* `tau_inner`: the exponent `τ` of a set of vertices is the same in the induced graph and in `G`.
+* `inner_laman`: let `τ(Γ[S]) ≥ 0` for all `S` such that `Γ[S]` has an edge, and let the defect
+  edges be all edges between vertices on the defect. If `τ(Γ[C]) = 0`, the induced graph satisfies
+  the counting conditions `Laman` of a tight graph.
+* `Laman.connected`: a graph with these conditions in which every vertex has an edge is connected.
+* `Laman.full`, `Laman.connected_of_edge`: if the defect has positive dimension and the graph has an
+  edge, then every vertex has an edge, because otherwise the exponent of the set of the other
+  vertices would be negative. So the graph is connected.
 -/
 
 @[expose] public section
@@ -23,9 +29,13 @@ open scoped Classical
 variable {n m h t r s : ℕ} {D A C : Finset (Fin n)} {G : Graph n m}
   {E : Finset (Fin m)}
 
+/-- The defect edges of the graph induced on `C`: those edges of the induced graph which belong to
+the set `E` of the defect edges of `G`. -/
 def innerSpecies (G : Graph n m) (E : Finset (Fin m)) (C : Finset (Fin n)) :=
   Finset.univ.filter fun i => (G.innerEdge C i).val ∈ E
 
+/-- If the defect edges are all edges between vertices on the defect, the same holds for the induced
+graph. -/
 theorem inner_species (he : E = G.edgeSet D) :
     innerSpecies G E C = (G.induced C).edgeSet (innerMarks D C) := by
   subst E
@@ -33,11 +43,15 @@ theorem inner_species (he : E = G.edgeSet D) :
   simp only [innerSpecies,Finset.mem_filter,Finset.mem_univ,true_and,mem_edgeSet,innerMarks,
     induced,OrderIso.apply_symm_apply]
 
+/-- The exponent `τ` of a set `C` of vertices does not increase if vertices without edges in `Γ[C]`
+are left out. -/
 theorem shrink_tau (ha : A ⊆ C) (he : G.edgeSet A = G.edgeSet C) :
     tau D G E A h t r s ≤ tau D G E C h t r s := by
   rw [tau,tau,he]
   exact add_le_add_left (Defect.shrink_tau ha he) _
 
+/-- Let `G` satisfy the inequalities `Sparse`. If `τ(Γ[C]) = 0` and `Γ[C]` has an edge, then the set
+of the ends of the edges of `Γ[C]` has the same edges, and its exponent is zero too. -/
 theorem ends_tight (hs : Sparse D G E h t r s) (ht : tau D G E C h t r s = 0)
     (he : (G.edgeSet C).Nonempty) :
     G.edgeSet (ends G (G.edgeSet C)) = G.edgeSet C ∧
@@ -48,6 +62,8 @@ theorem ends_tight (hs : Sparse D G E h t r s) (ht : tau D G E C h t r s = 0)
   rw [← edgeSet_card,h']
   exact Finset.card_pos.mpr he
 
+/-- The number of the defect edges between the vertices of a set `U` is the same in the induced
+graph and in `G`. -/
 theorem inner_count (U : Finset (Fin C.card)) :
     ((G.induced C).edgeSet U ∩ innerSpecies G E C).card =
       (G.edgeSet (liftSet C U) ∩ E).card := by
@@ -82,11 +98,16 @@ theorem inner_count (U : Finset (Fin C.card)) :
     exact ⟨i,Finset.mem_inter.mpr ⟨(he i).mpr (h'.symm ▸ hv),
       Finset.mem_filter.mpr ⟨Finset.mem_univ _,h'.symm ▸ hi⟩⟩,h'⟩
 
+/-- **The exponent `τ` of a set of vertices is the same in the induced graph and in `G`.** Here
+`liftSet C U` is the set `U` as a set of vertices of `G`. -/
 theorem tau_inner (U : Finset (Fin C.card)) :
     tau (innerMarks D C) (G.induced C) (innerSpecies G E C) U h t r s =
       tau D G E (liftSet C U) h t r s := by
   rw [tau,tau,Defect.tau_inner,inner_count]
 
+/-- If `G` satisfies the inequalities `Sparse`, the defect edges are all edges between vertices on
+the defect, and `τ(Γ[C]) = 0`, then the graph induced on `C` satisfies the counting conditions of a
+tight graph. -/
 theorem inner_laman (he : E = G.edgeSet D) (hs : Sparse D G E h t r s) (ht : tau D G E C h t r s = 0) :
     Laman (innerMarks D C) (G.induced C) (innerSpecies G E C) h t r s := by
   refine ⟨?_,inner_species he,?_⟩
@@ -100,6 +121,8 @@ theorem inner_laman (he : E = G.edgeSet D) (hs : Sparse D G E h t r s) (ht : tau
   exact ⟨Finset.mem_image.mpr ⟨_,he.1,by simp [induced]⟩,
     Finset.mem_image.mpr ⟨_,he.2,by simp [induced]⟩⟩
 
+/-- A graph with the counting conditions of a tight graph in which every vertex has an edge is
+connected. -/
 theorem Laman.connected (hl : Laman D G E h t r s) (hf : Full G) : G.Connected := by
   classical
   intro v w
@@ -156,8 +179,8 @@ variable (hl : Laman D G E h t r s) (hd : 0 < h+t) (hm : 0 < m)
 
 include hl hd hm
 
-/-- **In a tight graph with an edge every vertex has an edge**, if the defect has positive
-dimension. -/
+/-- **If a graph with an edge satisfies the counting conditions of a tight graph, then every vertex
+has an edge**, provided the defect has positive dimension. -/
 theorem Laman.full : Full G := by
   intro u
   by_contra hu
@@ -184,7 +207,8 @@ theorem Laman.full : Full G := by
   push_cast at h0 h2
   nlinarith
 
-/-- **A tight graph with an edge is connected**, if the defect has positive dimension. -/
+/-- **A graph with an edge which satisfies the counting conditions of a tight graph is connected**,
+if the defect has positive dimension. -/
 theorem Laman.connected_of_edge : G.Connected := hl.connected (hl.full hd hm)
 
 end HTProof.Graph.Defect.Intrinsic

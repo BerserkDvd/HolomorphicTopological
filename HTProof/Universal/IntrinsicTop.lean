@@ -4,11 +4,19 @@ public import HTProof.Universal.DefectTop
 public import HTProof.Universal.IntrinsicFacePull
 
 /-!
-# The tangential volume at a mixed collision
+# For `τ(Γ) = 0` only the volume part of the test form contributes
 
-Section 7, U8(d). A tight cluster meeting the defect sees just the top
-coefficient on the common tangential diagonal. Its marked current can
-therefore be normalized with a prescribed test, including for a point defect.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The dimension of the defect may
+be zero.
+
+On the face of the edge `e` the density for a constant test form `a` is `traceForm`, the coefficient
+of all differentials in `dt_e` times `a` times the propagators. Let `τ(Γ) = 0`, and let the vertex
+`v` be on the defect. Then the differentials of the positions of all vertices can be identified with
+those of `v` (`trace_partial`), whose normal differentials are zero. By counting, all differentials
+along the defect have to occur (`dir_tight`, `trace_short`).
+
+So the density is the coefficient `scalarTrace` of the volume along the defect in `a`, after this
+identification, times the density for the volume at `v` (`trace_scalar`).
 -/
 
 @[expose] public section
@@ -18,6 +26,9 @@ open Grassmann GraphDir
 open scoped Classical
 variable {n m h t r s k : ℕ} {D : Finset (Fin n)} {G : Graph n m} {E : Finset (Fin m)} {v : Fin n}
 
+/-- If `τ(Γ) = 0` and there is a vertex on the defect, the number of all differentials is at least
+the degree of the product of the propagators, plus one for a `dt`, plus the dimension of the
+defect. -/
 theorem dir_tight (hd : D.Nonempty) (ht : tau D G E Finset.univ h t r s = 0) :
     ((h+t)*m + (r+s)*Eᶜ.card) + 1 + (h+t) ≤ Fintype.card (Dir D m h t r s) := by
   refine le_trans ?_ (dir_lower D)
@@ -30,13 +41,10 @@ theorem dir_tight (hd : D.Nonempty) (ht : tau D G E Finset.univ h t r s = 0) :
   zify [h₁] at h₂ h₃ ht ⊢
   nlinarith
 
-private theorem top_short {A : Type} [LinearOrder A] [Fintype A]
-    (l : List (A → ℂ)) (hl : l.length < Fintype.card A) :
-    coeff Finset.univ (l.map (ExteriorAlgebra.ι ℂ)).prod = 0 := by
-  have h := coeff_degree Finset.univ (l.map (ExteriorAlgebra.ι ℂ)).prod
-  rw [degree_prod,map_smul,smul_eq_mul,Finset.card_univ] at h
-  exact (mul_eq_mul_right_iff.mp h).resolve_left (by exact_mod_cast hl.ne)
-
+/-- Let `f` be a family of different differentials of the positions. Suppose that the degree of the
+product of the propagators, plus one for a `dt`, plus the number of the members of `f` is at most
+the number of all differentials. Then a monomial in the members of `f` in which not all of them
+occur gives the density zero. -/
 theorem trace_short_of_card {A : Type} [LinearOrder A] [Fintype A]
     {f : A → PosDir n (h+r) (t+s)} (hf : Function.Injective f)
     (hc : ((h+t)*m + (r+s)*Eᶜ.card) + 1 + Fintype.card A ≤ Fintype.card (Dir D m h t r s))
@@ -54,7 +62,7 @@ theorem trace_short_of_card {A : Type} [LinearOrder A] [Fintype A]
   have hi' : I.card < Fintype.card A := by
     rw [← Finset.card_univ]
     exact Finset.card_lt_card (Finset.ssubset_univ_iff.mpr hi)
-  have hs := top_short (proj D m h t r s (timeVec e) ::
+  have hs := coeff_univ_prod_ι_eq_zero (proj D m h t r s (timeVec e) ::
       (I.sort.map W ++ (List.finRange m).flatMap V)) (by
     refine lt_of_lt_of_le ?_ (hc)
     have hx : ((List.finRange m).filter fun e => e ∉ E).length = Eᶜ.card := by
@@ -73,6 +81,8 @@ theorem trace_short_of_card {A : Type} [LinearOrder A] [Fintype A]
   rw [product,List.ofFn_eq_map,hc',mul_smul_comm,mul_smul_comm,map_smul,
     hs,smul_zero]
 
+/-- Let `τ(Γ) = 0`, and let there be a vertex on the defect. A monomial in the differentials along
+the defect of one vertex `v` in which not all of them occur gives the density zero. -/
 theorem trace_short (hd : D.Nonempty) (ht : tau D G E Finset.univ h t r s = 0)
     (e : Fin m) {p : X n m h t r s} (hp : ∀ i, 0 < p.2 i)
     (v : Fin n) (I : Finset (Fin h ⊕ₗ Fin t)) (hi : I ≠ Finset.univ) :
@@ -80,6 +90,9 @@ theorem trace_short (hd : D.Nonempty) (ht : tau D G E Finset.univ h t r s = 0)
   apply trace_short_of_card tip_inj _ e hp I hi
   simpa only [Fintype.card_lex,Fintype.card_sum,Fintype.card_fin] using dir_tight hd ht
 
+/-- **The density depends only on the volume part of the test form**, if `τ(Γ) = 0` and the vertex
+`v` is on the defect: it is the coefficient `scalarTrace` of the test form times the density for the
+volume along the defect at `v`. -/
 theorem trace_scalar (hv : v ∈ D) (ht : tau D G E Finset.univ h t r s = 0)
     (e : Fin m) {p : X n m h t r s} (hp : ∀ i, 0 < p.2 i)
     (a : Grassmann (PosDir n (h+r) (t+s))) :

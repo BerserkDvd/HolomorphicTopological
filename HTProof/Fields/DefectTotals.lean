@@ -4,11 +4,17 @@ public import HTProof.Fields.DefectInnerSum
 public import HTProof.Universal.DefectShift
 
 /-!
-# Total derivatives of an exterior input
+# The amplitude vanishes on total derivatives
 
-Section 7, F3 and D3. All bulk momenta and only tangential defect
-momenta give total derivative relations. The shifted exterior edges
-cancel the derivative of the surviving test fields.
+Layer F, for the statements F1 and D3 of `SPEC.md` with a defect (section 7). A total derivative of
+the word at a vertex gives zero in the sum over the graphs (`amplitude_total`). For a vertex in the
+bulk this holds for all holomorphic directions, and for a vertex on the defect for the directions
+along the defect. By this property the sum over the graphs can be defined for interactions at the
+vertices.
+
+The proof is integration by parts. The derivative in the position of a vertex is the sum of the
+derivatives of the letters at this vertex and of the derivatives in the shifts of the edges at this
+vertex, with signs. The integral of a graph is zero on this sum (`edgeValue_total`).
 -/
 
 @[expose] public section
@@ -27,6 +33,10 @@ variable (D : Finset (Fin n)) (A : Graph n m) (ρ : Fin k → Fin n)
   (v : Fin n) (j : Fin (h+r)) (hv : Allowed D h r (v,j))
 
 include hg hm hd hc ha hL hv in
+/-- **Integration by parts at the vertex `v`** in the direction `j`. The integral of a connected
+graph with an edge and a vertex on the defect is zero on the product of any polynomial with the
+following sum: the derivatives of the letters at `v` plus the derivatives in the shifts of the edges
+at `v`, with their signs. If `v` is on the defect, the direction `j` has to be along the defect. -/
 theorem edgeValue_total (U : EdgeJets m (Fin k) (h+r)) :
     edgeValue D A ρ a L ((positionVar ρ m (v,j) +
       ∑ e, (A.lift.incidence e v : ℂ) • shiftVar k (e,j)) * U) = 0 := by
@@ -57,6 +67,10 @@ variable {ι σ J R : Type} [LinearOrder σ] [Fintype σ] [Fintype J] [Ring R] [
   (w : Fin k → Fin (n+1)) (E : Finset (Fin (n+1))) (F : Graph (n+1) m)
 
 include hc hL in
+/-- The integral of a connected graph with an edge and a vertex on the defect is zero on the product
+of any polynomial with the sum of the derivatives of all letters at the vertex `v`, those at the
+ends of the edges included. If `v` is on the defect, the direction `j` has to be along the
+defect. -/
 theorem exteriorValue_total (hk : 0 < k) (hF : F.Connected) (hm : 0 < m) (he : E.Nonempty)
     (v : Fin (n+1)) (j : Fin (h+r)) (hv : Allowed E h r (v,j))
     (P : Jets (Letter m (Fin k)) (h+r)) :
@@ -70,6 +84,9 @@ variable (G : PairingData ι (h+r) (t+s)) (ψ : TestField G.odd (h+r) (t+s) σ J
   (ℏ c : R)
 
 include hc hL in
+/-- **The amplitude vanishes on a total derivative** of the word at the vertex `v`, if there are at
+least two vertices and one of them is on the defect. For a vertex `v` on the defect the direction
+`j` has to be along the defect. -/
 theorem amplitude_total (hn : 0 < n) (he : E.Nonempty)
     (v : Fin (n+1)) (j : Fin (h+r)) (hv : Allowed E h r (v,j)) (P : Jets (Fin k) (h+r)) :
     amplitude G ψ ℏ L E c w b (atInput w v j * P) = 0 := by

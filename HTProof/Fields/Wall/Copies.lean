@@ -2,6 +2,7 @@ module
 
 public import HTProof.Fields.IntrinsicScaled
 public import HTProof.Fields.Wall.GraphSums
+public import HTProof.Universal.Wall.StepAdditivity
 
 /-!
 # Sums over graphs for copies of words

@@ -1,12 +1,16 @@
 module
 
+public import HTProof.Fields.DefectAmplitude
 public import HTProof.Fields.DefectOutput
 
 /-!
-# Restrict the first operation to the selected word
+# The output of a matching depends only on the letters at its vertices
 
-Section 7, F1. Spectators leave the mixed root momentum unchanged.
-The mark set restricts in the same order as the inner interactions.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). Let `B` be a set of vertices. A
+matching `q` of the letters at the vertices in `B` is also a matching of letters in the whole word
+(`includeMatching`). Its output in the whole word is the output in the word of the letters in `B`,
+multiplied by the derivatives of the other letters (`selected_output`). The vertices in `B` and
+those on the defect among them are numbered in the same order as before.
 -/
 
 @[expose] public section
@@ -18,11 +22,16 @@ variable {n m k h t r s : ℕ}
 
 open Koszul Operator JetWord Pairing.Defect
 
+/-- A set of elements of `Fin n` as a set of elements of `Fin N`, for `n = N`. -/
 def resize {N : ℕ} (e : n = N) (S : Finset (Fin n)) : Finset (Fin N) := e ▸ S
 
+/-- The sign `faceSign` does not change if `Fin n` is replaced by `Fin N` with `n = N`. -/
 theorem resize_sign {N : ℕ} (e : n = N) (S : Finset (Fin n)) :
     faceSign (resize e S) h t r s = faceSign S h t r s := by subst N; rfl
 
+/-- Let the vertices of a graph be vertices of a larger graph, and let its free letters be some of
+the letters there. If the other letters are at other vertices, the contraction of the edges with all
+these letters is the one for the graph alone. -/
 theorem insert_extend {ι κ : Type} [Fintype ι] [Fintype κ] {N m' : ℕ}
     (D : Finset (Fin N)) (A : Graph k m) (F : Graph N m') (u : Fin N ↪ Fin n)
     (v : ι → Fin k) (z : κ → Fin n) (d : k = N) (e : m = m') (f : ι ↪ κ)
@@ -43,6 +52,8 @@ theorem insert_extend {ι κ : Type} [Fintype ι] [Fintype κ] {N m' : ℕ}
 variable {l : ℕ} {w : Fin l → Fin (n+1)} {B : Finset (Fin (n+1))}
   {hB : B.card = k+1} (q : Matching (sectionOwner w hB))
 
+/-- The matching `q` of the letters in `B`, taken in the whole word, has a connected graph on `B`
+with an edge if and only if its own graph is connected and has an edge. -/
 theorem active_include :
     firstActive B (includeMatching q) ↔ q.val.Nonempty ∧ (graph q).Connected := by
   have he {N M : ℕ} (F : Graph N M) (c : k+1 = N) (e : q.val.card = M)
@@ -59,6 +70,9 @@ theorem active_include :
 
 variable (D : Finset (Fin (n+1))) (hc : 0 < r+s)
 
+/-- The contraction for `q` in the whole word, for the product of a polynomial `P` in the
+derivatives of the letters in `B` and a polynomial `Q` in those of the other letters: `Q` is a
+factor of the result. -/
 theorem first_together (P : Jets (Fin (sectionSet w B).card) (h+r))
     (Q : Jets (Fin (sectionSet w Bᶜ).card) (h+r)) :
     first D B (includeMatching q) t hc (together w B P Q) =
@@ -92,6 +106,7 @@ theorem first_together (P : Jets (Fin (sectionSet w B).card) (h+r))
 
 variable {ι : Type} (G : PairingData ι (h+r) (t+s)) (a : Fin l → ι)
 
+/-- The pairings with their Koszul sign are the same for `q` in the whole word and for `q` alone. -/
 theorem inside_eq (hm : Monotone w) :
     insideFactor B (includeMatching q) (oddPlaces G.odd a) (G.fields.coeff a) =
       wickFactor (oddPlaces G.odd (a ∘ sectionLabel w B))
@@ -100,6 +115,8 @@ theorem inside_eq (hm : Monotone w) :
   rw [firstFactor,mul_assoc,hB] at he
   exact mul_left_cancel₀ (pow_ne_zero _ (by norm_num : (-1 : ℂ) ≠ 0)) he
 
+/-- **The output of `q` in the whole word** is the output of `q` in the word of the letters in `B`,
+times the polynomial `Q` in the derivatives of the other letters. -/
 theorem selected_output (hm : Monotone w) (ha : firstActive B (includeMatching q))
     (hf : (unused q).Nonempty) (P : Jets (Fin (sectionSet w B).card) (h+r))
     (Q : Jets (Fin (sectionSet w Bᶜ).card) (h+r)) :

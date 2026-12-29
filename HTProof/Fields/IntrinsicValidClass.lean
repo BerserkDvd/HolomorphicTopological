@@ -4,7 +4,13 @@ public import HTProof.Fields.IntrinsicValidInputs
 public import HTProof.Fields.IntrinsicLastMap
 
 /-!
-# The final slot reads the defect class on all permitted jets
+# The value of a sum over matchings at an interaction on the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The sum over the matchings at a positive scale is
+a function `last` of a polynomial in the derivatives of the letters at the last vertex. It defines
+the linear function `defectMap` on the interactions on the defect. If the fields of the defect have
+only derivatives along the defect in a polynomial `P`, the value of `last` at `P` is the value of
+`defectMap` at the interaction of `P` (`defectMap_valid`).
 -/
 
 @[expose] public section
@@ -21,9 +27,11 @@ variable {n m h t r s k l : ℕ} {ι κ σ R J : Type}
   (x : Fin n → JetWord (ι ⊕ κ) (h+r)) (b : ℕ → R) (a : Fin l → ι ⊕ κ)
 open LoopPolynomial
 variable (ht : 0 < h+t) (hc : 0 < r+s) (hL : 0 < L) (hn : 0 < n) (hd : D.Nonempty)
-open JetsAllowed
+open JetsAllowed VariableSubset
 include ht hc hL hn hd
 
+/-- **The value at the interaction of a polynomial** in which the fields of the defect have only
+derivatives along the defect. -/
 theorem defectMap_valid (hl : 0 < l) {P : Jets (Fin l) (h+r)}
     (hp : P ∈ permitted (valid h r a)) :
     defectMap G A φ ℏ L D x b ht hc hL hn hd (defectClass G A a hl P) =

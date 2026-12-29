@@ -1,12 +1,20 @@
 module
 
+public import HTProof.Universal.GraphContract
 public import HTProof.Universal.IntrinsicList
 
 /-!
-# Logarithmic differential on the confined locus
+# The differential of the Gaussians on the defect
 
-Section 7, U1. Each omitted normal one-form has zero coefficient
-in the logarithmic differential there, even before projection.
+Layer U, for statement U1 of `SPEC.md` with a defect (section 7).
+
+In the form `source` of a graph every edge has the Gaussian `weightAt` in all directions of the
+bulk, also a defect edge, whose propagator has only the one-forms along the defect. On the
+configurations with the vertices in `D` on the defect the normal coordinates of a defect edge vanish
+(`normal_zero`). So the normal directions do not contribute to the differential of its Gaussian
+there. For every edge this differential is the Gaussian times a linear combination of the one-forms
+in `spanAt` (`log_edge`). With this the product of the propagators is shown to be closed in
+`IntrinsicClosed.lean`.
 -/
 
 @[expose] public section
@@ -20,6 +28,8 @@ variable {p : X n m h t r s} (he : E ⊆ G.edgeSet D) (ho : On D p)
   (hp : ∀ e, 0 < p.2 e)
 
 include he ho in
+/-- If the vertices in `D` are on the defect, the normal coordinates of the difference of the
+positions of the ends of a defect edge are zero. -/
 theorem normal_zero {e : Fin m} (hi : e ∈ E) :
     (∀ a : Fin r, (G.edgeMap e p).1.1 (Fin.natAdd h a) = 0) ∧
     (∀ b : Fin s, (G.edgeMap e p).1.2 (Fin.natAdd t b) = 0) := by
@@ -27,6 +37,9 @@ theorem normal_zero {e : Fin m} (hi : e ∈ E) :
   simp [edgeMap_apply,(ho _ ha).1,(ho _ hb).1,(ho _ ha).2,(ho _ hb).2]
 
 include he ho hp in
+/-- Let the vertices in `D` be on the defect and the times positive. The differential of the
+Gaussian of an edge is the Gaussian times an element of the span of the one-forms of the
+propagators. -/
 theorem log_edge (e : Fin m) :
     Form.LogDiffIn (graphFrame n m (h+r) (t+s)) (spanAt G E p)
       (fun q => weightAt 0 (G.edgeMap e q)) p := by

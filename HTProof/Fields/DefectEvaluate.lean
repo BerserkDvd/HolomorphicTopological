@@ -1,13 +1,22 @@
 module
 
+public import HTProof.Fields.DefectEdgeValue
 public import HTProof.Fields.DefectInsert
 
 /-!
-# Evaluation of the two successive contractions
+# The integral of a contracted graph on letters
 
-Section 7, F1 and D3. Evaluate the ordinary and the inserted
-polynomials in the same exterior amplitude. The coefficient ring
-and the test field parameters are retained throughout.
+Layer F, for the statements F1 and D3 of `SPEC.md` with a defect (section 7). Let the letters `a i`
+of a word be at the vertices `ρ i` of a graph, and let `φ` be a test field. The integral of the
+graph with these letters is a sum over the components of `φ` at each letter. It is a linear function
+of a polynomial in the derivatives in the shifts and of the letters (`evaluateEdges`), or in the
+derivatives of the letters at the ends of the edges and of the free letters (`exteriorValue`). For a
+real scale `L` this is the integral over the times up to `L`, and for `L` of the type
+`Graph.Defect.Upper` the sum over the upper faces.
+
+The main result is `cut_evaluation`. The term in which the set `B` of vertices comes together is the
+value of the contracted graph on the contraction `insert` of the edges in `B`, with the sign
+`Graph.Defect.insertionOrientation`.
 -/
 
 @[expose] public section
@@ -22,23 +31,33 @@ variable {ι σ J R : Type} [LinearOrder σ] [Fintype σ] [Fintype J] [Ring R] [
   {odd : ι → Bool} (φ : TestField odd (h+r) (t+s) σ J) (a : Fin k → ι)
   (ρ : Fin k → Fin (n+1)) (D : Finset (Fin (n+1))) (A : Graph (n+1) m) (L : Λ)
 
+/-- **The integral of the graph `A` with the letters `a i`** on the test field `φ`, as a function of
+a polynomial in the derivatives in the shifts of the edges and of the letters. The letter `i` is at
+the vertex `ρ i`. -/
 def evaluateEdges : EdgeJets m (Fin k) (h+r) →ₗ[ℂ] Grassmann σ :=
   ∑ j : Fin k → J, (edgeValue D A ρ (φ.separated a j) L).smulRight (φ.coefficient a j)
 
+/-- The integral is a sum over the components of the test field at the letters. -/
 theorem evaluateEdges_apply (U : EdgeJets m (Fin k) (h+r)) :
     evaluateEdges φ a ρ D A L U =
       ∑ j : Fin k → J, edgeValue D A ρ (φ.separated a j) L U • φ.coefficient a j := by
   simp [evaluateEdges,LinearMap.sum_apply]
 
+/-- The integral of the graph with the letters `a i`, as a function of a polynomial in the
+derivatives of the letters at the two ends of the edges and of the free letters. -/
 def exteriorValue : Jets (Letter m (Fin k)) (h+r) →ₗ[ℂ] Grassmann σ :=
   (evaluateEdges φ a ρ D A L).comp (differences m (Fin k) (h+r)).toLinearMap
 
+/-- The value of a formal sum of graphs at the scale `L`: the integrals over the times up to `L`, or
+the sums over the upper faces. -/
 def graphSeries (L : Λ) {M : Type} [AddCommGroup M] [Module ℂ M] :
     Series h t r s M →ₗ[ℂ] M :=
   Series.eval fun d => graphIntegral d.D d.G d.q d.a L
 
 variable (b : R) (hk : 0 < k) (hd : D.Nonempty) (hg : A.Connected)
 
+/-- For a graph with an edge the value of the formal sum of graphs for the letters `a i` and the
+polynomial `U` is `evaluateEdges`, times the coefficient `b`. -/
 theorem integral_polynomial (hm : 0 < m) (U : EdgeJets m (Fin k) (h+r)) :
     graphSeries L (Pairing.Defect.polynomial φ D hd a ρ b A hg hk U) =
       evaluateEdges φ a ρ D A L U ⊗ₜ[ℂ] b := by
@@ -55,6 +74,8 @@ theorem integral_polynomial (hm : 0 < m) (U : EdgeJets m (Fin k) (h+r)) :
       LinearMap.smul_apply,LinearMap.id_apply,edgeValue_monomial,← TensorProduct.smul_tmul']
     rfl
 
+/-- At a real scale `L` the integral over the times up to `L` of the formal sum of graphs for the
+letters `a i` and the polynomial `U` is `evaluateEdges`, times the coefficient `b`. -/
 theorem effective_polynomial (L : ℝ) (b : R) (hk : 0 < k) (hd : D.Nonempty)
     (hg : A.Connected) (hm : 0 < m) (U : EdgeJets m (Fin k) (h+r)) :
     (Pairing.Defect.polynomial φ D hd a ρ b A hg hk U).effective L =
@@ -67,6 +88,9 @@ variable (G : Graph (n+1) (m+1)) (B : Finset (Fin (n+1))) (hG : G.Connected)
 
 include hn hi hp hL
 
+/-- The term in which the vertices in `B` come together, for the derivatives `q` in the shifts and
+`l` of the letters. The contracted graph is evaluated on the image of this monomial under
+`exterior`, with the sign `insertionOrientation`. -/
 theorem cut_word (q : List (Fin (m+1) × Fin (h+r))) (l : List (Fin k × Fin (h+r))) :
     Series.eval (Pairing.Defect.Oriented.atCut B hc L)
         (Pairing.Defect.edgeWord φ D hd a ρ b G hG hk q l) =
@@ -84,6 +108,9 @@ theorem cut_word (q : List (Fin (m+1) × Fin (h+r))) (l : List (Fin k × Fin (h+
     contracted_resolve D G ρ B hG hd hc hn hp (φ.separated_regular a hk j) hL]
   rfl
 
+/-- The term in which the vertices in `B` come together, for a polynomial `U` in the derivatives in
+the shifts and of the letters. The contracted graph is evaluated on the image of `U` under
+`exterior`, with the sign `insertionOrientation`. -/
 theorem cut_polynomial (U : EdgeJets (m+1) (Fin k) (h+r)) :
     Series.eval (Pairing.Defect.Oriented.atCut B hc L)
         (Pairing.Defect.polynomial φ D hd a ρ b G hG hk U) =
@@ -100,6 +127,10 @@ theorem cut_polynomial (U : EdgeJets (m+1) (Fin k) (h+r)) :
       rw [← map_smul,smul_eq_mul,mul_one],map_smul,map_smul,map_smul,
     ← TensorProduct.smul_tmul',smul_comm]
 
+/-- **The term in which the vertices in `B` come together**, for a polynomial `P` in the derivatives
+of the letters at the ends of the edges and of the free letters. First the edges in `B` are
+contracted by `insert`, and then the contracted graph is evaluated, with the sign
+`insertionOrientation`. -/
 theorem cut_evaluation (P : Jets (Letter (m+1) (Fin k)) (h+r)) :
     Series.eval (Pairing.Defect.Oriented.atCut B hc L)
         (Pairing.Defect.polynomial φ D hd a ρ b G hG hk (differences _ _ _ P)) =

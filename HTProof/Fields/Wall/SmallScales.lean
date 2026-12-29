@@ -6,7 +6,7 @@ public import HTProof.Fields.Wall.WallSums
 /-!
 # The sums for a wall at small scales
 
-Layer F, for statement D13 of `SPEC.md`. For `L → 0` only the graphs without edges contribute to the
+Layer D, for statement D13 of `SPEC.md`. For `L → 0` only the graphs without edges contribute to the
 sums over graphs for a wall. Let the words of a bulk family `b₀` be integrated over the half space
 below the wall and the words of a bulk family `b₁` over the half space above it (`sides`). Then the
 action tends to the sum of the integrals of the two families over their half spaces and of the

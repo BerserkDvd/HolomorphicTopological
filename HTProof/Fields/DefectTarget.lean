@@ -1,14 +1,16 @@
 module
 
 public import HTProof.Fields.DefectLastEval
+public import HTProof.Fields.DefectTwoStage
 
 /-!
-# Degree and order of the defect Maurer–Cartan operator
+# The parity and the order of the vector field on the defect
 
-Section 7, F2 and D3. A nonzero mixed collision has a surviving
-word of the opposite total parity to the defect interaction.
-Packing the normal multi-indices into its labels preserves this
-parity. The contribution of arity n lies in the n-th ideal power.
+Layer F, for the statements F2 and D3 of `SPEC.md` with a defect (section 7). The component `eta` of
+the vector field on the defect (`DefectCollisionWard.lean`) is an interaction on the defect of total
+parity `h+t+1`, one more than the parity of a coupling, and its coefficients are in the square of
+the ideal of the parameters (`eta_quadratic`). The contribution of `n+2` words has coefficients in
+the power `n+2` of the ideal (`inner_mem`).
 -/
 
 @[expose] public section
@@ -25,6 +27,9 @@ variable {ι R : Type} [Ring R] [Algebra ℂ R] {h t r s n l : ℕ}
   (Y : Presentation (labels G.odd h t r) P (h+t) δ)
   (hc : 0 < r+s)
 
+/-- The interaction on the defect of a polynomial in the momenta of the bulk fields `a i`, with a
+coefficient `z` in the ideal `I`, is in the space of the interactions with coefficients in `I` of
+total parity `h+t+1`, if the letters and `z` have together this parity. -/
 theorem pack_mem (G : PairingData ι (h+r) (t+s)) (P : Parameters R) (I : Ideal R)
     (a : Fin l → ι) (hl : 0 < l) (U : Jets (Fin l) (h+r)) (z : R) (j : ℕ)
     (hz : z ∈ I) (he : P.parity z = (-1 : ℂ)^j • z)
@@ -42,6 +47,8 @@ theorem pack_mem (G : PairingData ι (h+r) (t+s)) (P : Parameters R) (I : Ideal 
     exact (labels G.odd h t r).class_mem P.parity I (packed a hl d).label
       (jetClass _ _ (tensorJets (packed a hl d).jet)) z _ j hz he hd
 
+/-- The contribution of `n+2` words to the vector field has total parity `h+t+1` and coefficients in
+the power `n+2` of the ideal of the parameters. -/
 theorem inner_mem (y : Fin (n+2) → B.Index ⊕ Y.Index) :
     faceSign (marked y) h t r s • etaTuple hc B Y y ∈
       couplings P.parity (labels G.odd h t r).odd h (P.ideal^(n+2)) (h+t+1) := by
@@ -76,6 +83,8 @@ theorem inner_mem (y : Fin (n+2) → B.Index ⊕ Y.Index) :
     · exact Submodule.zero_mem _
   · simp [etaTuple,he]; exact Submodule.zero_mem _
 
+/-- **The component of the vector field on the defect** has total parity `h+t+1`, and its
+coefficients are in the square of the ideal of the parameters. -/
 theorem eta_quadratic :
     eta B Y hc ∈ couplings P.parity (labels G.odd h t r).odd h (P.ideal^2) (h+t+1) := by
   rw [eta]

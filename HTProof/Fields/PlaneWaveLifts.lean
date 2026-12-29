@@ -6,10 +6,10 @@ public import Mathlib.RingTheory.Flat.Basic
 /-!
 # Couplings with plane waves as couplings with background letters
 
-Layer F, for the proof of D1 for theories with a defect. Let `F` be the theory `G` with additional
-background letters, one for each momentum (`Lift`). Every finite sum of words times plane waves is
-the plane-wave value of a coupling of `F`, in which every word starts with a background letter
-(`Lift.exists_lift`).
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). Let `F` be the theory `G` with
+additional background letters, one for each momentum (`Lift`). Every finite sum of words times plane
+waves is the plane-wave value of a coupling of `F`, in which every word starts with a background
+letter (`Lift.exists_lift`).
 
 This coupling is not unique. If the plane-wave value of a coupling `x` is zero, then `x` has a
 presentation such that the bodies of its words, with the background letter of their momentum in

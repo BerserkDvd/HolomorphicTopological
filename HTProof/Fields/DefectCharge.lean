@@ -201,29 +201,11 @@ theorem singleEdges_charged (β : ι → Prop) (hβ : ∀ i j, G.pair i j ≠ 0 
   obtain ⟨h1, h2⟩ := laman_single hg hd hu hl (hq.symm.trans_le hle)
   exact ⟨by omega, h2⟩
 
-/-- Two coefficients of parity zero, in their order. -/
-theorem collect_two (f : Fin 2 → ℕ) (c : Fin 2 → R) :
-    collect f (fun _ => 0) c Finset.univ = c 0 * c 1 := by
-  have h (b : Fin 2 → Fin 2 → ℂ) (hb : ∀ i j, b i j = 1) (L : List (Fin 2)) :
-      koszulPairs b L = 1 := by
-    induction L with
-    | nil => rfl
-    | cons i L ih =>
-      rw [koszulPairs, ih, mul_one]
-      exact List.prod_eq_one fun x hx => by
-        obtain ⟨j, -, rfl⟩ := List.mem_map.mp hx
-        exact hb i j
-  have hi : indices (Finset.univ : Finset (Fin 2)) = [0, 1] := by
-    have hs : ((Finset.univ : Finset (Fin 2)).orderEmbOfFin rfl : Fin 2 → Fin 2) = id :=
-      (Finset.orderEmbOfFin_unique rfl (fun _ => Finset.mem_univ _) strictMono_id).symm
-    rw [indices, hs]
-    rfl
-  rw [collect, h _ (fun i j => by simp [interchange]), one_smul, hi, List.map_cons, List.map_cons,
-    List.map_nil, List.prod_cons, List.prod_cons, List.prod_nil, mul_one]
-
 variable {B Y hc} (hS : SingleEdges B Y hc) (hB : ∀ i, B.parity i = 0) (hY : ∀ j, Y.parity j = 0)
 
 include hS in
+/-- If only single edges contribute, the contribution of a tuple of words is zero, unless there are
+two words. -/
 theorem etaTuple_higher (hn : n ≠ 1) (e : Fin (n+1) → B.Index ⊕ Y.Index) :
     etaTuple B Y (masterOrientation h t r s) hc e = 0 := by
   unfold etaTuple
@@ -235,6 +217,9 @@ theorem etaTuple_higher (hn : n ≠ 1) (e : Fin (n+1) → B.Index ⊕ Y.Index) :
   · rfl
 
 include hS hB hY in
+/-- If only single edges contribute, the contribution of a word in the bulk and a word on the
+defect, in any order and with even coefficients, is the sum over the matchings with one pair, times
+the product of the coefficients. -/
 theorem etaTuple_two (e : Fin 2 → B.Index ⊕ Y.Index) (hd : (marked e).Nonempty)
     (hu : (marked e)ᶜ.Nonempty) : etaTuple B Y (masterOrientation h t r s) hc e =
       pairSum G A hd hu hc (tupleWords B Y e) ⊗ₜ[ℂ]
@@ -327,6 +312,7 @@ def wordPresentation {ν : Type} {H T : ℕ} (F : PairingData ν H T) (P : Param
   homogeneous i := by rw [map_smul, hx', pow_zero, one_smul]
   presents := F.present_input w x
 
+/-- Two even parameters commute. -/
 theorem even_mul_comm (P : Parameters R) {x y : R} (hx : P.parity x = x) (hy : P.parity y = y) :
     y * x = x * y := by
   have h1 : eigen P.parity 0 y := by rw [eigen, pow_zero, one_smul, hy]

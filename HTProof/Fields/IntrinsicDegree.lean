@@ -1,30 +1,44 @@
 module
 
-public import HTProof.Fields.IntrinsicEta
-public import HTProof.Fields.DefectDegree
+public import HTProof.Fields.DefectSigns
+public import HTProof.Fields.IntrinsicColor
+public import HTProof.Universal.IntrinsicVanish
 
 /-!
-# Two-colour degree balance
+# The parity of the letters which remain in a graph with `τ = 0`
 
-Section 7, F1 and F2. Each propagator removes a pair of letters
-of its own contraction parity. Mixed tightness makes the remaining
-degree the defect volume degree plus one.
+Layer F, for statement D8 of `SPEC.md`, section 7. The vector field on the coupling of the defect
+has the parity `p+1`, where `p = h+t > 0` is the dimension of the defect. This follows from a count
+for the graphs with `τ = 0`, in particular for the tight graphs. The number of odd letters in a pair
+has the parity of the degree of the propagator (`edgeDegree`), if the pairing is not zero.
+
+* `degree_count`: in a graph with `τ = 0` and a vertex on the defect the sum of the dimensions of
+  all vertices is the sum of the degrees of all propagators plus `p+1`. A vertex has the dimension
+  of the bulk or of the defect (`width`).
+* `output_parity`: so the remaining letters and the coefficients of all words have together the
+  parity `p+1`, if the Wick factor of the matching is not zero.
 -/
 
 @[expose] public section
 noncomputable section
 namespace HTProof.Pairing.Defect.Intrinsic
 open scoped Classical
-open Graph Koszul Operator JetWord
+open Graph Koszul Operator
+open Graph.Defect (width width_sum)
 variable {ι κ : Type} {n m h t r s l : ℕ}
 
+/-- The degree of the propagator of the edge `i`: `h+t-1` for a defect edge, that is, an edge in
+`E`, and `h+r+(t+s)-1` for a bulk edge. In `Graph.Defect.Intrinsic.edgeDegree` one is not
+subtracted. -/
 def edgeDegree (E : Finset (Fin m)) (h t r s : ℕ) (i : Fin m) :=
   (if i ∈ E then h+t else h+r+(t+s))-1
 
+/-- **The count of dimensions in a graph with `τ = 0`** and a vertex on the defect: the dimensions
+of the vertices add up to the degrees of the propagators plus `h+t+1`. -/
 theorem degree_count (D : Finset (Fin n)) (B : Graph n m) (E : Finset (Fin m))
     (hd : 0 < h+t) (hm : D.Nonempty)
     (ht : Graph.Defect.Intrinsic.tau D B E Finset.univ h t r s = 0) :
-    ∑ i, profile D h t r s i = (∑ i, edgeDegree E h t r s i) + (h+t+1) := by
+    ∑ i, width D h t r s i = (∑ i, edgeDegree E h t r s i) + (h+t+1) := by
   have he (i) : edgeDegree E h t r s i =
       (h+t-1) + if i ∈ E then 0 else r+s := by
     unfold edgeDegree
@@ -41,7 +55,7 @@ theorem degree_count (D : Finset (Fin n)) (B : Graph n m) (E : Finset (Fin m))
       by_cases hi : i ∈ E <;> simp [hi]
     simp only [hv,← Finset.sum_filter,Finset.filter_mem_eq_inter,Finset.univ_inter,
       Finset.sum_const,smul_eq_mul]
-  rw [profile_card]
+  rw [width_sum]
   simp only [he,Finset.sum_add_distrib,hc,Finset.sum_const,smul_eq_mul,Finset.card_univ,
     Fintype.card_fin,← Finset.compl_eq_univ_sdiff]
   zify [hd,ha] at ht hD hE ⊢
@@ -53,6 +67,8 @@ variable (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
 
 include hn
 
+/-- If the Wick factor of a matching is not zero, the number of all odd letters has the parity of
+the sum of the degrees of the propagators plus the number of the odd letters which remain. -/
 theorem free_pow :
     let o := Sum.elim G.odd A.odd
     (-1 : ℂ)^(oddPlaces o a).card =
@@ -84,10 +100,14 @@ theorem free_pow :
   rw [count,Fin.coe_castSuccEmb,he]
   exact edge_parity G A D w a p hn i
 
+/-- **The remaining letters of a graph with `τ = 0`** and a vertex on the defect have, together with
+the coefficients of all words, the parity `h+t+1`. The coefficient at the vertex `i` has the parity
+`u i`, and a word and its coefficient have together the parity of the dimension of their vertex. The
+Wick factor of the matching is not zero. -/
 theorem output_parity (hd : 0 < h+t) (hm : D.Nonempty)
     (ht : Graph.Defect.Intrinsic.tau D (graph p) (colors D w a p) Finset.univ h t r s = 0)
     (u : Fin (n+1) → ℕ)
-    (hp : Profile (count (oddPlaces (Sum.elim G.odd A.odd) a) w) u (profile D h t r s)) :
+    (hp : Profile (count (oddPlaces (Sum.elim G.odd A.odd) a) w) u (width D h t r s)) :
     (-1 : ℂ)^((oddPlaces (Sum.elim G.odd A.odd) (a ∘ freeLabel p)).card + ∑ i, u i) =
       (-1 : ℂ)^(h+t+1) := by
   have hh := profile_sum _ _ _ Finset.univ hp

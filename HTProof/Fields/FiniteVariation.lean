@@ -4,12 +4,12 @@ public import HTProof.Fields.ThetaDegree
 public import HTProof.Fields.EtaTarget
 
 /-!
-# The first variation of the finite Taylor sum
+# The first variation of the vector field
 
-Layer D, statement D1. Present g and ξ independently. Use the sum
-of the two indexing types to present g + θ ξ. In the actual finite
-eta of this presentation only tuples meeting the second summand
-exactly once contribute to the right coefficient of θ.
+Layer F, for statement D1 of `SPEC.md`. Let the interactions `g` and `ξ` be given as sums of words
+with coefficients. Then `g + θ ξ` is the sum of the words of both, where the coefficients of `ξ` are
+multiplied by `θ` past the fields (`present_shift`). The coefficient of `θ` on the right in `η(g + θ
+ξ)` is the sum over the tuples of words with exactly one word of `ξ` (`finiteEta_shift`).
 -/
 
 @[expose] public section
@@ -23,6 +23,8 @@ open scoped Classical
 variable {ι R β γ : Type} [Ring R] [Algebra ℂ R] {H T n : ℕ} (G : PairingData ι H T)
   (hd : 0 < H+T) (h : R) (τ : R →ₐ[ℂ] R)
 
+/-- The coefficient of `θ` in a bracket is zero, unless exactly one coefficient is multiplied by
+`θ`. -/
 theorem wordBracket_off_single_mark (x : Fin (n+1) → JetWord ι H) (t : Fin (n+1) → ℕ)
     (b : Fin (n+1) → Bool) (r : Fin (n+1) → R) (hb : marks b ≠ 1) :
     (rightCoeff R).lTensor _ (G.wordBracket hd x t
@@ -37,6 +39,7 @@ theorem wordBracket_off_single_mark (x : Fin (n+1) → JetWord ι H) (t : Fin (n
 variable [Fintype β] [Fintype γ] (X : β → JetWord ι H) (v : β → ℕ) (c : β → R)
   (Y : γ → JetWord ι H) (u : γ → ℕ) (r : γ → R)
 
+/-- The coefficients of the words of `g + θ ξ`. -/
 def shiftedCoeff (i : β ⊕ γ) : Mat R :=
   raised τ (degree G.odd (Sum.elim X Y i)) (Sum.isRight i) (Sum.elim c r i)
 
@@ -46,6 +49,7 @@ def thetaLeft : In G.odd H ⊗[ℂ] R →ₗ[ℂ] In G.odd H ⊗[ℂ] Mat R :=
   TensorProduct.map (reflectIn G.odd H)
     ((LinearMap.mulLeft ℂ (theta R)).comp (includeBase τ).toLinearMap)
 
+/-- The sum of these words is `g + θ ξ`. -/
 theorem present_shift :
     G.present (Sum.elim X Y) (G.shiftedCoeff τ X c Y r) =
       (includeBase τ).toLinearMap.lTensor _ (G.present X c) + G.thetaLeft τ (G.present Y r) := by
@@ -55,17 +59,22 @@ theorem present_shift :
   rw [thetaLeft,TensorProduct.map_tmul,reflect_class,TensorProduct.smul_tmul]
   rfl
 
+/-- The parities of the coefficients of `g + θ ξ`. -/
 def shiftedDegree : β ⊕ γ → ℕ := Sum.elim v (fun j => u j + 1)
 
+/-- The coefficient of `θ` in the bracket of a tuple of words. -/
 def derivativeTerm (k : ℕ) (e : Fin (k+2) → β ⊕ γ) : In G.odd H ⊗[ℂ] R :=
   (rightCoeff R).lTensor _ (G.wordBracket hd (Sum.elim X Y ∘ e)
     (shiftedDegree v u ∘ e) (G.shiftedCoeff τ X c Y r ∘ e) (includeBase τ h))
 
+/-- The sum of these coefficients over the tuples with exactly one word of `ξ`. -/
 def firstVariation (m : ℕ) : In G.odd H ⊗[ℂ] R :=
   ∑ k ∈ Finset.range (m-2), (Nat.factorial (k+2) : ℂ)⁻¹ •
     ∑ e : Fin (k+2) → β ⊕ γ with marks (Sum.isRight ∘ e) = 1,
       G.derivativeTerm hd h τ X v c Y u r k e
 
+/-- **The coefficient of `θ` in `η(g + θ ξ)`** is the sum over the tuples with exactly one word of
+`ξ`. -/
 theorem finiteEta_shift (m : ℕ) :
     (rightCoeff R).lTensor _ (G.finiteEta hd (includeBase τ h) (Sum.elim X Y)
       (shiftedDegree v u) (G.shiftedCoeff τ X c Y r) m) =

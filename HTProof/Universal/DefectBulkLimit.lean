@@ -4,11 +4,18 @@ public import HTProof.Universal.DefectBulkOrder
 public import HTProof.Universal.GraphBoxTrace
 
 /-!
-# Bulk clusters in a diagram with a defect
+# Small scales for a graph with or without vertices on the defect
 
-Section 7, U8(d). When the subgraph has no marks the radial integral
-is the ordinary bulk upper flux. Hence the local value used on such
-a cluster is exactly the bulk momentum polynomial acting on a probe.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). For a connected graph let
+`probeFlux` be the sum of the integrals over the upper faces `{t_e = L}`, for a test form. (Test
+forms are called *probes* in the names of the declarations.) It has a limit `localValue` as `L → 0`
+(`probe_limit`). For a graph with a vertex on the defect this is `local_marked` in
+`DefectInducedLimit.lean`. This file adds the graphs with all vertices in the bulk, since they occur
+as subgraphs.
+
+If no vertex lies on the defect, the faces are those of the graph in the bulk (`bulk_flow`,
+`bulk_probe`), and the limit is the term of the whole graph in U8(d) for the bulk (`bulk_limit`).
+For a Laman graph it is the action of the polynomial of U6 on the test form (`local_bulk`).
 -/
 
 @[expose] public section
@@ -18,6 +25,8 @@ open MeasureTheory Filter Topology GraphDir
 open scoped Classical
 variable {n m h t r s k : ℕ}
 
+/-- If no vertex lies on the defect, the flux in the direction of `t_e` is, with its sign, the
+integrand of the graph in the bulk on the face where `t_e` is fixed. -/
 theorem bulk_flow (G : Graph n (m+1)) (u : Fin k → Fin (m+1) × Fin (h+r))
     (a : Probe n h t r s) (e : Fin (m+1)) (τ : Times (m+1)) :
     (-1 : ℂ)^((h+t)*n + (r+s)*(emptySet n)ᶜ.card) * flow (emptySet n) G u a.a e τ =
@@ -36,6 +45,7 @@ theorem bulk_flow (G : Graph n (m+1)) (u : Fin k → Fin (m+1) × Fin (h+r))
   rw [time_fibre,map_smul,smul_eq_mul,current,LinearMap.comp_apply,top_empty]
   rfl
 
+/-- If no vertex lies on the defect, the sum of the upper faces is that of the graph in the bulk. -/
 theorem bulk_probe (G : Graph n (m+1)) (u : Fin k → Fin (m+1) × Fin (h+r))
     (a : Probe n h t r s) {L : ℝ} (hL : 0 < L) :
     probeFlux (emptySet n) G u a L = ∑ e, G.upperFace a.a u L e := by
@@ -47,6 +57,8 @@ theorem bulk_probe (G : Graph n (m+1)) (u : Fin k → Fin (m+1) × Fin (h+r))
   dsimp only
   rw [bulk_flow,upperDensity,Complex.real_smul,Complex.ofReal_pow]
 
+/-- **If no vertex lies on the defect**, the sum of the upper faces tends for `L → 0` to the term of
+the whole graph for the bulk. -/
 theorem bulk_limit (G : Graph (n+1) (m+1)) (u : Fin k → Fin (m+1) × Fin (h+r))
     (a : Probe (n+1) h t r s) (hg : G.Connected) (hd : 0 < h+r+(t+s)) :
     Tendsto (probeFlux (emptySet (n+1)) G u a) (𝓝[>] 0) (𝓝 (G.wholeTerm a.a u)) := by
@@ -56,12 +68,16 @@ theorem bulk_limit (G : Graph (n+1) (m+1)) (u : Fin k → Fin (m+1) × Fin (h+r)
   refine h.congr' (eventually_nhdsWithin_of_forall fun L hL => ?_)
   rw [bulk_probe G u a hL,G.lowerFlux_eq hg hd a.test u hL,sub_add_cancel]
 
+/-- For a Laman graph without vertices on the defect, the limit is the action of the polynomial of
+U6 on the test form. -/
 theorem local_bulk (G : Graph (n+1) (m+1)) (u : Fin k → Fin (m+1) × Fin (h+r))
     (a : Probe (n+1) h t r s) (hg : G.Connected) (hd : 0 < h+r+(t+s))
     (hl : G.Laman (h+r) (t+s)) :
     localValue (emptySet (n+1)) G u a = diagonalAction a.a (G.momentumPoly (t+s) u) := by
   rw [localValue,(bulk_limit G u a hg hd).limUnder_eq,wholeTerm,ite_eq_left hl]
 
+/-- **The sum of the upper faces of a connected graph has a limit** as the scale `L` tends to zero,
+with or without vertices on the defect. -/
 theorem probe_limit (D : Finset (Fin n)) (G : Graph n m) (u : Fin k → Fin m × Fin (h+r))
     (a : Probe n h t r s) (hg : G.Connected) (hc : 0 < r+s) :
     Tendsto (probeFlux D G u a) (𝓝[>] 0) (𝓝 (localValue D G u a)) := by

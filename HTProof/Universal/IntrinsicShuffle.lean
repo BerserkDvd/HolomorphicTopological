@@ -1,14 +1,24 @@
 module
 
-public import HTProof.Universal.IntrinsicCuts
-public import HTProof.Universal.DefectSeparate
+public import HTProof.Universal.DefectInside
+public import HTProof.Universal.IntrinsicInduced
 
 /-!
-# Interchange signs for mixed cuts
+# Signs from reordering the edges
 
-Section 7, U8(d). The exponent of each crossing is the product
-of the two form degrees. The stable partition retains the original
-order within each species and within each side of the cut.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The bulk is `ℂ^(h+r) × ℝ^(t+s)`
+and the defect is `ℂ^h × ℝ^t`. The propagators of the bulk edges have the degree `h+r+t+s`, and
+those of the defect edges the degree `h+t` (`edgeDegree`).
+
+* `shuffle`: let the elements `w i` of an algebra commute up to the signs `(-1)^(d i * d j)`. Then a
+  product of them in the order of a list is a sign times the product of those with index in a set
+  `S` times the product of the others, both in the order of the list. The exponent `crossings` of
+  the sign is the sum of `d i * d j` over the pairs of an index `i` outside `S` and a later index
+  `j` in `S`.
+* `edge_swap`: the propagators of the edges commute in this way, with the degrees `edgeDegree`. The
+  sign for moving those of the edges in `C` to the front is `edgeSign`.
+* `inner_edge`: the propagator of an edge in `C` is that of the induced graph, embedded into the
+  forms of the whole graph.
 -/
 
 @[expose] public section
@@ -22,6 +32,8 @@ section
 variable {R : Type} [Ring R] [Algebra ℂ R] (S : Finset (Fin m)) (d : Fin m → ℕ)
   (w : Fin m → R) (hw : ∀ i j, w i * w j = (-1 : ℂ)^(d i*d j) • (w j * w i))
 
+/-- The exponent of the sign for moving the factors with index in `S` to the front: the sum of
+`d i * d j` over the pairs of an index `i` outside `S` and a later index `j` in `S`. -/
 def crossings : List (Fin m) → ℕ
   | [] => 0
   | i :: l => (if i ∈ S then 0 else d i * ((l.filter fun j => j ∈ S).map d).sum) +
@@ -37,6 +49,8 @@ private theorem move_past (i : Fin m) (l : List (Fin m)) :
       mul_smul_comm,smul_smul,List.map_cons,List.sum_cons,mul_add,pow_add,mul_assoc]
 
 include hw in
+/-- **Separating the factors with index in `S`.** A product in the order of a list is the sign
+`(-1)^crossings` times the product of the factors in `S` times the product of the others. -/
 theorem shuffle (l : List (Fin m)) :
     (l.map w).prod = (-1 : ℂ)^crossings S d l •
       (((l.filter fun i => i ∈ S).map w).prod * ((l.filter fun i => i ∉ S).map w).prod) := by
@@ -58,11 +72,15 @@ end
 
 variable (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m)) (C : Finset (Fin n))
 
+/-- The degree of the propagator `𝒫_e` of the edge `e`: the dimension of the defect for a defect
+edge, and that of the bulk for a bulk edge. -/
 def edgeDegree (h t r s : ℕ) (e : Fin m) := if e ∈ E then h+t else h+r+(t+s)
 
+/-- The sign for moving the propagators of the edges in `C` in front of the others. -/
 def edgeSign (h t r s : ℕ) : ℂ :=
   (-1 : ℂ)^crossings (G.edgeSet C) (edgeDegree E h t r s) (List.finRange m)
 
+/-- The propagators of two edges commute up to the sign given by their degrees. -/
 theorem edge_swap {q : X n m h t r s} (hp : ∀ i, 0 < q.2 i) (i j : Fin m) :
     edge D G E h t r s i 0 q * edge D G E h t r s j 0 q =
       (-1 : ℂ)^(edgeDegree E h t r s i * edgeDegree E h t r s j) •
@@ -78,6 +96,8 @@ theorem edge_swap {q : X n m h t r s} (hp : ∀ i, 0 < q.2 i) (i j : Fin m) :
   rw [hi,hj,smul_mul_smul_comm,smul_mul_smul_comm,Grassmann.prod_mul_prod_comm,
     hlen,hlen,mul_comm c,smul_comm]
 
+/-- The propagator of an edge in `C`, of the bulk or of the defect, is that of the corresponding
+edge of the induced graph, embedded into the forms of the whole graph. -/
 theorem inner_edge (e : Fin (G.edgeSet C).card)
     {q : X n m h t r s} (hp : 0 < q.2 (G.innerEdge C e)) :
     edge D G E h t r s (G.innerEdge C e) 0 q =

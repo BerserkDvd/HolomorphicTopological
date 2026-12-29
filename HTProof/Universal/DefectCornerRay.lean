@@ -3,10 +3,15 @@ module
 public import HTProof.Universal.DefectCornerBound
 
 /-!
-# Zero rays on nonmaximal mixed corners
+# The lower faces with a fixed time outside
 
-Section 7, U7. Changing the last clock preserves the small prefix when
-that clock is external. A shrinking dummy coordinate gives zero directly.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). This is the statement
+`Diagram.ray_zero` of `DefectEliminate.lean` for the fluxes on the face `{t_ω = L}` of a `Corner`.
+Let the times of a proper nonempty set of edges tend to zero with fixed ratios, and suppose that `ω`
+does not belong to this set. Then the flux on the lower face, multiplied by the Jacobian, tends to
+zero unless the set is a maximal tight set of edges in the sense of `Diagram.Maximal` (`ray_zero`).
+For the proof one uses that the replacement of `t_ω` by `L` does not change the other times
+(`freeze_ray`).
 -/
 
 @[expose] public section
@@ -18,6 +23,8 @@ open Function
 variable {h t r s : ℕ} (d : Corner h t r s) (hc : 0 < r+s)
   {x y : Times (d.m+1)} {S : Finset (Fin (d.m+1))} {e : Fin (d.m+1)}
 
+/-- Let `ω` not belong to the edges whose times tend to zero. If `t_ω` is replaced by `L`, the times
+are again given by ratios of times, scaled in the same way. -/
 theorem freeze_ray (hv : Valid d.L x y) (hi : d.ω ∉ zeros x)
     (he : e ∈ zeros x) {a : ℝ} {u : Times d.m} (hu : u ∈ ratios x y e) :
     ∃ v ∈ ratios x (update y d.ω d.L) e, d.freeze (Fin.insertNth (α := fun _ => ℝ) e a
@@ -48,6 +55,8 @@ theorem freeze_ray (hv : Valid d.L x y) (hi : d.ω ∉ zeros x)
 
 include hc
 
+/-- **The flux on the lower face tends to zero**, if `ω` does not belong to the set of edges whose
+times tend to zero, and this set is not maximal. -/
 theorem ray_zero (hv : Valid d.L x y) (hi : d.ω ∉ zeros x)
     (he : e ∈ zeros x) (hproper : zeros x ≠ Finset.univ) (hx : ¬d.Maximal (zeros x))
     {u : Times d.m} (hu : u ∈ ratios x y e) :

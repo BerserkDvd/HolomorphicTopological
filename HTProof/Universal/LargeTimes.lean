@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Analysis.BoxMajorant
 public import HTProof.Universal.DefectLimits
 public import HTProof.Universal.PropagatorRadial
 public import HTProof.Universal.SingleVertex

@@ -8,13 +8,13 @@ public import HTProof.Fields.OrientedWickSquare
 /-!
 # Interactions at a point, and defects without fields of their own: the main theorems
 
-Statements D1 to D4 and D8 of `SPEC.md` for a defect `ℂ^h × ℝ^t` in `ℂ^(h+r) × ℝ^(t+s)`, `r+s > 0`,
-without fields of its own. Here the defect can be a point, `h = t = 0`. The coupling `δ` on the
-defect is a polynomial in the restrictions of the bulk fields, with all their holomorphic
-derivatives, modulo total derivatives along the defect and constants. At a point there are no total
-derivatives, so `δ` is a local operator up to a constant. Its coefficients are in the ideal of the
-parameters. For `h+t > 0` the coefficients can be arbitrary, see `Defect/Theory.lean` with an empty
-set of fields on the defect.
+Layer D, for statement D8 of `SPEC.md`, section 7, that is, for statements D1 to D4 for a defect
+`ℂ^h × ℝ^t` in `ℂ^(h+r) × ℝ^(t+s)`, `r+s > 0`, without fields of its own. Here the defect can be a
+point, `h = t = 0`. The coupling `δ` on the defect is a polynomial in the restrictions of the bulk
+fields, with all their holomorphic derivatives, modulo total derivatives along the defect and
+constants. At a point there are no total derivatives, so `δ` is a local operator up to a constant.
+Its coefficients are in the ideal of the parameters. For `h+t > 0` the coefficients can be
+arbitrary, see `Defect/Theory.lean` with an empty set of fields on the defect.
 
 * `solution_iff`, `solution_iff_theory`: the couplings define a theory if and only if `η(g) = 0` and
   `η_Y(g, δ) = 0`, and this is equivalent to the master equation at one scale.
@@ -26,6 +26,8 @@ transformation of the local operator `δ` up to a sign and up to its constant te
 
 A point with fields of its own, for example a finite-dimensional space of states at the point, is
 not covered.
+
+For the sources see `Defect/Theory.lean` and `Examples/LocalOperator.lean`.
 -/
 
 @[expose] public section
@@ -106,10 +108,12 @@ theorem offShell : OffShell G hc hG P g δ where
 /-- **The two equations** for a theory with an interaction at a point, or on a defect without fields
 of its own. -/
 structure Solution : Prop where
+  /-- The coupling of the bulk is a zero of eta. -/
   bulk : G.eta (dim_pos hc) hG (Bulk.signed (h+r) (t+s) P) g = 0
+  /-- The vector field on the coupling of the defect is zero. -/
   defect : pointEta G hc P g δ = 0
 
-/-- Construct a solution from the vector field. -/
+/-- A pair of couplings which satisfies both equations is a solution. -/
 theorem solve (h₁ : G.eta (dim_pos hc) hG (Bulk.signed (h+r) (t+s) P) g = 0)
     (h₂ : pointEta G hc P g δ = 0) : Solution G hc hG P g δ := ⟨h₁, h₂⟩
 

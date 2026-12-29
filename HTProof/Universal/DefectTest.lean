@@ -1,13 +1,26 @@
 module
 
+public import HTProof.Universal.DefectMixed
 public import HTProof.Universal.DefectTestSplit
 public import HTProof.Universal.GraphSplitTestMoment
 
 /-!
-# The cutoff theorem for the original restricted graph
+# Convergence of the integral of a graph with vertices on a defect
 
-Section 7, U8(a,b). Use ordinary bulk test data, evaluated on restricted
-positions. No rank, survival or separation hypothesis is imposed.
+Layer U, for statements U8(a) and U8(b) of `SPEC.md` with a defect (section 7). Let `G` be a
+connected graph with a nonempty set `D` of vertices on the defect. All edges are bulk edges, and the
+defect is smaller than the bulk. The test forms are those of section 3.2 of `SPEC.md`, restricted to
+the positions with the vertices `D` on the defect. No condition on the exponents `τ` is assumed.
+
+* `integrand`: the density of the integral in the positions and the times. In `componentDensity` the
+  top coefficient is replaced by the coefficient of all differentials of the positions and of the
+  times of a set `K` of edges.
+* `test_converges`, `component_converges`: the integrals over the positions converge absolutely and
+  are bounded by an integrable function of the times (`Converges`). By `DefectConvergence.lean` the
+  integral over the times in `(0,L]` converges, the cutoff can be removed, and the limit for `L → 0`
+  is zero.
+* `component_sharp`: a power of the square root of the largest time can be split off from the bound
+  (`Sharp`). Its exponent `rate` depends on `τ(Γ)` and on the number of the edges in `K`.
 -/
 
 @[expose] public section
@@ -20,6 +33,9 @@ variable {n m h t r s k : ℕ} {D : Finset (Fin n)}
   {G : Graph n (m+1)} (u : Fin k → Fin (m+1) × Fin (h+r))
   (hg : G.Connected) (hd : D.Nonempty) (hc : 0 < r+s)
 
+/-- If all derivatives of a function of the positions in the bulk decay in the position of the
+vertex `v`, then after the restriction to the configurations with the vertices `D` on the defect
+they decay in the tangential position of `v`. -/
 theorem pulled_envelope {v : Fin n}
     {f : Positions n (h+r) (t+s) → ℂ} (hf : Enveloped (envelope (pin v) 1) f) :
     Enveloped (fun z => envelope (pin v) 1 z.1) (f ∘ merge D h t r s) := by
@@ -37,6 +53,8 @@ theorem pulled_envelope {v : Fin n}
     (Real.exp_pos _).le (abs_nonneg _))⟩
 
 include hg hd hc in
+/-- The bound for a function `f` of the configuration times the restriction of a monomial `M` in the
+differentials of the positions. -/
 theorem pulled_sharp (K : Finset (Fin (m+1))) (M : Finset (PosDir n (h+r) (t+s)))
     {f : JointSpace n Dᶜ.card h t r s → ℂ} (v : Fin n)
     (hf : Enveloped (fun z => envelope (pin v) 1 z.1) f) :
@@ -57,12 +75,18 @@ theorem pulled_sharp (K : Finset (Fin (m+1))) (M : Finset (PosDir n (h+r) (t+s))
   rfl
 
 include hg hd hc in
+/-- The integral for a function `f` of the configuration times the restriction of a monomial `M`
+converges. -/
 theorem pulled_converges (K : Finset (Fin (m+1))) (M : Finset (PosDir n (h+r) (t+s)))
     {f : JointSpace n Dᶜ.card h t r s → ℂ} (v : Fin n)
     (hf : Enveloped (fun z => envelope (pin v) 1 z.1) f) :
     Converges (mixed D G u f K (pullForm D (m+1) h t r s (monomial M))) :=
   (pulled_sharp u hg hd hc K M v hf).toConverges
 
+/-- The density of the integral of a graph at the positions and times `z`: the top coefficient of
+the test form `a` times the propagators, restricted to the configurations with the vertices `D` on
+the defect, with the factors for the derivatives `u` in the shifts and with the normalization of the
+volume. -/
 def integrand (D : Finset (Fin n)) (G : Graph n (m+1)) (h t r s : ℕ)
     (u : Fin k → Fin (m+1) × Fin (h+r))
     (a : Form (Positions n (h+r) (t+s)) (PosDir n (h+r) (t+s)))
@@ -71,6 +95,9 @@ def integrand (D : Finset (Fin n)) (G : Graph n (m+1)) (h t r s : ℕ)
     coeff Finset.univ (pullForm D (m+1) h t r s (a (ambient D z).1) *
       product D G h t r s 0 (ambient D z))
 
+/-- The density `integrand` with another coefficient of the form in place of the top coefficient:
+that of all differentials of the positions and of the differentials of the times of the edges in
+`K`. -/
 def componentDensity (D : Finset (Fin n)) (G : Graph n (m+1)) (h t r s : ℕ)
     (u : Fin k → Fin (m+1) × Fin (h+r))
     (a : Form (Positions n (h+r) (t+s)) (PosDir n (h+r) (t+s)))
@@ -80,6 +107,8 @@ def componentDensity (D : Finset (Fin n)) (G : Graph n (m+1)) (h t r s : ℕ)
       product D G h t r s 0 (ambient D z))
 
 include hg hd hc in
+/-- For a connected graph with a vertex on the defect and a test form, the integral over the
+positions is bounded as in `Sharp`, with the exponent `rate` for the largest time. -/
 theorem component_sharp (K : Finset (Fin (m+1))) {a : Form (Positions n (h+r) (t+s)) (PosDir n (h+r) (t+s))}
     (ha : IsTestData a) : Sharp (rate D G h t r s K) (componentDensity D G h t r s u a K) := by
   obtain ⟨v,hv⟩ := ha.exists_enveloped
@@ -93,11 +122,15 @@ theorem component_sharp (K : Finset (Fin (m+1))) {a : Form (Positions n (h+r) (t
   exact Finset.sum_congr rfl fun _ _ => by ring
 
 include hg hd hc in
+/-- For a connected graph with a vertex on the defect and a test form, the integral of the
+coefficient for the times in `K` converges, first over the positions and then over the times. -/
 theorem component_converges (K : Finset (Fin (m+1))) {a : Form (Positions n (h+r) (t+s)) (PosDir n (h+r) (t+s))}
     (ha : IsTestData a) : Converges (componentDensity D G h t r s u a K) :=
   (component_sharp u hg hd hc K ha).toConverges
 
 include hg hd hc in
+/-- **The integral of a connected graph with a vertex on the defect converges** for every test form,
+first over the positions and then over the times. -/
 theorem test_converges {a : Form (Positions n (h+r) (t+s)) (PosDir n (h+r) (t+s))}
     (ha : IsTestData a) : Converges (integrand D G h t r s u a) := by
   simpa only [show componentDensity D G h t r s u a Finset.univ = integrand D G h t r s u a

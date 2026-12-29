@@ -3,12 +3,19 @@ module
 public import HTProof.Fields.IntrinsicLambdaPack
 
 /-!
-# Canonicity of the shifted output
+# The brackets do not depend on the choice of the polynomials
 
-Section 7, F2 and F3. Equality of collision functionals on every
-probe determines the class after the external momentum shift and
-projection to admissible survivors. Only the finitely many shift
-words actually used by the Wick term need to be compared.
+Layer F, for statement D8 of `SPEC.md`, section 7. The weight of a mixed graph, that is, of a
+connected graph with vertices in the bulk and on the defect, is a polynomial in the momenta of its
+vertices. It is defined by its action on test forms, which determines it only up to the ideal of the
+total momentum along the defect.
+
+* `toClass` maps a polynomial in the derivatives of the letters to the class of its local operator
+  on the defect, modulo the derivatives `∂_i + ν_i` along the defect.
+* `toClass_congr`: two polynomials with the same action on all test forms give the same class, after
+  the momenta are replaced by the derivatives of the letters plus the external momenta.
+* `shifted_class`: so the class of `shifted` can be computed with any polynomials which have the
+  action of the weight.
 -/
 
 @[expose] public section
@@ -21,9 +28,14 @@ variable {ι κ R : Type} {n m k h t r s : ℕ}
 variable (odd : ι → Bool) (A : PairingData κ h t) (a : Fin k → ι ⊕ κ) (hk : 0 < k)
   (w : Fin k → Fin (n+1)) (μ : Fin (n+1) → Lambda.Mom (h+r))
 
+/-- The class of the local operator of a polynomial in the derivatives of the letters `a`, modulo
+the derivatives `∂_i + ν_i` along the defect. Here `ν` is the sum of the momenta `μ` along the
+defect. -/
 def toClass : Momenta k h r →ₗ[ℂ] Lambda.Classes (theory odd A r).odd (Defect.Momentum.tangent μ) :=
   (Lambda.opTotals (theory odd A r).odd (Defect.Momentum.tangent μ)).mkQ.comp (packOp odd A a hk r)
 
+/-- **Two polynomials `P` and `Q` in the momenta with the same action on all test forms** give the
+same class. `V` is a polynomial in the derivatives of the letters. -/
 theorem toClass_congr (P Q : Momenta (n+1) h r)
     (he : ∀ b : Probe (n+1) h t r s, Graph.Defect.action b P = Graph.Defect.action b Q)
     (V : Momenta k h r) :
@@ -40,6 +52,8 @@ variable (D : Finset (Fin (n+1))) (hm : D.Nonempty) (hu : Dᶜ.Nonempty)
   (B : Graph (n+1) m) (hg : B.Connected)
   (E : Finset (Fin m)) (he : E ⊆ B.edgeSet D) (hc : 0 < r+s)
 
+/-- The class of the polynomial `shifted` of a mixed graph, for any polynomials `P` which act on the
+test forms as the weight of the graph does. -/
 theorem shifted_class (Q : EdgeJets m (Fin k) (h+r))
     (P : List (Fin m × Fin (h+r)) → Momenta (n+1) h r)
     (hp : ∀ p ∈ Q.support, ∀ b : Probe (n+1) h t r s,

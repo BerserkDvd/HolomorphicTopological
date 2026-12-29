@@ -1,51 +1,48 @@
 module
 
+public import HTProof.Universal.DefectOrbitFlow
 public import HTProof.Universal.DefectRimObserved
 
 /-!
 # Compact inner tests with an exterior mark
 
-Section 7, U7. At fixed exterior times the inner test may be replaced by
-a compact representative on its translation orbit.
+Layer U, for section 7 of `SPEC.md`, U7. The statements of `DefectSmear.lean` and
+`DefectOrbitFlow.lean` for the flux with an additional marked edge `ω` outside the tight set `C`. At
+fixed times of the edges outside `C` it is the flux of the graph induced on `C`, for a test form
+which represents the integral over the positions of the spectators.
 -/
 
 @[expose] public section
 noncomputable section
 namespace HTProof.Graph.Defect.Rim
-open SplitPositions Grassmann GraphDir MeasureTheory Filter Topology BoxTrace
+open Grassmann GraphDir MeasureTheory
 open scoped Classical
-variable {n m k h t r s : ℕ} (ω : Fin m) (D : Finset (Fin n))
+variable {n m k h t r s : ℕ} (ω : Fin m) (D : Finset (Fin n)) (G : Graph n m)
+  (u : Fin k → Fin m × Fin (h+r)) (C : Finset (Fin n)) (a : TestForm n (h+r) (t+s))
 
-local instance configBorel {p : ℕ} : @BorelSpace (JointSpace n p h t r s) _
-    (MeasureSpace.toMeasurableSpace) := Prod.borelSpace
+/-- **The marked flux of a graph through an upper face of an edge in `C`** is the integral of the
+kernel of the graph induced on `C` times the integral over the positions of the spectators. -/
+theorem flow_smear (hg : G.Connected) (ha : IsTestData a) {τ : ↥(G.edgeSet C)ᶜ → ℝ}
+    {b : Grassmann (PosDir C.card (h+r) (t+s))}
+    {y : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s)}
+    (hy : Normalized (innerMarks D C) (G.induced C) b y) {ν : Times m} (hp : ∀ e, 0 < ν e)
+    (he : ∀ j : ↥(G.edgeSet C)ᶜ, ν j = τ j) (i : Fin (G.edgeSet C).card) :
+    let K := fun x => normalization D h r * pointPair (innerMarks D C) (G.induced C)
+      (G.innerWord C u).get b i (fun l => ν (G.innerEdge C l)) x
+    Integrable (fun x => K x * smear ω D G C u a y τ x) ∧
+      Second.flow ω D G u a (G.innerEdge C i) ν = ∫ x, K x * smear ω D G C u a y τ x := by
+  refine integral_overSpectators D C
+    (Second.dominated ω D u hg ha hp (time (G.innerEdge C i))).integrable fun x w => ?_
+  have H := externalTest_eq ω D G C u (p := ambient D (combine D C h t r s (x,w),ν))
+    (q := ambient D (combine D C h t r s (x,w),frozen (G.edgeSet C) τ)) rfl
+    (fun j hj => frozen_eq he hj) (fun j _ => hp j) (a (place D C h t r s (x,w)))
+  rw [field_inside ω D G C u a _ hp i,combine_subpoint,hy _ _ _ (fun j => hp _),map_smul,
+    smul_eq_mul]
+  exact (congrArg (fun F : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s) →ₗ[ℂ] ℂ =>
+    normalization D h r * (_ * F y)) H).trans (mul_assoc _ _ _).symm
 
-local instance configHaar {p : ℕ} : (volume : Measure (JointSpace n p h t r s)).IsAddHaarMeasure :=
-  Measure.prod.instIsAddHaarMeasure (volume : Measure (Positions n h t))
-    (volume : Measure (Positions p r s))
-
-theorem smear_compact (G : Graph n m) (C : Finset (Fin n))
-    (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
-    (y : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s))
-    (τ : ↥(G.edgeSet C)ᶜ → ℝ)
-    (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e) (hn : C.Nonempty)
-    (b : Grassmann (PosDir C.card (h+r) (t+s))) :
-    ∃ a', Representative (innerMarks D C) (smear ω D G C u a y τ) b a' := by
-  let M := innerMarks D C
-  let W := translations M h t r s
-  obtain ⟨v,hv⟩ : ∃ v : Fin C.card, M.Nonempty → v ∈ M := by
-    by_cases h : M.Nonempty
-    · exact ⟨h.choose, fun _ => h.choose_spec⟩
-    · exact ⟨⟨0,Finset.card_pos.mpr hn⟩,fun h' => (h h').elim⟩
-  let μ : Measure W := Measure.addHaar
-  apply compactify M v hv μ
-  exact average_test ω D G C u a y τ μ W.subtypeL hg ha ht W.subtype_injective (fun w => w.prop)
-
-variable (G : Graph n m)
-  (u : Fin k → Fin m × Fin (h+r)) (b : Grassmann (PosDir n (h+r) (t+s)))
-  (i : Fin m) (τ : Times m)
-
-variable (C : Finset (Fin n)) (a : TestForm n (h+r) (t+s))
-
+/-- **The marked flux of the graph as a flux of the graph induced on `C`**, for a representative `B`
+of the integral over the positions of the spectators. -/
 theorem flow_representative (hg : G.Connected) (ha : IsTestData a)
     {τ : ↥(G.edgeSet C)ᶜ → ℝ} {b : Grassmann (PosDir C.card (h+r) (t+s))}
     {y : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s)}
@@ -54,53 +51,29 @@ theorem flow_representative (hg : G.Connected) (ha : IsTestData a)
     (hB : Representative (innerMarks D C) (smear ω D G C u a y τ) b B) :
     ∀ ν : Times m, (∀ e, 0 < ν e) →
       (∀ j : ↥(G.edgeSet C)ᶜ, ν j = τ j) → ∀ i : Fin (G.edgeSet C).card,
-      Second.flow ω D G u a (G.innerEdge C i) ν = normalization D h r / normalization (innerMarks D C) h r *
-        flow (innerMarks D C) (G.induced C) (G.innerWord C u).get B.a i
-          (fun l => ν (G.innerEdge C l)) := by
+      Second.flow ω D G u a (G.innerEdge C i) ν =
+        normalization D h r / normalization (innerMarks D C) h r *
+          flow (innerMarks D C) (G.induced C) (G.innerWord C u).get B.a i
+            (fun l => ν (G.innerEdge C l)) := by
   intro ν hp he i
-  let M := innerMarks D C
-  let K := pointPair M (G.induced C) (G.innerWord C u).get b i (fun j => ν (G.innerEdge C j))
-  let F := fun z => Second.field ω D G u a (time (G.innerEdge C i)) (z,ν)
-  have hi : Integrable F := (Second.dominated ω D u hg ha hp (time (G.innerEdge C i))).integrable
-  have hh : (fun x => ∫ w, F (combine D C h t r s (x,w))) =
-      fun x => normalization D h r * K x * smear ω D G C u a y τ x := by
-    funext x
-    rw [smear,← integral_const_mul]
-    apply integral_congr_ae
-    refine .of_forall fun w => ?_
-    let z := combine D C h t r s (x,w)
-    have H : externalTest ω D G C u (a (merge D h t r s z)) (ambient D (z,ν)) =
-        externalTest ω D G C u (a (merge D h t r s z)) (ambient D (z,frozen (G.edgeSet C) τ)) := by
-      refine externalTest_eq ω D G C u (p := ambient D (z,ν))
-        (q := ambient D (z,frozen (G.edgeSet C) τ)) rfl (fun j hj => ?_) (fun j _ => hp j) _
-      change ν j = frozen (G.edgeSet C) τ j
-      rw [frozen,dite_eq_left (Finset.mem_compl.mpr hj)]
-      exact he ⟨j,Finset.mem_compl.mpr hj⟩
-    dsimp only [F]
-    rw [field_inside ω D G C u a _ hp i,combine_subpoint,hy _ _ _ (fun j => hp _),
-      map_smul,smul_eq_mul,mul_assoc (normalization D h r) (K x)]
-    exact congrArg (fun L : Grassmann (Dir M (G.edgeSet C).card h t r s) →ₗ[ℂ] ℂ =>
-      normalization D h r * (K x * L y)) H
-  have hi' := spectator_integrable D C hi
-  rw [hh] at hi'
-  change (∫ z, F z) = _
-  rw [position_fubini D C hi]
-  exact (congrArg (fun U : Inside D C h t r s → ℂ => ∫ x, U x) hh).trans
-    (represent_flow M (G.induced C) _ b i _ (fun j => hp _) hB _ hi')
+  obtain ⟨hi,hf⟩ := flow_smear ω D G u C a hg ha hy hp he i
+  exact hf.trans (represent_flow _ _ _ b i _ (fun _ => hp _) hB _ hi)
 
+/-- There is a test form `B` which represents the spectators for all edges in `C` and all times of
+the edges in `C`. -/
 theorem compact_flow (hg : G.Connected) (ha : IsTestData a) (ht : tau D G C h t r s = 0)
     (hn : C.Nonempty) (τ : ↥(G.edgeSet C)ᶜ → ℝ) (hτ : ∀ i, 0 < τ i) :
     ∃ B : Probe C.card h t r s, ∀ ν : Times m, (∀ e, 0 < ν e) →
       (∀ j : ↥(G.edgeSet C)ᶜ, ν j = τ j) → ∀ i : Fin (G.edgeSet C).card,
-      Second.flow ω D G u a (G.innerEdge C i) ν = normalization D h r / normalization (innerMarks D C) h r *
-        flow (innerMarks D C) (G.induced C) (G.innerWord C u).get B.a i
-          (fun l => ν (G.innerEdge C l)) := by
+      Second.flow ω D G u a (G.innerEdge C i) ν =
+        normalization D h r / normalization (innerMarks D C) h r *
+          flow (innerMarks D C) (G.induced C) (G.innerWord C u).get B.a i
+            (fun l => ν (G.innerEdge C l)) := by
   have ht' : tau (innerMarks D C) (G.induced C) Finset.univ h t r s = 0 := by
     rwa [tau_inner,liftSet_top]
   obtain ⟨b,y,hy⟩ := normalize_pulse _ _ ht'
-  obtain ⟨B,hB⟩ := smear_compact ω D G C u a y τ hg ha hτ hn b
+  obtain ⟨B,hB⟩ := (exteriorScalar_decays ω D G C u a y τ ha hτ).representative D hg hn b
   exact ⟨B,flow_representative ω D G u C a hg ha hy hB⟩
-
 
 end HTProof.Graph.Defect.Rim
 end

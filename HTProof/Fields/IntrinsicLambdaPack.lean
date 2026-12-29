@@ -4,11 +4,20 @@ public import HTProof.Fields.IntrinsicLambdaWord
 public import HTProof.Fields.DefectLambdaSource
 
 /-!
-# Projection and tangential totals
+# Total derivatives of local operators on the defect
 
-Section 7, F2. The admissibility of an intrinsic letter depends
-only on its normal index. Projecting out forbidden monomials
-therefore commutes with the tangential derivatives.
+Layer F, for statement D8 of `SPEC.md`, section 7. The map `packOp` of `IntrinsicLambdaSymbol.lean`
+turns a polynomial in the derivatives of the letters `a` into a local operator on the defect.
+
+* `normalPart` is this map for fixed normal derivatives of the letters, on the polynomials in the
+  derivatives along the defect. It is zero if a field of the defect has a normal derivative. This
+  condition does not concern the derivatives along the defect.
+* `pack_total`: so the multiplication of the polynomial by the sum of the derivatives of all letters
+  in a direction along the defect becomes the total derivative of the local operator in this
+  direction.
+* `pack_mem`: for each direction `i` along the defect there is the element which is the sum of the
+  derivatives of all letters in this direction, plus the number `ν_i`. The ideal of these elements
+  is mapped to sums of elements `(∂_i + ν_i) O`.
 -/
 
 @[expose] public section
@@ -21,6 +30,9 @@ variable {ι κ R : Type} {n m k h t r s : ℕ}
 variable (odd : ι → Bool) (A : PairingData κ h t) (a : Fin k → ι ⊕ κ) (hk : 0 < k)
   (d : Fin k × Fin (h+r) →₀ ℕ)
 
+/-- The local operator on the defect for the letters `a` with the normal derivatives `b`, as a
+linear function of the polynomial in their derivatives along the defect. It is zero if a field of
+the defect has a normal derivative. -/
 def normalPart (b : Fin k → Fin r → ℕ) :
     Jets (Fin k) h →ₗ[ℂ] Op (theory odd A r).odd h :=
   if ∀ i, asJet (project (a i,b i)) = (a i,b i) then
@@ -28,6 +40,8 @@ def normalPart (b : Fin k → Fin r → ℕ) :
       ((theory odd A r).fields.letters (project ∘ jetLabels a b)).realize)
   else 0
 
+/-- The value of `packOp` on a monomial `d`: its normal derivatives become part of the labels of the
+letters. -/
 theorem pack_one :
     packOp odd A a hk r (monomial d 1) =
       normalPart odd A a (normalIndex d) (monomial (tangentIndex d) 1) := by
@@ -45,6 +59,7 @@ theorem pack_one :
   · erw [ite_eq_right h₁]
     rfl
 
+/-- The value of `packOp` on a monomial with one more derivative along the defect. -/
 theorem pack_X (i : Fin k) (j : Fin h) :
     packOp odd A a hk r (MvPolynomial.X (i,Fin.castAdd r j) * monomial d 1) =
       normalPart odd A a (normalIndex d) (MvPolynomial.X (i,j) * monomial (tangentIndex d) 1) := by
@@ -61,6 +76,9 @@ theorem pack_X (i : Fin k) (j : Fin h) :
     simp [tangentIndex,e,Finsupp.single_apply]
   erw [MvPolynomial.X,MvPolynomial.X,monomial_mul_monomial,monomial_mul_monomial,one_mul,pack_one,he,ht]
 
+/-- For fixed normal derivatives of the letters: if the polynomial is multiplied by the sum of the
+derivatives of all letters in the direction `j` along the defect, the local operator is
+differentiated in this direction. -/
 theorem normal_total (b : Fin k → Fin r → ℕ) (P : Jets (Fin k) h) (j : Fin h) :
     normalPart odd A a b (total j * P) =
       partialOp (theory odd A r).odd j (normalPart odd A a b P) := by
@@ -70,6 +88,9 @@ theorem normal_total (b : Fin k → Fin r → ℕ) (P : Jets (Fin k) h) (j : Fin
     erw [← remove_derivative,← Letters.realize_total]
   · simp
 
+/-- **The sum of the derivatives of all letters** in the direction `j` along the defect is the total
+derivative: if the polynomial `P` is multiplied by it, the local operator is differentiated in the
+direction `j`. -/
 theorem pack_total (P : Jets (Fin k) (h+r)) (j : Fin h) :
     packOp odd A a hk r (total (Fin.castAdd r j) * P) =
       partialOp (theory odd A r).odd j (packOp odd A a hk r P) := by
@@ -82,6 +103,8 @@ theorem pack_total (P : Jets (Fin k) (h+r)) (j : Fin h) :
     rw [← map_sum,← Finset.sum_mul]
     exact congrArg (c • ·) (normal_total odd A a (normalIndex d) _ j)
 
+/-- **The ideal of the total derivatives, shifted by the momentum `ν`,** is mapped to the local
+operators which are zero in the classes with the momentum `ν`. -/
 theorem pack_mem (ν : Lambda.Mom h) {P : Jets (Fin k) (h+r)}
     (hp : P ∈ ideal k r ν) :
     packOp odd A a hk r P ∈ Lambda.opTotals (theory odd A r).odd ν := by

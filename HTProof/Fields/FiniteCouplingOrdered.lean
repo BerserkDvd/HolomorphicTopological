@@ -6,7 +6,7 @@ public import HTProof.Fields.IntrinsicWeightOrdered
 /-!
 # The vector field for couplings which need not be small, in the form of `SPEC.md`
 
-Statement D12 of `SPEC.md`. Let `p = h+t` be the dimension of the defect.
+Layer F, for statement D12 of `SPEC.md`, section 7. Let `p = h+t` be the dimension of the defect.
 `FiniteCoupling.eta_eq_ordered`: for any presentations of the couplings and every `N` which is at
 least `Finite.vertexBound`, the vector field on the coupling of the defect is the eta function of
 the theory on the defect, with the loop parameter multiplied by `loopSign p`, plus `(-1)^p` times

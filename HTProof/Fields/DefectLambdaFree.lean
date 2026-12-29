@@ -3,10 +3,12 @@ module
 public import HTProof.Fields.DefectLambdaPack
 
 /-!
-# Reordering the surviving letters
+# The output of a graph after a permutation of the free letters
 
-Section 7, F1. The permutation acts on tangent jet variables
-and normal labels together. Only field parities enter its sign.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). If the letters which are left over
+are permuted, together with their derivatives, the local operator on the defect which they give
+changes by the Koszul sign of the odd letters (`pack_move`). The contraction of the edges for inputs
+with momenta commutes with such a permutation (`act_free`).
 -/
 @[expose] public section
 noncomputable section
@@ -19,11 +21,14 @@ open Koszul JetWord
 variable (τ : Equiv.Perm (Fin k)) (a : Fin k → ι) (hk : 0 < k)
   (odd : ι → Bool)
 
+/-- After a permutation `τ` of the letters the letter `τ i` has the exponents which the letter `i`
+had. -/
 theorem index_move (d : Fin k × Fin h →₀ ℕ) (i : Fin k) (j : Fin h) :
     d.mapDomain (Prod.map τ id) (τ i,j) = d (i,j) :=
   Finsupp.mapDomain_apply_of_injective (f := Prod.map τ id)
     (Function.Injective.prodMap τ.injective Function.injective_id) d (i,j)
 
+/-- **The operator after a permutation `τ` of the letters** changes by the Koszul sign. -/
 theorem pack_move (h t r : ℕ) (P : Jets (Fin k) (h+r)) :
     packOp odd h t r (a ∘ τ.symm) hk (rename (Prod.map τ id) P) =
       letterSign (oddPlaces odd a) τ • packOp odd h t r a hk P := by
@@ -57,6 +62,7 @@ theorem pack_move (h t r : ℕ) (P : Jets (Fin k) (h+r)) :
 variable (D : Finset (Fin (n+1))) (A : Graph (n+1) m) (hc : 0 < r+s)
   (ρ : Fin k → Fin (n+1)) (μ : Fin (n+1) → Lambda.Mom (h+r))
 
+/-- The contraction of the edges commutes with a permutation `τ` of the free letters. -/
 theorem act_free (t : ℕ) (P : Jets (Letter m (Fin k)) (h+r)) :
     act D A (ρ ∘ τ.symm) μ t hc (rename (Prod.map (moveSlots (Equiv.refl _) τ) id) P) =
       rename (Prod.map τ id) (act D A ρ μ t hc P) := by

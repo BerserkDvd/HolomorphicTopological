@@ -1,13 +1,23 @@
 module
 
-public import HTProof.Universal.DefectInsertion
+public import HTProof.Universal.DefectLine
 
 /-!
-# The tangential volume at a marked collision
+# The form of a graph with `τ = 0` and a vertex on the defect, as a functional of the test form
 
-Section 7, U8(d). A tight cluster meeting the defect sees just the top
-coefficient on the common tangential diagonal. Its marked current can
-therefore be normalized with a prescribed test, including for a point defect.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `G` be a graph without
+defect edges, with `τ(G) = 0` and with a vertex `v` on the defect. For an edge `e`, consider the
+coefficient of the integrand on the faces `t_e = const` as a linear functional of the test form
+(`traceForm`).
+
+* `trace_scalar`: this functional depends only on one coefficient of the test form (`scalarTrace`).
+  It is the top coefficient after all vertices have been put at the same point of the defect. For
+  the volume form of the defect in the position of `v` it is one (`rootVolume`, `scalarTrace_root`).
+* `normalized_root`: hence the products of `dt_e` and all propagators (`pulse`) are multiples of one
+  fixed form, for all edges `e`, positions, positive times and derivatives in the shifts. The
+  factors contain the value of `traceForm` on `rootVolume`.
+
+The defect can have dimension zero.
 -/
 
 @[expose] public section
@@ -17,27 +27,36 @@ open Grassmann GraphDir
 open scoped Classical
 variable {n m h t r s k : ℕ} {D : Finset (Fin n)} {G : Graph n m} {v : Fin n}
 
+/-- The differentials of the position of the vertex `v` along the defect. -/
 def tip (v : Fin n) (h t r s : ℕ) (i : Fin h ⊕ₗ Fin t) : PosDir n (h+r) (t+s) :=
   toLex (v,tangent h t r s (ofLex i))
 
+/-- Different directions along the defect give different differentials. -/
 theorem tip_inj : Function.Injective (tip v h t r s) := by
   intro i j he
   exact ofLex.injective ((tangent h t r s).injective (congrArg (fun a => (ofLex a).2) he))
 
+/-- The restriction of a form in the positions of all vertices to the diagonal in the defect, on
+which all vertices are at the same point of the defect. -/
 def tangentPull (n h t r s : ℕ) :
     Grassmann (PosDir n (h+r) (t+s)) →ₐ[ℂ] Grassmann (Fin h ⊕ₗ Fin t) :=
   (relabel (tip (0 : Fin 1) h t r s)).comp (partialPull (fun _ => (0 : Fin 1)))
 
+/-- A form on the defect, as a form in the position of the vertex `v`. -/
 def pushTip (v : Fin n) (h t r s : ℕ) :
     Grassmann (Fin h ⊕ₗ Fin t) →ₐ[ℂ] Grassmann (PosDir n (h+r) (t+s)) :=
   Grassmann.ext (tip v h t r s)
 
+/-- The volume form of the defect in the position of the vertex `v`. -/
 def rootVolume (v : Fin n) (h t r s : ℕ) := pushTip v h t r s (monomial Finset.univ)
 
+/-- The top coefficient of the restriction of a form to the diagonal in the defect. -/
 def scalarTrace (n h t r s : ℕ) :
     Grassmann (PosDir n (h+r) (t+s)) →ₗ[ℂ] ℂ :=
   coeff Finset.univ ∘ₗ (tangentPull n h t r s).toLinearMap
 
+/-- The restriction to the diagonal maps a differential along the defect, of any vertex, to that of
+the common point. -/
 theorem tangentPull_tip (i : Fin h ⊕ₗ Fin t) :
     tangentPull n h t r s (θ (tip v h t r s i)) = θ i := by
   rw [tangentPull,AlgHom.comp_apply,partialPull_θ,θ,relabel_ι,θ]
@@ -50,6 +69,7 @@ theorem tangentPull_tip (i : Fin h ⊕ₗ Fin t) :
   symm
   exact Pi.single_eq_of_ne hj _
 
+/-- The restriction to the diagonal in the defect maps the normal differentials to zero. -/
 theorem tangentPull_normal (i : Fin r ⊕ Fin s) :
     tangentPull n h t r s (θ (toLex (v,normal h t r s i))) = 0 := by
   rw [tangentPull,AlgHom.comp_apply,partialPull_θ,θ,relabel_ι]
@@ -58,6 +78,8 @@ theorem tangentPull_normal (i : Fin r ⊕ Fin s) :
   apply Pi.single_eq_of_ne
   exact fun he => complementary (ofLex j) i (congrArg (fun a => (ofLex a).2) he)
 
+/-- A form in the position of one vertex along the defect is recovered by the restriction to the
+diagonal. -/
 theorem tangentPull_push (z : Grassmann (Fin h ⊕ₗ Fin t)) :
     tangentPull n h t r s (pushTip v h t r s z) = z := by
   have he : (tangentPull n h t r s).comp (pushTip v h t r s) = AlgHom.id ℂ _ := by
@@ -67,6 +89,15 @@ theorem tangentPull_push (z : Grassmann (Fin h ⊕ₗ Fin t)) :
     rw [pushTip,ext_θ tip_inj,tangentPull_tip]
   exact DFunLike.congr_fun he z
 
+/-- The functional `scalarTrace` has the value one on the volume form of the defect in the position
+of the vertex `v`. -/
+theorem scalarTrace_root (v : Fin n) : scalarTrace n h t r s (rootVolume v h t r s) = 1 := by
+  rw [scalarTrace,LinearMap.comp_apply,AlgHom.toLinearMap_apply,rootVolume,tangentPull_push]
+  simp [coeff]
+
+/-- Let `v` be on the defect. The restriction of a form `a` to the diagonal in the defect, written
+in the position of `v`, and the form which results from `a` if all vertices are identified with `v`
+have the same restriction to the configurations with the vertices `D` on the defect. -/
 theorem pull_tip (hv : v ∈ D) (a : Grassmann (PosDir n (h+r) (t+s))) :
     pullForm D m h t r s (pushTip v h t r s (tangentPull n h t r s a)) =
     pullForm D m h t r s (partialPull (fun _ => v) a) := by
@@ -90,6 +121,9 @@ theorem pull_tip (hv : v ∈ D) (a : Grassmann (PosDir n (h+r) (t+s))) :
         (m := m) (h := h) (t := t) D hv b)).trans (map_zero _)).symm
   exact DFunLike.congr_fun he a
 
+/-- A lower bound for the number of the differentials on the configurations with the vertices `D` on
+the defect: the tangential ones of all vertices, those of the times, and the normal ones of the
+vertices in the bulk. -/
 theorem dir_lower (D : Finset (Fin n)) :
     n*(h+t) + m + Dᶜ.card*(r+s) ≤ Fintype.card (Dir D m h t r s) := by
   let f : GraphDir n m h t ⊕ PosDir Dᶜ.card r s → Dir D m h t r s :=
@@ -103,6 +137,9 @@ theorem dir_lower (D : Finset (Fin n)) :
   simpa only [GraphDir,PosDir,Fintype.card_lex,Fintype.card_sum,Fintype.card_prod,
     Fintype.card_fin] using Fintype.card_le_of_injective f hf
 
+/-- If `τ(G) = 0` and there is a vertex on the defect, the number of the differentials on the
+configurations with the vertices `D` on the defect is at least that of the one-forms of the
+propagators plus `1 + h + t`. -/
 theorem dir_tight (hd : D.Nonempty) (ht : tau D G Finset.univ h t r s = 0) :
     ((h+r)+(t+s))*m + 1 + (h+t) ≤ Fintype.card (Dir D m h t r s) := by
   refine le_trans ?_ (dir_lower D)
@@ -112,13 +149,10 @@ theorem dir_tight (hd : D.Nonempty) (ht : tau D G Finset.univ h t r s = 0) :
   zify [h₁] at h₂ ht ⊢
   nlinarith
 
-private theorem top_short {A : Type} [LinearOrder A] [Fintype A]
-    (l : List (A → ℂ)) (hl : l.length < Fintype.card A) :
-    coeff Finset.univ (l.map (ExteriorAlgebra.ι ℂ)).prod = 0 := by
-  have h := coeff_degree Finset.univ (l.map (ExteriorAlgebra.ι ℂ)).prod
-  rw [degree_prod,map_smul,smul_eq_mul,Finset.card_univ] at h
-  exact (mul_eq_mul_right_iff.mp h).resolve_left (by exact_mod_cast hl.ne)
-
+/-- Let `f` be an injective family of differentials with the index set `A`. If the number of the
+differentials on the configurations with the vertices `D` on the defect is at least that of the
+one-forms of the propagators plus `1 + |A|`, the functional `traceForm` vanishes on every monomial
+in the family which does not contain all of its members. -/
 theorem trace_short_of_card {A : Type} [LinearOrder A] [Fintype A]
     {f : A → PosDir n (h+r) (t+s)} (hf : Function.Injective f)
     (hc : ((h+r)+(t+s))*m + 1 + Fintype.card A ≤ Fintype.card (Dir D m h t r s))
@@ -136,7 +170,7 @@ theorem trace_short_of_card {A : Type} [LinearOrder A] [Fintype A]
   have hi' : I.card < Fintype.card A := by
     rw [← Finset.card_univ]
     exact Finset.card_lt_card (Finset.ssubset_univ_iff.mpr hi)
-  have hs := top_short (proj D m h t r s (timeVec e) ::
+  have hs := coeff_univ_prod_ι_eq_zero (proj D m h t r s (timeVec e) ::
       (I.sort.map W ++ (List.finRange m).flatMap V)) (by
     refine lt_of_lt_of_le ?_ (hc)
     simp [V,List.length_flatMap,vecsAlong_length,mul_comm]
@@ -149,6 +183,9 @@ theorem trace_short_of_card {A : Type} [LinearOrder A] [Fintype A]
     (0 : Fin m → Fin (h+r) → ℂ) _ (fun i _ => hp i),mul_smul_comm,mul_smul_comm,map_smul,
     hs,smul_zero]
 
+/-- If `τ(G) = 0` and there is a vertex on the defect, the functional `traceForm` vanishes on the
+monomials in the tangential differentials of one vertex `v` which do not contain all of them. The
+vertex `v` can be any vertex of the graph. -/
 theorem trace_short (hd : D.Nonempty) (ht : tau D G Finset.univ h t r s = 0)
     (e : Fin m) {p : X n m h t r s} (hp : ∀ i, 0 < p.2 i)
     (v : Fin n) (I : Finset (Fin h ⊕ₗ Fin t)) (hi : I ≠ Finset.univ) :
@@ -156,6 +193,9 @@ theorem trace_short (hd : D.Nonempty) (ht : tau D G Finset.univ h t r s = 0)
   apply trace_short_of_card tip_inj _ e hp I hi
   simpa only [Fintype.card_lex,Fintype.card_sum,Fintype.card_fin] using dir_tight hd ht
 
+/-- **Only the tangential volume in the test form contributes.** If `τ(G) = 0` and `v` is on the
+defect, the value of `traceForm` on a form `a` is the coefficient `scalarTrace` of `a` times the
+value on the volume form of the defect in the position of `v`. -/
 theorem trace_scalar (hv : v ∈ D) (ht : tau D G Finset.univ h t r s = 0)
     (e : Fin m) {p : X n m h t r s} (hp : ∀ i, 0 < p.2 i)
     (a : Grassmann (PosDir n (h+r) (t+s))) :
@@ -177,6 +217,10 @@ theorem trace_scalar (hv : v ∈ D) (ht : tau D G Finset.univ h t r s = 0)
   · intro I _ hi
     rw [map_smul,map_smul,trace_short ⟨v,hv⟩ ht e hp v I hi,smul_zero]
 
+/-- If `τ(G) = 0` and `v` is on the defect, there is a form `y` such that `pulse` is a multiple of
+`y` for all edges `e`, all derivatives `u` and all points `p` with positive times. The factor is the
+value of `traceForm` on the volume form of the defect in the position of `v`, times the factor of
+the derivatives in the shifts. -/
 theorem normalized_root (hv : v ∈ D) (ht : tau D G Finset.univ h t r s = 0) :
     ∃ y : Grassmann (Dir D m h t r s), ∀ {k : ℕ} (u : Fin k → Fin m × Fin (h+r))
       (e : Fin m) (p : X n m h t r s), (∀ i, 0 < p.2 i) →

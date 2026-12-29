@@ -3,11 +3,17 @@ module
 public import HTProof.Fields.DefectActionDescent
 
 /-!
-# Shifting both couplings by an odd parameter
+# Shifting a coupling by an odd parameter
 
-Section 7, D3. Give each word of the perturbation an explicit
-coefficient in the odd extension. The right coefficient of a
-shifted word has the sign of the degree of the perturbation.
+Layer F, for statement D3 of `SPEC.md` with a defect (section 7). The parameters are extended by an
+odd `θ` with `θ² = 0`. A coupling `a` and an element `b` of the other parity give the coupling
+`a + θ b` over the extended parameters. It is presented by the words of `a` and those of `b`, with
+`θ` in the coefficients of the latter (`shift`). The following theorems compute coefficients of `θ`,
+where `θ` is written on the right.
+
+* `linear_shift`: for the integral of the coupling.
+* `extract`, `last_coefficient`: for the sum over the matchings of given words, if only the
+  coefficient of the last word contains `θ`.
 -/
 @[expose] public section
 noncomputable section
@@ -30,6 +36,7 @@ variable {H T : ℕ} {A : PairingData ι H T}
   {a : A.SpaceAt P (H+T)} {b : A.SpaceAt P (H+T+1)}
   (X : Presentation A P (H+T) a) (V : Presentation A P (H+T+1) b)
 
+/-- **The presentation of the coupling `a + θ b`** by the words of `a` and of `b`. -/
 def shift : Presentation A P.extend (H+T) (A.shiftCoupling P a b) where
   Index := X.Index ⊕ V.Index
   finite := inferInstance
@@ -45,6 +52,8 @@ def shift : Presentation A P.extend (H+T) (A.shiftCoupling P a b) where
     rfl
 
 include X V in
+/-- The coefficient of `θ` in the integral of `a + θ b` is the integral of `b`, up to the sign for
+moving `θ` to the right. -/
 theorem linear_shift (ψ : TestField A.odd H T σ J) :
     (coeff P.parity).lTensor _ ((A.integratedClass ψ).rTensor _
       (A.shiftCoupling P a b).val) =
@@ -66,6 +75,8 @@ end
 variable (x : Fin (n+1) → JetWord ι (h+r)) (u : Fin (n+1) → ℕ)
   (c : Fin (n+1) → R) (D : Finset (Fin (n+1)))
 
+/-- The coefficient of `θ` in the amplitude of the words `x v` is the amplitude with the coefficient
+of `θ` in its coefficient `b`. -/
 theorem extract (b : Ext P.parity) :
     (coeff P.parity).lTensor _ (Marked.amplitude G φ P.extend.hbar L D b
       (JetWord.owner x) (JetWord.labels x) (tensorJets (jets x))) =
@@ -82,6 +93,9 @@ theorem extract (b : Ext P.parity) :
     rw [map_smul,LinearMap.lTensor_tmul,he]
   · rw [map_zero]
 
+/-- **The coefficient of `θ` if only the last word contains it.** The words `x v` and `y` are at the
+vertices, `θ` is in front of `y`, and `y` has the coefficient `a`. The sign for moving `θ` to the
+right is `(-1)^d` for the total parity `d` of `y` and `a`. -/
 theorem last_coefficient (D : Finset (Fin (n+1+1))) (y : JetWord ι (h+r)) (j d : ℕ) (a : R)
     (hp : (-1 : ℂ)^(degree G.odd y + j) = (-1 : ℂ)^d)
     (ha : P.parity a = (-1 : ℂ)^j • a) (v : ℕ) :

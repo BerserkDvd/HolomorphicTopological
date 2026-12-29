@@ -3,11 +3,18 @@ module
 public import HTProof.Fields.IntrinsicVolumePhase
 
 /-!
-# Normalization of the vertex and edge phases
+# The signs of the graphs with one kind of vertices
 
-Section 7, D3. The pure intrinsic orientation is unchanged on both
-kinds of graph. The correction on bulk edges makes every unmarked
-tight collision carry the original bulk sign.
+Layer F, for statement D8 of `SPEC.md`, section 7. The proof of the Ward identity compares a graph
+`Γ` with bulk and defect vertices with the graph `Γ[C]` on a set `C` of vertices and the contracted
+graph `Γ(C)`. One of these two graphs can have vertices of one kind only. Then it is a graph of a
+theory without a defect, whose sums contain no signs. In the following two cases the sign `sign` of
+such a graph is `1`.
+
+* `intrinsic_sign`: if all vertices are on the defect and all edges are defect edges, the signs of
+  the amplitude and of the boundary terms are `1`.
+* `unmarked_sign`: for a graph `Γ` with bulk vertices only and `τ(Γ) = 0` the sign of the boundary
+  terms is `1`. The factor `bulkPhase` of the sign is chosen for this.
 -/
 
 @[expose] public section
@@ -17,6 +24,8 @@ open Graph Koszul Graph.Defect.Intrinsic
 open scoped Classical
 variable {n m h t r s : ℕ}
 
+/-- If all vertices are on the defect and all edges are defect edges, the sign of the graph is `1`,
+for the amplitude and for the boundary terms. -/
 theorem intrinsic_sign {face : ℕ} (hf : face ≤ 1) :
     sign (Finset.univ : Finset (Fin (n+1))) (Finset.univ : Finset (Fin m))
       face h t r s = 1 := by
@@ -66,6 +75,8 @@ private theorem even_degree (z : ℕ)
   rw [correctionPower,ite_eq_left (even_two.mul_right _),show 2*z/2 = z by omega,eq,pow_add,
     (even_two.mul_right _).neg_one_pow,mul_one,show 2*k+1+1 = 2*(k+1) by ring,pairs_even]
 
+/-- For `n` bulk vertices, `m` bulk edges, no other vertices and edges, and `d n = (d-1) m + d + 1`
+with the dimension `d` of the bulk, the sign of the boundary terms is `1`. -/
 theorem bulk_sign (hd : 0 < h+r+(t+s))
     (ht : (h+r+(t+s))*n = (h+r+(t+s)-1)*m + (h+r+(t+s)+1)) :
     sign (∅ : Finset (Fin n)) (∅ : Finset (Fin m)) 1 h t r s = 1 := by
@@ -99,6 +110,7 @@ theorem bulk_sign (hd : 0 < h+r+(t+s))
   rw [hz] at hh ⊢
   rw [even_degree _ hh,negOne_sq]
 
+/-- For a graph with bulk vertices only and `τ = 0` the sign of the boundary terms is `1`. -/
 theorem unmarked_sign (B : Graph n m) (hd : 0 < h+r+(t+s))
     (ht : Graph.Defect.Intrinsic.tau ∅ B ∅ Finset.univ h t r s = 0) :
     sign (∅ : Finset (Fin n)) (∅ : Finset (Fin m)) 1 h t r s = 1 := by

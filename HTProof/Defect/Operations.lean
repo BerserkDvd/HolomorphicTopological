@@ -8,11 +8,12 @@ public import HTProof.Fields.Solutions.SolutionFields
 /-!
 # The operations on the interactions of a defect at a solution
 
-Let `S` be a solution: a theory with a defect (`Defect.Solution`), or with an interface
-(`Defect.Interface.Solution`). Keep the couplings of the bulk and add a small coupling `n` to the
-coupling `δ` on the defect. The vector field `n ↦ η_Y(g, δ + n)` is zero at `n = 0` and squares to
-zero. So its Taylor coefficients are a differential, a bracket and further operations on the
-interactions of the defect, as in the bulk.
+Layer D, for statement D5 of `SPEC.md`, section 5, for the theories of D8 and D13 in section 7. Let
+`S` be a solution: a theory with a defect (`Defect.Solution`), or with an interface
+(`Defect.Interface.Solution`). The couplings of the bulk are fixed, and a small coupling `n` is
+added to the coupling `δ` on the defect. The vector field `n ↦ η_Y(g, δ + n)` is zero at `n = 0` and
+squares to zero. So its Taylor coefficients are a differential, a bracket and further operations on
+the interactions of the defect, as in the bulk.
 
 * `S.operations hA` is this vector field, a `HomologicalField`. Its operations are `differential`,
   `bracket` and `triple`, and the identities are `HomologicalField.differential_square`,
@@ -27,6 +28,11 @@ interactions of the defect, as in the bulk.
   a solution, for example under new names of the fields or in a theory with more fields.
 
 The hypothesis `hA` is that the propagator of the free theory on the defect is graded symmetric.
+
+**Sources.** A vector field `(η, η_Y)` with square zero whose first component depends only on `g`
+is an action of an `L∞` algebra in the sense of Mehta–Zambon (arXiv:1202.2607, Theorem 4.4, in
+finite dimensions). If the operations on the defect depend on the order of their inputs, such
+structures are the open–closed homotopy algebras of Kajiura–Stasheff (math/0410291).
 -/
 
 @[expose] public section

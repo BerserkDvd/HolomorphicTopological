@@ -1,14 +1,27 @@
 module
 
 public import HTProof.Universal.DefectKernel
+public import HTProof.Universal.DefectMeasures
 public import HTProof.Analysis.GaussProduct
 
 /-!
-# Joint position integrals at positive cutoff
+# Integrals over the positions at fixed times
 
-Section 7, U8(a,b) and D2(a). The test depends on both groups
-of positions. On a compact set of positive times both Gaussian
-bounds can be used before the positions are integrated.
+Layer U, for statement U8(a,b) of `SPEC.md` with a defect (section 7). The function `f` depends on
+the positions of `n` points along the defect and on the normal positions of `p` points
+(`JointSpace`). It is multiplied by two kernels at the same Schwinger times, that of a graph `G`
+along the defect and that of a graph `B` in the normal directions (`jointIntegrand`). The integral
+over all positions is the function `joint` of the times.
+
+The decay of `f` is described by an auxiliary graph `A` with fixed times `τ`: all derivatives of `f`
+are bounded by multiples of the Gaussian `envelope A τ`. Let `B` be connected, and let `G` be
+connected if the edges of `A` are added.
+
+* `joint_bound`: for times in a compact set of positive times the integrand is bounded by one
+  integrable function of the positions.
+* `joint_absolute`: so it is integrable in the positions and such times together.
+* `joint_continuous`: the integral over the positions is continuous at positive times.
+* `joint_iterated`: one can integrate over the normal positions first.
 -/
 
 @[expose] public section
@@ -19,13 +32,17 @@ open MeasureTheory Filter Topology
 variable {n p m h t r s k l a : ℕ}
   {G : Graph (n+1) m} {B : Graph (p+1) m}
 
+/-- The Gaussian `exp(-∑ |x_e|²/τ_e)` with a sum over the edges `e` of the graph `A`, where `x_e` is
+the difference of the positions along `e`, with the last vertex at zero. -/
 def envelope (A : Graph (n+1) a) (τ : Times a) (x : Positions n h t) :=
   Real.exp (-A.quad x τ)
 
+/-- The Gaussian is positive and at most one. -/
 theorem envelope_mem (A : Graph (n+1) a) {τ : Times a} (hτ : ∀ i, 0 < τ i)
     (x : Positions n h t) : envelope A τ x ∈ Set.Ioc (0 : ℝ) 1 :=
   ⟨Real.exp_pos _,Real.exp_le_one_iff.mpr (neg_nonpos.mpr (A.quad_nonneg x hτ))⟩
 
+/-- The kernel of a graph is continuous in the positions and in the times, at positive times. -/
 theorem scalar_continuous (I : Finset (PosDir n h t)) (K : Finset (Fin m))
     (q : Fin k → Fin m × Fin h) {u : Times m} (hu : u ∈ posTimes m) (x : Positions n h t) :
     ContinuousAt (fun p : GraphSpace n m h t => scalar G I K q p.2 p.1) (x,u) := by
@@ -40,6 +57,8 @@ theorem scalar_continuous (I : Finset (PosDir n h t)) (K : Finset (Fin m))
   simp only [scalar,Graph.anchoredForm_eq_smul,map_smul,smul_eq_mul]
   exact ((G.poly1_zFactor q).1 x u hu).continuousAt.mul (ha.mul hb.continuousAt)
 
+/-- The Gaussian of `A` times the kernel of `G` has a Gaussian bound in the positions, uniformly for
+times in a compact set of positive times. -/
 theorem envelope_gauss (A : Graph (n+1) a) (hg : (G.append A).Connected)
     {τ : Times a} (hτ : ∀ i, 0 < τ i)
     (I : Finset (PosDir n h t)) (K : Finset (Fin m)) (q : Fin k → Fin m × Fin h)
@@ -67,12 +86,17 @@ variable (G : Graph (n+1) m) (B : Graph (p+1) m)
   (I : Finset (PosDir n h t)) (J : Finset (PosDir p r s)) (K U : Finset (Fin m))
   (q : Fin k → Fin m × Fin h) (w : Fin l → Fin m × Fin r)
 
+/-- The positions of `n` points along the defect `ℂ^h × ℝ^t` and of `p` points in the normal
+directions `ℂ^r × ℝ^s`. -/
 abbrev JointSpace (n p h t r s : ℕ) := Positions n h t × Positions p r s
 
+/-- The function `f` times the kernel of `B` in the normal positions and the kernel of `G` in the
+positions along the defect, at the same times. -/
 def jointIntegrand (f : JointSpace n p h t r s → ℂ)
     (z : JointSpace n p h t r s × Times m) : ℂ :=
   f z.1 * scalar B J U w z.2 z.1.2 * scalar G I K q z.2 z.1.1
 
+/-- The integral of `jointIntegrand` over all positions, as a function of the times. -/
 def joint (f : JointSpace n p h t r s → ℂ) (u : Times m) : ℂ :=
   ∫ z, jointIntegrand G B I J K U q w f (z,u)
 
@@ -81,6 +105,7 @@ variable {G B} (A : Graph (n+1) a) (hg : (G.append A).Connected) (hb : B.Connect
   (hf : Enveloped (fun z => envelope A τ z.1) f)
 
 include hf in
+/-- The integrand is continuous in the positions and in the times, at positive times. -/
 theorem joint_cont {u : Times m} (hu : u ∈ posTimes m) (z : JointSpace n p h t r s) :
     ContinuousAt (jointIntegrand G B I J K U q w f) (z,u) := by
   exact (hf.1.continuous.continuousAt.comp (x := (z,u)) continuousAt_fst |>.mul
@@ -91,6 +116,8 @@ theorem joint_cont {u : Times m} (hu : u ∈ posTimes m) (z : JointSpace n p h t
 
 include hg hb hτ hf
 
+/-- For times in a compact set of positive times the integrand is bounded by one integrable function
+of the positions. -/
 theorem joint_bound {S : Set (Times m)} (hs : IsCompact S) (hp : S ⊆ posTimes m) :
     ∃ b : JointSpace n p h t r s → ℝ, Integrable b volume ∧
     ∀ z, ∀ u ∈ S, ‖jointIntegrand G B I J K U q w f (z,u)‖ ≤ b z := by
@@ -114,11 +141,10 @@ theorem joint_bound {S : Set (Times m)} (hs : IsCompact S) (hp : S ⊆ posTimes 
     (mul_le_mul h1 h2 (norm_nonneg _) ((mul_nonneg hp' (norm_nonneg _)).trans h1))
     (abs_nonneg _)
 
+/-- The integrand is integrable in the positions and in the times of a compact set of positive
+times. -/
 theorem joint_absolute {S : Set (Times m)} (hs : IsCompact S) (hp : S ⊆ posTimes m) :
     IntegrableOn (jointIntegrand G B I J K U q w f) (Set.univ ×ˢ S) (volume.prod volume) := by
-  let _ : SFinite (volume : Measure (JointSpace n p h t r s)) :=
-    Measure.prod.instSFinite (μ := (volume : Measure (Positions n h t)))
-      (ν := (volume : Measure (Positions p r s)))
   obtain ⟨b,hi,hbound⟩ := joint_bound I J K U q w A hg hb hτ hf hs hp
   have h1 : IntegrableOn (fun _ => (1 : ℝ)) S volume :=
     continuousOn_const.integrableOn_compact hs
@@ -134,6 +160,7 @@ theorem joint_absolute {S : Set (Times m)} (hs : IsCompact S) (hp : S ⊆ posTim
   filter_upwards [ae_restrict_mem hm] with z hz
   simpa only [mul_one] using hbound z.1 z.2 hz.2
 
+/-- At positive times the integrand is integrable in the positions. -/
 theorem joint_fibre {u : Times m} (hu : u ∈ posTimes m) :
     Integrable (fun z => jointIntegrand G B I J K U q w f (z,u)) volume := by
   obtain ⟨b,hi,h⟩ := joint_bound I J K U q w A hg hb hτ hf isCompact_singleton
@@ -143,6 +170,7 @@ theorem joint_fibre {u : Times m} (hu : u ∈ posTimes m) :
       (f := fun z => (z,u)) (continuous_id.prodMk continuous_const).continuousAt
   exact hi.mono' hc.aestronglyMeasurable (.of_forall fun z => h z u rfl)
 
+/-- The integral over the positions is continuous at positive times. -/
 theorem joint_continuous {u : Times m} (hu : u ∈ posTimes m) :
     ContinuousAt (joint G B I J K U q w f) u := by
   obtain ⟨S,hs,hu',hp⟩ := exists_compact_subset isOpen_posTimes hu
@@ -156,6 +184,8 @@ theorem joint_continuous {u : Times m} (hu : u ∈ posTimes m) :
   · exact (joint_cont I J K U q w A hf hu z).comp (f := fun v => (z,v))
       (continuous_const.prodMk continuous_id).continuousAt
 
+/-- The integral over the positions can be taken first over the normal positions and then along the
+defect. -/
 theorem joint_iterated {u : Times m} (hu : u ∈ posTimes m) :
     joint G B I J K U q w f u =
       ∫ x, (∫ y, f (x,y) * scalar B J U w u y) * scalar G I K q u x := by

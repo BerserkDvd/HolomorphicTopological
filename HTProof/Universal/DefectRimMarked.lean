@@ -1,12 +1,26 @@
 module
 
+public import HTProof.Universal.DefectBulkAction
 public import HTProof.Universal.DefectRimAction
 
 /-!
-# The two kinds of induced vertices
+# The contribution of a set of vertices to a graph with a marked edge
 
-Section 7, U7. A marked cluster uses the tangential root orbit. A bulk
-cluster retains its full translation orbit.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). Let `C` be a set of vertices of a
+graph `Γ`, such that `Γ[C]` is connected and `τ(Γ[C]) = 0`, and let the differential of the
+Schwinger time of a marked edge `ω` be inserted into the integrand. The contribution `insertion` of
+`C` is the limit for small times of the edges in `C`, at positive times of the other edges
+(`DefectRimProbe.lean`). It is the action of a polynomial in the momenta of the vertices in `C` on
+the integrand of the edges outside `C`, that is, of those which do not have both ends in `C`
+(`exteriorAction`), up to a constant factor:
+
+* `insertion_marked`: if `C` contains a vertex on the defect, it is the polynomial `mixedPoly` of
+  the induced graph, and the vertices in `C` move together along the defect;
+* `insertion_bulk`: if `C` contains no vertex on the defect, it is the polynomial `bulkPoly` of the
+  induced graph, and the vertices in `C` move together in the bulk.
+
+In both formulas `y` is a form such that all forms `pulse` of the induced graph are multiples of it
+(`Normalized`).
 -/
 
 @[expose] public section
@@ -20,6 +34,9 @@ variable (d : Diagram h t r s) (ω : Fin (d.m+1)) (C : Finset (Fin d.n))
   (hc : 0 < r+s) (ht : tau d.D d.G C h t r s = 0)
   (hg : (d.G.induced C).Connected) {v : Fin C.card} (hv : v ∈ innerMarks d.D C)
 
+/-- **A set `C` which contains a vertex on the defect.** Its contribution is, up to the factor
+`relativeFactor`, the action of the polynomial `mixedPoly` of the induced graph on the integrand of
+the edges outside `C`, integrated over the common translations along the defect. -/
 theorem insertion_marked
     (y : Grassmann (Dir (innerMarks d.D C) (d.G.edgeSet C).card h t r s))
     (hy : Normalized (innerMarks d.D C) (d.G.induced C) (rootVolume v h t r s) y)
@@ -43,6 +60,11 @@ variable (d : Diagram h t r s) (ω : Fin (d.m+1)) (C : Finset (Fin d.n)) (hc : 0
 
 include hc ht hn hg hd
 
+/-- **A set `C` of vertices in the bulk.** Its contribution is, up to the factor `relativeFactor`,
+the action of the polynomial `bulkPoly` of the induced graph on the integrand of the edges outside
+`C`, integrated over the common translations in the bulk. The factor `bulkMass b` is the coefficient
+of the volume form in the constant test form `b`, after the differentials of all positions are
+identified, with a sign and a power of `π`. -/
 theorem insertion_bulk
     (O : Orbit (innerMarks d.D C) h t r s (Space (h+r) (t+s))) (ho : ∀ z, O.e z = z)
     (b : Grassmann (PosDir C.card (h+r) (t+s)))

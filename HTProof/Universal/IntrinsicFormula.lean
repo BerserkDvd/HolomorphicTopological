@@ -4,11 +4,22 @@ public import HTProof.Universal.IntrinsicLocalKernel
 public import HTProof.Universal.DefectFormula
 
 /-!
-# Local differential operators for the fixed-ratio limit
+# The limit at fixed ratios of the times as a differential operator on the test form
 
-Section 7, U8(d). The normal jet expansion depends on the restricted
-times. Pulling its scalar coefficients back along the inclusion of
-bulk clocks preserves the finite span of jets, uniformly in the test.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let all times of a tight graph
+with `m+1` edges, some of which can be defect edges, be multiplied by a number `L` which tends to
+zero. Consider the integral over the positions of a coefficient of the form of the graph which
+contains at most `m` differentials of times. Multiplied by `L^m`, it tends to a finite linear
+combination of integrals over the defect of holomorphic derivatives of the test form, on the
+diagonal. The coefficients are functions of the original times and do not depend on the test form
+(`Formula`, `Localizes`).
+
+* `jet_formula`: a sum of integrals of derivatives with coefficients which depend on the times
+  (`jointJet`) is of this form. The coefficients of the normal derivatives depend only on the times
+  of the bulk edges.
+* `joint_localizes`: the integral over the positions has such a limit. It is written with a graph
+  `G` along the defect, with all edges, and a graph `B` in the normal directions, with the bulk
+  edges, whose numbers of vertices and edges are related by `Balanced`.
 -/
 
 @[expose] public section
@@ -24,6 +35,9 @@ variable {D : Finset (Fin (n+1))} {f : Coefficient D h t r s}
   (j : Fin a ↪ Fin m)
 
 include hf
+
+/-- A sum of integrals over the defect of tangential and normal derivatives of the test form on the
+diagonal, with coefficients `C` and `E` which depend on the times, is a combination `Formula`. -/
 theorem jet_formula (q : Fin k → Fin m × Fin h) (w : Fin l → Fin a × Fin r) :
     Formula D (fun u b => jointJet (C u) (E (u ∘ j)) w k q (f b)) := by
   induction k generalizing f with
@@ -42,6 +56,10 @@ variable {D : Finset (Fin (n+1))} {f : Coefficient D h t r s}
   (I : Finset (PosDir (n+1) h t)) (J : Finset (PosDir Dᶜ.card r s))
   (K : Finset (Fin (m+1))) (U : Finset (Fin a)) (q : Fin k → Fin (m+1) × Fin h) (w : Fin l → Fin a × Fin r)
 
+/-- **The limit at fixed ratios of the times** of the integral over the positions, for two connected
+graphs with `Balanced` numbers of vertices and edges, if at most `m` differentials of times occur.
+The limit is a combination of integrals over the defect of derivatives of the test form on the
+diagonal, whose coefficients do not depend on the test form. -/
 theorem joint_localizes (hg : G.Connected) (hb : B.Connected)
     (hl : Balanced n Dᶜ.card m a h t r s) (hk : K.card + U.card ≤ m)
     (hf : Derived D f) (hen : ∀ b, ∃ v, Enveloped (fun z => envelope (pin v) 1 z.1) (f b)) :

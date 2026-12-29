@@ -11,7 +11,7 @@ public import HTProof.Fields.Wall.Independence
 /-!
 # The vector field for a bulk coupling which can be joined only once
 
-Layer F, for statements D12 and D21 of `SPEC.md`. Let `V` be a density of the bulk, and let `b` be a
+Layer D, for statements D12 and D21 of `SPEC.md`. Let `V` be a density of the bulk, and let `b` be a
 type of fields of the bulk, such that the words of `V` have at most one letter of type `b` and every
 pairing of one of their letters contains a letter of type `b` (`AttachedLetters`). Let the coupling
 `δ` of the defect have no letters of type `b`. Then only graphs with one edge between a word of `V`
@@ -118,7 +118,7 @@ theorem sortedTerm_single (hv : Attached G b (Wall.noWords : Family ι (h+r) R) 
   split_ifs with hp
   · refine congrArg (_ ⊗ₜ[ℂ] ·) ?_
     rw [hp, show loops (0+1+0+1) 1 = 0 from rfl, pow_zero, one_mul]
-    exact Wall.collect_two _ _ _
+    exact collect_two_signed _ _ _
   · refine (congrArg (· ⊗ₜ[ℂ] _) (not_not.mp fun h3 => hp ?_)).trans (zero_tmul _ _)
     obtain ⟨hg, hl, hq, -⟩ := pairTerm_support _ _ hd hu hc _ _ _ p h3
     exact (hv.edge (G := G) (A := A) (by omega) e hd (a₀ := (0 : Fin 2)) ⟨k, rfl⟩ p hg hl hq).2

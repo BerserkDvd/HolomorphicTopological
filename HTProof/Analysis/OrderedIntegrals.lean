@@ -6,8 +6,10 @@ public import HTProof.Analysis.Growth
 /-!
 # Integrals of ordered products
 
-Layer A. An ordered product of elements of a Grassmann algebra, each depending on its own variable,
-is integrated factor by factor. The coefficients have to be integrable.
+Layer A of `SPEC.md`: no graph and no field appears here. Let `v i` be functions of independent
+variables with values in a Grassmann algebra and integrable coefficients. **The integral of their
+ordered product is the ordered product of their integrals** (`Grassmann.ordered_product_integral`),
+also if one of the variables has a fixed value (`Grassmann.ordered_mark_product_integral`).
 -/
 
 @[expose] public section
@@ -22,34 +24,20 @@ open scoped Classical
 
 variable {J : Type*} [LinearOrder J] [Fintype J]
 
-theorem ordered_product_expansion {m : ℕ} (v : Fin m → Grassmann J) :
-    (List.ofFn v).prod =
-      ∑ u : Fin m → Finset J, (∏ i, coeff (u i) (v i)) •
-        (List.ofFn fun i => monomial (u i)).prod := by
-  induction m with
-  | zero =>
-    simp
-  | succ m ih =>
-    rw [List.ofFn_succ,List.prod_cons,← monomial.sum_repr (v 0),ih (fun i => v i.succ)]
-    simp only [Finset.sum_mul,Finset.mul_sum,smul_mul_smul_comm]
-    rw [← (Fin.consEquiv (fun _ : Fin (m+1) => Finset J)).sum_comp
-      (fun u => (∏ i, coeff (u i) (v i)) • (List.ofFn fun i => monomial (u i)).prod),
-      Fintype.sum_prod_type]
-    conv_lhs => rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun I _ => Finset.sum_congr rfl fun u _ => ?_
-    simp [Fin.consEquiv,Fin.prod_univ_succ,List.ofFn_succ,coeff,Module.Basis.coord_apply]
-
+/-- A linear functional of an ordered product, in terms of the coefficients of the factors. -/
 theorem linear_ordered_product {m : ℕ} (L : Grassmann J →ₗ[ℂ] ℂ)
     (X : Grassmann J) (v : Fin m → Grassmann J) :
     L (X * (List.ofFn v).prod) =
       ∑ u : Fin m → Finset J, (∏ i, coeff (u i) (v i)) *
         L (X * (List.ofFn fun i => monomial (u i)).prod) := by
-  rw [ordered_product_expansion]
+  rw [prod_ofFn_expand]
   simp only [Finset.mul_sum,mul_smul_comm,map_sum,map_smul,smul_eq_mul]
 
 variable {E : Type*} [MeasurableSpace E] {m : ℕ} (μ : Fin m → Measure E) [∀ i, SigmaFinite (μ i)]
   (v : Fin m → E → Grassmann J) (hv : ∀ i I, Integrable (fun x => coeff I (v i x)) (μ i))
 include hv in
+/-- **The integral of an ordered product** of functions of independent variables is the ordered
+product of the integrals, under any linear functional. -/
 theorem ordered_product_integral (L : Grassmann J →ₗ[ℂ] ℂ) (X : Grassmann J) :
     (∫ x : Fin m → E, L (X * (List.ofFn fun i => v i (x i)).prod) ∂(Measure.pi μ)) =
       L (X * (List.ofFn fun i => Grassmann.integral (μ i) (v i)).prod) := by
@@ -82,6 +70,7 @@ open scoped Classical
 variable {J E : Type*} [LinearOrder J] [Fintype J] [MeasurableSpace E]
 variable {m : ℕ} (μ : Fin m → Measure E) [∀ i, SigmaFinite (μ i)]
 
+/-- The same if the variable of the factor `e` has the fixed value `c`. -/
 theorem ordered_mark_product_integral (L : Grassmann J →ₗ[ℂ] ℂ) (X : Grassmann J)
     (e : Fin (m+1)) (c : E) (v : Fin (m+1) → E → Grassmann J)
     (hv : ∀ i I, Integrable (fun u => coeff I (v (e.succAbove i) u)) (μ i)) :

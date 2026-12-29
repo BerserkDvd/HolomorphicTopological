@@ -6,12 +6,12 @@ public import HTProof.Fields.IntrinsicLambdaMatching
 /-!
 # The mixed brackets with plane waves as background fields
 
-Layer F, for the proof of D1 for theories with a defect. For the `λ`-brackets see `PlaneWaves.lean`.
-Take a bulk theory `G` and a theory `A` on the defect, and add background letters to the bulk
-theory. They are even and are not paired. If the background fields are plane waves, the sum over the
-graphs with vertices in the bulk and on the defect becomes the mixed `λ`-bracket of the words
-without their background letters, at the momenta of these letters (`waveValue_mixed`). If one of the
-words has background letters only, the sum is zero (`mixed_background`).
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). Take a bulk theory `G` and a
+theory `A` on the defect, and add background letters to the bulk theory. They are even and are not
+paired. If the background fields are plane waves, the sum over the graphs with vertices in the bulk
+and on the defect becomes the mixed `λ`-bracket (see `PlaneWaves.lean`) of the words without their
+background letters, at the momenta of these letters (`waveValue_mixed`). If one of the words has
+background letters only, the sum is zero (`mixed_background`).
 
 The sums over matchings are compared term by term, as in `PlaneWaveBulk.lean`. A matching with a
 nonzero product of pairings uses only letters of the two theories, so it is a matching of the words

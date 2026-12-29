@@ -28,7 +28,6 @@ namespace HTProof
 open MeasureTheory Graph.Defect Graph.Defect.Intrinsic Graph.Defect.Intrinsic.WallLeaf
 open scoped Classical
 
-attribute [local instance] Graph.Defect.Intrinsic.jointBorel
 
 variable {n N h t : ℕ} {D : Finset (Fin n)} {L : ℝ} (hL : 0 < L)
 include hL

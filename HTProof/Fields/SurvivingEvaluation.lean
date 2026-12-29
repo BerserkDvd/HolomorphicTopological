@@ -1,7 +1,8 @@
 module
 
-public import HTProof.Fields.ResidualAmplitude
+public import HTProof.Fields.ExteriorBlock
 public import HTProof.Fields.OperatorSubstitution
+public import HTProof.Fields.ResidualAmplitude
 
 /-!
 # A proper collision evaluated as a marked input

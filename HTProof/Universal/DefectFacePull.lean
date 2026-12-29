@@ -6,13 +6,18 @@ public import HTProof.Universal.GraphPartialJet
 public import HTProof.Analysis.GrassmannIdentify
 
 /-!
-# Identifying the test differentials in a collision
+# Identifying the differentials of the positions in a subgraph with `τ = 0`
 
-Section 7, U8(d). For a marked edge of a tight cluster the test
-differentials inside the cluster can already be identified before
-integrating. At a cluster meeting the defect, take the common vertex
-on the defect. Its normal differentials are zero. This statement
-leaves the position dependence of the scalar coefficients untouched.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `S` be a set of vertices of
+the graph `Γ` with `τ(Γ[S]) = 0`, and `e` an edge of `Γ[S]`. The product of `dt_e` with the
+propagators annihilates the difference of the differentials of the positions of two vertices in `S`.
+So in the test form the differentials of the positions of the vertices in `S` can be replaced by
+those of one vertex of `S` (`trace_partial`). If `S` contains a vertex on the defect, one can take
+this vertex, and then the normal differentials are zero. All this holds before the integration over
+the positions, and the coefficients of the test form remain functions of all positions.
+
+Therefore the flux through a face `{t_e = L}` (`flow_partial`) and the limit of the anomaly at small
+scales (`Diagram.collision_congr`) depend only on the test form after this identification.
 -/
 
 @[expose] public section
@@ -23,12 +28,19 @@ open scoped Classical
 variable {n m k h t r s : ℕ} {D : Finset (Fin n)} {G : Graph n m}
   {S : Finset (Fin n)} {e : Fin m}
 
+/-- The linear functional on forms in the positions with constant coefficients which gives the top
+coefficient of `dt_e` times the form times the product of the propagators at the point `p`, with the
+shifts zero. The form and the propagators are restricted to the configurations with the vertices `D`
+on the defect. -/
 def traceForm (D : Finset (Fin n)) (G : Graph n m) (e : Fin m) (p : X n m h t r s) :
     Grassmann (PosDir n (h+r) (t+s)) →ₗ[ℂ] ℂ :=
   coeff Finset.univ ∘ₗ
     LinearMap.mulLeft ℂ (ExteriorAlgebra.ι ℂ (proj D m h t r s (timeVec e))) ∘ₗ
     LinearMap.mulRight ℂ (product D G h t r s 0 p) ∘ₗ (pullForm D m h t r s).toLinearMap
 
+/-- **The differentials of the positions of the vertices in `S` can be identified** in the test form
+without a change of `traceForm`, if `τ(Γ[S]) = 0` and `e` is an edge of `Γ[S]`. The map `ρ` of the
+vertices moves only vertices of `S`, and inside `S`. -/
 theorem trace_partial {p : X n m h t r s} (hp : ∀ i, 0 < p.2 i)
     (ht : tau D G S h t r s = 0) (he : e ∈ G.edgeList S)
     (ρ : Fin n → Fin n) (hρ : ∀ i, ρ i = i ∨ i ∈ S ∧ ρ i ∈ S)
@@ -58,6 +70,8 @@ theorem trace_partial {p : X n m h t r s} (hp : ∀ i, 0 < p.2 i)
   change A (θ j) * (T * P) = A (θ (R j)) * (T * P) at hz
   rw [hz]
 
+/-- The integrand of the flux in the direction of `t_e` is the functional `traceForm` of the test
+form, multiplied by the factor of the derivatives in the shifts and a power of `π`. -/
 theorem field_trace (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
     (z : Points D h t r s m) (hp : ∀ i, 0 < z.2 i) :
     field D G u a (time e) z =
@@ -68,6 +82,8 @@ theorem field_trace (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+
     AlgHom.toLinearMap_apply,map_mul,projected _ _ _ _ _ he,mul_smul_comm,map_smul,smul_eq_mul,
     traceForm,LinearMap.mulRight_apply,θ,ExteriorAlgebra.map_apply_ι,timeVec]
 
+/-- The flux in the direction of `t_e` is the same for two test forms which become equal when the
+differentials in `S` are identified and restricted to the defect. -/
 theorem flow_partial (u : Fin k → Fin m × Fin (h+r)) {a b : TestForm n (h+r) (t+s)}
     {τ : Times m} (hp : ∀ i, 0 < τ i) (ht : tau D G S h t r s = 0)
     (he : e ∈ G.edgeList S) (ρ : Fin n → Fin n) (hρ : ∀ i, ρ i = i ∨ i ∈ S ∧ ρ i ∈ S)
@@ -86,6 +102,9 @@ namespace Diagram
 variable (d : Diagram h t r s) (hc : 0 < r+s)
 include hc
 
+/-- **The limit of the anomaly at small scales** is the same for two test forms which become equal
+when all differentials of positions are replaced by those of one vertex `v` and restricted to the
+defect. -/
 theorem collision_congr (v : Fin d.n) (b : Probe d.n h t r s)
     (hab : ∀ x, pullForm d.D (d.m+1) h t r s (partialPull (fun _ => v) (d.a x)) =
       pullForm d.D (d.m+1) h t r s (partialPull (fun _ => v) (b.a x))) :

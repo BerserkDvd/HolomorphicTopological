@@ -4,7 +4,16 @@ public import HTProof.Fields.IntrinsicOffShellCuts
 public import HTProof.Fields.DefectFiltration
 
 /-!
-# Every proper mixed insertion increases the ideal order
+# The mixed graphs with a marked vertex raise the power of the ideal
+
+Layer F, for statement D8 of `SPEC.md`, section 7: a step for statement D4. Let the interactions `a`
+in the bulk and `d` on the defect have coefficients in the power `m ≥ 1` of the ideal. The mixed
+graphs are those with vertices in the bulk and on the defect. `proper_deeper`: the sum `properValue`
+over the mixed graphs in which one vertex carries `a` or `d` has coefficients in the power `m+1`,
+because every graph has another vertex, whose coefficient is in the ideal. The coefficients are
+tested with the linear functionals `p` of the parameters which vanish on the power `m+1`.
+
+`last_deeper` is the statement for the amplitude with fixed words at the other vertices.
 -/
 
 @[expose] public section
@@ -33,6 +42,8 @@ variable (hm : 0 < m) (p : Module.Dual ℂ R) (hp : ∀ v ∈ P.ideal^(m+1), p v
 
 include hm hp
 
+/-- The amplitude with the words `x` at the first vertices and a coefficient `z` in the power `m` of
+the ideal at the last vertex has coefficients in the power `m+1`. -/
 theorem last_deeper (D : Finset (Fin (n+1+1))) {l : ℕ}
     (a : Fin l → ι ⊕ κ) (U : Jets (Fin l) (h+r)) (z : R) (hz : z ∈ P.ideal^m) :
     parameterCoeff p (times z (last G A (ambientTest G A φ ψ) P.hbar L D (input B Y x)
@@ -48,6 +59,7 @@ theorem last_deeper (D : Finset (Fin (n+1+1))) {l : ℕ}
   · rw [map_smul,parameterCoeff_tmul,hp _ (Ideal.mul_mem_left _ _ hv),zero_smul,smul_zero]
   · rw [map_zero]
 
+/-- **The mixed graphs with a marked vertex have coefficients in the next power of the ideal.** -/
 theorem proper_deeper {a : In G.odd (h+r) ⊗[ℂ] R} {d : Local G.odd A r ⊗[ℂ] R}
     (ha : OrderAt P m a) (hd : OrderAt P m d) :
     parameterCoeff p (properValue φ ψ B Y hc L ht hL a d) = 0 := by

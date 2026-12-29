@@ -1,9 +1,10 @@
 module
 
-public import HTProof.Fields.Wall.MatchingSums
-public import HTProof.Fields.Wall.WordLists
+public import HTProof.Fields.MatchingFirstLetter
 public import HTProof.Fields.PlaneWaveBulk
 public import HTProof.Fields.TestSigns
+public import HTProof.Fields.Wall.MatchingSums
+public import HTProof.Fields.Wall.WordLists
 
 /-!
 # Letters which are evaluated on one function

@@ -1,7 +1,6 @@
 module
 
-public import HTProof.Fields.LastDescent
-public import HTProof.Fields.ResidualWords
+public import HTProof.Fields.LastAmplitude
 
 /-!
 # Exterior evaluation on the residual word

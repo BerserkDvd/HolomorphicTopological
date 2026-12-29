@@ -3,15 +3,22 @@ module
 public import HTProof.Universal.IntrinsicLocalFace
 
 /-!
-# The whole-graph collision with intrinsic and bulk fields
+# The contribution of the whole graph to the limit of the lower faces
 
-Section 7, U8(d). For the original restricted Berezin integral the
-iterated limit of the lower flux exists. As a functional of arbitrary
-test data it is a finite linear combination of integrated holomorphic
-jets on the defect diagonal. It vanishes off the mixed Laman locus.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `d` be a connected graph
+with vertices in the bulk and on the defect and with defect edges. The defect is smaller than the
+bulk. The contribution of the whole graph is the limit of the anomaly at the scale `L` for `L → 0`
+(`collision`).
 
-This is the whole-graph term. The lower flux at a fixed positive upper
-scale can also have contributions from proper subgraphs.
+* `collapse`: the limit exists.
+* `collision_local`: as a function of the test form it is a finite linear combination of integrals
+  over the defect of holomorphic derivatives of the coefficients of the test form, on the diagonal
+  (`jetSpan`).
+* `collision_zero`: it is zero unless the graph satisfies the counting conditions of a tight graph.
+* `lower_collapse`: it is also the limit for `L → 0` of the limits of the lower faces for `ε → 0`.
+
+At a fixed scale `L` proper subgraphs contribute too (`IntrinsicAllCuts.lean`). The statements in
+the namespace `Series` are for finite sums of graphs with coefficients in a vector space.
 -/
 
 @[expose] public section
@@ -24,14 +31,20 @@ variable {h t r s : ℕ}
 namespace Diagram
 variable (d : Diagram h t r s)
 
+/-- The graph with the test form `b` in place of its own. -/
 def retest (b : Probe d.n h t r s) : Diagram h t r s :=
   { d with a := b.a, test := b.test }
 
+/-- **The contribution of the whole graph**: the limit of the anomaly at the scale `L` for
+`L → 0`. -/
 def collision := limUnder (𝓝[>] (0 : ℝ)) d.anomaly
 
 variable (hc : 0 < r+s)
 include hc
 
+/-- For a tight graph the integral over the upper face `t_e = L` tends for `L → 0` to a functional
+of the test form in `jetSpan`, that is, to a finite linear combination of integrals over the defect
+of holomorphic derivatives of its coefficients, on the diagonal. -/
 theorem local_face (ht : d.Tight) (e : Fin (d.m+1)) :
     ∃ p ∈ jetSpan d.D h t r s, ∀ b, Tendsto ((d.retest b).upper e) (𝓝[>] 0) (𝓝 (p b)) := by
   have hk : (Finset.univ.erase e).card = d.m := by simp
@@ -48,6 +61,7 @@ theorem local_face (ht : d.Tight) (e : Fin (d.m+1)) :
   have ha (b) := (d.retest b).critical_limit hc ht e (fun u => P u b) (ht' b)
   exact ⟨_,hP.integrate (volume.restrict (timeCube d.m)) (fun b => (ha b).1),fun b => (ha b).2⟩
 
+/-- For `L → 0` the anomaly at the scale `L` tends to a functional of the test form in `jetSpan`. -/
 theorem local_limit :
     ∃ p ∈ jetSpan d.D h t r s, ∀ b, Tendsto (d.retest b).anomaly (𝓝[>] 0) (𝓝 (p b)) := by
   by_cases ht : d.Tight
@@ -60,17 +74,25 @@ theorem local_limit :
     exact hlt
   · exact ⟨0,Submodule.zero_mem _,fun b => (d.retest b).anomaly_small hc ht⟩
 
+/-- As a function of the test form the contribution of the whole graph is a finite linear
+combination of integrals over the defect of holomorphic derivatives of its coefficients, on the
+diagonal. -/
 theorem collision_local : (fun b => (d.retest b).collision) ∈ jetSpan d.D h t r s := by
   obtain ⟨p,hp,h⟩ := d.local_limit hc
   rwa [show (fun b => (d.retest b).collision) = p from funext fun b => (h b).limUnder_eq]
 
+/-- The limit of the anomaly for `L → 0` exists. -/
 theorem collapse : Tendsto d.anomaly (𝓝[>] 0) (𝓝 d.collision) := by
   obtain ⟨p,_,h⟩ := d.local_limit hc
   have ht : Tendsto d.anomaly (𝓝[>] 0) (𝓝 (p ⟨d.a,d.test⟩)) := h ⟨d.a,d.test⟩
   rwa [collision,ht.limUnder_eq]
 
+/-- The contribution of the whole graph is zero if the graph does not satisfy the counting
+conditions of a tight graph. -/
 theorem collision_zero (hn : ¬ d.Tight) : d.collision = 0 := (d.anomaly_small hc hn).limUnder_eq
 
+/-- The contribution of the whole graph is the limit for `L → 0` of the limits of the lower faces
+for `ε → 0`. -/
 theorem lower_collapse :
     Tendsto (fun L => limUnder (𝓝[>] (0 : ℝ)) (fun ε => d.lower ε L))
       (𝓝[>] 0) (𝓝 d.collision) :=
@@ -84,14 +106,19 @@ variable {M : Type} [AddCommGroup M] [Module ℂ M] (x : Series h t r s M)
   {N : Type} [AddCommGroup N] [Module ℂ N] [TopologicalSpace N]
   [IsTopologicalAddGroup N] [ContinuousSMul ℂ N] (p : M →ₗ[ℂ] N)
 
+/-- The contributions of the whole graphs, for a finite sum of graphs with coefficients in a vector
+space. -/
 def collision : M := eval Diagram.collision x
 
+/-- For a finite sum of graphs the anomaly tends for `L → 0` to the contributions of the whole
+graphs, for every linear map `p` of the coefficients to a topological vector space. -/
 theorem collapse (hc : 0 < r+s) :
     Tendsto (fun L => p (x.anomaly L)) (𝓝[>] 0) (𝓝 (p x.collision)) := by
   have he (f : Diagram h t r s → ℂ) : eval f x = ∑ d ∈ x.support, f d • x d := rfl
   simp only [anomaly,collision,he,map_sum,map_smul]
   exact tendsto_finsetSum _ fun d _ => (d.collapse hc).smul tendsto_const_nhds
 
+/-- Only the tight graphs of a finite sum contribute to `collision`. -/
 theorem collision_eq (hc : 0 < r+s) :
     x.collision = ∑ d ∈ x.support.filter (fun d => d.Tight), d.collision • x d := by
   change (∑ d ∈ x.support, d.collision • x d) = _

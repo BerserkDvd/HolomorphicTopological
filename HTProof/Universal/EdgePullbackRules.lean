@@ -3,10 +3,12 @@ module
 public import HTProof.Universal.ParametrixEdgeHeat
 
 /-!
-# Pull-back of forms along an edge
+# Pull-back of forms to an edge
 
-Layer U. The pull-back of forms along an edge depends only on the ends of the edge and commutes with
-the odd generators.
+Layer U, for statement U8 of `SPEC.md`, sections 3 and 7. The pull-back of forms along the
+difference of the positions of the two ends of an edge maps the differential `dx_i` to the
+difference of the differentials for the first and for the second vertex of the edge
+(`Graph.parametrixPull_endpoints`).
 -/
 
 @[expose] public section
@@ -23,6 +25,7 @@ namespace Graph
 
 variable {n m : ℕ} (G : Graph n m)
 
+/-- The pull-back of a differential, as a sum over all vertices. -/
 theorem parametrixPull_spaceGen (e : Fin m) (i : Fin H ⊕ₗ Fin T) :
     G.parametrixPull e (θ (Sum.inlₗ i)) =
       ∑ v : Fin n, (G.lift.incidence e v : ℂ) • θ (toLex (v,i) : PosDir n H T) := by
@@ -48,6 +51,8 @@ namespace Graph
 
 variable {n m : ℕ} (G : Graph n m)
 
+/-- **The pull-back of `dx_i` along an edge** is the differential for its first vertex minus the one
+for its second vertex. -/
 theorem parametrixPull_endpoints (e : Fin m) (i : Fin H ⊕ₗ Fin T) :
     G.parametrixPull e (θ (Sum.inlₗ i)) =
       θ (toLex (G.src e,i) : PosDir n H T) - θ (toLex (G.tgt e,i)) := by

@@ -3,11 +3,17 @@ module
 public import HTProof.Fields.DefectSurvivors
 
 /-!
-# Orientation of a joined contraction
+# The coefficient of a pair of matchings, with signs and loops
 
-Section 7, F1. Transfer the face sign, the inner Wick coefficient,
-the exterior crossing and both loop powers to the coefficient ring.
-A nontight inner graph acts by zero, even before exterior evaluation.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). A matching is joined from a
+matching `x` of letters at the vertices in a set `B` and a matching `y` of the letters which are
+left over. Its coefficient in the term in which the vertices in `B` come together contains the sign
+of the graph, the pairings, the power of the loop parameter `ℏ` and the product of the coefficients
+of the vertices.
+
+* `joined_factor`: if `τ = 0` for the induced graph on `B`, this is the product of the coefficients
+  for `x` and for `y`, up to the sign `exteriorCrossing`.
+* `first_zero`: otherwise the term is zero, because the induced graph acts by zero.
 -/
 
 @[expose] public section
@@ -19,6 +25,7 @@ variable {n m k h t r s : ℕ}
 
 open Koszul Pairing.Defect
 
+/-- The contraction of the edges of a graph is zero if `τ ≠ 0` for the graph. -/
 theorem insert_zero {ι : Type} [Fintype ι] {N : ℕ} (D : Finset (Fin n)) (A : Graph n m)
     (u : Fin n ↪ Fin N) (v : ι → Fin N) (hc : 0 < r+s)
     (ht : Graph.Defect.tau D A Finset.univ h t r s ≠ 0)
@@ -35,6 +42,7 @@ variable {R : Type} [Ring R] [Algebra ℂ R] {l : ℕ} {w : Fin l → Fin (n+1)}
   (D B : Finset (Fin (n+1))) (x : Inside w B) (y : Next B x.val)
   (σ : Finset (Fin l)) (η : Edge l → ℂ) (u : Fin (n+1) → ℕ) (c : Fin (n+1) → R) (ℏ : R)
 
+/-- The number `τ(Γ[B])` for the joined matching is the number `τ` of the graph of `x` on `B`. -/
 theorem joined_tau :
     Graph.Defect.tau D (graph (joined B x y)) B h t r s =
       Graph.Defect.tau (innerMarks D B) (insideGraph B x) Finset.univ h t r s := by
@@ -44,13 +52,17 @@ theorem joined_tau :
     (fun _ F => Graph.Defect.tau (innerMarks D B) F Finset.univ h t r s)).trans
       (by rw [joined_cut])
 
+/-- The contraction for the matching `x` is zero if `τ ≠ 0` for its graph on `B`. -/
 theorem first_zero (hc : 0 < r+s) (P : Jets (Fin l) (h+r))
     (ht : Graph.Defect.tau D (graph (joined B x y)) B h t r s ≠ 0) :
     first D B x t hc P = 0 := by
   rw [joined_tau] at ht
   exact insert_zero _ _ _ _ _ ht _
 
-theorem joined_factor (hw : Monotone w) (hp : Profile (count σ w) u (profile D h t r s))
+/-- **The coefficient of the joined matching** with the sign of the graph, the power of the loop
+parameter and the coefficients `c v` of the vertices: it is the product of the coefficients for the
+two matchings, up to the sign `exteriorCrossing`. -/
+theorem joined_factor (hw : Monotone w) (hp : Profile (count σ w) u (width D h t r s))
     (hr : SuperCommutes u c) (he : PairParity σ η (h+r+(t+s))) (hd : 0 < h+r+(t+s))
     (ht : Graph.Defect.tau D (graph (joined B x y)) B h t r s = 0)
     (hh : ∀ z, Commute ℏ z) (hx : firstActive B x) (hy : (graph y).Connected) :

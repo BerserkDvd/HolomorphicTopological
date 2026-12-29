@@ -1,14 +1,23 @@
 module
 
-public import HTProof.Fields.DefectContractions
-public import HTProof.Fields.DefectEdgeValue
+public import HTProof.Fields.ComposeJets
+public import HTProof.Universal.DefectCutOperator
 
 /-!
-# One momentum polynomial for either type of inserted vertex
+# The momentum polynomial of an induced graph, in the bulk or with vertices on the defect
 
-Section 7, F1. Include the new vertex normalization in the polynomial.
-For an unmarked set use the bulk polynomial and the diagonal sign.
-Reordering shift derivatives preserves even the chosen representative.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). If a set `C` of vertices comes
+together, the induced graph on `C` acts on the contracted graph by its momentum polynomial. If one
+of the vertices in `C` is on the defect, this is the polynomial `Graph.Defect.mixedPoly`. If not, it
+is the polynomial of a Laman graph in the bulk. The polynomial `symbol` treats both cases together.
+It contains the normalization of the volume of the defect in the first case, and a sign in the
+second one.
+
+* `symbol_perm`: it does not depend on the order of the derivatives in the shifts.
+* `symbol_zero`: it is zero unless `τ = 0` for the graph.
+* `cut_symbol`: the operator `Graph.Defect.cutOperator` of the set `C` is `symbol` for the induced
+  graph, with the sign `Graph.Defect.insertionOrientation`. The momentum of a vertex acts by the
+  derivative in its position and by the derivatives in the shifts of the edges which leave `C`.
 -/
 
 @[expose] public section
@@ -21,6 +30,11 @@ variable {n m k h t r s : ℕ}
 variable (D : Finset (Fin n)) (G : Graph n m)
   (hc : 0 < r+s) (q : List (Fin m × Fin (h+r)))
 
+/-- **The momentum polynomial of the graph `G`** with the vertices `D` on the defect, after the
+derivatives `q` in the shifts of its edges. If a vertex is on the defect, it is
+`Graph.Defect.mixedPoly`, divided by `vertexFactor h`. If `D` is empty, it is the polynomial of the
+graph in the bulk of dimension `d`, times `(-1)^(d(n-1))` for `n` vertices, and it is zero unless
+the graph is Laman. If the graph is not connected, it is zero. -/
 def symbol (t : ℕ) (hc : 0 < r+s) (q : List (Fin m × Fin (h+r))) : Momenta n h r :=
   if hg : G.Connected then
     if hd : D.Nonempty then
@@ -30,6 +44,8 @@ def symbol (t : ℕ) (hc : 0 < r+s) (q : List (Fin m × Fin (h+r))) : Momenta n 
     else 0
   else 0
 
+/-- The polynomial of a graph with a vertex on the defect does not depend on the order of the
+derivatives in the shifts. -/
 theorem mixed_perm (hg : G.Connected) (hd : D.Nonempty)
     {u v : List (Fin m × Fin (h+r))} (hu : u.Perm v) :
     mixedPoly D G u.get t hg hd hc = mixedPoly D G v.get t hg hd hc := by
@@ -49,6 +65,8 @@ theorem mixed_perm (hg : G.Connected) (hd : D.Nonempty)
   exact choose_eq (exists_polynomial D G u.get hg hd hc)
     (exists_polynomial D G v.get hg hd hc) eq
 
+/-- The polynomial of a Laman graph in the bulk does not depend on the order of the derivatives in
+the shifts. -/
 theorem bulk_perm {H T : ℕ} (hl : G.Laman H T) (hd : 0 < H+T)
     {u v : List (Fin m × Fin H)} (hu : u.Perm v) :
     G.substituteI T u X = (G.substituteI T v X : Jets (Fin n) H) := by
@@ -68,6 +86,7 @@ theorem bulk_perm {H T : ℕ} (hl : G.Laman H T) (hd : 0 < H+T)
     rfl
   rw [← hw,← hw,he,he,(hu.map _).prod_eq]
 
+/-- The polynomial `symbol` does not depend on the order of the derivatives in the shifts. -/
 theorem symbol_perm {u v : List (Fin m × Fin (h+r))} (hu : u.Perm v) :
     symbol D G t hc u = symbol D G t hc v := by
   unfold symbol
@@ -82,6 +101,7 @@ theorem symbol_perm {u v : List (Fin m × Fin (h+r))} (hu : u.Perm v) :
       · rfl
   · rfl
 
+/-- The polynomial `symbol` is zero if `τ ≠ 0` for the whole graph. -/
 theorem symbol_zero (ht : Graph.Defect.tau D G Finset.univ h t r s ≠ 0) :
     symbol D G t hc q = 0 := by
   unfold symbol
@@ -96,6 +116,9 @@ theorem symbol_zero (ht : Graph.Defect.tau D G Finset.univ h t r s ≠ 0) :
       exact ite_eq_right (fun h => ht h.1)
   · rfl
 
+/-- **The operator of the set `C`** is the momentum polynomial `symbol` of the induced graph on `C`,
+with the sign `insertionOrientation`. The operator `momentumOperator` is put in for the momentum of
+a vertex. -/
 theorem cut_symbol (C : Finset (Fin n)) (hn : C.Nonempty) (hi : (G.induced C).Connected)
     (u : Fin k → Fin m × Fin (h+r)) :
     cutOperator D G C u t hc =

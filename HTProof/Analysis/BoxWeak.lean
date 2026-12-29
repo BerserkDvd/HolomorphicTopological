@@ -3,11 +3,21 @@ module
 public import HTProof.Analysis.BoxTrace
 
 /-!
-# Weak limits on exterior rectangles
+# Limits of the integrals of densities over boxes
 
-Layer A. For a dominated family of densities it suffices to prove
-convergence of integrals on rectangles away from the boundary. The
-limits on arbitrary rectangles retain the same bound and additivity.
+Layer A, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `f_r`, for `r → 0`, be
+functions on the cube `(0, L]^ι` with a common integrable bound. `Weak L f` says that their
+integrals over the boxes away from zero converge. No pointwise limit is assumed.
+
+* Then the integrals over all boxes in the cube converge (`Weak.converges`). The limit over the
+  whole cube is the limit for `c → 0` of the limits over the cubes `(c, L]^ι` (`Weak.trim`).
+* Let the `w_r` be densities on the face where exactly the coordinates in `S` are zero, with the
+  property `Weak L w`, and let `weakMass S w` be the limit of their masses. It is an additive
+  function of the boxes (`Weak.splits`), and its trace at a box is its value there if the zeros of
+  the box are `S`, and zero if not (`Weak.shrink_limit`).
+* **An additive function is determined by its traces** (`eq_of_weak`): if at every box the trace of
+  `F` is the limit mass for the set of its zeros, `F` is the sum of these limit masses over all sets
+  `S`.
 -/
 
 @[expose] public section
@@ -18,15 +28,21 @@ open scoped Classical
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℝ}
   {a b : ι → ℝ} {f : ℝ → (ι → ℝ) → ℂ}
 
+/-- The functions `f_r` are integrable on the cube for all small `r > 0`, and they are bounded
+almost everywhere by the integrable function `B`. -/
 def Dom (L : ℝ) (f : ℝ → (ι → ℝ) → ℂ) (B : (ι → ℝ) → ℝ) : Prop :=
   IntegrableOn B (cube _ L) ∧ ∀ᶠ r in 𝓝[>] (0 : ℝ), IntegrableOn (f r) (cube _ L) ∧
     ∀ᵐ t ∂volume.restrict (cube _ L), ‖f r t‖ ≤ B t
 
+/-- The functions `f_r` have a common integrable bound, and for `r → 0` their integrals over every
+box in the cube with positive lower endpoints converge. -/
 def Weak (L : ℝ) (f : ℝ → (ι → ℝ) → ℂ) : Prop :=
   (∃ B, Dom L f B) ∧ ∀ a b, Valid L a b → (∀ i, 0 < a i) →
     ∃ z, Tendsto (fun r => ∫ t in region a b, f r t) (𝓝[>] 0) (𝓝 z)
 
 omit [DecidableEq ι] in
+/-- The integral of an integrable function over the points of a box with a coordinate at most `c`
+tends to zero for `c → 0`. -/
 theorem tail_limit {B : (ι → ℝ) → ℝ} (hi : IntegrableOn B (cube _ L)) (h : Valid L a b) :
     Tendsto (fun c => ∫ t in region a b \ region (fun i => max c (a i)) b, B t)
       (𝓝[>] 0) (𝓝 0) := by
@@ -60,6 +76,7 @@ theorem tail_limit {B : (ι → ℝ) → ℝ} (hi : IntegrableOn B (cube _ L)) (
     exact (Set.indicator_of_notMem (show t ∉ (V c)ᶜ from fun h => h hv) B).symm
 
 omit [DecidableEq ι] in
+/-- **The integrals over all boxes converge**, also over those which touch zero. -/
 theorem Weak.converges (hf : Weak L f) (h : Valid L a b) :
     ∃ z, Tendsto (fun r => ∫ t in region a b, f r t) (𝓝[>] 0) (𝓝 z) := by
   obtain ⟨⟨B,hi,hb⟩,hw⟩ := hf
@@ -99,6 +116,8 @@ theorem Weak.converges (hf : Weak L f) (h : Valid L a b) :
 
 
 omit [DecidableEq ι] in
+/-- If the integrals over the cube tend to `z`, and those over the cubes `(c, L]^ι` to `g c`, then
+`g c` tends to `z` for `c → 0`. -/
 theorem Weak.trim (hf : Weak L f) (hL : 0 < L) {z : ℂ} {g : ℝ → ℂ}
     (hz : Tendsto (fun r => ∫ t in cube _ L, f r t) (𝓝[>] 0) (𝓝 z))
     (hg : ∀ c, 0 < c → c < L → Tendsto
@@ -121,9 +140,12 @@ theorem Weak.trim (hf : Weak L f) (hL : 0 < L) {z : ℂ} {g : ℝ → ℂ}
 
 variable {S : Finset ι}
 
+/-- The limit for `r → 0` of the masses in the box `(a, b]` of the densities `w_r` on the face where
+exactly the coordinates in `S` are zero. -/
 def weakMass (S : Finset ι) (w : ℝ → Density S) (a b : ι → ℝ) :=
   limUnder (𝓝[>] (0 : ℝ)) (fun r => mass S (w r) a b)
 
+/-- The masses of the densities `w_r` in a box tend to `weakMass`. -/
 theorem Weak.mass_limit {w : ℝ → Density S} (hw : Weak L w) (h : Valid L a b) :
     Tendsto (fun r => mass S (w r) a b) (𝓝[>] 0) (𝓝 (weakMass S w a b)) := by
   have ht : ∃ z, Tendsto (fun r => mass S (w r) a b) (𝓝[>] 0) (𝓝 z) := by
@@ -135,6 +157,7 @@ theorem Weak.mass_limit {w : ℝ → Density S} (hw : Weak L w) (h : Valid L a b
   obtain ⟨z,hz⟩ := ht
   rwa [weakMass,hz.limUnder_eq]
 
+/-- The limit of the masses is an additive function of the boxes. -/
 theorem Weak.splits {w : ℝ → Density S} (hw : Weak L w) : Splits L (weakMass S w) := by
   intro a b h i c hl hu
   obtain ⟨B,_,hb⟩ := hw.1
@@ -142,6 +165,8 @@ theorem Weak.splits {w : ℝ → Density S} (hw : Weak L w) : Splits L (weakMass
     (((hw.mass_limit (h.left i hl hu)).add (hw.mass_limit (h.right i hl hu))).congr' ?_)
   filter_upwards [hb] with r hr using (splits_mass S hr.1 h i c hl hu).symm
 
+/-- **The trace of the limit of the masses** at a box is its value if `S` is the set of the sides
+which touch zero, and zero if not. -/
 theorem Weak.shrink_limit {w : ℝ → Density S} (hw : Weak L w) (h : Valid L a b) :
     Tendsto (fun r => weakMass S w a (shrink a b r)) (𝓝[>] 0)
       (𝓝 (if S = zeros a then weakMass S w a b else 0)) := by
@@ -171,6 +196,9 @@ theorem Weak.shrink_limit {w : ℝ → Density S} (hw : Weak L w) (h : Valid L a
     simp only [weakMass,mass,ite_eq_right hs,hh.limUnder_eq]
     exact tendsto_const_nhds
 
+/-- **An additive function is the sum of its boundary contributions.** Let `F` be additive, and let
+its trace at every box be the limit of the masses of the densities for the set of the zeros of this
+box. Then `F` is the sum over all sets `S` of the limits of the masses. -/
 theorem eq_of_weak {w : ∀ S : Finset ι, ℝ → Density S} (hw : ∀ S, Weak L (w S))
     {F : (ι → ℝ) → (ι → ℝ) → ℂ} (hF : Splits L F)
     (ht : ∀ x y, Valid L x y → Tendsto (fun r => F x (shrink x y r)) (𝓝[>] 0)
@@ -195,6 +223,7 @@ theorem eq_of_weak {w : ∀ S : Finset ι, ℝ → Density S} (hw : ∀ S, Weak 
   exact sub_eq_zero.mp (tendsto_nhds_unique tendsto_const_nhds ht')
 
 omit [DecidableEq ι] in
+/-- A constant function satisfies `Weak`. -/
 theorem weak_const (z : ℂ) : Weak (ι := ι) L (fun _ _ => z) := by
   have hi : IntegrableOn (fun _ : ι → ℝ => z) (cube _ L) := by
     refine integrableOn_const ?_
@@ -204,6 +233,7 @@ theorem weak_const (z : ℂ) : Weak (ι := ι) L (fun _ _ => z) := by
   exact ⟨⟨_,hi.norm,Eventually.of_forall fun _ => ⟨hi,Eventually.of_forall fun _ => le_rfl⟩⟩,
     fun _ _ _ _ => ⟨_,tendsto_const_nhds⟩⟩
 
+/-- For a constant density the limit of the masses is its mass. -/
 theorem weakMass_const (z : ℂ) :
     weakMass S (fun _ _ => z) a b = mass S (fun _ => z) a b :=
   (show Tendsto (fun _ : ℝ => mass S (fun _ => z) a b) (𝓝[>] 0)

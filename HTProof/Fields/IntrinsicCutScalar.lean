@@ -1,9 +1,20 @@
 module
 
+public import HTProof.Fields.IntrinsicConfinement
 public import HTProof.Fields.IntrinsicCutSection
+public import HTProof.Fields.IntrinsicPermutationWick
 
 /-!
-# Wick factors and face orientations of the restricted word
+# The signs and scalars of the inner matchings for a shorter list of letters
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let `q` be a matching of the letters at the
+vertices in a set `B`, and `includeMatching q` the inner matching of the whole list, as in
+`IntrinsicCutSection.lean`.
+
+* `inside_eq`: the Koszul sign and the scalars of the inner matching are the Wick factor of `q` for
+  the shorter list of letters.
+* `faceScalar` is the sign `faceOrientation` of a graph with `τ = 0`, and zero for all other graphs.
+  `faceScalar_include`: it is the same for the graph of the inner matching and for the graph of `q`.
 -/
 
 @[expose] public section
@@ -19,6 +30,8 @@ variable {l : ℕ} {w : Fin l → Fin (n+1)} {B : Finset (Fin (n+1))}
 variable (D : Finset (Fin (n+1))) (hc : 0 < r+s) {ι κ : Type} (a : Fin l → ι ⊕ κ)
 
 variable (odd : ι ⊕ κ → Bool)
+/-- The odd letters at the vertices in `B` are the odd letters of the shorter list, in the original
+numbering. -/
 theorem section_odd (w : Fin l → Fin (n+1)) (B : Finset (Fin (n+1))) :
     (oddPlaces odd a).filter (fun j => w j ∈ B) =
       (oddPlaces odd (a ∘ sectionLabel w B)).map (sectionLabel w B).toEmbedding := by
@@ -43,6 +56,7 @@ theorem firstSign_eq (hm : Monotone w) :
 
 variable (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
 
+/-- **The Wick factor of the inner matching** is that of the matching `q` of the shorter list. -/
 theorem inside_eq (hm : Monotone w) :
     insideFactor B (includeMatching q) (oddPlaces (Sum.elim G.odd A.odd) a)
         (pair G A D w a) =
@@ -60,11 +74,15 @@ theorem inside_eq (hm : Monotone w) :
   simp only [pair,he,selected_internal]
   rfl
 
+/-- The sign `faceOrientation` of a graph with `τ = 0` for the set of all vertices, and zero for the
+other graphs. `D` is the set of the vertices on the defect and `E` the set of the defect edges. -/
 def faceScalar {N M : ℕ} (D : Finset (Fin N)) (F : Graph N M)
     (E : Finset (Fin M)) (h t r s : ℕ) : ℂ :=
   if Graph.Defect.Intrinsic.tau D F E Finset.univ h t r s = 0 then
     sign D E 1 h t r s else 0
 
+/-- The factor `faceScalar` is the same for the graph of the inner matching and for the graph of
+`q`. -/
 theorem faceScalar_include :
     faceScalar (innerMarks D B) (insideGraph B (includeMatching q))
         (colors D w a (includeMatching q).val) h t r s =

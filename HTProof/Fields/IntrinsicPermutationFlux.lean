@@ -3,10 +3,13 @@ module
 public import HTProof.Fields.IntrinsicPermutationCurrent
 
 /-!
-# The oriented flux under permutations of the heat parameters
+# The boundary terms under a permutation of the edges
 
-Transport the current through position integration and the radial
-boundary integral before passing to the local limit.
+Layer F, for statement D8 of `SPEC.md`, section 7. The boundary terms of a graph at the scale `L`
+are the integrals over the faces `t_e = L` of the cube `(0, L]^m` of the times (`probeFlux`). Their
+limit for `L → 0` is `localValue`. If the edges are renumbered by `e`, together with the derivatives
+`q` in their shifts, both change by the sign `suspendedOrder` and by the signs `wickPhase` of the
+two graphs (`flux_move`, `local_move`).
 -/
 
 @[expose] public section
@@ -25,6 +28,8 @@ variable (q : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
   (b : Probe n h t r s)
 include he
 
+/-- The integral over the positions, at fixed times, of the coefficient of all differentials except
+that of the time of the edge `i`, after a renumbering of the edges. -/
 theorem flow_move (i : Fin m) {τ : Times m} (ht : ∀ j, 0 < τ j) :
     (suspendedOrder E e h t r s * wickPhase J' h t r s) *
       Graph.Defect.Intrinsic.flow D (B.permEdges e.symm) J' q a i τ =
@@ -35,6 +40,7 @@ theorem flow_move (i : Fin m) {τ : Times m} (ht : ∀ j, 0 < τ j) :
   exact integral_congr_ae (.of_forall fun z =>
     current_move D B E J' e he (ambient D (z,τ)) ht q a i)
 
+/-- The boundary terms at the scale `L` after a renumbering of the edges. -/
 theorem flux_move {L : ℝ} (hL : 0 < L) :
     (suspendedOrder E e h t r s * wickPhase J' h t r s) *
       probeFlux D (B.permEdges e.symm) J' q b L =
@@ -46,6 +52,8 @@ theorem flux_move {L : ℝ} (hL : 0 < L) :
   rw [mul_left_comm,flow_move D B E J' e he q b.a i ht,mul_left_comm]
   rfl
 
+/-- **The limit of the boundary terms at small scales after a renumbering of the edges**, for a
+connected graph with bulk and defect vertices. -/
 theorem local_move (hc : 0 < r+s) (hg : B.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (ha : E ⊆ B.edgeSet D) :
     (suspendedOrder E e h t r s * wickPhase J' h t r s) *

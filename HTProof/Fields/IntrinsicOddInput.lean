@@ -4,7 +4,18 @@ public import HTProof.Fields.IntrinsicVertexEvaluation
 public import HTProof.Fields.DefectOddInput
 
 /-!
-# Right odd coefficient of a mixed graph with a distinguished final word
+# The coefficient of the odd parameter in the amplitude
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The amplitude of given words is the sum over the
+matchings of their letters at the scale `L`, times a coefficient. The parameters are extended by an
+odd parameter `θ` (`P.extend`), and `coeff` takes the coefficient of `θ`, with `θ` on the right.
+
+* `amplitude_scalar`: a complex factor of the coefficient is a factor of the amplitude.
+* `extract`: the coefficient of `θ` in the amplitude is the amplitude with the coefficient of `θ` of
+  its coefficient. The loop parameter does not contain `θ`.
+* `last_coefficient`: if `θ` occurs only in the coefficient of the word at the last vertex, the
+  coefficient of `θ` is the amplitude without `θ`, up to the sign `(-1)^d`. Here `d` is the total
+  parity of the last word and its coefficient.
 -/
 
 @[expose] public section
@@ -24,6 +35,7 @@ variable {P : Parameters R}
   (c : Fin (n+1) → R)
 open OddExtension
 
+/-- A complex factor of the coefficient is a factor of the amplitude. -/
 theorem amplitude_scalar (z : ℂ) (b : R) :
     amplitude G A φ P.hbar L D (z • b) (JetWord.owner x) (JetWord.labels x) (tensorJets (jets x)) =
       z • amplitude G A φ P.hbar L D b (JetWord.owner x) (JetWord.labels x) (tensorJets (jets x)) := by
@@ -34,6 +46,7 @@ theorem amplitude_scalar (z : ℂ) (b : R) :
   · rw [mul_smul_comm,TensorProduct.tmul_smul,smul_comm]
   · rw [smul_zero]
 
+/-- The coefficient of `θ` in the amplitude is the amplitude with the coefficient of `θ` in `b`. -/
 theorem extract (b : Ext P.parity) :
     (coeff P.parity).lTensor _ (amplitude G A φ P.extend.hbar L D b
       (JetWord.owner x) (JetWord.labels x) (tensorJets (jets x))) =
@@ -50,6 +63,9 @@ theorem extract (b : Ext P.parity) :
     rw [map_smul,LinearMap.lTensor_tmul,he]
   · rw [map_zero]
 
+/-- **The coefficient of `θ` in a term in which only the word at the last vertex has a coefficient
+with `θ`.** This coefficient is `θ a`, moved to the right of the word `y`. The other coefficients
+are `c`. -/
 theorem last_coefficient (D : Finset (Fin (n+1+1))) (y : JetWord (ι ⊕ κ) (h+r)) (j d : ℕ) (a : R)
     (hp : (-1 : ℂ)^(degree (Sum.elim G.odd A.odd) y + j) = (-1 : ℂ)^d)
     (ha : P.parity a = (-1 : ℂ)^j • a) (v : ℕ) :

@@ -1,10 +1,7 @@
 module
 
-public import HTProof.Universal.UpperFaces
-public import HTProof.Universal.Wall.FormValues
-public import HTProof.Universal.Wall.WeightForms
-public import HTProof.Universal.Wall.WickRegular
 public import HTProof.Universal.HeatFaceIntegrand
+public import HTProof.Universal.Wall.WickRegular
 
 /-!
 # Limits of the smooth test forms, for graphs with bulk vertices only

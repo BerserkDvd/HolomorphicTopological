@@ -1,13 +1,22 @@
 module
 
-public import HTProof.Universal.IntrinsicRank
+public import HTProof.Universal.DefectBlocks
 
 /-!
-# Ordered sector with a subset of the clocks
+# The bound in one order of the times
 
-Section 7, U6 and U8. Extend the normal exponent by zero at intrinsic
-edges. Disjoint time differentials and the two forest ranks then
-give a square root of the smallest time in every sector.
+Layer U, for statements U6 and U8 of `SPEC.md` with a defect (section 7).
+
+In the region `0 < t_0 ≤ … ≤ t_m ≤ 1` let `f` be a function of all Schwinger times with the bound
+`Estimate` for a graph `A`, and `g` a function of the times of the bulk edges with this bound for a
+graph `B`. The bulk edges are given by an increasing embedding `j`. If the two sets of time
+differentials are disjoint and the rank inequality holds for this order, then
+`‖f(t) g(t ∘ j)‖ ∏ t_i ≤ C √t_0` (`sector`).
+
+In the proof the exponents of the times of the bulk edges are extended by zero to the other edges
+(`pad`). The bulk edges among the first `N` edges are the first `M` bulk edges for some `M`
+(`restrict_prefix`), and together at most `N` time differentials belong to them (`count`). So the
+sum of the exponents of `√t_0, …, √t_(N-1)` is at least one for every `N ≥ 1`.
 -/
 
 @[expose] public section
@@ -16,9 +25,12 @@ namespace HTProof.Graph.Defect.Intrinsic
 open scoped Classical
 variable {m b n p d c : ℕ} (j : Fin b ↪ Fin m)
 
+/-- The extension of exponents `a` from the edges of the subset `j` to all edges, by zero. -/
 def pad (a : Fin b → ℤ) (e : Fin m) : ℤ :=
   ∑ i, if j i = e then a i else 0
 
+/-- The sum of the extended exponents over the first `N` edges is the sum of the exponents over the
+first `K` edges of the subset, if these are the edges of the subset among the first `N`. -/
 theorem pad_sum (a : Fin b → ℤ) {N K : ℕ}
     (he : ∀ i, (j i).val < N ↔ i.val < K) :
     ∑ e ∈ headSet m N, pad j a e = ∑ i ∈ headSet b K, a i := by
@@ -26,6 +38,8 @@ theorem pad_sum (a : Fin b → ℤ) {N K : ℕ}
   rw [Finset.sum_comm]
   simp [Finset.sum_ite_eq,headSet,he,Finset.sum_filter]
 
+/-- The monomial in the square roots of all times with the extended exponents is the monomial in the
+times of the edges of the subset. -/
 theorem pad_mon (u : Times m) (hu : ∀ i, 0 < u i) (a : Fin b → ℤ) :
     mon u (pad j a) = mon (u ∘ j) a := by
   unfold mon pad
@@ -37,6 +51,8 @@ theorem pad_mon (u : Times m) (hu : ∀ i, 0 < u i) (a : Fin b → ℤ) :
   · intro e _ he; simp [Ne.symm he]
   · simp
 
+/-- If the embedding `j` is increasing, the edges of the subset among the first `N` edges are the
+first `K` edges of the subset, for some `K`. -/
 theorem restrict_prefix (hj : Monotone j) (N : ℕ) :
     ∃ K, K ≤ b ∧ ∀ i, (j i).val < N ↔ i.val < K := by
   let S := Finset.univ.filter fun i => (j i).val < N
@@ -61,6 +77,8 @@ theorem restrict_prefix (hj : Monotone j) (N : ℕ) :
     rw [headSet,Fin.card_filter_val_lt,min_eq_right i.isLt.le] at hc
     exact hi.not_ge hc
 
+/-- Among the first `N` edges there are at most `N` time differentials, if the sets `K` and `U` of
+the time differentials of the two factors are disjoint. -/
 theorem count {K : Finset (Fin m)} {U : Finset (Fin b)} (hd : Disjoint K (U.map j))
     {N M : ℕ} (he : ∀ i, (j i).val < N ↔ i.val < M) (hn : N ≤ m) :
     (headSet m N ∩ K).card + (headSet b M ∩ U).card ≤ N := by
@@ -80,6 +98,10 @@ variable {A : Graph (n+1) (m+1)} {B : Graph (p+1) (b+1)}
   {K : Finset (Fin (m+1))} {U : Finset (Fin (b+1))}
   {f : Times (m+1) → ℂ} {g : Times (b+1) → ℂ}
 
+/-- **The bound in the region `0 < t_0 ≤ … ≤ t_m ≤ 1`.** The product of a function with the bound of
+`A` and a function with the bound of `B`, times the product of all times, is at most a constant
+times `√t_0`, if the sets of the time differentials are disjoint and the rank inequality holds in
+this order. -/
 theorem sector (j : Fin (b+1) ↪ Fin (m+1)) (hj : Monotone j)
     (hf : Estimate A K d f) (hg : Estimate B U c g) (hd : Disjoint K (U.map j))
     (hr : ∀ N M, 1 ≤ N → N ≤ m+1 → M ≤ b+1 → (∀ i, (j i).val < N ↔ i.val < M) →

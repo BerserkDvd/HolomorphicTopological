@@ -1,13 +1,14 @@
 module
 
+public import HTProof.Fields.IntrinsicWeightOrdered
 public import HTProof.Fields.Wall.DifferenceTuples
 public import HTProof.Fields.Wall.VectorField
 
 /-!
 # The sum over graphs for a bulk coupling and a difference of couplings
 
-Layer F, for statement D13 of `SPEC.md`. The words `y` present the coupling on the wall,
-and the words `w` present the difference `g₁ - g₀` of the couplings of the bulk above and below it.
+Layer D, for statement D13 of `SPEC.md`. The words `y` present the coupling on the wall, and the
+words `w` present the difference `g₁ - g₀` of the couplings of the bulk above and below it.
 
 **Unpaired fields.** Let `b`, `w` and `y` be as in `DifferenceTuples.lean`, so that all letters of
 `w` are from a set of fields no two of which are paired. In the theory with the additional letters

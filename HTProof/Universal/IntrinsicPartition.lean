@@ -4,10 +4,21 @@ public import HTProof.Universal.DefectPartition
 public import HTProof.Universal.IntrinsicRank
 
 /-!
-# Incidence classes with intrinsic clocks
+# Classes of vertices for the first edges in an order
 
-Section 7, U8(d). An early confined edge gives zero normal incidence.
-Every other early edge has an early clock in the contracted graph.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+Consider the first `N` edges in an order `σ` of all edges, and let `K` of them be bulk edges, the
+first ones in an order `ρ` of the bulk edges (`Prefix`). The theorem `partition` divides the
+vertices into classes, such that the two ends of each of these `N` edges are in the same class. It
+also chooses a representative of each class, which is on the defect if the class has a vertex on the
+defect.
+
+The number of the vertices which are not representatives is at most the rank of the `N` edges in the
+tangential directions. The number of those which moreover are in the bulk is at most the rank of the
+`K` bulk edges in the normal directions, where the vertices on the defect are contracted to one
+vertex. In `IntrinsicCritical.lean` these bounds are used to compare the inequality `Rank` with the
+exponents `τ` of the classes.
 -/
 
 @[expose] public section
@@ -16,6 +27,12 @@ namespace HTProof.Graph.Defect.Intrinsic
 open scoped Classical
 variable {n m : ℕ} {D : Finset (Fin n)} {G : Graph n m}
 
+/-- **Classes of vertices for the first `N` edges.** The map `a` sends every vertex to a
+representative of its class, and a vertex on the defect to one on the defect. The two ends of each
+of the first `N` edges have the same representative. The number of the vertices which are not
+representatives is at most the rank of these edges in the tangential directions, and the number of
+those among them which are not on the defect is at most the rank of the bulk edges among them in the
+normal directions. -/
 theorem partition (σ : Equiv.Perm (Fin m)) (ρ : Equiv.Perm (Fin (G.edgeSet D)ᶜ.card))
     {N K : ℕ} (hf : Prefix (clocks D G) σ ρ N K) :
     ∃ a : Fin n → Fin n, (∀ v, a (a v) = a v) ∧ (∀ v ∈ D, a v ∈ D) ∧

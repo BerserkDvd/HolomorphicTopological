@@ -1,15 +1,28 @@
 module
 
+public import HTProof.Analysis.TopCut
+public import HTProof.Universal.DefectBulkOrder
 public import HTProof.Universal.DefectLetters
+public import HTProof.Universal.DefectVertex
 public import HTProof.Universal.DiagonalVertex
 public import HTProof.Universal.VertexProduct
 
 /-!
-# Scalar and Berezin densities of separated letters
+# Test forms which are products of functions of single positions
 
-Section 7, U8(d). Compare the ordinary vertex convention on the
-defect with the scalar convention of the mixed symbol. The factor
-of π depends only on the holomorphic dimension of the defect.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let the test form be the
+product of functions `f_i(x_i)` of the positions of the vertices, times a constant form `A`. A
+monomial in the momenta acts by derivatives in the positions, and then all positions are set equal.
+The result is the product of the derivatives of the single functions, `multiProduct`, times the form
+`A` with all differentials of positions identified (`separated_jet`). So the action of a monomial is
+an integral of this product:
+
+* over the bulk for the action `vertexJet` of the bulk, with the factor `vertexFactor H = π^(-H)`
+  from the measure (`vertex_separated`),
+* over the defect for the action `action` on the defect, without such a factor (`mixed_separated`).
+
+If the first action is used for the theory on the defect, with `H = h`, the two formulas differ by
+the factor `vertexFactor h`.
 -/
 
 @[expose] public section
@@ -19,37 +32,29 @@ open MeasureTheory Grassmann GraphDir
 open scoped Classical
 variable {k H T h t r s : ℕ}
 
+/-- The differentials of the position of a single point, as the generators of a graph with one
+vertex and no edge. -/
 def singleDir (h t : ℕ) : (Fin h ⊕ₗ Fin t) ↪ GraphDir 1 0 h t :=
   ⟨pos 0,fun _ _ he => (pos_inj.mp he).2⟩
 
+/-- The inclusion `singleDir` preserves the top coefficient. -/
 theorem single_top (a : Grassmann (Fin h ⊕ₗ Fin t)) :
     coeff Finset.univ (Grassmann.ext (singleDir h t) a) = coeff Finset.univ a := by
-  let f := singleDir h t
-  have hf : StrictMono f := fun _ _ he => Sum.Lex.inl (Prod.Lex.right _ he)
-  have hm (I : Finset (Fin h ⊕ₗ Fin t)) :
-      Grassmann.ext f (monomial I) = monomial (I.map f) := by
-    rw [monomial_sorted,monomial_sorted,← (hf.strictMonoOn (s := I)).map_finsetSort,
-      map_list_prod,List.map_map,List.map_map]
-    exact congrArg List.prod (List.map_congr_left (fun i _ => ext_θ f.injective i))
-  have htop : Finset.univ.map f = Finset.univ := by
-    ext j
-    rcases GraphDir.cases j with ⟨v,i,rfl⟩|⟨e,rfl⟩
-    · rw [Subsingleton.elim v 0]
-      exact iff_of_true (Finset.mem_map.mpr ⟨i,Finset.mem_univ _,rfl⟩) (Finset.mem_univ _)
-    · exact Fin.elim0 e
-  have he : coeff Finset.univ ∘ₗ (Grassmann.ext f).toLinearMap = coeff Finset.univ := by
-    apply monomial.ext
-    intro I
-    rw [LinearMap.comp_apply,AlgHom.toLinearMap_apply,hm]
-    conv_lhs => arg 1; rw [← htop]
-    simp [coeff,Finsupp.single_apply]
-  exact DFunLike.congr_fun he a
+  refine top_reindex (f := singleDir h t) (fun _ _ he => Sum.Lex.inl (Prod.Lex.right _ he))
+    (fun j => ?_) a
+  rcases GraphDir.cases j with ⟨v,i,rfl⟩|⟨e,rfl⟩
+  · exact ⟨i,by rw [Subsingleton.elim v 0]; rfl⟩
+  · exact Fin.elim0 e
 
+/-- The factor `π^(-h)` in the measure of the position of one vertex. -/
 def vertexFactor (h : ℕ) := ((Real.pi ^ (-((h * 1 : ℕ) : ℝ)) : ℝ) : ℂ)
 
+/-- The factor `π^(-h)` is not zero. -/
 theorem vertexFactor_ne (h : ℕ) : vertexFactor h ≠ 0 :=
   Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos Real.pi_pos _).ne'
 
+/-- The product of the holomorphic derivatives of the functions `f_i` at the same point `z`, where
+`d (i, a)` is the number of the derivatives of `f_i` in the direction `a`. -/
 def multiProduct (f : Fin k → Space H T → ℂ) (d : Fin k × Fin H →₀ ℕ) (z : Space H T) :=
   ∏ i, letterWord (Normal.indices (fun a => d (i,a))) (f i) z
 
@@ -57,6 +62,8 @@ variable (f : Fin k → Space H T → ℂ) (hs : ∀ i, ContDiff ℝ (⊤ : ℕ�
   (hc : ∀ i, HasCompactSupport (f i))
 include hs hc
 
+/-- The derivatives of a product of functions of the single positions, with all positions equal, are
+the product of the derivatives of the functions. -/
 theorem separated_jet (A : Grassmann (PosDir k H T)) (d : Fin k × Fin H →₀ ℕ) (z : Space H T) :
     partialJet (fun _ => (0 : Fin 1)) (Finsupp.toMultiset d).toList
       (separatedForm f A) (fun _ => z) =
@@ -85,6 +92,9 @@ theorem separated_jet (A : Grassmann (PosDir k H T)) (d : Fin k × Fin H →₀ 
   conv_rhs => rw [hz,map_sum,Finset.smul_sum]
   simp only [partialJet,Function.comp_def,he,map_smul,smul_smul]
 
+/-- **The action of a monomial in the bulk** on a product of functions of the single positions: the
+integral runs over the bulk, with the factor `vertexFactor H`, and the top coefficient is that of
+all differentials of one position. -/
 theorem vertex_separated (A : Grassmann (PosDir k H T)) (d : Fin k × Fin H →₀ ℕ) :
     vertexJet (separatedForm f A) (MvPolynomial.monomial d 1) =
       vertexFactor H * ∫ z, multiProduct f d z *
@@ -99,6 +109,9 @@ theorem vertex_separated (A : Grassmann (PosDir k H T)) (d : Fin k × Fin H →�
   rfl
 
 omit hs hc in
+/-- **The action of a monomial on the defect** on a product of functions of the single positions:
+the integral runs over the defect, and the top coefficient is that of the differentials along the
+defect. -/
 theorem mixed_separated (g : Fin k → Space (h+r) (t+s) → ℂ)
     (hg : ∀ i, ContDiff ℝ (⊤ : ℕ∞) (g i)) (hc' : ∀ i, HasCompactSupport (g i))
     (A : Grassmann (PosDir k (h+r) (t+s))) (hk : 0 < k)

@@ -3,11 +3,28 @@ module
 public import HTProof.Universal.IntrinsicVanish
 
 /-!
-# Simultaneous rank with fewer normal Schwinger variables
+# The rank inequality for the first edges in an order
 
-Section 7, U3 and U8. Collapsing the defect vertices deletes exactly
-the intrinsic edges. A prefix in any sector has N tangent edges and
-K bulk edges. Both greedy forests use their own inherited order.
+Layer U, for statements U3 and U8 of `SPEC.md` with a defect (section 7). The bulk is
+`ℂ^(h+r) × ℝ^(t+s)` and the defect is `ℂ^h × ℝ^t`.
+
+Let `A` be a graph in `d` tangential directions and `B` a graph in `c` normal directions, whose
+edges are a subset of those of `A`, the bulk edges. Consider the first `N` edges in an order of all
+edges, and let the bulk edges among them be the first `K` ones in an order of the bulk edges
+(`Prefix`). Let `rk` be the rank of the first edges in one of the graphs, that is, the number of
+those which belong to its greedy tree. The inequality `Rank` is
+
+  `d N + c K + 1 ≤ d rk_A(N) + c rk_B(K) + N`
+
+for all orders and all `N ≥ 1`. The convergence of the integrals over the Schwinger times is derived
+from it.
+
+The theorem `rank` proves the inequality for a graph with a defect, if the product of its
+propagators is not zero at some point with positive times. Then `B` is the graph `G.contract D`,
+whose edges are the bulk edges (`clocks`). The one-forms of the first `N` edges lie in a space whose
+dimension is at most the right-hand side (`positions`). They all vanish on the Euler vector field,
+so that they span a space of smaller dimension. If their number `d N + c K` were larger, their
+product would be zero.
 -/
 
 @[expose] public section
@@ -16,13 +33,20 @@ namespace HTProof.Graph.Defect.Intrinsic
 open scoped Classical
 variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m)
 
+/-- The bulk edges in their order, as a subset of all edges: those which do not join two vertices on
+the defect. They are the edges of the graph `G.contract D`. -/
 def clocks : Fin (G.edgeSet D)ᶜ.card ↪ Fin m :=
   ⟨fun i => G.outerEdge D i,Subtype.val_injective.comp (G.outerEdge D).injective⟩
 
+/-- The edges of the subset `j` among the first `N` edges in the order `σ` are the first `K` edges
+of the subset in the order `τ`. -/
 def Prefix {b : ℕ} (j : Fin b ↪ Fin m)
     (σ : Equiv.Perm (Fin m)) (τ : Equiv.Perm (Fin b)) (N K : ℕ) : Prop :=
   ∀ i, (σ.symm (j (τ i))).val < N ↔ i.val < K
 
+/-- **The rank inequality.** Let `B` be a graph whose edges are the subset `j` of the edges of `A`.
+For all orders of the edges, if the first `N ≥ 1` edges of `A` contain exactly the first `K` edges
+of `B`, then `d N + c K + 1 ≤ d rk_A(N) + c rk_B(K) + N`. -/
 def Rank {a p b : ℕ} (A : Graph (a+1) m) (B : Graph (p+1) b)
     (j : Fin b ↪ Fin m) (d c : ℕ) : Prop :=
   ∀ σ τ N K, 1 ≤ N → N ≤ m → K ≤ b → Prefix j σ τ N K →
@@ -32,6 +56,9 @@ variable (σ : Equiv.Perm (Fin m)) (τ : Equiv.Perm (Fin (G.edgeSet D)ᶜ.card))
   {N K : ℕ} (hf : Prefix (clocks D G) σ τ N K)
 
 include hf in
+/-- A space which contains the differential of the normal coordinate `i` along the edges of the
+greedy tree among the first `K` bulk edges contains it along all of the first `N` edges. Along a
+defect edge this differential is zero. -/
 theorem normal_span (W : Submodule ℂ (Dir D m h t r s → ℂ)) (i : Fin r ⊕ Fin s)
     (hw : ∀ j : Forest ((G.contract D).permEdges τ) K,
       dx D G h t r s (normal h t r s i) (clocks D G (τ j)) ∈ W)
@@ -63,6 +90,10 @@ theorem normal_span (W : Submodule ℂ (Dir D m h t r s → ℂ)) (i : Fin r ⊕
   exact hw ⟨a,Finset.mem_filter.mpr ⟨ha,ha'⟩⟩
 
 include hf in
+/-- **The space of the differentials of the first `N` edges.** The differentials of their times and
+of the differences of the positions of their ends lie in a space whose dimension is at most `h+t`
+times their rank in the tangential directions, plus `r+s` times the rank of the bulk edges among
+them in the normal directions, plus `N`. -/
 theorem positions (h t r s : ℕ) (hN : N ≤ m) :
     ∃ W : Submodule ℂ (Dir D m h t r s → ℂ),
       (∀ e : Fin m, e.val < N → proj D m h t r s (timeVec (σ e)) ∈ W) ∧
@@ -94,6 +125,7 @@ theorem positions (h t r s : ℕ) (hN : N ≤ m) :
     rfl
 
 include hf in
+/-- The number of the bulk edges among the first `N` edges is `K`. -/
 theorem prefix_count (hk : K ≤ (G.edgeSet D)ᶜ.card) :
     let L := (List.finRange m).filter fun i => (σ.symm i).val < N
     (L.filter fun e => e ∉ G.edgeSet D).length = K := by
@@ -115,6 +147,8 @@ theorem prefix_count (hk : K ≤ (G.edgeSet D)ᶜ.card) :
       exact ⟨(hf i).mpr hi,fun h => Finset.mem_compl.mp (G.outerEdge D (τ i)).prop (List.mem_toFinset.mpr h)⟩
   rw [he,Finset.card_map,headSet,Fin.card_filter_val_lt,min_eq_right hk]
 
+/-- **The rank inequality holds if the product of the propagators is not zero** at some point with
+positive times and with the vertices in `D` on the defect. -/
 theorem rank {m : ℕ} {G : Graph n (m+1)} {q : X n (m+1) h t r s}
     (hq : On D q) (hp : ∀ e, 0 < q.2 e) {z : Fin (m+1) → Fin (h+r) → ℂ}
     (hn : product D G (G.edgeSet D) h t r s z q ≠ 0) :

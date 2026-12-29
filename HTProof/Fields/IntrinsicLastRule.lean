@@ -3,7 +3,21 @@ module
 public import HTProof.Fields.IntrinsicIsolate
 
 /-!
-# Descent in the distinguished slot for bulk and defect fields
+# The amplitude respects the relations of an interaction at the last vertex
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The amplitude `last G A φ ℏ L D x b a P` is the
+sum over the connected graphs at the scale `L`, with the signs `volumeOrientation`, for the words
+`x` at the first `n` vertices and the letters `a`, with the polynomial `P` in their derivatives, at
+the last vertex.
+
+* `last_swap`: if two neighbouring letters at the last vertex are exchanged, the amplitude is
+  multiplied by their Koszul sign. `adjacent` is the statement for letters at any vertex.
+* `last_total`: it is zero on total derivatives. If the last vertex is on the defect, only the
+  directions along the defect are allowed here.
+
+So the amplitude is a function of the interaction at the last vertex. `bulkRule` and `defectRule`
+collect the two properties for words of the bulk and for words on the defect. The linear maps are
+defined in `IntrinsicLastMap.lean`.
 -/
 
 @[expose] public section
@@ -20,6 +34,8 @@ variable {n m h t r s k l : ℕ} {ι κ σ R J : Type}
   (x : Fin n → JetWord (ι ⊕ κ) (h+r)) (b : ℕ → R) (a : Fin l → ι ⊕ κ)
 open LoopPolynomial
 
+/-- If two neighbouring letters at the same vertex are exchanged, the amplitude is multiplied by
+their Koszul sign. -/
 theorem adjacent (ht : 0 < h+t) (c : R)
     (w : Fin l → Fin (n+1))
     (u : Fin l → MvPolynomial (Fin (h+r)) ℂ)
@@ -32,6 +48,8 @@ theorem adjacent (ht : 0 < h+t) (c : R)
   rw [← rename_tensorJets,Equiv.symm_swap]
   exact hm
 
+/-- If two neighbouring letters at the last vertex are exchanged, the amplitude is multiplied by
+their Koszul sign. -/
 theorem last_swap (ht : 0 < h+t)
     (u : Fin l → MvPolynomial (Fin (h+r)) ℂ) (i j : Fin l) (hij : i.val+1 = j.val) :
     last G A φ ℏ L D x b (a ∘ Equiv.swap i j) (tensorJets (u ∘ Equiv.swap i j)) =
@@ -47,12 +65,16 @@ theorem last_swap (ht : 0 < h+t)
   rw [Fin.append_right,Fin.append_right] at he
   exact he
 
+/-- The amplitude is zero on a total derivative at the last vertex in the direction `j`. If the last
+vertex is on the defect, `j` has to be a direction along the defect. -/
 theorem last_total (ht : 0 < h+t) (hc : 0 < r+s) (hL : 0 < L) (hn : 0 < n) (hd : D.Nonempty)
     (j : Fin (h+r)) (hv : Allowed D h r (Fin.last _,j)) (P : Jets (Fin l) (h+r)) :
     last G A φ ℏ L D x b a (total j * P) = 0 := by
   rw [last,LinearMap.comp_apply,append_total (JetWord.owner x)]
   exact amplitude_total G A φ ℏ L D _ _ hn hd ht hc hL _ j hv _
 
+/-- The amplitude as a function of the word of the bulk at the last vertex, which is not on the
+defect, with the relations of an interaction. -/
 def bulkRule (ht : 0 < h+t) (hc : 0 < r+s) (hL : 0 < L)
     (hn : 0 < n) (hd : D.Nonempty) (hu : Fin.last _ ∉ D) :
     SymbolRule G.odd (h+r) (Response σ R) where
@@ -63,6 +85,9 @@ def bulkRule (ht : 0 < h+t) (hc : 0 < r+s) (hL : 0 < L)
   total_zero := fun a j P =>
     last_total G A φ ℏ L D x b _ ht hc hL hn hd j (fun e => (hu e).elim) P
 
+/-- The amplitude as a function of the word on the defect at the last vertex, with the relations of
+an interaction. The normal derivatives of a letter belong to its label, and the total derivatives
+are those along the defect. -/
 def defectRule (ht : 0 < h+t) (hc : 0 < r+s) (hL : 0 < L)
     (hn : 0 < n) (hd : D.Nonempty) :
     SymbolRule (theory G.odd A r).odd h (Response σ R) where

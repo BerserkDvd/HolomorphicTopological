@@ -12,7 +12,7 @@ theory in the tables has a nondegenerate pairing.
 
 Build the [downstream project](../scripts/BulkExamples/BulkExamples.lean) with `lake -d scripts/BulkExamples build`.
 `BulkExamples.coverage` gives a nonzero interaction class and a nonzero formal coupling at every pair below.
-`Model.solve` gives heat convergence and the tangent complex for every even coefficient in the nilpotent ideal.
+For every even coefficient in the nilpotent ideal `Model.solve` gives a solution of $`\eta(g)=0`$, and with it the existence theorem and the quantum BRST differential on interactions.
 
 | (H,T) | Interaction | Lean model | Why it is consistent |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Build the [downstream project](../scripts/BulkExamples/BulkExamples.lean) with `
 | (3,0) | Charges $`59,158`$ on even fields and $`133,134`$ on odd fields | `quartic` | the quartic one-loop anomaly cancels |
 
 So at (0,2) and (2,1) there are no graphs with edges, and the examples with $`T=0`$ test the cancellation of loops. The
-project also has negative controls, for example `anomalous` and `quartic_fails_in_one`.
+project also has densities which do not define a theory, for example one charged field for $`T=0`$ (`anomalous`) and the charges of `quartic` for $`(H,T)=(1,0)`$ (`quartic_fails_in_one`).
 
 ## Theories which exist
 
@@ -39,8 +39,9 @@ corrections of the last order see [Corrections.lean](../scripts/BulkExamples/Bul
 most modules say more. For `T = 0` see also those of `AbelianAnomaly` and `HolomorphicGauge`.
 
 - *Chern–Simons theories:* Axelrod–Singer (hep-th/9110056) for `(0,3)`, Costello (arXiv:0706.1533, Theorem 15.2.1) for `H = 0` and
-  `T ≥ 2`, Costello (arXiv:1303.2632) for `(1,2)`, and Wang–Williams (arXiv:2407.08667v3, Corollary 3.28) for all `T ≥ 2`. For the
-  classical `(0,3)` theory Barnich–Henneaux (hep-th/9304057, section 5) showed that the Jacobi identity is necessary.
+  `T ≥ 2`, Costello (arXiv:1303.2632, Theorem 5.2.1) for `(1,2)`, and Wang–Williams (arXiv:2407.08667v3, Corollary 3.28) for all `T ≥ 2`. For the
+  density which D22 makes from them existence is proved by Gwilliam–Williams (arXiv:1910.05230, Theorem 5.1) for `(1,1)` and by Costello
+  (arXiv:1303.2632, Theorem 5.2.1) for `(2,0)`. For the classical `(0,3)` theory Barnich–Henneaux (hep-th/9304057, section 5) showed that the Jacobi identity is necessary.
 - *Theories with at most one momentum (defined below the table) in each term, `T ≥ 1`:* Gwilliam–Williams (arXiv:1910.05230,
   Theorem 5.1) for `(1,1)`, and Gwilliam–Rabinovich–Williams (arXiv:2107.06734, Theorem 5.1) for every `T ≥ 1`. The second theorem is
   at one loop, and they note that BF theory has no graphs with more loops.
@@ -50,7 +51,8 @@ most modules say more. For `T = 0` see also those of `AbelianAnomaly` and `Holom
 - *Existence for `(2,0)`:* Costello (arXiv:1111.4234, Corollary 16.6.3) for the pure `N=1`, `N=2` and `N=4` theories of a simple group,
   and again for `N=1` (arXiv:1303.2632, section 16), Saberi–Williams (arXiv:1910.04120, Proposition 7.1) for `N=2` with matter, and
   Elliott–Gwilliam–Williams (arXiv:2108.13392, Theorem 3.7) for `N=4`.
-- *Anomalies for `T = 0`:* Costello–Li (arXiv:1505.06703), Williams (arXiv:1809.02661), Gwilliam–Williams (arXiv:1810.06534),
+- *Anomalies for `T = 0`:* Costello–Li (arXiv:1505.06703), Williams (arXiv:1809.02661, and arXiv:2404.16128, Propositions 3.7 and 3.9, for BF
+  theory with matter and every `H`), Gwilliam–Williams (arXiv:1810.06534),
   Bomans–Wu (arXiv:2311.04304) for `H = 2`, and Costello (arXiv:2302.00770, section 1.2) for `H = 3`.
 - *`(0,1)` and `(1,0)`:* the quantum master equation is a Maurer–Cartan equation by Grady–Li–Li (arXiv:1507.01812, Theorem 3.10) and
   Li (arXiv:1612.01292, Theorem 3.15).

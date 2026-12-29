@@ -14,13 +14,22 @@ If a topological direction is left, the brackets of `F_0` have no terms with loo
 they can have terms with one loop. Here it is proved that these terms cancel. So the converted
 theory exists in every dimension. Apart from the matrix `ω`, which exists if the pairing of the old
 theory is nondegenerate, the only condition is `𝒬² = 0` on the fields of the old theory, and this
-follows from the classical master equation (`PairingData.fieldCharge_square`).
+follows from the classical master equation (`PairingData.fieldVariation_square`).
 
 * `PairingData.converted_zero_consistent`: `F_0` defines a theory.
 * `PairingData.converted_consistent`: `F_κ` defines a theory for every `κ`.
 * `PairingData.Consistent.converted`: this holds if the old theory exists.
 * `PairingData.converted_eta`: the coefficient of the kinetic term can be a parameter which is
   independent of the coupling parameter.
+
+**Sources.** For `T' ≥ 1` there is no anomaly at one loop by Gwilliam–Rabinovich–Williams
+(arXiv:2107.06734, Theorem 5.1). For `T' = 0` existence is known in Costello's formalism for the
+Poisson sigma model (Li, arXiv:1612.01292, Proposition 3.27), four-dimensional Chern–Simons theory
+(Costello, arXiv:1303.2632, Theorem 5.2.1), Poisson BF theory (Elliott–Williams, arXiv:2008.02302,
+Lemma 3.6) and twists of four-dimensional `N=2` and `N=4` gauge theories. For these twists the loops
+cancel in pairs, as here: Saberi–Williams (arXiv:1910.04120, proof of Proposition 7.7),
+Gwilliam–Rabinovich–Williams (Proposition 6.5) and Elliott–Gwilliam–Williams (arXiv:2108.13392,
+Propositions 3.10 and 3.12).
 
 **The proof.** Up to total derivatives (`PairingData.localClass_dzPart`) the density `F_0` is `δ W`,
 where `W = F(X)` is the old density, and `δ X^k = ∑_a ⟨φ^k, φ^a⟩ b_a`, `δ b_a = 0`. This vector
@@ -31,7 +40,10 @@ field preserves the pairing, because `⟨δ X^k, X^l⟩` and `-(-1)^|k| ⟨X^k, 
 The cancellation has the following meaning. In the graph of a matching with one loop direct every
 edge from the momentum to the field `X`. Then exactly one edge starts at every vertex. A connected
 graph with one loop has two such choices of the directions. They differ in the direction of the
-loop, and their contributions cancel.
+loop, and their contributions cancel. In superfields the reason is that every edge has a factor
+`dz_i - dz_j`, where `i` and `j` are its vertices. Along a closed loop these one-forms add up to
+zero, so their product is zero. For two vertices this is the argument of Li. (This explanation is
+not formalized.)
 -/
 
 @[expose] public section
@@ -124,8 +136,8 @@ variable (K : G.Kinetic) (u : Fin H ↪ Fin H') (z : Fin H') (hd : H' + T' + 1 =
 /-- **The density `∑_j b_j 𝒬 X^j` defines a theory**, in every dimension. The only condition is
 `𝒬² = 0` on the fields of the old theory. -/
 theorem converted_zero_consistent (hG : G.fields.Compatible)
-    (hQ : ∀ j, G.evolution (G.fieldCharge F) (G.fieldCharge_parity (by omega) hF)
-      (G.fieldCharge F j) = 0) :
+    (hQ : ∀ j, G.evolution (G.fieldVariation F) (G.fieldVariation_parity (by omega) hF)
+      (G.fieldVariation F j) = 0) :
     (cotangent H' T' G.odd).Consistent (converted K u z hd hF 0).density := by
   let D := converted K u z hd hF 0
   have hT : 0 < H' + T' := Nat.add_pos_left z.pos T'
@@ -144,8 +156,8 @@ theorem converted_zero_consistent (hG : G.fields.Compatible)
 /-- **The converted theory exists in every dimension.** Let `𝒬² = 0` on the fields of the old
 theory. Then the density `F_κ` defines a theory for every coefficient `κ` of the kinetic term. -/
 theorem converted_consistent (hG : G.fields.Compatible)
-    (hQ : ∀ j, G.evolution (G.fieldCharge F) (G.fieldCharge_parity (by omega) hF)
-      (G.fieldCharge F j) = 0) (κ : ℂ) :
+    (hQ : ∀ j, G.evolution (G.fieldVariation F) (G.fieldVariation_parity (by omega) hF)
+      (G.fieldVariation F j) = 0) (κ : ℂ) :
     (cotangent H' T' G.odd).Consistent (converted K u z hd hF κ).density :=
   (converted_consistent_iff K u z hd hF hG 0 κ).mp (converted_zero_consistent K u z hd hF hG hQ)
 
@@ -154,14 +166,14 @@ every theory with a nondegenerate pairing. -/
 theorem Consistent.converted (h : G.Consistent F) (κ : ℂ) :
     (cotangent H' T' G.odd).Consistent (PairingData.converted K u z hd h.homogeneous κ).density :=
   converted_consistent K u z hd h.homogeneous h.compatible
-    (G.fieldCharge_square h.pos h.compatible h.homogeneous h.classical) κ
+    (G.fieldVariation_square h.pos h.compatible h.homogeneous h.classical) κ
 
 /-- **An independent coefficient of the kinetic term**, in every dimension. Let `𝒬² = 0` on the
 fields of the old theory. To the density `∑_j b_j 𝒬 X^j` with a small even parameter `x` one can add
 the kinetic term with any small even parameter `k`. -/
 theorem converted_eta (hG : G.fields.Compatible)
-    (hQ : ∀ j, G.evolution (G.fieldCharge F) (G.fieldCharge_parity (by omega) hF)
-      (G.fieldCharge F j) = 0) (P : Parameters R) {x k : R} (hx : x ∈ P.ideal)
+    (hQ : ∀ j, G.evolution (G.fieldVariation F) (G.fieldVariation_parity (by omega) hF)
+      (G.fieldVariation F j) = 0) (P : Parameters R) {x k : R} (hx : x ∈ P.ideal)
     (hx' : P.parity x = x) (hk : k ∈ P.ideal) (hk' : P.parity k = k) :
     (cotangent H' T' G.odd).eta (Nat.add_pos_left z.pos T') (cotangent_compatible H' T' G.odd) P
       ((cotangent H' T' G.odd).coupling P ((converted K u z hd hF 0).density_parity

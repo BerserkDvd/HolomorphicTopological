@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Fields.AwayTests
 public import HTProof.Fields.Faithfulness
 public import HTProof.Fields.ParameterCoefficient
 public import HTProof.Fields.Wall.SideIntegral

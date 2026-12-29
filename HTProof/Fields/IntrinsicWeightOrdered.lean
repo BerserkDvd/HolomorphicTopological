@@ -7,10 +7,10 @@ public import HTProof.Fields.SortedTuples
 /-!
 # The vector field on the coupling of a defect in the form of `SPEC.md`
 
-Statement D8 of `SPEC.md`, section 7. Let `p = h+t` and `d = h+r+t+s` be the dimensions of the
-defect and of the bulk, with `0 < p < d`. `defectEta_eq_ordered`: the vector field on the coupling
-of the defect is the eta function of the theory on the defect, with the loop parameter multiplied by
-`loopSign p`, plus `(-1)^p` times
+Layer F, for statement D8 of `SPEC.md`, section 7. Let `p = h+t` and `d = h+r+t+s` be the dimensions
+of the defect and of the bulk, with `0 < p < d`. `defectEta_eq_ordered`: the vector field on the
+coupling of the defect is the eta function of the theory on the defect, with the loop parameter
+multiplied by `loopSign p`, plus `(-1)^p` times
 
   `∑_(b, a ≥ 1) 1/(a! b!) ∑_q ħ^(b₁(Γ)) χ'(Γ) σ(Γ) ⟨q⟩ I_Γ(∂; z) ▷ (g, …, g, δ, …, δ)_q`
 
@@ -24,8 +24,8 @@ the part of the sum with `b = 0`. Here it is a separate term, with the weights o
 
 The sum in `IntrinsicWeightEta.lean` runs over all orders of the vertices, with the factor `1/n!`.
 The two sums agree because the term of a tuple does not depend on its order (`etaTuple_perm`). This
-is proved for families of words with any coefficients (`Finite.sum_etaTuple`), because it is used
-also for statement D12.
+is proved for families of words whose coefficients need not be nilpotent (`Finite.sum_etaTuple`),
+because it is used also for statement D12.
 -/
 
 @[expose] public section
@@ -41,8 +41,8 @@ open scoped Classical
 
 variable {ι κ : Type} {h t r s n : ℕ} {R : Type} [Ring R] [Algebra ℂ R]
 
-/-- The sign of the anomaly in Wick's theorem differs from `faceOrientation` by a function of the
-numbers of vertices and edges of both kinds. -/
+/-- For graphs with a defect vertex the sign of the anomaly in Wick's theorem is `faceOrientation`
+times a function of the numbers of bulk vertices, bulk edges and defect edges. -/
 theorem master_counted (h t r s : ℕ) : Counted h t r s (masterOrientation h t r s) := by
   let f (c : ℂ) (b x y : ℕ) : ℂ :=
     couplingFactor h t r s c ^ b * (bulkFactor h t r s c ^ x * defectFactor h t c ^ y)
@@ -88,6 +88,8 @@ def orderedTerm (p : Matching (JetWord.owner x)) : Local G.odd A r ⊗[ℂ] R :=
 
 variable {D}
 
+/-- The contribution of a matching with the sign of the anomaly is `orderedTerm`, if the last vertex
+is on the defect and another one is in the bulk. -/
 theorem weightTerm_last (hD : Fin.last n ∈ D) (hu : Dᶜ.Nonempty)
     (p : Matching (JetWord.owner x)) :
     weightTerm D G A (masterOrientation h t r s) ℏ x u c p = orderedTerm D G A ℏ x u c p := by
@@ -122,7 +124,7 @@ def orderedEta (ℏ : R) (b : Family ι (h+r) R) (y : Family (Label ι κ r) h R
           (Sum.elim (bulkWord κ ∘ b.word) (defectWord ∘ y.word) ∘ e)
           (Sum.elim b.parity y.parity ∘ e) (Sum.elim b.coeff y.coeff ∘ e) q
 
-/-- The term of a sorted tuple with all signs written out. -/
+/-- The term of a tuple in which the words of the bulk come first, with all signs written out. -/
 theorem etaTuple_sorted (ℏ : R) (hc : 0 < r+s) {i j : ℕ} (u : Fin (i+1) → b.Index)
     (v : Fin (j+1) → y.Index) :
     let e : Fin (i+1+j+1) → b.Index ⊕ y.Index :=

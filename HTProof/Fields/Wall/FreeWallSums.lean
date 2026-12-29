@@ -1,11 +1,12 @@
 module
 
 public import HTProof.Fields.Wall.FreeBulk
+public import HTProof.Fields.Wall.SortedSources
 
 /-!
 # The sums over the graphs on the wall
 
-Layer F, for statement D13 of `SPEC.md`. In the theory with the pair of fields `e` and `f` the
+Layer D, for statement D13 of `SPEC.md`. In the theory with the pair of fields `e` and `f` the
 difference of the sums over the graphs with vertices on the wall only for the test fields
 `(φ, ψ, E)` and `(0, 0, E)` is the sum over the graphs on the wall of the given theory, where the
 test form is multiplied by the restrictions of the functions `P(∂) E` of the letters `P(∂) e` to the

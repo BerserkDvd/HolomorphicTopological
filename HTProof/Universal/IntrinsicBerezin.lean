@@ -1,14 +1,24 @@
 module
 
-public import HTProof.Universal.DefectPaired
-public import HTProof.Universal.IntrinsicConvergence
+public import HTProof.Universal.DefectBerezin
 
 /-!
-# Top coefficient when only bulk times are shared
+# A coefficient of the product of a tangential and a normal form
 
-Section 7, U8. For a nonzero product of basis monomials every
-position generator must occur in the corresponding factor.
-Their two sets of time generators are disjoint after inclusion.
+Layer U, for statement U8 of `SPEC.md` with a defect (section 7). The form of a graph with bulk
+edges and defect edges is a product of two factors. The first one is a form in the tangential
+positions of all vertices and in the times of all edges. The second one is a form in the normal
+positions of the vertices in the bulk and in the times of the bulk edges only. The two are mapped by
+`a` and `b` into one Grassmann algebra, in which the differentials of the times of the bulk edges
+are common to both.
+
+* `orientation`: the coefficient of the monomial `S` in the product of two monomials.
+* `admissible`: let `S` contain all differentials of the positions. If the coefficient is not zero,
+  each of the two monomials contains all differentials of its positions, and no differential of a
+  time occurs in both.
+* `expand`: so the coefficient of `S` in a product of two forms is a finite sum of products of
+  coefficients of the two factors, each integrated over its positions in the sense of Berezin
+  (`fibreMap`). The constants are `factor`.
 -/
 
 @[expose] public section
@@ -24,11 +34,16 @@ variable {a : GraphDir n m h t → α} {b : GraphDir p l r s → α}
 
 variable {S : Finset α}
 
+/-- The coefficient of the monomial `S` in the product of the images of the monomials `M` and
+`N`. -/
 def orientation (S : Finset α) (a : GraphDir n m h t → α) (b : GraphDir p l r s → α)
     (M : Finset (GraphDir n m h t)) (N : Finset (GraphDir p l r s)) : ℂ :=
   coeff S (Grassmann.ext a (monomial M) * Grassmann.ext b (monomial N))
 
 include ha hb in
+/-- If the coefficient `orientation` is not zero, a generator in `S` belongs to exactly one of the
+two images, and the other generators belong to none. The statement compares the factors by which the
+monomials change if one generator is multiplied by two. -/
 theorem multiplicity (hne : orientation S a b M N ≠ 0) (j : α) :
     (if j ∈ M.image a then (2 : ℂ) else 1) * (if j ∈ N.image b then (2 : ℂ) else 1) =
       if j ∈ S then 2 else 1 := by
@@ -47,6 +62,9 @@ variable {j : Fin l ↪ Fin m} (hS : ∀ v i, a (pos v i) ∈ S) (hT : ∀ v i, 
   (hneg : ∀ v i j, b (pos v i) ≠ a j) (htime : ∀ e, a (time (j e)) = b (time e))
 
 include ha hb hpos hneg htime hS hT in
+/-- **The monomials which contribute**, that is, those for which `orientation` is not zero, contain
+all differentials of the positions, and the sets of the times in the two monomials are disjoint,
+after the inclusion `j` of the bulk edges into all edges. -/
 theorem admissible (hne : orientation S a b M N ≠ 0) :
     (∀ v i, pos v i ∈ M) ∧ (∀ v i, pos v i ∈ N) ∧ Disjoint (Defect.clocks M) ((Defect.clocks N).map j) := by
   have H := multiplicity ha hb M N hne
@@ -72,11 +90,16 @@ theorem admissible (hne : orientation S a b M N ≠ 0) :
       (htime k).symm ▸ Finset.mem_image_of_mem b ((clock_mem N k).mp hk)
     by_cases hs : a (time (j k)) ∈ S <;> norm_num [hm,hn,hs] at hx
 
+/-- The constant in the expansion `expand`: the coefficient `orientation` times the normalizations
+of the two monomials in the integration over the differentials of the positions. -/
 def factor (S : Finset α) (a : GraphDir n m h t → α) (b : GraphDir p l r s → α)
     (M : Finset (GraphDir n m h t)) (N : Finset (GraphDir p l r s)) : ℂ :=
   orientation S a b M N * (basisWeight M * basisWeight N)
 
 include ha hb hpos hneg htime hS hT in
+/-- **The expansion of a coefficient of the product** in products of coefficients of the two
+factors, after the integration over the differentials of the positions. The set `S` contains all of
+these differentials. -/
 theorem expand (x : Grassmann (GraphDir n m h t)) (y : Grassmann (GraphDir p l r s)) :
     coeff S (Grassmann.ext a x * Grassmann.ext b y) =
       ∑ M, ∑ N, factor S a b M N * ((coeff (Defect.clocks M) ∘ₗ fibreMap n m h t) x *

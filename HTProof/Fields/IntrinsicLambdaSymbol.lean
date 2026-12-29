@@ -4,11 +4,18 @@ public import HTProof.Fields.IntrinsicEta
 public import HTProof.Fields.DefectLambdaTerms
 
 /-!
-# External momenta for a mixed collision with intrinsic fields
+# The polynomial of a mixed graph with external momenta
 
-Section 7, F2. The shift acts on the universal momentum polynomial.
-The external normal components at marked vertices are irrelevant.
-Surviving intrinsic letters still have no normal jets.
+Layer F, for statement D8 of `SPEC.md`, section 7. In the `λ`-brackets every input has a momentum.
+Let `B` be a connected graph with vertices in the bulk and on the defect, and let the vertex `v`
+have the momentum `μ v`. The momentum `λ_v` in the weight of the graph acts as the sum of the
+derivatives of the remaining letters at `v`, plus `μ v`.
+
+* `shifted` is the polynomial in the derivatives of the remaining letters which this gives.
+* `shifted_zero`: for `μ = 0` it is the polynomial `outputSymbol` of the vector field.
+* `shifted_agrees`: at a vertex on the defect only the components of `μ v` along the defect matter.
+* `packOp` turns a polynomial in the derivatives of given letters into a local operator on the
+  defect, without its constant term. `pack_class`: the interaction of this operator is `realize`.
 -/
 
 @[expose] public section
@@ -24,10 +31,15 @@ variable (D : Finset (Fin (n+1))) (hm : D.Nonempty) (hu : Dᶜ.Nonempty)
   (E : Finset (Fin m)) (he : E ⊆ B.edgeSet D) (hc : 0 < r+s)
   (Q : EdgeJets m (Fin k) (h+r)) (μ : Fin (n+1) → Lambda.Mom (h+r))
 
+/-- **The polynomial of the mixed graph `B` with the momenta `μ`.** In `Q` the derivatives of the
+edges are replaced by the weight of `B` for these derivatives. The momentum of a vertex in the
+weight is the sum of the derivatives of the remaining letters at this vertex plus its external
+momentum. `w` gives the vertices of the remaining letters. -/
 def shifted (t : ℕ) : Momenta k h r :=
   ∑ p ∈ Q.support, Q.coeff p • (variablesOf (freeWord p) *
     aeval (Defect.Momentum.source w μ) (Graph.Defect.Intrinsic.mixedPoly D B E (shiftWord p).get t hg hm hu he hc))
 
+/-- Without external momenta it is the polynomial in the vector field on the defect. -/
 theorem shifted_zero :
     shifted D hm hu w B hg E he hc Q 0 t = outputSymbol D hm hu w B hg E he hc t Q := by
   have hz : Defect.Momentum.source w (0 : Fin (n+1) → Lambda.Mom (h+r)) =
@@ -35,6 +47,8 @@ theorem shifted_zero :
   rw [shifted,hz]
   rfl
 
+/-- The polynomial does not depend on the components normal to the defect of the momenta of the
+vertices on the defect. -/
 theorem shifted_agrees (ν : Fin (n+1) → Lambda.Mom (h+r))
     (hν : ∀ i, Allowed D h r i → μ i.1 i.2 = ν i.1 i.2) :
     shifted D hm hu w B hg E he hc Q μ t = shifted D hm hu w B hg E he hc Q ν t := by
@@ -54,6 +68,10 @@ theorem shifted_agrees (ν : Fin (n+1) → Lambda.Mom (h+r))
 
 variable (odd : ι → Bool) (A : PairingData κ h t) (a : Fin k → ι ⊕ κ) (hk : 0 < k)
 
+/-- The local operator on the defect, without its constant term, which is given by a polynomial in
+the derivatives of the letters `a`. A monomial in which a field of the defect has a normal
+derivative is mapped to zero. As in `realize`, the factor `vertexFactor h = π^(-h)` of the integral
+over the defect is divided out. -/
 def packOp (r : ℕ) : Momenta k h r →ₗ[ℂ] Op (theory odd A r).odd h :=
   (basisMonomials _ ℂ).constr ℂ fun d =>
     let v := packed a hk d
@@ -62,6 +80,7 @@ def packOp (r : ℕ) : Momenta k h r →ₗ[ℂ] Op (theory odd A r).odd h :=
         (((theory odd A r).fields.letters (project ∘ v.label)).realize (tensorJets v.jet))
     else 0
 
+/-- The interaction of the local operator `packOp` is `realize`. -/
 theorem pack_class (P : Momenta k h r) :
     (totalsOp (theory odd A r).odd h).mkQ (packOp odd A a hk r P) = realize A a hk odd P := by
   induction P using MvPolynomial.induction_on' with

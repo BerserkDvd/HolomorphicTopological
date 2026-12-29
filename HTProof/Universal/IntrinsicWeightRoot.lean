@@ -1,8 +1,9 @@
 module
 
-public import HTProof.Universal.IntrinsicWeightSign
-public import HTProof.Universal.IntrinsicPolynomial
+public import HTProof.Analysis.GeneratorMaps
+public import HTProof.Analysis.HomogeneousElements
 public import HTProof.Universal.DefectRootBulk
+public import HTProof.Universal.IntrinsicPolynomial
 
 /-!
 # The volume of the common position at the last vertex
@@ -28,10 +29,6 @@ open scoped Classical
 variable {n m k h t r s : ℕ}
 
 section Scalar
-
-theorem scalarTrace_root (v : Fin n) : scalarTrace n h t r s (rootVolume v h t r s) = 1 := by
-  rw [scalarTrace, LinearMap.comp_apply, AlgHom.toLinearMap_apply, rootVolume, tangentPull_push]
-  simp [coeff]
 
 theorem scalar_scalarize (a : Probe n h t r s) (v : Fin n) : (a.scalarize v).scalar = a.scalar := by
   funext x
@@ -144,8 +141,8 @@ theorem posEmbed_lastSet : posEmbed (monomial (lastSet n h t)) =
     · exact Fin.elim0 e
   rw [lastSet, monomial_map _ (fullTip_mono _), hu, monomial_map ⟨singleDir h t, _⟩
     (fun _ _ he => Sum.Lex.inl (Prod.Lex.right _ he)), posEmbed_eq_ext]
-  refine (ext_ext (Function.Embedding.injective _) hi _).trans (Eq.trans ?_
-    (ext_ext (Function.Embedding.injective _) Collision.root_injective _).symm)
+  refine (ext_comp_injective (Function.Embedding.injective _) hi _).trans (Eq.trans ?_
+    (ext_comp_injective (Function.Embedding.injective _) Collision.root_injective _).symm)
   exact congrArg (fun f : Fin h ⊕ₗ Fin t → GraphDir (n+1) m h t =>
     Grassmann.ext f (monomial Finset.univ)) (funext fun i => rfl)
 

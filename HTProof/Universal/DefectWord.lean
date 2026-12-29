@@ -1,15 +1,18 @@
 module
 
-public import HTProof.Universal.DefectScalar
-public import HTProof.Universal.GraphCollisionAction
+public import HTProof.Universal.DefectJetSpan
+public import HTProof.Universal.GraphPartialJet
 
 /-!
-# Holomorphic jets on the defect diagonal
+# Derivatives on the configurations as derivatives in the bulk
 
-Section 7, U8(d). Lift every derivative in the local formula to a
-holomorphic derivative of the original probe. Normal derivatives created
-by the collision occur only at unmarked vertices. The probe itself
-can still contain arbitrary holomorphic jets at marked vertices.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The contribution of the whole
+graph is a linear combination of integrals over the defect of derivatives of the coefficients of the
+test form. The derivatives are taken on the space of the configurations, in the tangential positions
+of all vertices and the normal positions of the vertices in the bulk (`Derived`). Here they are
+written as words of holomorphic derivatives of the test form in the positions in the bulk
+(`Derived.word`). Each derivative in such a word belongs to a pair of a vertex and a direction. The
+pair is allowed: the direction is along the defect if the vertex is on the defect (`Allowed`).
 -/
 
 @[expose] public section
@@ -19,11 +22,14 @@ open Grassmann MeasureTheory
 open scoped Classical
 variable {n h t r s : ℕ} (D : Finset (Fin n))
 
-private theorem disjoint_indices (i : Fin h) (j : Fin r) : Fin.castAdd r i ≠ Fin.natAdd h j := by
+/-- The tangential directions are not normal ones. -/
+theorem disjoint_indices (i : Fin h) (j : Fin r) : Fin.castAdd r i ≠ Fin.natAdd h j := by
   intro he
   have hh : i.val = h + j.val := congrArg Fin.val he
   omega
 
+/-- The configuration in which only the complex tangential coordinate `a` of the vertex `i` is not
+zero, as positions in the bulk. -/
 theorem merge_tangent (i : Fin n) (a : Fin h) (c : ℂ) :
     merge D h t r s (Pi.single i (Pi.single a c,0),0) =
       Pi.single i (Pi.single (Fin.castAdd r a) c,0) := by
@@ -35,6 +41,8 @@ theorem merge_tangent (i : Fin n) (a : Fin h) (c : ℂ) :
   · apply Prod.ext <;> ext b <;> refine Fin.addCases (fun d => ?_) (fun d => ?_) b <;>
       simp [merge,hj]
 
+/-- The configuration in which only the complex normal coordinate `a` of the vertex number `i` in
+the bulk is not zero, as positions in the bulk. -/
 theorem merge_normal (i : Fin Dᶜ.card) (a : Fin r) (c : ℂ) :
     merge D h t r s (0,Pi.single i (Pi.single a c,0)) =
       Pi.single (outerVertex D i).val (Pi.single (Fin.natAdd h a) c,0) := by
@@ -58,6 +66,8 @@ theorem merge_normal (i : Fin Dᶜ.card) (a : Fin r) (c : ℂ) :
 
 variable {f : Positions n (h+r) (t+s) → ℂ}
 
+/-- A holomorphic derivative in a tangential position is the restriction of a holomorphic derivative
+in the bulk. -/
 theorem tangent_word (hf : BoundedDerivs f) (i : Fin n) (a : Fin h) :
     tangential i a (f ∘ merge D h t r s) =
       wirt i (Fin.castAdd r a) f ∘ merge D h t r s := by
@@ -67,6 +77,8 @@ theorem tangent_word (hf : BoundedDerivs f) (i : Fin n) (a : Fin h) :
   simp only [tangential,holo,hd,ContinuousLinearMap.comp_apply,merge_tangent,
     Function.comp_apply,wirt]
 
+/-- A holomorphic derivative in a normal position is the restriction of a holomorphic derivative in
+the bulk. -/
 theorem normal_word (hf : BoundedDerivs f) (i : Fin Dᶜ.card) (a : Fin r) :
     normalDeriv i a (f ∘ merge D h t r s) =
       wirt (outerVertex D i).val (Fin.natAdd h a) f ∘ merge D h t r s := by
@@ -76,10 +88,14 @@ theorem normal_word (hf : BoundedDerivs f) (i : Fin Dᶜ.card) (a : Fin r) :
   simp only [normalDeriv,holo,hd,ContinuousLinearMap.comp_apply,merge_normal,
     Function.comp_apply,wirt]
 
+/-- The condition on a pair `x` of a vertex and a holomorphic direction of the bulk: if the vertex
+is on the defect, the direction is along the defect. -/
 def Allowed (h r : ℕ) (x : Fin n × Fin (h+r)) := x.1 ∈ D → x.2.val < h
 
 variable {D}
 
+/-- **Every derivative on the configurations is a word in the bulk**: it is the restriction of a
+word of allowed holomorphic derivatives of one coefficient of the test form. -/
 theorem Derived.word {F : Coefficient D h t r s} (hf : Derived D F) :
     ∃ (M : Finset (PosDir n (h+r) (t+s))) (l : List (Fin n × Fin (h+r))),
       (∀ x ∈ l, Allowed D h r x) ∧

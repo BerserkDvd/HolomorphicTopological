@@ -3,10 +3,20 @@ module
 public import HTProof.Universal.IntrinsicClosed
 
 /-!
-# First derivative bounds on the ambient extension
+# Gaussian bounds for the form of a graph with bulk and defect edges
 
-Section 7, U1 and U8(c). The edge colors change only the polynomial
-factor and a scalar in the ambient Gaussian majorant.
+Layer U, for statements U1 and U8(c) of `SPEC.md` with a defect (section 7).
+
+The form `source` of a graph is the test form times the propagators and the factors of the
+derivatives in the shifts. It is extended from the configurations with the vertices in `D` on the
+defect to all positions, with a Gaussian in all directions for every edge. The theorem `gauss` says
+that the coefficients of this form and their first derivatives have Gaussian bounds in the
+positions. For this the graph has to be connected, and the test form has compact support in the
+position of one vertex. The defect edges change only a constant and a factor of polynomial growth in
+the bounds for a graph without a defect.
+
+These bounds allow the differentiation under the integral over the positions and the integration by
+parts in `IntrinsicDivergence.lean`.
 -/
 
 @[expose] public section
@@ -18,6 +28,9 @@ open Grassmann
 variable (E : Finset (Fin m)) {k : ℕ}
 variable (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
 
+/-- Every linear functional of the form `source` of a connected graph with a test form is
+differentiable at positive times, and the function and its derivative have Gaussian bounds in the
+positions, uniformly for the times in a compact set of positive times. -/
 theorem gauss (hg : G.Connected) (ha : IsTestData a)
     (l : Grassmann (J n m h t r s) →ₗ[ℂ] ℂ) :
     Gauss1 (posTimes m) (fun p => l (source G E u a p)) := by

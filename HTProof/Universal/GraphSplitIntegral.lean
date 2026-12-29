@@ -1,7 +1,7 @@
 module
 
+public import HTProof.Universal.GraphInteriorFace
 public import HTProof.Universal.GraphSplitDensity
-public import HTProof.Universal.GraphFixedExterior
 
 /-!
 # Integrating a split collision at fixed exterior times

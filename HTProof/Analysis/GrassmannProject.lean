@@ -22,6 +22,22 @@ theorem ext_θ [LinearOrder J] [LinearOrder J₁] (hf : Function.Injective f) (i
   rw [θ, ext_ι, extLin_single hf]
   rfl
 
+/-- The extension of an ordered product of generators. -/
+theorem ext_θ_list {J K : Type*} [LinearOrder J] [LinearOrder K] {f : J → K}
+    (hf : Function.Injective f) (l : List J) :
+    Grassmann.ext f (l.map θ).prod = ((l.map f).map θ).prod := by
+  rw [map_list_prod, List.map_map, List.map_map]
+  simp only [Function.comp_def, ext_θ hf]
+
+/-- Two ordered products of generators commute up to the sign of the numbers of factors. -/
+theorem commute_θ_lists {J : Type*} [LinearOrder J] (l l' : List J) :
+    (l.map θ).prod * (l'.map θ).prod =
+      (-1 : ℂ) ^ (l.length * l'.length) • ((l'.map θ).prod * (l.map θ).prod) := by
+  unfold θ
+  simpa only [List.map_map, List.length_map, Function.comp_def] using
+    prod_mul_prod_comm (l.map fun j => Pi.single j (1 : ℂ))
+      (l'.map fun j => Pi.single j (1 : ℂ))
+
 theorem apply_prod_project {ι : Type*} [DecidableEq ι] (hf : Function.Injective f)
     (L : Grassmann J →ₗ[ℂ] ℂ) (l : List ι) (hl : l.Nodup)
     (hL : ∀ (s : ℂ) x, L (scale (Function.extend f (fun _ => s) (1 : J → ℂ)) x) =

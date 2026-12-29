@@ -4,11 +4,15 @@ public import HTProof.Fields.DefectPairCut
 public import HTProof.Fields.DefectTaylor
 
 /-!
-# The finite rectangle of exterior and interior arities
+# The terms with a contraction as a sum over two independent tuples of words
 
-Section 7, D3. Count the subsets on each diagonal once.
-Nilpotence lets us complete each row before summing the
-inserted interactions.
+Layer F, for statement D3 of `SPEC.md` with a defect (section 7). The part of the anomaly in which a
+proper subset of the vertices comes together is a sum over the tuples of words at all vertices and
+over the subsets. With the formula of `DefectTaylor.lean` it becomes a sum over the words at the
+vertices outside the subset and, independently, over the words in it (`proper_rectangle`). The
+numbers of the two kinds of vertices run over a finite rectangle, because the power `P.bound` of the
+ideal of the parameters is zero and so the terms with at least `P.bound` vertices vanish
+(`block_large`).
 -/
 
 @[expose] public section
@@ -28,11 +32,15 @@ variable {ι R σ J : Type} [Ring R] [Algebra ℂ R] [LinearOrder σ] [Fintype �
 open Koszul JetWord LoopPolynomial
 variable {n k : ℕ} {L : Λ} (hL : 0 < L)
 
+/-- The function `pairValue` of the words `x` outside and `y` in the contracted set. It is set to
+zero if there are fewer than two words in `y`. -/
 def family : Taylor.Family (B.Index ⊕ Y.Index) (Response σ R)
   | _, 0, _, _ => 0
   | _, 1, _, _ => 0
   | _, _+2, x, y => pairValue φ B Y hG hc hL x y
 
+/-- The function `family` is zero if there is no word in `x` or there are fewer than two words in
+`y`. -/
 theorem family_empty (i j : ℕ) (x : Fin i → B.Index ⊕ Y.Index) (y : Fin j → B.Index ⊕ Y.Index)
     (hs : i = 0 ∨ j < 2) : family φ B Y hG hc hL i j x y = 0 := by
   match j with
@@ -42,6 +50,8 @@ theorem family_empty (i j : ℕ) (x : Fin i → B.Index ⊕ Y.Index) (y : Fin j 
     subst i
     simp [family,pairValue,applyBulk,applyDefect]
 
+/-- The value of `family` for the words `e v` at the vertices outside and in a proper subset `C` is
+the term `block` of this subset. -/
 theorem cutValue_block (C : Finset (Fin (n+1))) (hp : C ≠ Finset.univ)
     (e : Fin (n+1) → B.Index ⊕ Y.Index) :
     Taylor.cutValue (family φ B Y hG hc hL) e C = block φ B Y hc L C e := by
@@ -55,6 +65,8 @@ theorem cutValue_block (C : Finset (Fin (n+1))) (hp : C ≠ Finset.univ)
   rw [aux hi,block_pair φ B Y hG hc hL C e hi hp (Nat.succ_pos _)]
   rfl
 
+/-- The term of a subset is zero if there are at least `P.bound` vertices, because the power
+`P.bound` of the ideal of the parameters is zero. -/
 theorem block_large (C : Finset (Fin (n+1))) (e : Fin (n+1) → B.Index ⊕ Y.Index)
     (hn : P.bound ≤ n+1) : block φ B Y hc L C e = 0 := by
   have hv (i : B.Index ⊕ Y.Index) : Sum.elim B.coeff Y.coeff i ∈ P.ideal := by
@@ -76,6 +88,9 @@ theorem block_large (C : Finset (Fin (n+1))) (e : Fin (n+1) → B.Index ⊕ Y.In
   · rfl
 
 variable {L : ℝ} (hL : 0 < L) in
+/-- **The terms in which a proper subset of the vertices comes together** add up to a sum over the
+words outside this subset and over the words in it, with the factors `1/(i+1)!` and `1/(j+2)!` for
+their numbers `i+1` and `j+2`. -/
 theorem proper_rectangle : (faces φ B Y P.bound).proper L =
     ∑ i ∈ Finset.range (P.bound-3), ∑ j ∈ Finset.range (P.bound-2),
       Taylor.weight (family φ B Y hG hc hL) (i+1) (j+2) := by

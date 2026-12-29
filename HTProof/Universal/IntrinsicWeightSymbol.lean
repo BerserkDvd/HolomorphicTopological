@@ -1,19 +1,22 @@
 module
 
-public import HTProof.Universal.IntrinsicWeightRoot
 public import HTProof.Universal.IntrinsicPlaneSymbol
+public import HTProof.Universal.IntrinsicWeightRoot
+public import HTProof.Universal.IntrinsicWeightSign
 
 /-!
 # The limit at fixed ratios of the times as a polynomial in the momenta
 
 Layer U, for section 7 of `SPEC.md`. At fixed ratios of the times the limit of the boundary terms of
 the whole graph at small scales is `jointSymbol`, a sum of Gaussian moments times integrated jets of
-the test function. The jets are contracted with the response matrices of the graph and of the graph
+the test function. The derivatives in the shifts of the edges are expressed by derivatives in the
+positions of the vertices, with the matrices of `Graph.IsResponse` for the graph and for the graph
 of its bulk edges with the defect vertices contracted.
 
 * `jetAction g P`: the polynomial `P` in the momenta of the letters acts on the function `g` by its
-  holomorphic derivatives, restricted to the diagonal in the defect and integrated. For a probe this
-  is the functional `action` (`action_eq`).
+  holomorphic derivatives, restricted to the diagonal in the defect and integrated. If `g` is the
+  function given by a test form, this is the functional `action` of `DefectPolynomial.lean`
+  (`action_eq`).
 * `modeIndex`: a momentum of the plane waves is a tangential momentum of a vertex other than the
   last one or a normal momentum of a bulk vertex.
 * `jointSymbol_action`: the limit is the action of a product of polynomials in the two kinds of

@@ -3,11 +3,20 @@ module
 public import HTProof.Fields.CoefficientOrder
 
 /-!
-# Graded shuffles for vertices of different integration degrees
+# Signs for vertices on planes of different dimensions
 
-Section 7, F1 and D3. Moving the inside vertices after the spectators
-uses the actual integration degree of each vertex. Moving the contracted
-letters still uses the bulk edge parity.
+Layer F, for the statements F1 and D3 of `SPEC.md` with a defect (section 7). The vertex `i` of a
+graph has `f i` odd letters and a coefficient `r i` of parity `t i`. The interaction at this vertex
+is integrated over a plane, the bulk or the defect, and the parity of `f i + t i` is the one of the
+dimension `p i` of the plane (`Profile`). Let `B` be a set of vertices, which is contracted to one
+vertex. These are the signs for moving the vertices in `B` behind the others and the pairs of their
+letters in front of the other pairs.
+
+* `collect_profile`: the product of the coefficients of all vertices, in terms of the products for
+  the vertices outside `B` and in `B`. The numbers `p i` of the dimensions enter by `vertexShuffle`.
+* `wick_cross`: the Koszul sign of a matching, in terms of the signs of the matching of the letters
+  in `B` and of the matching of the others. The pairs have the parity `d-1` of the propagator of the
+  bulk, `d` the dimension of the bulk.
 -/
 
 @[expose] public section
@@ -19,17 +28,25 @@ open scoped Classical
 variable {n m l d : ℕ} {R : Type} [Ring R] [Algebra ℂ R]
   (f t p : Fin n → ℕ) (r : Fin n → R) (B : Finset (Fin n))
 
+/-- **The total parities of the vertices**: for every vertex `i` the number `f i` of the odd letters
+and the parity `t i` of the coefficient add up to the parity of `p i`, the dimension of the plane of
+the vertex. -/
 def Profile (f t p : Fin n → ℕ) := ∀ i, (-1 : ℂ)^(f i + t i) = (-1 : ℂ)^(p i)
 
+/-- The total parity of a set `B` of vertices is the one of the sum of the `p i`. -/
 theorem profile_sum (hp : Profile f t p) :
     (-1 : ℂ)^((∑ i ∈ B, f i) + ∑ i ∈ B, t i) = (-1 : ℂ)^(∑ i ∈ B, p i) := by
   rw [← Finset.sum_add_distrib,← Finset.prod_pow_eq_pow_sum,← Finset.prod_pow_eq_pow_sum]
   exact Finset.prod_congr rfl fun i _ => hp i
 
+/-- The sign for two vertices `i` and `j` in this order. It has the factor for moving the
+coefficient of `i` past the letters of `j`, and if `j` is before `i` in the given order also the
+signs for the exchange of the letters and of the volume forms of the two vertices. -/
 def variableCrossing (i j : Fin n) :=
   interchange (t i) (f j) *
     (if j < i then interchange (f i) (f j) * interchange (p i) (p j) else 1)
 
+/-- For vertices in the given order only the signs of the coefficients and the letters are left. -/
 theorem variable_ordered :
     koszulPairs (variableCrossing f t p) (indices B) =
       koszulPairs (fun i j => interchange (t i) (f j)) (indices B) := by
@@ -39,6 +56,7 @@ theorem variable_ordered :
   · simp [variableCrossing,h,((B.orderEmbOfFin rfl).strictMono h).not_gt]
   · simp [h]
 
+/-- The exchange of two coefficients changes the product by the quotient of the two signs. -/
 theorem variable_swap (hp : Profile f t p) (hr : SuperCommutes t r) (i j : Fin n) :
     variableCrossing f t p i j • (r i * r j) = variableCrossing f t p j i • (r j * r i) := by
   have hh (a b : Fin n) (h : a < b) :
@@ -59,6 +77,9 @@ theorem variable_swap (hp : Profile f t p) (hr : SuperCommutes t r) (i j : Fin n
   · rw [h]
   · exact (hh j i h).symm
 
+/-- The sign for moving the vertices in `B` behind the others: the coefficients of the other
+vertices pass the letters in `B`, and the letters and the volume forms are put into the new
+order. -/
 theorem variable_product :
     ∏ i ∈ Bᶜ, ∏ j ∈ B, variableCrossing f t p i j =
       interchange (∑ i ∈ Bᶜ, t i) (∑ j ∈ B, f j) *
@@ -82,6 +103,8 @@ theorem variable_product :
   rw [h,mul_assoc]
   simp only [interchange,Finset.prod_pow_eq_pow_sum,Finset.sum_mul_sum]
 
+/-- **The product of the coefficients of all vertices**, with its Koszul sign, is the product for
+the vertices outside `B` times the product for those in `B`, with the sign of `variable_product`. -/
 theorem collect_profile (hp : Profile f t p) (hr : SuperCommutes t r) :
     collect f t r Finset.univ =
       (interchange (∑ i ∈ Bᶜ, t i) (∑ j ∈ B, f j) *
@@ -95,6 +118,8 @@ theorem collect_profile (hp : Profile f t p) (hr : SuperCommutes t r) :
 
 variable {s : Finset (Fin l)} {w : Fin l → Fin n} {e : Fin l → Fin (m+1)} (E : Finset (Fin m))
 
+/-- The sign for moving the pairs `E`, which have the parity `d-1`, past the odd letters of the
+vertices in `B`. -/
 theorem spectator_cross (he : EdgeParity s e d) :
     (∏ i ∈ s, ∏ j ∈ s, if e i ∈ marked E ∧ w j ∈ B then (-1 : ℂ) else 1) =
       interchange (∑ i ∈ B, count s w i) ((d-1)*E.card) := by
@@ -107,6 +132,10 @@ theorem spectator_cross (he : EdgeParity s e d) :
   rw [← pow_mul,parity_mul (field_pow B s w) (paired_pow E he)]
   rfl
 
+/-- **The Koszul sign of a matching** is the sign `nestedSigns` of the two steps, up to three signs:
+for moving the letters at the vertices in `B` behind the others, for moving the pairs in `E` in
+front of the others, and for moving these pairs past the letters at the vertices outside `B`. The
+pairs in `E` join letters of vertices in `B`. -/
 theorem wick_cross (he : EdgeParity s e d) (h : ∀ i, e i ∈ marked E → w i ∈ B) :
     nestedSigns s w e B E * interchange (∑ i ∈ Bᶜ, count s w i) ((d-1)*E.card) =
       vertexShuffle (count s w) Bᶜ * signs s (grouped w) (grouped e) *

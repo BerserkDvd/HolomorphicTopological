@@ -1,13 +1,20 @@
 module
 
+public import HTProof.Fields.IntrinsicInputSlots
 public import HTProof.Fields.IntrinsicJetWindow
-public import HTProof.Fields.IntrinsicWordSum
 
 /-!
-# Reattaching the ordered coefficient to the intrinsic symbol
+# The coefficients of the words in the mixed part of the vector field
 
-Compute the Wick sum once with unit coefficient and insert the entire
-ordered product on the right. The loop parameter stays on the left.
+Layer F, for statement D8 of `SPEC.md`, section 7. The contribution of a choice of words to the
+mixed part `mixedEta` of the vector field is a linear function `rule` of the ordered product of
+their coefficients (`IntrinsicWordSum.lean`). This file computes it from the sum over the matchings
+with all coefficients one.
+
+* `rule_apply`: `rule` at the product `p b q` is the sum over the matchings with coefficients one, with
+  the Koszul sign for moving the coefficients to the right of all letters, multiplied by `p b q` on
+  the right.
+* `rule_eq`: so `rule` is the function `JetKernel.rule` for the sum over the matchings (`letters`).
 -/
 
 @[expose] public section
@@ -18,14 +25,6 @@ open Operator JetWord Koszul TensorProduct
 set_option maxHeartbeats 800000
 variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {n h t r s : ℕ}
 
-def weight (V : Type) [AddCommGroup V] [Module ℂ V] (p q : R) :
-    (V ⊗[ℂ] R) →ₗ[ℂ] R →ₗ[ℂ] V ⊗[ℂ] R :=
-  ((LinearMap.lTensorHom V).comp ((LinearMap.mul ℂ R).flip.comp
-    ((LinearMap.mulRight ℂ q).comp (LinearMap.mulLeft ℂ p)))).flip
-
-theorem weight_tmul {V : Type} [AddCommGroup V] [Module ℂ V] (p q : R) (x : V) (a b : R) :
-    weight V p q (x ⊗ₜ[ℂ] a) b = x ⊗ₜ[ℂ] (a * (p * b * q)) := rfl
-
 private theorem unit_collect (f : Fin n → ℕ) :
     collect f 0 (1 : Fin n → R) Finset.univ = 1 := by
   simp [collect,indices_univ,pairs_ofFn,interchange,List.map_ofFn]
@@ -35,10 +34,12 @@ private theorem unit_collect (f : Fin n → ℕ) :
 variable (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t) (χ : Orientation)
   (hc : 0 < r+s) (ℏ : R) (D : Finset (Fin (n+1)))
 
+/-- The sum over the matchings with coefficients one is the sum of the maps `kernel` at one. -/
 theorem value_eq (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (x : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) :
-    value G A χ hc ℏ D x = ∑ p, kernel G A χ hc ℏ D hd hu x p 1 := by
-  rw [value,symbol,dite_eq_left ⟨hd,hu⟩,LinearMap.comp_apply]
+    (letters G A χ hc ℏ n).value D x = ∑ p, kernel G A χ hc ℏ D hd hu x p 1 := by
+  change symbol G A χ hc ℏ D _ _ _ = _
+  rw [symbol,dite_eq_left ⟨hd,hu⟩,LinearMap.comp_apply]
   have hw := Momentum.wick_word D hd hu hc G A χ ℏ 0 x 0 (1 : Fin (n+1) → R)
   rw [unit_collect] at hw
   rw [hw,Momentum.zero]
@@ -55,18 +56,13 @@ theorem weight_kernel (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
       TensorProduct.mk_apply,mul_one,map_smul,weight_tmul]
   · simp
 
-def phase (h t r s : ℕ) (D : Finset (Fin (n+1))) (f : Fin (n+1) → ℕ) :=
-  koszulPairs (fun i j => interchange (f i + profile D h t r s i) (f j)) (indices Finset.univ)
-
-def signedValue (z : Fin (n+1) → Letter ι κ h r) :=
-  let x := flatten ∘ z
-  phase h t r s (marked z) (degree (Sum.elim G.odd A.odd) ∘ x) •
-    value G A χ hc ℏ (marked z) x
-
+/-- **The contribution of the words `z` depends on their coefficients only through the ordered
+product.** It is the sum over the matchings with coefficients one, multiplied by this product on the
+right. -/
 theorem rule_apply (z : Fin (n+1) → Letter ι κ h r) (p b q : R) :
     rule G A χ hc ℏ z (p * b * q) =
-      weight _ p q (signedValue G A χ hc ℏ z) b := by
-  unfold rule signedValue
+      weight _ p q ((letters G A χ hc ℏ n).signedValue z) b := by
+  unfold rule JetKernel.signedValue
   dsimp only
   split
   · rename_i hd
@@ -75,7 +71,17 @@ theorem rule_apply (z : Fin (n+1) → Letter ι κ h r) (p b q : R) :
     exact congrArg (_ • ·) (Finset.sum_congr rfl fun a _ =>
       (weight_kernel G A χ hc ℏ _ hd.1 hd.2 _ a p b q).symm)
   · rename_i hd
-    simp [value,symbol,hd]
+    have hz (x : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) : (letters G A χ hc ℏ n).value (marked z) x = 0 := by
+      change symbol G A χ hc ℏ (marked z) _ _ _ = 0
+      rw [symbol,dite_eq_right hd,LinearMap.zero_apply]
+    rw [hz,smul_zero,map_zero,LinearMap.zero_apply,LinearMap.zero_apply]
+
+/-- The contribution of the words `z` is the function `JetKernel.rule` for the sum over the
+matchings. -/
+theorem rule_eq (z : Fin (n+1) → Letter ι κ h r) :
+    rule G A χ hc ℏ z = (letters G A χ hc ℏ n).rule z :=
+  LinearMap.ext fun b => by
+    rw [JetKernel.rule,← rule_apply,one_mul,mul_one]
 
 end HTProof.Pairing.Defect.Intrinsic.WordSum
 end

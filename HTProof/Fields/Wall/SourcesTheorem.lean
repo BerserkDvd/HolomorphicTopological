@@ -6,7 +6,7 @@ public import HTProof.Fields.Wall.SourceLetters
 /-!
 # One tuple of words with any number of sources
 
-Layer F, for statement D13 of `SPEC.md`. In the theory with the pair of fields `e` and `f` take a
+Layer D, for statement D13 of `SPEC.md`. In the theory with the pair of fields `e` and `f` take a
 tuple of words with `c` sources in front of it (`Quantity.liftedTuple`). The sum over all `c`, with
 the factors `1/c!`, is the sum over the graphs of the words without the letters `e`, in which every
 letter `P(∂) e` gives a function of the position of its vertex: the sum of `P(∂) E` and of `P(0) j`

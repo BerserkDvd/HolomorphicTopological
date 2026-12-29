@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Fields.IntrinsicLift
 public import HTProof.Fields.Wall.LetterForms
 public import HTProof.Fields.Wall.StepField
 

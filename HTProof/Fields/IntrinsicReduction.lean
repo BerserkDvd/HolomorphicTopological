@@ -1,15 +1,24 @@
 module
 
 public import HTProof.Fields.IntrinsicInsertion
+public import HTProof.Fields.IntrinsicVector
 public import HTProof.Universal.IntrinsicResidual
 
 /-!
-# Positive-scale reduction for simultaneous interactions
+# The anomaly and the variation along the vector field
 
-Section 7, towards D3 and D4. Separate the ordinary bulk and intrinsic
-variations in the two MC directions. On an MC pair the remaining
-identity compares proper cuts and positive-excess mixed graphs to
-insertions of the mixed operation into the intrinsic theory.
+Layer F, for statement D8 of `SPEC.md`, section 7. The anomaly is a sum over the graphs with bulk
+vertices only, with defect vertices only, and with both. By the Ward identity of a theory without a
+defect the first two sums are the variation of the action of the bulk theory along `η(g)` and that
+of the action of the theory on the defect along its own eta. The third sum is the integral of
+`mixedVector` over the defect plus a rest `outer` (`outer_eq`). Here `mixedVector` is the mixed part
+of the vector field, the sum over the tight graphs with bulk and defect vertices.
+
+So the anomaly plus `insertions` is the variation of the action of the bulk along `η(g)`, plus the
+variation of the action of the theory on the defect along the whole vector field `defectMC`, plus
+`outer` (`reduction`). Here `insertions` is the sum over the graphs of the theory on the defect with
+at least two vertices, one of which carries `mixedVector`. The signs `χ` of the graphs with both
+kinds of vertices are arbitrary.
 -/
 
 @[expose] public section
@@ -29,13 +38,22 @@ variable (hG : G.fields.Compatible) (hA : A.fields.Compatible) (hd : 0 < h+t) (h
   (Z : Presentation (theory G.odd A r) P (h+t+1) (mixedVector B Y χ hd hc))
   {L : ℝ} (hL : 0 < L)
 
+/-- The anomaly of the graphs with both kinds of vertices at the scale `L` minus its limit at small
+scales. For a graph without defect edges this is a sum over the proper subsets of its vertices. A
+tight graph with defect edges contributes zero, and a graph with defect edges and `τ > 0`
+contributes its whole anomaly. -/
 def outer (L : ℝ) : Response σ R :=
   (expansion φ ψ B Y χ P.bound).cuts hc L + (expansion φ ψ B Y χ P.bound).residual L
 
+/-- The sum over the graphs of the theory on the defect with at least two vertices, one of which
+carries the mixed part of the vector field. The presentation `Z` contains the words of the
+latter. -/
 def insertions (L : ℝ) : Response σ R :=
   spectators (test G.odd A φ ψ) Y Z L
 
 include hL in
+/-- The anomaly of the graphs with both kinds of vertices is the integral of the mixed part of the
+vector field over the defect plus `outer`. -/
 theorem outer_eq :
     (expansion φ ψ B Y χ P.bound).anomaly L =
       (integral G.odd A φ ψ).rTensor R (mixedVector B Y χ hd hc).val +
@@ -45,6 +63,9 @@ theorem outer_eq :
 
 include hL
 
+/-- **The anomaly for any couplings.** The anomaly plus `insertions` is the variation of the action
+of the bulk theory along `η(g)`, plus the variation of the action of the theory on the defect along
+the vector field `defectMC`, plus `outer`. -/
 theorem reduction :
     anomaly φ ψ B Y χ hG hA hd hc L + insertions φ ψ B Y χ hd hc Z L =
       G.actionVariation φ P g hG (Nat.lt_of_lt_of_le hc (by omega))

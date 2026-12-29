@@ -8,13 +8,14 @@ public import HTProof.Fields.ParameterScale
 /-!
 # The vector field squares to zero for a defect without fields of its own
 
-For D1 in section 7 of `SPEC.md`. A bulk theory has a linear defect without fields of its own, which
-can be a point. The vector field on the pairs `(g, δ)` of a bulk coupling and a coupling on the
-defect is `(bulkEta, defectEta)`, with the signs of Wick's theorem as in `OrientedWickTheory.lean`.
-Let `(g', δ')` be the pair shifted by an odd parameter `θ` times the value of the vector field at
-`(g, δ)`. This file proves that the coefficient of `θ` in `defectEta g' δ'` is zero (`square_zero`).
-No equation on the couplings is assumed. The first component `bulkEta` is eta of the bulk theory
-with the loop parameter `±ħ`, and for eta the statement is `eta_square`.
+Layer D, for statement D8 of `SPEC.md`, section 7, in particular for D1. A bulk theory has a linear
+defect without fields of its own, which can be a point. The vector field on the pairs `(g, δ)` of a
+bulk coupling and a coupling on the defect is `(bulkEta, defectEta)`, with the signs of Wick's
+theorem as in `OrientedWickTheory.lean`. Let `(g', δ')` be the pair shifted by an odd parameter `θ`
+times the value of the vector field at `(g, δ)`. This file proves that the coefficient of `θ` in
+`defectEta g' δ'` is zero (`square_zero`). No equation on the couplings is assumed. The first
+component `bulkEta` is eta of the bulk theory with the loop parameter `±ħ`, and for eta the
+statement is `eta_square`.
 
 For the sums with other signs, called the auxiliary sums in `OrientedWickTheory.lean`, the statement
 is `defect_square`. There the couplings are shifted along `(eta, (-1)^(r+s) defectMC)`. The proof
@@ -64,8 +65,9 @@ variable (hG : G.fields.Compatible) (hc : 0 < r+s) {c : ℂ} (h2 : c = I ∨ c =
   (g : G.SpaceAt P (h+r+(t+s))) (δ : Coupling G.odd P h t r)
 
 include hG h2 in
-/-- The auxiliary vector field of the rescaled theory on the coupling of the defect, which is
-multiplied by `lineFactor`. -/
+/-- Let `c` be `i` or `-i`, let `κ` be `pairingFactor`, and let `v` be `lineFactor`. The value of
+the auxiliary vector field `defectMC` of the rescaled theory at `g` and `v δ` is `(-1)^(r+s) κ v`
+times `defectEta g δ`. -/
 theorem defectMC_scaled :
     (defectMC (G := G.scale (pairingFactor h t r s c)) P g (lineFactor h t r s c • δ) hc).val =
       ((-1) ^ (r+s) * (pairingFactor h t r s c * lineFactor h t r s c)) •
@@ -78,8 +80,8 @@ theorem defectMC_scaled :
     (eta_scaled B Y hc h2)
 
 include h2 in
-/-- The bulk coupling shifted along eta of the rescaled theory is the coupling shifted along
-`bulkEta`, with `κ θ` in place of `θ`, where `κ` is `pairingFactor`. -/
+/-- Let `c` be `i` or `-i`, and let `κ` be `pairingFactor`. The bulk coupling shifted along eta of
+the rescaled theory is the coupling shifted along `bulkEta`, with `κ θ` in place of `θ`. -/
 theorem shift_bulk : (G.scale (pairingFactor h t r s c)).shiftCoupling P g
       ((G.scale (pairingFactor h t r s c)).eta (dim_pos hc) (G.scale_compatible _ hG) P g) =
     transport G (scale P (pairingFactor h t r s c))
@@ -88,7 +90,9 @@ theorem shift_bulk : (G.scale (pairingFactor h t r s c)).shiftCoupling P g
   exact congrArg (G.shiftCoupling P g) (Subtype.ext (bulkEta_scaled hG h2 (dim_pos hc)))
 
 include hG h2 in
-/-- The same for the coupling on the defect, which is multiplied by `lineFactor`. -/
+/-- Let `c` be `i` or `-i`, and let `κ` be `pairingFactor`. The coupling on the defect, multiplied
+by `lineFactor` and shifted along `defectDirection` of the rescaled theory, is the coupling shifted
+along `defectEta` and multiplied by `lineFactor`, with `κ θ` in place of `θ`. -/
 theorem shift_line : (labels G.odd h t r).shiftCoupling P (lineFactor h t r s c • δ)
       (defectDirection (G := G.scale (pairingFactor h t r s c)) P g
         (lineFactor h t r s c • δ) hc) =

@@ -5,10 +5,11 @@ public import HTProof.Fields.DefectLambdaWeights
 /-!
 # Sorting the tuples of bulk and defect terms
 
-The entries of a tuple come from two finite sets, `α` for the bulk and `γ` for the defect. It can be
-sorted, with the entries from `α` first. For a function of tuples that does not depend on the order
-of the entries, the sum over all tuples with the factor `1/n!` is the sum over the sorted ones with
-the factor `1/(b! a!)`, for `b` entries from `α` and `a` from `γ` (`Momentum.separate_types`).
+Layer F, for statement D8 of `SPEC.md`, section 7. The entries of a tuple come from two finite sets,
+`α` for the bulk and `γ` for the defect. It can be sorted, with the entries from `α` first. For a
+function of tuples that does not depend on the order of the entries, the sum over all tuples with
+the factor `1/n!` is the sum over the sorted ones with the factor `1/(b! a!)`, for `b` entries from
+`α` and `a` from `γ` (`Momentum.separate_types`).
 
 `sum_ordered` is the form used for the vector field on the coupling of a defect. The function
 vanishes if all entries are of the same kind and if there are too many of them, so the sum runs over
@@ -44,7 +45,7 @@ theorem sum_square (F : ℕ → ℕ → M) (N : ℕ) (h0 : ∀ j, F 0 j = 0) (h1
     exact hp (Finset.mem_biUnion.mpr ⟨p.1+p.2, Finset.mem_range.mpr (by omega),
       Finset.mem_antidiagonal.mpr rfl⟩)
 
-/-- In a sorted tuple the last entries are the marked ones. -/
+/-- In a sorted tuple the entries from the second set are the last ones. -/
 theorem marked_sorted {i j : ℕ} (x : Fin i → α) (y : Fin j → γ) :
     marked (Fin.append (Sum.inl ∘ x) (Sum.inr ∘ y)) = Finset.univ.map (Fin.natAddEmb i) := by
   ext v

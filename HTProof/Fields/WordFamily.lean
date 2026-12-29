@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Fields.OddShift
 public import HTProof.Fields.PresentedCoupling
 public import HTProof.Fields.QuantumOddSum
 

@@ -3,11 +3,21 @@ module
 public import HTProof.Universal.IntrinsicFacePull
 
 /-!
-# Moving the marked time inside a tight mixed cluster
+# The faces of the edges of a tight subgraph
 
-Section 7, U8(d). The projected Euler kernel contains the relative time
-vector. A tight cluster fills the kernel, so the normalized lower flux
-is independent of which internal time is marked.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+Let `τ(Γ[C]) = 0`, and let `e` and `f` be two edges between vertices in `C`. For a test form `a` let
+`c_e` be the coefficient of all differentials in `dt_e` times `a` times the product of the
+propagators, which is the density on the face of `e`. Then `t_f c_e = t_e c_f` at all positive
+Schwinger times, if the vertices in `D` are on the defect (`tight_trace`). The one-forms of the
+edges in `C` and the one-form `t_f dt_e - t_e dt_f` all vanish on the Euler vector field, which
+generates the scaling of the positions and the times. For `τ(Γ[C]) = 0` they are too many to be
+linearly independent, so that their product is zero.
+
+The same relation holds after the integration over the positions (`Diagram.tight_vector`). So the
+density on the face of `e` times the product of the other times has the same absolute value for all
+edges in `C` (`Diagram.tight_norm`).
 -/
 
 @[expose] public section
@@ -18,6 +28,9 @@ open scoped Classical
 variable {n m h t r s : ℕ} {D : Finset (Fin n)} {G : Graph n m}
   {E : Finset (Fin m)} {S : Finset (Fin n)} {e f : Fin m}
 
+/-- **The relation between two faces at fixed positions.** Let `τ(Γ[S]) = 0`, let the vertices in
+`D` be on the defect, and let `e` and `f` be edges between vertices in `S`. The coefficients of all
+differentials in `dt_e a ∏ 𝒫` and in `dt_f a ∏ 𝒫` are proportional to the times `t_e` and `t_f`. -/
 theorem tight_trace {q : X n m h t r s} (hq : On D q) (hp : ∀ i, 0 < q.2 i)
     (ht : tau D G E S h t r s = 0) (he : e ∈ G.edgeList S) (hf : f ∈ G.edgeList S)
     (a : Grassmann (PosDir n (h+r) (t+s))) :
@@ -77,6 +90,9 @@ variable (d : Diagram h t r s) {C : Finset (Fin d.n)} {i j : Fin (d.m+1)}
   {u : Times (d.m+1)} (hu : ∀ l, 0 < u l)
 include ht hi hj hu
 
+/-- **The relation between two faces after the integration over the positions.** If `τ(Γ[C]) = 0`,
+the densities on the faces of two edges `i` and `j` between vertices in `C` are proportional to
+their times. -/
 theorem tight_vector :
     (u j : ℂ) * d.vector i u = (u i : ℂ) * d.vector j u := by
   unfold vector flow
@@ -91,6 +107,8 @@ theorem tight_vector :
   exact congrArg (fun x => normalization d.D h r * (d.G.lift.zFactor d.q
     (ambient d.D (z,u)) * x)) (tight_trace (on_ambient d.D (z,u)) hu ht hi hj _)
 
+/-- The absolute value of the density on the face of an edge, times the product of the times of all
+other edges, is the same for all edges between vertices in a set `C` with `τ(Γ[C]) = 0`. -/
 theorem tight_norm :
     ‖d.vector i u‖ * (∏ l ∈ Finset.univ.erase i, u l) =
       ‖d.vector j u‖ * (∏ l ∈ Finset.univ.erase j, u l) := by

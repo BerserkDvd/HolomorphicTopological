@@ -1,8 +1,7 @@
 module
 
-public import HTProof.Examples.DefectBasic
-public import HTProof.Examples.HolomorphicGauge
-public import HTProof.Examples.Superpotential
+public import HTProof.Fields.DefectMomentum
+public import HTProof.Fields.OneLoop
 public import HTProof.Fields.Wall.Difference
 
 /-!
@@ -42,8 +41,9 @@ For `W₀ = 0` the theory for `u < 0` is free. The condition on the coupling of 
 algebraic condition for a boundary condition of the theory with the superpotential `W₁`. But a
 theory on a half space is not considered here. The background in two dimensions, `(h,t) = (0,1)`, is
 the work of Kapustin and Li (hep-th/0210296, section 7) on boundary conditions, after a proposal of
-Kontsevich, and of Brunner and Roggenkamp (arXiv:0707.0922, section 3.3) on interfaces of
-Landau–Ginzburg theories in terms of matrix factorizations. For factorizations of `W₁ - W₀` see
+Kontsevich, and of Khovanov and Rozansky (hep-th/0404189, section 3.3) and Brunner and Roggenkamp
+(arXiv:0707.0922, section 3.3) on interfaces of Landau–Ginzburg theories in terms of matrix
+factorizations. For factorizations of `W₁ - W₀` see
 `SuperpotentialFactorization.lean` and `LandauGinzburgWall.lean`.
 -/
 
@@ -208,7 +208,7 @@ theorem wallCharge_restrict (x : Alg (bulkFields h t q).odd (h+0)) :
     exact D.charge_scalar _ _ z
   | j i p =>
     rw [restrictOp_jet]
-    have h1 : fieldVariation (bulkFields h t q) 0 i = 0 := by simp [fieldVariation]
+    have h1 : (bulkFields h t q).fieldVariation 0 i = 0 := by simp [PairingData.fieldVariation]
     exact (D.charge_bulk _ _ _ _).trans
       ((congrArg _ ((congrArg _ h1).trans (map_zero _))).trans (map_zero _))
   | mul x y hx hy =>
@@ -317,7 +317,7 @@ theorem isTheory_square_iff : Wall.IsTheory (squareCoupling hy hy' p₀) (square
   rw [isTheory_iff D hW₀ hW₁ p₀ p₁ hd ht _ _ hy hy', ← charge_class_iff D (sub_mem hW₁ hW₀)]
   constructor
   · refine fun h1 => or_iff_not_imp_left.mpr fun h2 => ?_
-    refine (sub_eq_zero.mp (HolomorphicGauge.zero_of_tmul h2 ?_)).symm
+    refine (sub_eq_zero.mp (Operator.PairingData.zero_of_tmul h2 ?_)).symm
     rw [sub_tmul, h1, sub_self]
   · rintro (h1 | h1)
     · rw [h1, tmul_zero, tmul_zero]

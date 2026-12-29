@@ -5,10 +5,11 @@ public import HTProof.Fields.VariedKinetic
 /-!
 # The kinetic term as a variation of the test fields, for a theory with a defect
 
-For D1 in section 7 of `SPEC.md`. The kinetic part `wickKinetic` of the anomaly of a bulk theory
-with a linear defect is the sum over the connected graphs in which the test form `a` is replaced by
-its differential `da`. Let `θ` be a new odd parameter. Replace the test fields `φ` of the bulk and
-`ψ` of the defect by `φ + θ dφ` and `ψ + θ dψ` (`varyBulk`, `varyLine`). Then
+Layer D, for statement D8 of `SPEC.md`, section 7 (its part D1, that the vector field squares to
+zero). The kinetic part `wickKinetic` of the anomaly of a bulk theory with a linear defect is the
+sum over the connected graphs in which the test form `a` is replaced by its differential `da`. Let
+`θ` be a new odd parameter, and let the test fields `φ` of the bulk and `ψ` of the defect be
+replaced by `φ + θ dφ` and `ψ + θ dψ` (`varyBulk`, `varyLine`). Then
 
 * the kinetic part for `φ` and `ψ` is minus the coefficient of `θ` in the effective action for the
   varied fields (`wickKinetic_eq`),
@@ -50,9 +51,9 @@ namespace Graph.Defect.Intrinsic
 
 variable {n m k h t r s : ℕ}
 
-/-- A number with the parity of the components of the test form on which the amplitude depends. It
-is `N + ∑ r_e` for `N` position directions and propagators of degrees `r_e`, except that `r_e`, the
-degree of the form of the edge `e` minus one, is replaced by `reduced`, this degree plus one. -/
+/-- The number `N + ∑ (k_e + 1)` for `N` position directions and the degrees `k_e` of the forms of
+the edges. It has the parity of `N + ∑ r_e` for the degrees `r_e = k_e - 1` of the propagators. The
+amplitude depends only on the components of the test form whose degree has this parity. -/
 abbrev testParity (D : Finset (Fin n)) (E : Finset (Fin m)) (h t r s : ℕ) : ℕ :=
   totalWidth D h t r s + ∑ e, reduced (edgeDegree E h t r s) e
 
@@ -67,8 +68,8 @@ theorem mixedMaster_kineticSign (D : Finset (Fin n)) (E : Finset (Fin m)) (h t r
 variable (D : Finset (Fin n)) (G : Graph n (m+1)) (E : Finset (Fin (m+1)))
   (q : Fin k → Fin (m+1) × Fin (h+r))
 
-/-- The amplitude of a graph with bulk and defect vertices at the scale `L`, for the test form `a`.
--/
+/-- The amplitude of a graph with bulk and defect vertices at the scale `L`, for the test form
+`a`. -/
 abbrev testValue (a : TestForm n (h+r) (t+s)) (L : ℝ) : ℂ :=
   value (density D G E h t r s q a Finset.univ) L
 
@@ -163,9 +164,9 @@ variable {u : ℕ} {D : Finset (Fin n)} {a : Fin k → ι} {w : Fin k → Fin n}
   (q : Fin u → Fin (m+1) × Fin (h+r)) {L : ℝ} (hL : 0 < L)
 include hv hD hu hk hB he hc hL
 
-/-- The coefficient of `θ` in the amplitudes of a word of letters `a i` at the vertices `w i`. The
-letters have to vary along their differentials only at positions with the vertices of `D` on the
-defect. -/
+/-- The coefficient of `θ` in the amplitudes of a word of letters `a i` at the vertices `w i` is the
+amplitude of the differential of the test form, with the sign of `testParity`. The letters have to
+vary along their differentials only at positions with the vertices of `D` on the defect. -/
 theorem testValue_firstCoeff :
     ∑ j, testValue D B E q (Φ.remainderForm a j w l) L • firstCoeff σ (Φ.coefficient a j) =
       (-1 : ℂ) ^ testParity D E h t r s • ∑ j, testValue D B E q
@@ -198,7 +199,8 @@ variable {D : Finset (Fin (n+1))} {a : Fin k → ι} {w : Fin k → Fin (n+1)}
   {E : Finset (Fin m)} (he : E ⊆ B.edgeSet D) (q : List (Fin m × Fin (h+r)))
   (l : List (Fin k × Fin (h+r)))
 
-/-- The kinetic terms of a graph with edges, for a word of letters. -/
+/-- The kinetic term of a graph with edges, for a word of letters: the amplitude of the differential
+of the test form, with the sign `(-1)^N` for `N` position directions. -/
 theorem edgeWord_kineticSum {B : Graph (n+1) (m+1)} (hB : B.Connected) {E : Finset (Fin (m+1))}
     (he : E ⊆ B.edgeSet D) (q : List (Fin (m+1) × Fin (h+r))) (L : ℝ) :
     Series.eval (fun d => d.kineticSum L) (edgeWord φ D hD hu a w c B hB hk E he q l) =
@@ -209,7 +211,9 @@ theorem edgeWord_kineticSum {B : Graph (n+1) (m+1)} (hB : B.Connected) {E : Fins
 
 include hv hc hL
 
-/-- The kinetic term of a graph with bulk and defect vertices, for a word of letters. -/
+/-- The kinetic term of a graph with bulk and defect vertices, for a word of letters, with the sign
+`mixedMaster`. It is minus the coefficient of `θ` in the amplitude for the varied test field `Φ`,
+with the sign `mixedOrder`. -/
 theorem edgeWord_kinetic : mixedMaster D E h t r s •
       Series.eval (fun d => d.kineticSum L) (edgeWord φ D hD hu a w c B hB hk E he q l) =
     -(mixedOrder D E h t r s •
@@ -251,7 +255,8 @@ variable {ι κ σ σ' J J' R V : Type} [LinearOrder σ] [Fintype σ] [Fintype J
   (Φ : TestField G.odd (h+r) (t+s) σ' J') (Ψ : TestField A.odd h t σ' J')
   (B : Presentation G P (h+r+(t+s)) g) (Y : Presentation (theory G.odd A r) P (h+t) δ)
 
-/-- In a mixed graph the letters of the fields of the defect are at vertices on the defect. -/
+/-- Let the vertices carry a tuple of terms of the two couplings. Then the letters of the fields of
+the defect are at vertices on the defect. -/
 theorem right_marked {n : ℕ} (e : Fin (n+1) → B.Index ⊕ Y.Index) :
     let x := Sum.elim (bulkWord κ ∘ B.word) (defectWord ∘ Y.word) ∘ e
     ∀ j, (JetWord.labels x j).isRight → JetWord.owner x j ∈ marked e := by
@@ -301,8 +306,8 @@ variable {ι κ σ J R : Type} [LinearOrder σ] [Fintype σ] [Fintype J] [Ring R
   (φ : TestField G.odd (h+r) (t+s) σ J) (ψ : TestField A.odd h t σ J)
   (B : Presentation G P (h+r+(t+s)) g) (Y : Presentation (theory G.odd A r) P (h+t) δ)
 
-/-- At the positions of a mixed graph every letter varies along its differential, if the letters of
-the fields of the defect are at vertices on the defect. -/
+/-- At the positions of a graph with bulk and defect vertices every letter varies along its
+differential, if the letters of the fields of the defect are at vertices on the defect. -/
 theorem varies_mixed {n k : ℕ} {D : Finset (Fin n)} {a : Fin k → ι ⊕ κ} {w : Fin k → Fin n}
     (ha : ∀ i, (a i).isRight → w i ∈ D) (y : JointSpace n Dᶜ.card h t r s) (i : Fin k) :
     VariesAt (ambientTest G A φ ψ) (ambientTest G A (varyBulk φ) (varyLine r s ψ)) (a i)
@@ -325,7 +330,8 @@ theorem wickKinetic_mixed (b : ℕ) {L : ℝ} (hL : 0 < L) :
   exact edgeWord_kinetic (varies_mixed φ ψ ha) hc hL hD hu c hC hk he q l
 
 include hc in
-/-- The second variation, graphs with bulk and defect vertices. The signs `χ` are arbitrary. -/
+/-- The kinetic part for the varied test fields has no term with `θ`. This is the part for the
+graphs with bulk and defect vertices, with arbitrary signs `χ`. -/
 theorem wickKinetic_mixed_varied (χ : Orientation) (b : ℕ) {L : ℝ} (hL : 0 < L) :
     firstPart σ R (Series.eval (fun d => d.kineticSum L)
       (expansion (varyBulk φ) (varyLine r s ψ) B Y χ b)) = 0 := by

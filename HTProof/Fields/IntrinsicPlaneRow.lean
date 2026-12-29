@@ -3,7 +3,18 @@ module
 public import HTProof.Fields.IntrinsicCutRows
 
 /-!
-# Extracting the all-defect input and spectator tuples
+# Inner graphs with all vertices on the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. In a term of the anomaly the graph on a proper
+subset of the vertices, the inner graph, is contracted to one vertex. The other vertices are the
+outer vertices. They carry a tuple `x` of terms of the two couplings, and the inner vertices carry
+another tuple. This file considers the inner graphs whose vertices are all on the defect. In the
+names of the declarations the word *plane* refers to such graphs.
+
+If a tuple contains no term of the bulk coupling, it is a tuple of terms of the coupling on the
+defect (`all_defect_sum`). So for outer terms which are not all on the defect the contributions
+`defectRow` of these inner graphs are a sum over tuples of the latter terms (`planeRow`,
+`defect_row_eq`).
 -/
 
 @[expose] public section
@@ -27,6 +38,8 @@ variable (ht : 0 < h+t) (hL : 0 < L) (x : Fin n → B.Index ⊕ Y.Index)
   (hn : 0 < n) (y : Fin (k+1) → B.Index ⊕ Y.Index)
 
 
+/-- A sum over tuples of elements of `α` and `β`, in which the tuples with an element of `α` are
+left out, is a sum over the tuples of elements of `β`. -/
 theorem all_defect_sum {α β M : Type} [Fintype α] [Fintype β] [AddCommMonoid M]
     (f : (Fin n → α ⊕ β) → M) :
     ∑ y, (if (marked y)ᶜ.Nonempty then 0 else f y) =
@@ -55,16 +68,21 @@ theorem all_defect_sum {α β M : Type} [Fintype α] [Fintype β] [AddCommMonoid
     exact ⟨z,Finset.mem_univ _,funext hz⟩
 
 
+/-- If all terms of a tuple belong to the coupling on the defect, all vertices are on the defect. -/
 theorem right_marks (z : Fin n → Y.Index) :
     marked ((Sum.inr : Y.Index → B.Index ⊕ Y.Index) ∘ z) = Finset.univ := by
   ext
   simp [marked]
 
+/-- The contribution of the inner graphs with the terms `z` of the coupling on the defect at their
+vertices, for the outer terms `x`. -/
 def planeInner (z : Fin (k+1) → Y.Index) : Response σ R :=
   contracted G A (ambientTest G A φ ψ) P.hbar L (Oriented.extended x True) (input B Y x)
     hc (∑ i, charges B Y x i) (product B Y x) Finset.univ
     (defectWord ∘ (Y.word ∘ z)) (Y.parity ∘ z) (Y.coeff ∘ z)
 
+/-- If the outer terms are not all on the defect, `planeInner` is the contribution of the tuple `z`
+of inner terms to the anomaly. -/
 theorem plane_contribution (hx : (marked x)ᶜ.Nonempty) (z : Fin (k+1) → Y.Index) :
     contribution φ ψ B Y hc L x (Sum.inr ∘ z) = planeInner φ ψ B Y hc L x z := by
   have hm := right_marks B Y z
@@ -74,10 +92,15 @@ theorem plane_contribution (hx : (marked x)ᶜ.Nonempty) (z : Fin (k+1) → Y.In
     show (Finset.univ : Finset (Fin (k+1))).Nonempty = True from eq_true Finset.univ_nonempty]
   rfl
 
+/-- The contributions of all inner graphs with vertices only on the defect, for the outer terms `x`:
+the sum over the tuples `z` of `j+2` terms of the coupling on the defect, with the factor
+`1/(j+2)!`. -/
 def planeRow : Response σ R :=
   ∑ j ∈ Finset.range (P.bound-2), (Nat.factorial (j+2) : ℂ)⁻¹ •
     ∑ z : Fin (j+2) → Y.Index, planeInner φ ψ B Y hc L x z
 
+/-- If the outer terms are not all on the defect, the contribution `defectRow` of the inner graphs
+with vertices only on the defect is `planeRow`. -/
 theorem defect_row_eq (hx : (marked x)ᶜ.Nonempty) :
     defectRow φ ψ B Y hc L x = planeRow φ ψ B Y hc L x := by
   rw [defectRow,planeRow]

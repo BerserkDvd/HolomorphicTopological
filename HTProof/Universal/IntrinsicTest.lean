@@ -1,14 +1,29 @@
 module
 
+public import HTProof.Universal.DefectTest
+public import HTProof.Universal.IntrinsicMixed
 public import HTProof.Universal.IntrinsicWords
 
 /-!
-# Removing the cutoff in the presence of intrinsic fields
+# Convergence of the integral of a graph with bulk and defect edges
 
-Section 7, U8(a,b). Every connected graph meeting both strata and
-every admissible choice of intrinsic propagators is allowed. The test
-can depend jointly on all positions. Integration in positions precedes
-the improper time integral.
+Layer U, for statements U8(a) and U8(b) of `SPEC.md` with a defect (section 7). The bulk is
+`ℂ^(h+r) × ℝ^(t+s)` and the defect is `ℂ^h × ℝ^t`.
+
+Let the graph be connected, with vertices on the defect and in the bulk, and let the codimension of
+the defect be positive. The defect edges are a set `E` of edges between vertices on the defect. The
+test form may depend on all positions together.
+
+* `density`: the integrand as a function of the positions and the Schwinger times, with the factors
+  of derivatives in the shifts.
+* `test_converges`: its integrals converge in the sense of `Converges`. At positive times the
+  integral over the positions converges absolutely, and its value is absolutely integrable over the
+  times in `(0, L]`.
+* `cutoff`: statements U8(a) and U8(b). The integral over the times in `[ε, L]` converges for
+  `ε → 0` to the integral over `(0, L]`, and this integral tends to zero for `L → 0`.
+
+There is no condition on the exponents `τ`. If `E` is not the set of all edges between vertices on
+the defect, the product of the propagators is zero.
 -/
 
 @[expose] public section
@@ -18,6 +33,7 @@ open scoped Classical
 variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m)
 open Grassmann MeasureTheory Filter Topology
 
+/-- A connected graph with vertices on the defect and in the bulk has a bulk edge. -/
 theorem bulk_edges (hg : G.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty) :
     0 < (G.edgeSet D)ᶜ.card := by
   have h := Finset.card_le_univ (G.contract D).tree
@@ -29,6 +45,9 @@ variable {k l : ℕ} {D} {G : Graph n (m+1)}
   (hg : G.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
 
 include hg hd hu in
+/-- The integrals converge for a function `f` of the positions times a monomial in the differentials
+of the positions, with a word of tangential and a word of normal derivatives in the shifts. All
+derivatives of `f` are bounded by a Gaussian in the tangential position of one vertex. -/
 theorem pulled_converges (K : Finset (Fin (m+1))) (M : Finset (PosDir n (h+r) (t+s)))
     {f : JointSpace n Dᶜ.card h t r s → ℂ} (v : Fin n)
     (hf : Enveloped (fun z => envelope (pin v) 1 z.1) f) :
@@ -49,6 +68,10 @@ theorem pulled_converges (K : Finset (Fin (m+1))) (M : Finset (PosDir n (h+r) (t
   rw [mul_left_comm,mul_assoc (coeff _ x),mul_left_comm (coeff _ x)]
   rfl
 
+/-- **The integrand of a graph with bulk and defect edges**: the coefficient of all differentials of
+the positions and of `dt_K` in the test form times the product of the propagators at zero shifts,
+times the factors of the derivatives `u` in the shifts. The powers of `π` in the volume of the
+positions are included. -/
 def density (D : Finset (Fin n)) (G : Graph n (m+1)) (E : Finset (Fin (m+1)))
     (h t r s : ℕ) (u : Fin k → Fin (m+1) × Fin (h+r))
     (a : Form (Positions n (h+r) (t+s)) (PosDir n (h+r) (t+s)))
@@ -62,6 +85,9 @@ variable {E : Finset (Fin (m+1))} (he : E ⊆ G.edgeSet D) (hc : 0 < r+s)
   {a : Form (Positions n (h+r) (t+s)) (PosDir n (h+r) (t+s))} (ha : IsTestData a)
 
 include hg hd hu he hc ha in
+/-- **The convergence theorem** for a connected graph with vertices on the defect and in the bulk:
+at positive times the integral of `density` over the positions converges absolutely, and then the
+integral over the times in `(0, L]` does. -/
 theorem test_converges (K : Finset (Fin (m+1))) :
     Converges (density D G E h t r s u a K) := by
   by_cases hi : E = G.edgeSet D
@@ -86,6 +112,9 @@ theorem test_converges (K : Finset (Fin (m+1))) :
     rw [density,hz,mul_zero,map_zero,mul_zero]
 
 include hg hd hu he hc ha in
+/-- **Statements U8(a) and U8(b).** The integral over the times in `(0, L]` converges absolutely. It
+is the limit for `ε → 0` of the integrals over the box `[ε, L]`, and it tends to zero for
+`L → 0`. -/
 theorem cutoff {L : ℝ} (hL : 0 < L) :
     let F := density D G E h t r s u a Finset.univ
     IntegrableOn (integratePos F) (cube (m+1) L) volume ∧

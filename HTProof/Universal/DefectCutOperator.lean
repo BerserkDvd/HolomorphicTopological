@@ -1,13 +1,21 @@
 module
 
 public import HTProof.Universal.DefectChartAction
+public import HTProof.Universal.DefectRootMeasure
 
 /-!
-# A single polynomial for a cut in either channel
+# The polynomial of an induced subgraph
 
-Section 7, U8(d). Apply the graph momentum substitution to the mixed
-or bulk polynomial and use the same quotient amplitude in both cases.
-Its odd and even indices are precisely those of the contracted graph.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `C` be a set of vertices of
+a graph `Γ` with vertices on the defect. `cutOperator` is the factor `σ(Γ, C) I_{Γ[C]}(λ+∂; z)` of
+the term of `C` in U8(d): a polynomial in the derivatives in the positions of the vertices of `Γ`,
+which act on the test form, and in the shifts of the edges outside `Γ[C]`. It is zero unless `Γ[C]`
+is connected and `τ(Γ[C]) = 0`.
+
+If `C` contains a vertex on the defect, it is made from the polynomial `mixedPoly` of `Γ[C]`. If
+not, and if `Γ[C]` is a Laman graph, it is made from the polynomial of U6 for the bulk. In both
+cases the contribution of `C` to the anomaly at fixed times of the other edges is given by this
+polynomial acting on the integrand of the contracted graph `Γ(C)` (`Diagram.positive_insertion`).
 -/
 
 @[expose] public section
@@ -20,6 +28,10 @@ variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (C : Finset (F
 open MvPolynomial
 variable {k : ℕ} (u : Fin k → Fin m × Fin (h+r))
 
+/-- The polynomial of the set `C` of vertices, in the derivatives in the positions of all vertices
+and in the shifts of the edges outside `Γ[C]`. It is the polynomial of `Γ[C]` with the substitution
+of `λ+∂` for the momenta, multiplied by a sign and, if `C` contains a vertex on the defect, by a
+power of `π`. -/
 def cutOperator (t : ℕ) (hc : 0 < r+s) : MvPolynomial (G.InsertionVar C (h+r)) ℂ :=
   if ht : tau D G C h t r s = 0 ∧ C.Nonempty ∧ (G.induced C).Connected then
     if hd : (innerMarks D C).Nonempty then
@@ -35,6 +47,9 @@ def cutOperator (t : ℕ) (hc : 0 < r+s) : MvPolynomial (G.InsertionVar C (h+r))
 namespace Diagram
 variable (d : Diagram h t r s) (B : Finset (Fin d.n))
 
+/-- **The contribution of a proper set of vertices** with connected induced graph, at fixed positive
+times of the other edges, is the value of the functional `fibreDual` of the contracted graph at the
+polynomial `cutOperator`. -/
 theorem positive_insertion (hc : 0 < r+s) (hb : B ∈ d.cuts)
     (τ : ↥(d.G.edgeSet B)ᶜ → ℝ) (hτ : ∀ i, 0 < τ i) :
     d.insertion B τ = fibreDual d.D d.G B d.q d.a (outerTimes d.G B τ)

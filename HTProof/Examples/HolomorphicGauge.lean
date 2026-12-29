@@ -2,7 +2,7 @@ module
 
 public import HTProof.Examples.BetaGamma
 public import HTProof.Examples.GaugeTheory
-public import HTProof.Examples.OneLoop
+public import HTProof.Fields.OneLoop
 public import HTProof.Universal.GraphClosedLoop
 public import Mathlib.LinearAlgebra.Trace
 
@@ -47,11 +47,14 @@ Costello–Li (arXiv:1505.06703, section 7.2) for holomorphic Chern–Simons the
 anomaly, with its coefficient, is Proposition 3.9 of Gwilliam–Williams (arXiv:1810.06534), for every
 `H`. Bomans–Wu (arXiv:2311.04304, equation (1.15)) compute the bracket of three currents for
 `H = 2`. That the bracket with `H+1` inputs gives the anomaly for every `H` was expected by
-Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Point-Splitting Example"). The condition above is known
-for `H = 1`, where it says that the BRST operator of the gauged `βγ` system is nilpotent
-(Beem–Lemos–Liendo–Peelaers–Rastelli–van Rees, arXiv:1312.5344, section 3.4.1), and for `H = 3`
-(Costello, arXiv:2302.00770, section 1.2). For `H = 2` the twist is identified with holomorphic BF
-theory in Costello, arXiv:1303.2632, section 4, and Elliott–Safronov–Williams, arXiv:2002.10517,
+Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Point-Splitting Example"). For `W = 0` Williams
+(arXiv:2404.16128, Proposition 3.9, and Proposition 3.7 for `V = 0`) gives the anomaly for every `H`
+as the difference of the equivariant Chern characters `ch_(H+1)` of `V` and of the adjoint
+representation. This is zero exactly under the condition above. For `H = 1` the condition says that
+the BRST operator of the gauged `βγ` system is nilpotent
+(Beem–Lemos–Liendo–Peelaers–Rastelli–van Rees, arXiv:1312.5344, section 3.4.1), and for `H = 3` it
+is in Costello (arXiv:2302.00770, section 1.2). For `H = 2` the twist is identified with holomorphic
+BF theory in Costello, arXiv:1303.2632, section 4, and Elliott–Safronov–Williams, arXiv:2002.10517,
 Theorem 10.1. Existence for `H = 2` is proved by Costello (section 16) for `V = 0` and
 (arXiv:1111.4234, Corollary 16.6.3) for the pure `N=1`, `N=2` and `N=4` theories of a simple group,
 by Saberi–Williams (arXiv:1910.04120, Proposition 7.1) for `N=2` with matter, and by
@@ -81,6 +84,14 @@ open Operator Koszul TensorProduct
 open scoped Classical
 
 namespace HolomorphicGauge
+
+/-! The facts on terms with one loop are in `Fields/OneLoop.lean`, and `collect_multiples` is in
+`Fields/CoefficientFactors.lean`. They are also available here, under their earlier names. -/
+
+export Operator.PairingData (pairs_le loopPart loopPart_degree wordBracket_loop parameter_ne_zero
+  zero_of_tmul)
+
+alias collect_smul := Koszul.collect_multiples
 
 section Circuits
 
@@ -1172,7 +1183,7 @@ theorem finiteEta_loop (hH : 0 < H) {J : Type} [Fintype J]
       (free H α β) cotangent_ends (oneMomentum_words hY) (fun _ _ _ => trivial) u p hp).1)
         _ _ h).trans (congrArg _ ?_)
     rw [← smul_tmul', ← tmul_smul, ← mul_smul_comm]
-    exact congrArg _ (congrArg _ (collect_smul _ (c ∘ u) r))
+    exact congrArg _ (congrArg _ (collect_multiples _ (c ∘ u) r))
   obtain ⟨d, rfl⟩ : ∃ d, H = d + 1 := ⟨H - 1, by omega⟩
   rw [PairingData.finiteEta, PairingData.finiteEta, Finset.sum_congr rfl fun k _ => h1 k,
     Finset.sum_add_distrib]

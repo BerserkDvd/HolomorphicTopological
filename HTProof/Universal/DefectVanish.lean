@@ -3,12 +3,23 @@ module
 public import HTProof.Universal.DefectForm
 
 /-!
-# The sparsity inequality for a split linear defect
+# Products of propagators which vanish on the defect
 
-Section 7, U3. If k vertices of an induced subgraph lie on the defect,
-restriction kills (k-1)(r+s) independent relative one-forms in the
-Euler kernel. For k = 0 the ordinary bulk inequality applies.
-The test applies to edge-containing subgraphs, including point defects.
+Layer U, for statement U3 of `SPEC.md` with a defect (section 7). The bulk has the dimension
+`d = h+r+t+s` and the defect the dimension `p = h+t`. Let `D` be the set of the vertices on the
+defect. All edges are bulk edges. The restriction of a form to the defect is its restriction to the
+configurations with the vertices `D` on the defect. Let `S` be a set of vertices such that the
+induced graph `Γ[S]` has an edge.
+
+* `tau`: the exponent `τ(Γ[S])` of section 7 of `SPEC.md`.
+* `kernel_bound`, `rank_bound`: the one-forms of the propagators of `Γ[S]` are relative forms which
+  are annihilated by the Euler vector field. If `k ≥ 1` vertices of `S` are on the defect, the
+  restriction to the defect maps `(k-1) (r+s)` independent forms of this kind to zero. This gives an
+  upper bound for the dimension of the span of the restricted one-forms.
+* `vanish`: if `τ(Γ[S]) < 0`, the product of the propagators, restricted to the defect, is zero.
+* `direct`, `pure`: it is also zero if a bulk edge joins two vertices on the defect, for example if
+  there is an edge and all vertices are on the defect. Here the defect must be smaller than the
+  bulk.
 -/
 
 @[expose] public section
@@ -20,11 +31,34 @@ open scoped Classical
 
 variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (S : Finset (Fin n))
 
+/-- The number of directions in which the vertex `v` can move: `h+t` for a vertex on the defect and
+`h+r+t+s` for the others. -/
+def width (h t r s : ℕ) (v : Fin n) := h+t + if v ∈ D then 0 else r+s
+
+/-- The sum of the numbers `width` over the vertices in `S`: `h+t` for each of them, and `r+s` more
+for each one in the bulk. -/
+theorem width_sum :
+    ∑ i ∈ S, width D h t r s i = (h+t)*S.card + (r+s)*(S \ D).card := by
+  have he : S.filter (fun i => i ∉ D) = S \ D := by ext; simp
+  have hc (i : Fin n) : (if i ∈ D then 0 else r+s) = if i ∉ D then r+s else 0 := by
+    by_cases hi : i ∈ D <;> simp [hi]
+  simp only [width,Finset.sum_add_distrib,hc,← Finset.sum_filter,
+    he,Finset.sum_const,smul_eq_mul]
+  ring
+
+/-- The number `(k-1) (r+s)` of relative normal directions which are lost by the restriction to the
+defect, if `k ≥ 1` vertices of `S` are on the defect. It is zero for `k = 0`. -/
 def loss (r s : ℕ) := ((S ∩ D).card - 1) * (r+s)
 
+/-- The exponent `τ(Γ[S])` of section 7 of `SPEC.md` for a graph with bulk edges only: the exponent
+for the bulk minus `loss`. For `b` vertices in the bulk, `a ≥ 1` vertices on the defect and `x`
+edges it is `d b + p a - (d-1) x - 1 - p`. -/
 def tau (h t r s : ℕ) : ℤ :=
   G.tau (h+r) (t+s) S - loss D S r s
 
+/-- The span of the differentials of the relative positions of the vertices in `S` and of the times
+of the edges of `Γ[S]`, intersected with the kernel of the contraction with the Euler vector field
+at the point `q`. -/
 def relative (v₀ : Fin n) (q : X n m h t r s) : Submodule ℂ (J n m h t r s → ℂ) :=
   G.subspace S v₀ ⊓ LinearMap.ker (euler q)
 
@@ -38,6 +72,8 @@ private theorem card_le {K V : Type} [Fintype K] [DecidableEq K] [AddCommGroup V
     simpa [map_sum,coord] using he
   exact hz.fintype_card_le_finrank
 
+/-- The restriction to the configurations with the vertices `D` on the defect maps a subspace of
+`relative` of dimension at least `loss` to zero. -/
 theorem kernel_bound {v₀ : Fin n} (hv : v₀ ∈ S ∩ D) {q : X n m h t r s} (hq : On D q) :
     loss D S r s ≤ Module.finrank ℂ (LinearMap.ker
       ((proj D m h t r s).comp (relative G S v₀ q).subtype)) := by
@@ -82,6 +118,9 @@ theorem kernel_bound {v₀ : Fin n} (hv : v₀ ∈ S ∩ D) {q : X n m h t r s} 
     rfl
   exact hcard.trans_le (card_le z ev coord)
 
+/-- **The rank of the restricted one-forms.** The one-forms of the propagators of `Γ[S]`, restricted
+to the configurations with the vertices `D` on the defect, are in a space whose dimension plus
+`loss` is less than `(|S|-1) d` plus the number of the edges of `Γ[S]`. -/
 theorem rank_bound {q : X n m h t r s} (hq : On D q) (hk : 0 < (G.edgeList S).length)
     (hp : ∀ e ∈ G.edgeList S, 0 < q.2 e) :
     ∃ W : Submodule ℂ (Dir D m h t r s → ℂ),
@@ -109,6 +148,9 @@ theorem rank_bound {q : X n m h t r s} (hq : On D q) (hk : 0 < (G.edgeList S).le
     exact lt_of_le_of_lt (Nat.add_le_add_left hb _)
       ((P.finrank_range_add_finrank_ker).trans_lt hd)
 
+/-- **U3 for graphs with vertices on a defect.** If `Γ[S]` has an edge and `τ(Γ[S]) < 0`, the
+product of all propagators, restricted to the configurations with the vertices `D` on the defect, is
+zero at positive times and for all shifts. -/
 theorem vanish {q : X n m h t r s} (hq : On D q) (hk : 0 < (G.edgeList S).length)
     (hp : ∀ e, 0 < q.2 e) (ht : tau D G S h t r s < 0) (z : Fin m → Fin (h+r) → ℂ) :
     product D G h t r s z q = 0 := by
@@ -124,8 +166,9 @@ theorem vanish {q : X n m h t r s} (hq : On D q) (hk : 0 < (G.edgeList S).length
   nlinarith
 
 
-/-- A direct edge between two confined vertices vanishes for arbitrary
-shifts, hence also for all insertions of holomorphic derivatives. -/
+/-- **A bulk edge between two vertices on the defect** makes the product of the propagators zero, at
+positive times and for all shifts, if the defect is smaller than the bulk. So all derivatives in the
+shifts are zero too. -/
 theorem direct {q : X n m h t r s} (hq : On D q) (hp : ∀ e, 0 < q.2 e)
     (hc : 0 < r+s) (e : Fin m) (hu : G.src e ∈ D) (hv : G.tgt e ∈ D)
     (z : Fin m → Fin (h+r) → ℂ) : product D G h t r s z q = 0 := by
@@ -145,6 +188,8 @@ theorem direct {q : X n m h t r s} (hq : On D q) (hp : ∀ e, 0 < q.2 e)
   nlinarith [mul_nonneg (show 0 ≤ (h : ℤ)+r+(t+s)-1 by omega)
     (sub_nonneg.mpr hk')]
 
+/-- The product of the propagators of the bulk is zero if all vertices are on the defect, there is
+an edge, and the defect is smaller than the bulk. -/
 theorem pure {q : X n m h t r s} (hq : On Finset.univ q) (hp : ∀ e, 0 < q.2 e)
     (hc : 0 < r+s) (hm : 0 < m) (z : Fin m → Fin (h+r) → ℂ) :
     product Finset.univ G h t r s z q = 0 :=

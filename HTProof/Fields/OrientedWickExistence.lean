@@ -6,22 +6,22 @@ public import HTProof.Fields.IntrinsicWickExistence
 /-!
 # The HT existence theorem for a linear defect without fields of its own
 
-Statement D8 of `SPEC.md`, section 7, for a defect without fields of its own. The bulk is `ℂ^(h+r) ×
-ℝ^(t+s)` and the defect `ℂ^h × ℝ^t`. The only condition on the dimensions is `r+s > 0`, so the
-defect can be a point. The bulk has a free HT theory and the coupling `g`. The coupling `δ` on the
-defect is an interaction with coefficients in the parameters: a polynomial in the restrictions of
-the bulk fields to the defect, with all their normal holomorphic derivatives, modulo total
-derivatives along the defect and constants. All sums have the signs of Wick's theorem.
+Layer D, for statement D8 of `SPEC.md`, section 7, for a defect without fields of its own. The bulk
+is `ℂ^(h+r) × ℝ^(t+s)` and the defect `ℂ^h × ℝ^t`. The only condition on the dimensions is
+`r+s > 0`, so the defect can be a point. The bulk has a free HT theory and the coupling `g`. The
+coupling `δ` on the defect is an interaction with coefficients in the parameters: a polynomial in
+the restrictions of the bulk fields to the defect, with all their normal holomorphic derivatives,
+modulo total derivatives along the defect and constants. All sums have the signs of Wick's theorem.
 
 The action is the sum over the connected graphs with bulk vertices only, with the sign `wickOrder`,
 the integral of `δ` over the defect, which is the graph with one vertex on the defect, and the sum
 over the graphs with an edge and a vertex on the defect, with the sign `mixedOrder`. The anomaly,
 that is, the left side of the master equation, is the sum over the same graphs of the terms with the
 heat kernel on one edge and of the kinetic terms, with the signs `masterOrder` and `mixedMaster`.
-The vector field has two components. `Intrinsic.bulkEta g` is eta of the bulk theory. `defectEta g
-δ` is `(-1)^(h+t)` times the sum over the tight graphs with a vertex on the defect, with the sign
-`mixedMaster`. The weight of a graph is defined by the limit of its boundary terms at small scales,
-which is the same as for a defect with fields and a graph without defect edges
+The vector field has two components. `Intrinsic.bulkEta g` is eta of the bulk theory.
+`defectEta g δ` is `(-1)^(h+t)` times the sum over the tight graphs with a vertex on the defect,
+with the sign `mixedMaster`. The weight of a graph is defined by the limit of its boundary terms at
+small scales, which is the same as for a defect with fields and a graph without defect edges
 (`withoutFields_anomalyAt`). It is computed as an integral in `Graph.Defect.Intrinsic.whole_graph`.
 
 * `isTheory_iff`, the existence theorem: the two couplings define a perturbative theory (`IsTheory`)
@@ -145,6 +145,8 @@ def anomalyAt (c : ℂ) (L : ℝ) : Response σ R :=
   anomaly (G := G.scale (pairingFactor h t r s c)) φ (presentBulk B _)
     (presentLine Y _ (lineFactor h t r s c)) (G.scale_compatible _ hG) hc L
 
+/-- The combination of the factors `lineFactor` of the two rescaled theories which occurs in the
+action is one. -/
 theorem lineFactor_sum (h t r s : ℕ) :
     (1 - I) / 2 * lineFactor h t r s I + (1 + I) / 2 * lineFactor h t r s (-I) = 1 := by
   unfold lineFactor
@@ -215,6 +217,8 @@ theorem wickAction_independent : wickAction φ B Y hG hc L = wickAction φ B' Y'
       (presentLine Y' _ _)
   rw [wickAction_eq, wickAction_eq, h1, h1]
 
+/-- If the inserted interactions `x` in the bulk and `d` on the defect are both multiplied by a
+number `a`, the sum over the graphs with one inserted interaction is multiplied by `a`. -/
 theorem properValue_smul (a : ℂ) (x : In G.odd (h+r) ⊗[ℂ] R) (d : Local G.odd h r ⊗[ℂ] R) :
     properValue φ B Y hG hc hL (a • x) (a • d) = a • properValue φ B Y hG hc hL x d := by
   unfold properValue
@@ -225,6 +229,7 @@ theorem properValue_smul (a : ℂ) (x : In G.odd (h+r) ⊗[ℂ] R) (d : Local G.
   rw [Finset.smul_sum]
   exact Finset.sum_congr rfl fun e _ => by rw [map_smul, map_smul, smul_add]
 
+/-- The coupling `v δ + θ v w` is `v` times the coupling `δ + θ w`. -/
 theorem shiftCoupling_smul (v : ℂ) (w : (labels G.odd h t r).SpaceAt P (h+t+1)) :
     (labels G.odd h t r).shiftCoupling P (v • δ) (v • w) =
       v • (labels G.odd h t r).shiftCoupling P δ w := by
@@ -288,6 +293,8 @@ variable {ι R σ J : Type} [Ring R] [Algebra ℂ R] [LinearOrder σ] [Fintype �
   (B : Presentation G P (h+r+(t+s)) g) (Y : Presentation (labels G.odd h t r) P (h+t) δ)
   (hG : G.fields.Compatible) (hc : 0 < r+s) {L : ℝ} (hL : 0 < L)
 
+/-- The combinations of the factors of the two rescaled theories which occur in the anomaly are the
+signs `(-1)^(h+r+t+s)` and `(-1)^(h+t)`. -/
 theorem factor_sums (h t r s : ℕ) :
     masterCoeff (h+r) (t+s) I * pairingFactor h t r s I +
         masterCoeff (h+r) (t+s) (-I) * pairingFactor h t r s (-I) = (-1) ^ (h+r+(t+s)) ∧
@@ -435,6 +442,7 @@ variable {g : G.SpaceAt P (h+r+(t+s))} {δ : Coupling G.odd P h t r}
   {L : ℝ} (hL : 0 < L)
 
 include hL in
+/-- The effective action can be computed from any presentations of the couplings. -/
 theorem coupledAction_eq : coupledAction hG hc φ g δ L = wickAction φ B Y hG hc L :=
   wickAction_independent φ _ B _ Y hG hc hL
 

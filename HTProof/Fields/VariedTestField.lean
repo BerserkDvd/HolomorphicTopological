@@ -1,18 +1,18 @@
 module
 
-public import HTProof.Fields.IntrinsicLift
-public import HTProof.Fields.IntrinsicFields
+public import HTProof.Fields.DefectRestriction
 public import HTProof.Fields.WedgeWords
 public import HTProof.Universal.ParametrixJetDifferential
 
 /-!
 # The variation of a test field along its differential
 
-For D1 in section 7 of `SPEC.md`. Let `φ` be a test field and `θ` a new odd parameter. The test
-field `φ.vary e` is `φ + θ dφ`. Its parameters are those of `φ` and `θ`, which is the first one. Its
-components are those of `φ` and, for each of them, the derivatives in all directions. The directions
-are labelled by a type `K` through the embedding `e`. So a test field of the bulk and one of the
-defect can have the same set of components. A label which is not in the image of `e` gives zero.
+Layer F, for statement D8 of `SPEC.md`, section 7, in particular for D1. Let `φ` be a test field and
+`θ` a new odd parameter. The test field `φ.vary e` is `φ + θ dφ`. Its parameters are those of `φ`
+and `θ`, which is the first one. Its components are those of `φ` and, for each of them, the
+derivatives in all directions. The directions are labelled by a type `K` through the embedding `e`.
+So a test field of the bulk and one of the defect can have the same set of components. A label which
+is not in the image of `e` gives zero.
 
 `firstCoeff` is the coefficient of `θ`, written on the left.
 -/
@@ -29,13 +29,14 @@ namespace TestField
 
 variable {ι σ J K : Type} [LinearOrder σ] {odd : ι → Bool} {H T : ℕ}
 
-/-- The old parameters among the new ones. -/
+/-- The original parameters among those with the additional odd parameter. -/
 def oldParam (σ : Type) : σ ↪ Unit ⊕ₗ σ := ⟨fun s => Sum.inrₗ s, fun _ _ h => Sum.inr.inj h⟩
 
 /-- The sign in `θ dx_c dx^S = ± dx^(c ∪ S) θ`, for `c` not in `S`. -/
 def insertSign (c : Directions H T) (S : Finset (Directions H T)) : ℂ :=
   (-1 : ℂ)^(S.card+1) * (-1 : ℂ)^(S.filter (· < c)).card
 
+/-- The derivatives of a function with compact support have compact support. -/
 theorem sourceFrame_compact (c : Directions H T) {f : Space H T → ℂ} (hf : HasCompactSupport f) :
     HasCompactSupport ((sourceFrame H T).deriv c f) :=
   (hf.fderiv_apply ℝ _).add ((hf.fderiv_apply ℝ _).mul_left (f := fun _ => Complex.I))

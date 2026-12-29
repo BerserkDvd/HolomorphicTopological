@@ -3,10 +3,14 @@ module
 public import HTProof.Universal.DefectCornerBound
 
 /-!
-# The divergence theorem on mixed corners
+# Integrability and Stokes' theorem on boxes with one fixed time
 
-Section 7, U7. Scaled component bounds give integrable restrictions to
-the upper face and to every positive interior face.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). The fluxes of a `Corner` and their
+divergence, as functions of all times with `t_ω` replaced by `L`, are bounded by products of powers
+of the times with exponents larger than `-1` (`frozen_bound`). So the divergence is integrable over
+the cube `(0, L]^(m+1)` (`div_integrable`), and the fluxes are integrable over the faces away from
+zero (`face_integrable`). On a box of times away from zero the flux through the faces is the
+integral of the divergence (`interior_zero`).
 -/
 
 @[expose] public section
@@ -18,6 +22,8 @@ open Function
 variable {h t r s : ℕ} (d : Corner h t r s) (hc : 0 < r+s)
   {x y : Times (d.m+1)} {S : Finset (Fin (d.m+1))} {e : Fin (d.m+1)}
 
+/-- The integral of `F` over the positions at the times `freeze u` is bounded by a product of powers
+of the times `u`, with exponents larger than `-1`. -/
 theorem frozen_bound {E : Type} [MeasureSpace E] {F : E × Times (d.m+1) → ℂ}
     (hf : Converges F) {f : Times (d.m+1) → ℂ} (c : ℂ)
     (he : ∀ u ∈ posTimes (d.m+1), f u = c * integratePos F (d.freeze u)) :
@@ -40,6 +46,7 @@ theorem frozen_bound {E : Type} [MeasureSpace E] {F : E × Times (d.m+1) → ℂ
 
 include hc
 
+/-- The divergence is integrable over the cube `(0, L]^(m+1)`. -/
 theorem div_integrable : IntegrableOn d.divergence (BoxTrace.cube _ d.L) := by
   obtain ⟨C,hb⟩ := d.frozen_bound
     (component_converges d.q d.connected d.marked hc _ d.test.d)
@@ -52,6 +59,7 @@ theorem div_integrable : IntegrableOn d.divergence (BoxTrace.cube _ d.L) := by
     d.pos.le).const_mul C) (hco.aestronglyMeasurable hm) ?_
   filter_upwards [ae_restrict_mem hm] with u hu using hb u hu
 
+/-- The fluxes are integrable over the faces away from zero. -/
 theorem face_integrable : FaceIntegrable d.L d.faces := by
   intro e b hb hle
   by_cases he : e = d.ω
@@ -76,6 +84,8 @@ theorem face_integrable : FaceIntegrable d.L d.faces := by
   simpa only [ins,Fin.insertNth_apply_same,Fin.insertNth_apply_succAbove,mul_assoc] using! h
 
 omit hc in
+/-- **Stokes' theorem on a box of times away from zero**: the flux through the faces is the integral
+of the divergence. -/
 theorem interior_zero (a b : Times (d.m+1)) (h : Valid d.L a b) (hz : zeros a = ∅) :
     defect d.faces d.divergence a b = 0 := by
   have hp (i : Fin (d.m+1)) : 0 < a i := (h i).1.lt_of_ne fun hi => by

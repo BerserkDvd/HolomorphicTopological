@@ -1,13 +1,19 @@
 module
 
-public import HTProof.Universal.IntrinsicPureOrder
+public import HTProof.Universal.DefectTop
 
 /-!
-# Restriction to the defect plane
+# Restriction of a test form to the defect
 
-Section 7, U8(d). Restrict the coefficient functions and delete
-normal differentials. The resulting test has compact support at the
-same vertex and its Berezin product has the tangential orientation.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The bulk is `ℂ^(h+r) × ℝ^(t+s)`
+and the defect is `ℂ^h × ℝ^t`.
+
+The restriction `planeTest` of a test form to the positions on the defect is obtained by restricting
+its coefficients (`includePlane`) and leaving out the terms with a normal differential
+(`restrictForm`). It is again a test form: its coefficients are smooth with bounded derivatives, and
+it has compact support in the position of one vertex (`plane_test`). If all vertices are on the
+defect, a form and its restriction have the same image in the differentials on the configurations
+(`restrict_pull`).
 -/
 
 @[expose] public section
@@ -17,17 +23,23 @@ open scoped Classical
 open Grassmann GraphDir
 variable {n m h t r s : ℕ} {D : Finset (Fin n)}
 
+/-- A differential of a position in `ℂ^h × ℝ^t`, as a differential of a position in the bulk. -/
 def tangentIndex (n h t r s : ℕ) (i : PosDir n h t) : PosDir n (h+r) (t+s) :=
   tip (ofLex i).1 h t r s (ofLex i).2
 
+/-- Different differentials along the defect are different in the bulk. -/
 theorem tangentIndex_inj : Function.Injective (tangentIndex n h t r s) := by
   intro i j he
   apply ofLex.injective
   exact Prod.ext (congrArg (fun a => (ofLex a).1) he)
     (ofLex.injective ((tangent h t r s).injective (congrArg (fun a => (ofLex a).2) he)))
 
+/-- The restriction of a form in the differentials of the positions in the bulk to the defect: the
+normal differentials are replaced by zero. -/
 def restrictForm (n h t r s : ℕ) := relabel (tangentIndex n h t r s)
 
+/-- If all vertices are on the defect, a form in the differentials of the positions and its
+restriction to the defect have the same image in the differentials on the configurations. -/
 theorem restrict_pull (hd : D = Finset.univ) (a : Grassmann (PosDir n (h+r) (t+s))) :
     pullForm D m h t r s a = tangentTest D m h t r s (restrictForm n h t r s a) := by
   have he : pullForm D m h t r s = (tangentTest D m h t r s).comp (restrictForm n h t r s) := by
@@ -61,12 +73,16 @@ theorem restrict_pull (hd : D = Finset.univ) (a : Grassmann (PosDir n (h+r) (t+s
         (show v ∈ D from hd.symm ▸ Finset.mem_univ v) b)).trans (map_zero _)
   exact DFunLike.congr_fun he a
 
+/-- The inclusion of the positions on the defect into the positions in the bulk, for every
+vertex. -/
 def includePlane (n h t r s : ℕ) : Positions n h t →L[ℝ] Positions n (h+r) (t+s) :=
   (merge Finset.univ h t r s).comp (ContinuousLinearMap.inl ℝ _ _)
 
+/-- The restriction of a test form to the defect, as a form in the positions in `ℂ^h × ℝ^t`. -/
 def planeTest (a : Probe n h t r s) : TestForm n h t :=
   fun x => restrictForm n h t r s (a.a (includePlane n h t r s x))
 
+/-- The restriction of a test form to the defect is a test form. -/
 theorem plane_test (a : Probe n h t r s) : IsTestData (planeTest a) := by
   let L := includePlane n h t r s
   have hb (I) : BoundedDerivs (Form.coeff I (planeTest a)) := by

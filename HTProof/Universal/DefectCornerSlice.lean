@@ -1,13 +1,18 @@
 module
 
+public import HTProof.Universal.DefectCornerSum
 public import HTProof.Universal.DefectRimContract
 public import HTProof.Universal.DefectRimOperator
 
 /-!
-# Freezing the exterior time in a collision
+# The contribution of a subgraph on an upper face
 
-Section 7, U7. The restriction of the corner to a shrinking face is the
-inner radial flux tested at the updated exterior times.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). Let `C` be a proper set of
+vertices of the graph of a `Corner`, such that `Γ[C]` is connected, has an edge but not the edge
+`ω`, and satisfies `τ(Γ[C]) = 0`. On the face `{t_ω = L}` let the times of the edges of `Γ[C]` tend
+to zero, at fixed times of the other edges. Then the sum of the integrals over the lower faces has a
+limit (`slices`). This limit is `density`: the polynomial `cutOperator` of `Γ[C]` acts on the
+integrand of the contracted graph `Γ(C)` on its face `{t_ω = L}`.
 -/
 
 @[expose] public section
@@ -19,6 +24,8 @@ open Function
 variable {h t r s : ℕ} (d : Corner h t r s) {S : Finset (Fin (d.m+1))}
   (hc : 0 < r+s) (C : Finset (Fin d.n))
 
+/-- The integral over the lower faces at fixed times of the other edges is the corresponding
+integral `Rim.fixed` with the time of `ω` replaced by `L`. -/
 theorem fixed_eq (i : ↥(Sᶜ)) (hi : i.val = d.ω)
     (τ : ↥(Sᶜ) → ℝ) {a : ℝ} (ha : 0 < a) :
     slicedInner d.faces S a τ = Rim.fixed d.toDiagram d.ω S (update τ i d.L) a := by
@@ -42,12 +49,16 @@ theorem fixed_eq (i : ↥(Sᶜ)) (hi : i.val = d.ω)
     faces,comp_apply,collisionTimes_eq,frozen,comp_apply,he]
   rfl
 
+/-- The polynomial `cutOperator` of `Γ[C]` acting on the integrand of the contracted graph on its
+face `{t_ω = L}`, integrated over the positions, as a function of the times of the edges outside
+`Γ[C]`. It is zero if `ω` is an edge of `Γ[C]`. -/
 def density (hc : 0 < r+s) (C : Finset (Fin d.n)) : Density (d.G.edgeSet C) :=
   if hi : d.ω ∈ (d.G.edgeSet C)ᶜ then
     fun τ => Rim.side d.D d.G C d.q d.a d.L (cutOperator d.D d.G C d.q t hc)
       ((d.G.outerEdge C).symm ⟨d.ω,hi⟩) (outerTimes d.G C τ)
   else 0
 
+/-- **The limit at fixed times of the other edges** is `density`. -/
 theorem slices (ha : C ∈ d.active) : d.SliceLimit (d.G.edgeSet C) (d.density hc C) := by
   obtain ⟨hb,ho,hne,ht⟩ := d.mem_active.mp ha
   have hn : C.Nonempty := by

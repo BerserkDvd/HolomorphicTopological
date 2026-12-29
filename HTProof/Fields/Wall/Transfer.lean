@@ -5,7 +5,7 @@ public import HTProof.Fields.Wall.SourceSums
 /-!
 # The sums over graphs for a wall as limits of sums of statement D12
 
-Layer F, for statement D13 of `SPEC.md`. In the theory with the additional letters `e` and `f` let
+Layer D, for statement D13 of `SPEC.md`. In the theory with the additional letters `e` and `f` let
 the test function of `e` be `plateau L j m k`. By `SourceSums.lean` the difference of the actions
 for the test fields `(φ, ψ, plateau)` and `(0, 0, plateau)` is a sum over the graphs of the given
 theory in which every letter `P(∂) e` gives a function of the position of its vertex. For `k → ∞`

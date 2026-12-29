@@ -1,12 +1,25 @@
 module
 
+public import HTProof.Universal.DefectConvergence
 public import HTProof.Universal.DefectGap
+public import HTProof.Universal.DefectJointLimit
 
 /-!
-# Joint marked face estimates at arbitrary scale
+# Bounds for small times with one time differential omitted
 
-Section 7, U8(d). The bounds hold for general smooth joint test
-coefficients. The chosen permutation may break ties arbitrarily.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The flux of a graph in the
+direction of the Schwinger time of an edge `e` contains the differentials of all other times. This
+file bounds such integrands. Let the times be at most `L`, and let the permutation `σ` put them in
+increasing order. The property `Weighted tail e σ j F` says that the integral `f(u)` of `F` over the
+positions converges absolutely, with
+
+* `|f(u)| ∏_(l ≠ e) u_l √(u_(σ j)) ≤ C √(u_i)` for every `i`, if `tail` is false,
+* `|f(u)| ∏_(l ≠ e) u_l ≤ C √(u_(σ j))`, if `tail` is true.
+
+By `joint_weighted` the product of a function of the positions and of the kernels of two graphs has
+this property, if the time differential of `e` does not occur in the kernels and no other one occurs
+in both, and if the ranks of the two graphs satisfy `Rank` and, for the order `σ` of the edges, the
+strict inequalities `Gap`.
 -/
 
 @[expose] public section
@@ -17,16 +30,22 @@ variable {n p m : ℕ} {G : Graph (n+1) (m+1)} {B : Graph (p+1) (m+1)}
   {K U : Finset (Fin (m+1))} {e j : Fin (m+1)} {σ : Equiv.Perm (Fin (m+1))}
   {tail : Bool} {E : Type} [MeasureSpace E] {F V : E × Times (m+1) → ℂ}
 
+/-- The integral `f(u)` of `F` over the positions converges as in `Converges`, and at the times
+`u ≤ L` in the order `σ` it satisfies the bound `|f(u)| ∏_(l ≠ e) u_l √(u_(σ j)) ≤ C √(u_i)` for
+every `i`, or the bound `|f(u)| ∏_(l ≠ e) u_l ≤ C √(u_(σ j))` if `tail` is true. -/
 structure Weighted (tail : Bool) (e : Fin (m+1)) (σ : Equiv.Perm (Fin (m+1))) (j : Fin (m+1))
     (F : E × Times (m+1) → ℂ) : Prop extends Converges F where
+  /-- The bound, with a constant which depends on `L`. -/
   weight : ∀ {L : ℝ}, 0 < L → ∃ C : ℝ, 0 ≤ C ∧ ∀ u : Times (m+1),
     (∀ i, 0 < u i) → (∀ i, u i ≤ L) → Monotone (u ∘ σ) → ∀ i,
       ‖integratePos F u‖ * (∏ l ∈ Finset.univ.erase e, u l) * weightFactor tail (u (σ j)) ≤
         C * Real.sqrt (u (if tail then σ j else i))
 
+/-- The function zero has the property `Weighted`. -/
 theorem Weighted.zero : Weighted tail e σ j (fun _ : E × Times (m+1) => (0 : ℂ)) :=
   ⟨Converges.zero,fun _ => ⟨0,le_rfl,fun _ _ _ _ _ => by simp [integratePos]⟩⟩
 
+/-- The property `Weighted` depends only on the values at positive times. -/
 theorem Weighted.congr (hf : Weighted tail e σ j F)
     (he : ∀ z u, u ∈ posTimes (m+1) → F (z,u) = V (z,u)) : Weighted tail e σ j V := by
   refine ⟨hf.toConverges.congr he,fun hL => ?_⟩
@@ -36,6 +55,7 @@ theorem Weighted.congr (hf : Weighted tail e σ j F)
     (.of_forall fun z => (he z u hu).symm)]
   exact h u hu
 
+/-- A constant multiple of a function with the property `Weighted` has this property. -/
 theorem Weighted.mul (hf : Weighted tail e σ j F) (c : ℂ) :
     Weighted tail e σ j (fun z => c * F z) := by
   refine ⟨hf.toConverges.mul c,fun hL => ?_⟩
@@ -44,6 +64,7 @@ theorem Weighted.mul (hf : Weighted tail e σ j F) (c : ℂ) :
   rw [integratePos,integral_const_mul,norm_mul,mul_assoc ‖c‖,mul_assoc ‖c‖,mul_assoc ‖c‖]
   exact mul_le_mul_of_nonneg_left (h u hu ht hm i) (norm_nonneg _)
 
+/-- A finite sum of functions with the property `Weighted` has this property. -/
 theorem Weighted.sum {ι : Type} [Fintype ι] {w : ι → E × Times (m+1) → ℂ}
     (hw : ∀ a, Weighted tail e σ j (w a)) : Weighted tail e σ j (fun z => ∑ a, w a z) := by
   refine ⟨Converges.sum fun a => (hw a).toConverges,fun hL => ?_⟩
@@ -66,6 +87,10 @@ variable {h t r s k l a : ℕ}
   (hx : Gap tail (G.permEdges σ) (B.permEdges σ) (h+t) (r+s) (σ.symm e) j)
 
 include hg hb hτ hφ hr hd he hx in
+/-- **The bound for two graphs.** The integrand `jointIntegrand` of a function of all positions and
+the kernels of two graphs has the property `Weighted`, if the differential of the time of `e` does
+not occur in the kernels, no other one occurs in both, and the ranks satisfy `Rank` and, for the
+order `σ` of the edges, `Gap`. -/
 theorem joint_weighted : Weighted tail e σ j (jointIntegrand G B I J K U q w φ) := by
   refine ⟨⟨fun hs hp => joint_absolute _ _ _ _ _ _ _ hg hb hτ hφ hs hp,
     fun hu => joint_fibre _ _ _ _ _ _ _ hg hb hτ hφ hu,

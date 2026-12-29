@@ -31,7 +31,7 @@ noncomputable section
 namespace HTProof.Pairing.Defect.Oriented
 
 open Operator TensorProduct Koszul Operator.PairingData Graph
-open Intrinsic (Orientation fieldVariation fieldVariation_parity pairTerm etaTerm_pair mixedEta
+open Intrinsic (Orientation pairTerm etaTerm_pair mixedEta
   mixedEta_charge bulkWord SingleEdges wordPresentation word_homogeneous)
 open scoped Classical
 
@@ -163,12 +163,12 @@ variable [Fintype ι] {F : Alg G.odd (h+r)}
 /-- The values of the charge on the letters `(φ^i, n)` of the defect: the restriction of the normal
 derivatives of the variation of `φ^i`. -/
 def bulkCharacteristic (F : Alg G.odd (h+r)) (b : Jet ι r) : Alg (labels G.odd h t r).odd h :=
-  restrictOp G (iterD G.odd (Fin.append 0 b.2) (fieldVariation G F b.1))
+  restrictOp G (iterD G.odd (Fin.append 0 b.2) (G.fieldVariation F b.1))
 
 theorem bulkCharacteristic_parity (hc : 0 < r+s) (hF : Homogeneous G.odd (h+r+(t+s)) F)
     (b : Jet ι r) : Homogeneous (labels G.odd h t r).odd
       (((labels G.odd h t r).odd b).toNat + 1) (bulkCharacteristic G F b) :=
-  restrictOp_homogeneous G ((fieldVariation_parity G hc hF b.1).iterD _)
+  restrictOp_homogeneous G ((G.fieldVariation_parity (dim_pos hc) hF b.1).iterD _)
 
 /-- **The charge of the bulk density on the operators of the defect**: the odd derivation
 `{F, ·}`. -/
@@ -181,7 +181,7 @@ variable (hc : 0 < r+s) (hF : Homogeneous G.odd (h+r+(t+s)) F)
 /-- The charge on a jet of a letter `(φ^i, n)`: the variation of `φ^i`, with the derivatives of the
 jet along the defect and the derivatives `n` normal to it, restricted to the defect. -/
 theorem bulkCharge_jet (b : Jet ι r) (q : Fin h → ℕ) : bulkCharge G hc hF (jet _ b q) =
-    restrictOp G (iterD G.odd (Fin.append q b.2) (fieldVariation G F b.1)) :=
+    restrictOp G (iterD G.odd (Fin.append q b.2) (G.fieldVariation F b.1)) :=
   (evolution_jet _ _ _ _ _).trans (restrictOp_iterD G q b.2 _).symm
 
 theorem bulkCharge_mul (x y : Alg (labels G.odd h t r).odd h) : bulkCharge G hc hF (x * y) =

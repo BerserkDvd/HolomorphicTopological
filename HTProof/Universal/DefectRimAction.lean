@@ -6,60 +6,23 @@ public import HTProof.Universal.DefectRimProbe
 /-!
 # Two-mark insertion on orbit representatives
 
-Section 7, U7. Compute the local differential operator on a
-representative and move its jets under the exterior integral.
+Layer U, for section 7 of `SPEC.md`, U7. A test form with compact support, which represents the
+integral over the positions of the vertices outside a tight set `C`, computes the insertion of `C`
+into the graph with a marked edge outside `C` (`insertion_of_probe`).
 -/
 
 @[expose] public section
 noncomputable section
 namespace HTProof.Graph.Defect.Rim
-open Grassmann GraphDir MeasureTheory Filter Topology BoxTrace
+open Filter Topology
 open scoped Classical
-variable {n m h t r s k : ℕ} (ω : Fin m) (D : Finset (Fin n)) (G : Graph n m) (C : Finset (Fin n))
-  {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
-  [MeasurableSpace W] [BorelSpace W]
-  (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
-  (y : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s))
-  (τ : ↥(G.edgeSet C)ᶜ → ℝ) (O : Orbit (innerMarks D C) h t r s W)
-  (μ : Measure W) [μ.IsAddHaarMeasure]
-
-def exteriorAction : Module.Dual ℂ (Momenta C.card h r) :=
-  (MvPolynomial.basisMonomials _ ℂ).constr ℂ fun d =>
-    ∫ z, exteriorJet ω D G C u a y τ O (Finsupp.toMultiset d).toList z ∂(μ.prod volume)
-
-omit [BorelSpace W] [μ.IsAddHaarMeasure] [FiniteDimensional ℝ W] in
-theorem exterior_monomial (d : Fin C.card × Fin (h+r) →₀ ℕ) :
-    exteriorAction ω D G C u a y τ O μ (MvPolynomial.monomial d 1) =
-      ∫ z, exteriorJet ω D G C u a y τ O (Finsupp.toMultiset d).toList z ∂(μ.prod volume) :=
-  Module.Basis.constr_basis (MvPolynomial.basisMonomials _ ℂ) ℂ _ d
-
-theorem exterior_probe (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e)
-    (b : Grassmann (PosDir C.card (h+r) (t+s))) :
-    ∃ (B : Probe C.card h t r s) (g : Positions C.card (h+r) (t+s) → ℂ),
-      Representative (innerMarks D C) (smear ω D G C u a y τ) b B ∧
-      (∀ x, B.a x = g x • b) ∧ BoundedDerivs g ∧
-      ∀ P ∈ allowedSpan (innerMarks D C) h r,
-        orbitAction D C O μ g P = exteriorAction ω D G C u a y τ O μ P := by
-  have hp (w) : parallel D C (O.ρ w) := fun i j => (O.shift _ i).trans (O.shift _ j).symm
-  have hf := average_test ω D G C u a y τ μ O.ρ hg ha ht O.injective hp
-  obtain ⟨B,g,hr,hB,hg',⟨K,hK,hz⟩,he⟩ := O.compact μ _ hf b
-  refine ⟨B,g,hr,hB,⟨hg'.1,by simpa using hg'.2⟩,?_⟩
-  intro P hP
-  unfold allowedSpan at hP
-  induction hP using Submodule.span_induction with
-  | mem P hP =>
-    obtain ⟨l,hl,rfl⟩ := hP
-    obtain ⟨d,hd,hperm⟩ := variablesOf_monomial l
-    have hw : ∀ i ∈ (Finsupp.toMultiset d).toList, Allowed (innerMarks D C) h r i :=
-      fun i hi => hl i (hperm.mem_iff.mp hi)
-    rw [hd,orbit_monomial,exterior_monomial,O.average_jet μ hg' hK hz _ hw,he]
-    exact (exterior_jet ω D G C u a y τ O μ hg ha ht _ hw).2
-  | zero => rw [map_zero,map_zero]
-  | add x z _ _ hx hz => rw [map_add,map_add,hx,hz]
-  | smul c x _ hx => rw [map_smul,map_smul,hx]
+variable {h t r s : ℕ}
 
 variable (d : Diagram h t r s) (ω : Fin (d.m+1)) (S : Finset (Fin d.n))
 
+/-- **The insertion of a tight set `S`**, at positive times of the edges outside `S`, is a multiple
+of the local operator of the graph induced on `S`, applied to a test form `B` which represents the
+integral over the positions of the other vertices. -/
 theorem insertion_of_probe (hc : 0 < r+s) (ht : tau d.D d.G S h t r s = 0)
     (hn : S.Nonempty) (hg : (d.G.induced S).Connected)
     (τ : ↥(d.G.edgeSet S)ᶜ → ℝ) (hτ : ∀ i, 0 < τ i)

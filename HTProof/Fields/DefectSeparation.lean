@@ -3,12 +3,21 @@ module
 public import HTProof.Fields.DefectRestriction
 
 /-!
-# Separating bulk and defect interactions
+# Interactions in the bulk and on the defect are independent
 
-Section 7, F3. Remove the component carrying the volume form from
-each bulk probe. In positive codimension this preserves every normal
-jet on the defect but kills the multilinear coefficient that recovers
-the bulk class. Hence the sum detects both classes separately.
+Layer F, for statement F3 of `SPEC.md` with a defect (section 7). Let the defect `ℂ^h × ℝ^t` of the
+bulk `ℂ^(h+r) × ℝ^(t+s)` have positive codimension, `r+s > 0`. Let `x` be an interaction in the bulk
+and `y` one on the defect, in the letters of `DefectRestriction.lean`. If the integral of `x` over
+the bulk plus the integral of `y` over the defect is zero for all test fields, then `x = 0` and
+`y = 0` (`sum_eq_zero_iff`). So the functional `I_g + ∫_Y δ` of a pair of couplings (`combined`)
+determines `g` and `δ` (`combined_eq_iff`).
+
+The proof. An interaction in the bulk is detected by the test fields `Probe.field`. In such a field
+the component of the first letter is a form of top degree. Without this component (`withoutVolume`)
+the field has the same restriction to the defect, because a form of top degree on the bulk restricts
+to zero (`restrict_withoutVolume`), but it does not detect the interaction in the bulk any more
+(`removed`). So the difference of the values on the two test fields is a value of `x` alone, and
+`x = 0` follows (`separate_bulk`).
 -/
 
 @[expose] public section
@@ -23,6 +32,8 @@ section RemoveVolume
 
 variable (G : PairingData ι H T) (a : Fin (k+1) → ι) (p : Fin (k+1) × Fin H → ℂ)
 
+/-- The test field `Probe.field` for the letters `a 0, …, a k` and the momenta `p`, without the
+component of the letter `a 0`. This is the component which contains the form of top degree. -/
 def withoutVolume : TestField G.odd H T (Tags (k+1)) (Fin (k+1)) where
   fn b j := if j = 0 then 0 else (field G.odd a T p).fn b j
   smooth b j := by split; exact contDiff_const; exact (field G.odd a T p).smooth b j
@@ -34,6 +45,8 @@ def withoutVolume : TestField G.odd H T (Tags (k+1)) (Fin (k+1)) where
     · exact (hn rfl).elim
     · exact (field G.odd a T p).parity b j hn
 
+/-- On the test field without this component the coefficient which detects the words in the letters
+`a 0, …, a k` is zero for every interaction. -/
 theorem removed (x : In G.odd H) :
     Grassmann.coeff (detector G.odd a H T).K (G.integratedClass (withoutVolume G a p) x) = 0 := by
   let φ := withoutVolume G a p
@@ -59,6 +72,8 @@ end RemoveVolume
 
 variable (G : PairingData ι (h+r) (t+s))
 
+/-- If the codimension is positive, the component which was removed restricts to zero on the defect.
+So both test fields have the same restriction. -/
 theorem restrict_withoutVolume (hc : 0 < r+s)
     (a : Fin (k+1) → ι) (p : Fin (k+1) × Fin (h+r) → ℂ) :
     restrict G.odd h t r s (withoutVolume G a p) =
@@ -76,6 +91,8 @@ theorem restrict_withoutVolume (hc : 0 < r+s)
     simp [withoutVolume,field,forms,hj,hn]
   · simp [withoutVolume,hj]
 
+/-- Let the defect have positive codimension. If the integral of `x` over the bulk plus the integral
+of `y` over the defect is zero for all test fields, then `x = 0`. -/
 theorem separate_bulk (hc : 0 < r+s) (x : In G.odd (h+r)) (y : Local G.odd h r)
     (he : ∀ {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
       (φ : TestField G.odd (h+r) (t+s) σ J),
@@ -90,6 +107,9 @@ theorem separate_bulk (hc : 0 < r+s) (x : In G.odd (h+r)) (y : Local G.odd h r)
   dsimp only
   rw [LinearMap.smul_apply,LinearMap.comp_apply,h₂,removed,smul_zero]
 
+/-- **Test fields detect the interactions in the bulk and on the defect independently.** The
+interactions `x` and `y` have coefficients in a vector space `V`, and the codimension `r+s` of the
+defect is positive. -/
 theorem sum_eq_zero_iff (hc : 0 < r+s) {V : Type} [AddCommGroup V] [Module ℂ V]
     (x : In G.odd (h+r) ⊗[ℂ] V) (y : Local G.odd h r ⊗[ℂ] V) :
     (∀ {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
@@ -111,13 +131,15 @@ theorem sum_eq_zero_iff (hc : 0 < r+s) {V : Type} [AddCommGroup V] [Module ℂ V
 
 variable {R : Type} [Ring R] [Algebra ℂ R] (P : Parameters R)
 
-/-- The bulk and defect vertices have their respective integration
-parities, with the same parameters and the same bulk test field. -/
+/-- The functional `I_g + ∫_Y δ` of the coupling `g` in the bulk and the coupling `δ` on the defect,
+on a test field `φ` of the bulk. -/
 def combined (g : G.SpaceAt P (h+r+(t+s))) (δ : Coupling G.odd P h t r)
     {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
     (φ : TestField G.odd (h+r) (t+s) σ J) : Grassmann σ ⊗[ℂ] R :=
   (G.integratedClass φ).rTensor R g.val + interaction G.odd P h t r s δ φ
 
+/-- **The two couplings are determined by the functional** `I_g + ∫_Y δ` on all test fields, if the
+codimension of the defect is positive. -/
 theorem combined_eq_iff (hc : 0 < r+s) (g g' : G.SpaceAt P (h+r+(t+s)))
     (δ δ' : Coupling G.odd P h t r) :
     (∀ {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]

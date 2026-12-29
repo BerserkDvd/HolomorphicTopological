@@ -4,10 +4,15 @@ public import HTProof.Universal.DefectVertexMove
 public import HTProof.Fields.DefectEdgeValue
 
 /-!
-# Moving mixed vertices with their parameters
+# Renumbering the vertices of a graph with vertices on the defect
 
-Section 7, F3 and D3. The coefficient sign is the product of the
-permutation signs for the field words and the retained volumes.
+Layer F, for the statements F1 and D3 of `SPEC.md` with a defect (section 7). A permutation `π` of
+the vertices changes the integral of a graph by the sign for the permutation of the volume forms of
+the vertices (`edge_vertices`). The number of the differentials of a vertex is the dimension of the
+bulk or of the defect (`width`). The product of the coefficients of the vertices changes by the sign
+for the permutation of the letters and by the same sign for the volume forms (`parameters`), if the
+total parities are as in `DefectSigns.lean`. So the two signs of the volume forms cancel in the
+product.
 -/
 @[expose] public section
 noncomputable section
@@ -22,6 +27,9 @@ section
 variable {R : Type} [Ring R] [Algebra ℂ R]
   (f u p : Fin n → ℕ) (c : Fin n → R) (π : Equiv.Perm (Fin n))
 
+/-- The product of the signs `variableCrossing` for the vertices in the new order is the sign for
+the product of the coefficients in this order, times the signs for the permutation of the letters
+and of the volume forms. -/
 theorem crossings :
     koszulPairs (variableCrossing f u p) (List.ofFn π.symm) =
       (fieldMove f π * fieldMove p π) *
@@ -43,6 +51,9 @@ theorem crossings :
   · simp [h,inversion]
   · simp [inversion,h,h.not_gt]
 
+/-- **The product of the coefficients of the vertices in a new order**, with its Koszul sign. The
+sign is the one for the permutation of the letters times the one for the permutation of the volume
+forms. -/
 theorem parameters (hp : Profile f u p) (hr : SuperCommutes u c) :
     collect f u c Finset.univ = (fieldMove f π * fieldMove p π) •
         collect (f ∘ π.symm) (u ∘ π.symm) (c ∘ π.symm) Finset.univ := by
@@ -57,22 +68,26 @@ end
 variable (D E : Finset (Fin n)) (π : Equiv.Perm (Fin n))
   (he : ∀ i, π i ∈ E ↔ i ∈ D)
 
+/-- The sign for the permutation of the differentials of the positions is `fieldMove` for the
+dimensions of the planes of the vertices. -/
 theorem vertex_sign :
-    (-1 : ℂ)^vertexInv D π h t r s = fieldMove (profile D h t r s) π := by
+    (-1 : ℂ)^vertexInv D π h t r s = fieldMove (width D h t r s) π := by
   rw [vertexInv,fieldMove,← Finset.prod_pow_eq_pow_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [← Finset.prod_pow_eq_pow_sum]
   refine Finset.prod_congr rfl fun j _ => ?_
   by_cases h₁ : j < i
   · rcases lt_or_gt_of_ne (π.injective.ne h₁.ne) with h₂|h₂ <;>
-      simp [inversion,h₁,h₂,h₂.not_gt,profile,width]
+      simp [inversion,h₁,h₂,h₂.not_gt,width]
   · simp [inversion,h₁]
 
 include he in
+/-- **The integral of the graph with renumbered vertices** changes by the sign for the permutation
+of the volume forms. The vertices `E` on the defect are the images of those in `D`. -/
 theorem edge_vertices (A : Graph n m) (ρ : Fin k → Fin n) (a : TestForm k (h+r) (t+s))
     (L : Λ) (U : EdgeJets m (Fin k) (h+r)) :
     edgeValue E (A.permVertices π) (π ∘ ρ) a L U =
-      fieldMove (profile D h t r s) π * edgeValue D A ρ a L U := by
+      fieldMove (width D h t r s) π * edgeValue D A ρ a L U := by
   induction U using MvPolynomial.induction_on' with
   | add P Q hp hq => rw [map_add,map_add,hp,hq,mul_add]
   | monomial d c =>

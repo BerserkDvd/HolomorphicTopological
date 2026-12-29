@@ -1,14 +1,18 @@
 module
 
-public import HTProof.Fields.IntrinsicOuterSelection
+public import HTProof.Fields.IntrinsicEvaluation
 public import HTProof.Universal.IntrinsicInteriorSupport
 
 /-!
-# Selection at the first matching
+# The inner graphs which contribute
 
-Section 7, F1 and D3. Failure of the inside support test kills
-all words of the substituted graph and therefore every response
-to the second matching.
+Layer F, for statement D8 of `SPEC.md`, section 7. Let `C` be a set of vertices of a graph `B` with
+defect edges `E`. The set `C` contributes to the anomaly only if the graph `B[C]` satisfies the
+condition `Supported`: all edges between vertices on the defect are defect edges, and `τ ≥ 0` for
+every set of vertices in `C` which contains an edge.
+
+* `localOperator_zero`: otherwise the weight of `B[C]` is zero.
+* `jetMap_inner_zero`: so the contribution of `C` is zero for every polynomial in the derivatives.
 -/
 
 @[expose] public section
@@ -23,6 +27,7 @@ variable {n m h t r s k : ℕ} {ι κ σ R J : Type}
   (he : E ⊆ B.edgeSet D) (hc : 0 < r+s) (L : ℝ)
   (a : Fin k → ι) (w : Fin k → Fin (n+1))
 
+/-- The weight of the graph on `C` is zero if this graph does not satisfy `Supported`. -/
 theorem localOperator_zero (q : Fin k → Fin m × Fin (h+r))
     (hn : ¬ Supported (Graph.Defect.innerMarks D C) (B.induced C)
       (innerSpecies B E C) h t r s) :
@@ -49,6 +54,7 @@ theorem localOperator_zero (q : Fin k → Fin m × Fin (h+r))
       · rfl
   · rfl
 
+/-- **The set `C` contributes only if the graph on `C` satisfies `Supported`.** -/
 theorem jetMap_inner_zero (P : EdgeJets m (Fin k) (h+r))
     (hn : ¬ Supported (Graph.Defect.innerMarks D C) (B.induced C)
       (innerSpecies B E C) h t r s) :

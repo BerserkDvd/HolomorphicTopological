@@ -3,6 +3,8 @@ module
 public import HTProof.Analysis.PolynomialCoefficients
 public import HTProof.Fields.CoefficientWords
 public import HTProof.Fields.IntrinsicColor
+public import HTProof.Fields.JetWord
+public import HTProof.Fields.SurvivorMatching
 public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 /-!

@@ -47,7 +47,6 @@ theorem TestIntegral.allPositions_onWall {h t : ℕ} (n : ℕ) :
   exact one_ne_zero (show (1 : ℝ) = 0 from h1)
 
 namespace Graph.Defect.Intrinsic
-attribute [local instance] jointBorel jointHaar
 
 /-- The vertices in `D` are on the wall, and almost everywhere the others are not. -/
 theorem merge_onWall {n h t : ℕ} (D : Finset (Fin n)) :

@@ -3,12 +3,18 @@ module
 public import HTProof.Fields.DefectWardRight
 
 /-!
-# Descent of the equation for the coupling on the defect
+# The vector field on the defect depends only on the two couplings
 
-Section 7, D3. Compare the two upper face sums before taking
-the radial limit. Bulk probes detect the interactions which they
-define. The odd Ward identity then gives descent at every positive
-scale.
+Layer F, for statement D3 of `SPEC.md` with a defect (section 7), for the sums of
+`DefectOriented.lean`. The component `eta` of the vector field on the defect is defined for
+presentations of the couplings by words. It does not depend on the presentations (`eta_congr`), and
+neither does the anomaly (`anomaly_congr`).
+
+The proof. The sum over the upper faces at the scale `L` does not depend on the presentations
+(`surface_congr`), by the same argument as for the action (`order_congr`). Its limit for `L → 0`
+consists of the terms in which all vertices of a graph come together (`radial`). They are the
+integral of `eta` on a test field, and an interaction on the defect is determined by its integrals
+on all test fields.
 -/
 @[expose] public section
 noncomputable section
@@ -26,6 +32,8 @@ variable {ι R σ J : Type} [Ring R] [Algebra ℂ R] [LinearOrder σ] [Fintype �
 variable (B' : Presentation G P (h+r+(t+s)) g)
   (Y' : Presentation (labels G.odd h t r) P (h+t) δ)
 
+/-- The sum over the upper faces of the graphs with the words `e v` at the vertices is the
+contribution `value` at a scale of the type `Graph.Defect.Upper`. -/
 theorem surface_value (e : Fin (n+1) → B.Index ⊕ Y.Index) (hn : 0 < n) :
     faceSign (marked e) h t r s •
       Marked.graphSeries (Graph.Defect.Upper.mk L) (tuple φ B Y e) =
@@ -37,6 +45,8 @@ theorem surface_value (e : Fin (n+1) → B.Index ⊕ Y.Index) (hn : 0 < n) :
     rfl
   · rw [map_zero,smul_zero]
 
+/-- The sum over the upper faces of all graphs is a sum over the tuples of words of the two
+couplings. -/
 theorem surface_eval (b : ℕ) :
     Marked.graphSeries (Graph.Defect.Upper.mk L) (faces φ B Y b) =
       ∑ k ∈ Finset.range (b-2), (Nat.factorial (k+2) : ℂ)⁻¹ •
@@ -46,6 +56,7 @@ theorem surface_eval (b : ℕ) :
     (Finset.sum_congr rfl fun e _ => surface_value φ B Y e (Nat.succ_pos _))
 
 include hG hc hL in
+/-- The sum over the upper faces does not depend on the presentations of the couplings. -/
 theorem surface_congr (b : ℕ) :
     Marked.graphSeries (Graph.Defect.Upper.mk L) (faces φ B Y b) =
       Marked.graphSeries (Graph.Defect.Upper.mk L) (faces φ B' Y' b) := by
@@ -55,6 +66,8 @@ theorem surface_congr (b : ℕ) :
   rw [order_congr φ B Y hG hc hp B' Y' (Nat.succ_pos k)]
 
 omit [LinearOrder σ] [Fintype σ] in
+/-- The sum over the upper faces tends for `L → 0` to the terms in which all vertices of a graph
+come together. -/
 theorem radial (p : Module.Dual ℂ (Response σ R)) (x : Mixed h t r s σ R)
     (hc : 0 < r+s) :
     Tendsto (fun L => p (Marked.graphSeries (Graph.Defect.Upper.mk L) x))
@@ -65,6 +78,8 @@ theorem radial (p : Module.Dual ℂ (Response σ R)) (x : Mixed h t r s σ R)
   exact tendsto_finsetSum _ fun d _ => (Graph.Defect.surface_limit d hc).smul tendsto_const_nhds
 
 include hG hc in
+/-- The terms in which all vertices of a graph come together do not depend on the presentations of
+the couplings. -/
 theorem collision_congr (b : ℕ) :
     (faces φ B Y b).collision = (faces φ B' Y' b).collision := by
   apply sub_eq_zero.mp
@@ -79,6 +94,8 @@ theorem collision_congr (b : ℕ) :
     (radial p (faces φ B' Y' b) hc)
 
 include hG in
+/-- **The component of the vector field on the defect does not depend on the presentations** of the
+two couplings. -/
 theorem eta_congr : eta B Y hc = eta B' Y' hc := by
   refine sub_eq_zero.mp ((integral_eq_zero_iff G.odd t s (eta B Y hc - eta B' Y' hc)).mp ?_)
   intro σ J _ _ _ ψ
@@ -86,6 +103,7 @@ theorem eta_congr : eta B Y hc = eta B' Y' hc := by
   rw [← collision_eta,← collision_eta,collision_congr ψ B Y hG hc B' Y',sub_self]
 
 include hL in
+/-- **The anomaly at the scale `L` does not depend on the presentations** of the two couplings. -/
 theorem anomaly_congr : anomaly φ B Y hG hc L = anomaly φ B' Y' hG hc L := by
   have he : direction B Y hc = direction B' Y' hc := by
     apply Subtype.ext

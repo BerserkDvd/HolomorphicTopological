@@ -1,18 +1,31 @@
 module
 
-public import HTProof.Fields.IntrinsicDegree
-public import HTProof.Fields.IntrinsicEquations
+public import HTProof.Fields.DefectExpansion
+public import HTProof.Fields.DefectSigns
+public import HTProof.Fields.IntrinsicSymbol
 
 /-!
-# The mixed operation takes values in odd defect couplings
+# The parity of the mixed part of the vector field
 
-Section 7, F2. Projecting to the allowed normal jets either kills
-the monomial or preserves the parity of every surviving field.
+Layer F, for statement D8 of `SPEC.md`, section 7. The mixed part of the vector field on the
+coupling of the defect is the sum of the contributions of the matchings whose graphs have vertices
+of both kinds. A word of the bulk theory has, together with its coefficient, the parity `h+r+(t+s)`,
+and a word on the defect has the parity `h+t`. This file contains the steps which show that such a
+contribution has the parity `h+t+1`, as a direction for the coupling of the defect must have.
+
+* `words_profile`, `tuple_profile`: the parities of the words at the vertices with their
+  coefficients.
+* `realize_mem`: the interaction of a polynomial in the derivatives of some letters, times a
+  coefficient, has the total parity of these letters and of the coefficient. Setting the normal
+  derivatives of the fields of the defect to zero does not change this.
+* `output_tight`: only graphs with `τ = 0` contribute. This determines the parity of the letters
+  which are not paired.
 -/
 
 @[expose] public section
 noncomputable section
 namespace HTProof.Pairing.Defect.Intrinsic
+open Graph.Defect (width)
 open scoped Classical
 open Operator Koszul Graph TensorProduct MvPolynomial
 variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {h t r s k n m : ℕ}
@@ -22,6 +35,8 @@ variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {h t r s k n m : ℕ}
   (Y : Presentation (theory G.odd A r) P (h+t) δ)
   (χ : Orientation) (hd : 0 < h+t) (hc : 0 < r+s)
 
+/-- The number of odd letters of a word on the defect does not change when it is written as a word
+in the fields of the bulk and of the defect. -/
 theorem defect_degree (odd : ι → Bool) (A : PairingData κ h t) (x : JetWord (Label ι κ r) h) :
     JetWord.degree (Sum.elim odd A.odd) (defectWord x) = JetWord.degree (theory odd A r).odd x := by
   have he : oddPlaces (Sum.elim odd A.odd) (defectWord x).label =
@@ -43,9 +58,9 @@ theorem words_profile {β γ : Type} {b : β → JetWord ι (h+r)} {u : β → �
     (e : Fin n → β ⊕ γ) :
     Profile (JetWord.degree (Sum.elim G.odd A.odd) ∘
       (Sum.elim (bulkWord κ ∘ b) (defectWord ∘ y) ∘ e))
-      (Sum.elim u v ∘ e) (profile (marked e) h t r s) := by
+      (Sum.elim u v ∘ e) (width (marked e) h t r s) := by
   intro i
-  simp only [Function.comp_apply,profile,marked,Finset.mem_filter,Finset.mem_univ,true_and]
+  simp only [Function.comp_apply,width,marked,Finset.mem_filter,Finset.mem_univ,true_and]
   cases e i with
   | inl i =>
     have he : JetWord.degree (Sum.elim G.odd A.odd) (bulkWord κ (b i)) =
@@ -53,12 +68,17 @@ theorem words_profile {β γ : Type} {b : β → JetWord ι (h+r)} {u : β → �
     simpa [he,show h+t+(r+s) = h+r+(t+s) by omega] using hb i
   | inr i => simpa [defect_degree] using hy i
 
+/-- The total parities of the words of a tuple `e` of terms of the two couplings: `h+r+(t+s)` for a
+term of the bulk coupling and `h+t` for a term of the coupling on the defect. -/
 theorem tuple_profile (e : Fin n → B.Index ⊕ Y.Index) :
     Profile (JetWord.degree (Sum.elim G.odd A.odd) ∘
       (Sum.elim (bulkWord κ ∘ B.word) (defectWord ∘ Y.word) ∘ e))
-      (Sum.elim B.parity Y.parity ∘ e) (profile (marked e) h t r s) :=
+      (Sum.elim B.parity Y.parity ∘ e) (width (marked e) h t r s) :=
   words_profile B.degree_eq Y.degree_eq e
 
+/-- **The parity of an interaction on the defect.** If the letters `a` and the coefficient `z` have
+together the parity `h+t+1`, the interaction of any polynomial in the derivatives of these letters,
+times `z`, has this parity. Its coefficients are in every ideal which contains `z`. -/
 theorem realize_mem (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
     (P : Parameters R) (I : Ideal R)
     (a : Fin k → ι ⊕ κ) (hk : 0 < k) (U : Jets (Fin k) (h+r)) (z : R) (j : ℕ)
@@ -88,7 +108,7 @@ theorem realize_mem (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
     · rw [zero_tmul]
       exact Submodule.zero_mem _
 
-/-- The output of a graph which is not tight is zero. -/
+/-- The polynomial `outputSymbol` of a graph which is not tight is zero. -/
 theorem outputSymbol_zero (D : Finset (Fin (n+1))) (hm : D.Nonempty) (hu : Dᶜ.Nonempty)
     (w : Fin k → Fin (n+1)) (C : Graph (n+1) m) (hg : C.Connected)
     (E : Finset (Fin m)) (he : E ⊆ C.edgeSet D) (Q : EdgeJets m (Fin k) (h+r))
@@ -97,6 +117,7 @@ theorem outputSymbol_zero (D : Finset (Fin (n+1))) (hm : D.Nonempty) (hu : Dᶜ.
   simp only [outputSymbol,edgeSymbol,Graph.Defect.Intrinsic.poly_zero D C E _ hg hm hu he hc hl,
     map_zero,mul_zero,smul_zero,Finset.sum_const_zero]
 
+/-- If the polynomial `outputSymbol` of a graph is not zero, then `τ = 0` for this graph. -/
 theorem output_tight (D : Finset (Fin (n+1))) (hm : D.Nonempty) (hu : Dᶜ.Nonempty)
     (w : Fin k → Fin (n+1)) (C : Graph (n+1) m) (hg : C.Connected)
     (E : Finset (Fin m)) (he : E ⊆ C.edgeSet D) (Q : EdgeJets m (Fin k) (h+r))

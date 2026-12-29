@@ -1,15 +1,24 @@
 module
 
-public import HTProof.Universal.DefectSharp
+public import HTProof.Universal.DefectBlocks
 
 /-!
-# Marked times and strict joint prefix inequalities
+# Improved bounds on a face
 
-Section 7, U8(d). On each ordered sector the missing clock at e buys a
-square root of its time. A strict prefix inequality moves that square
-root to the next larger time, giving decay when the prefix collapses.
-A strict tail instead gives a square root of an exterior time while
-retaining the full power of the marked time.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). On a face `{t_e = L}` the
+differential `dt_e` is missing in the integrand. Let `f` and `g` be coefficients, without `dt_e`, of
+the forms of the two graphs along and normal to the defect. Where the times are ordered as the
+edges, `0 < t_0 ≤ … ≤ t_m ≤ 1`, their product has a better bound than the coefficient of a top form,
+if for certain `N` the inequality `(d+c) N + 1 ≤ d rk G N + c rk B N + N` for the ranks of the first
+`N` edges is strict (`Gap`). The bounds in `gap_sector` are
+
+* `|f g| (∏_i t_i) √t_j ≤ C √t_0 t_e`, if it is strict whenever the first `N` edges contain `e` but
+  not `j`. So `|f g|` times the product of the `t_i` with `i ≠ e` is small if a time is small
+  compared with `t_j`.
+* `|f g| (∏_i t_i) ≤ C √t_j t_e`, if it is strict whenever the first `N` edges contain `e` and `j`.
+  So `|f g|` times the product of the `t_i` with `i ≠ e` is small if `t_j` is small.
+
+The argument `tail` is `false` for the first and `true` for the second bound.
 -/
 
 @[expose] public section
@@ -20,12 +29,19 @@ variable {n p m d c : ℕ} {G : Graph (n+1) (m+1)} {B : Graph (p+1) (m+1)}
   {K U : Finset (Fin (m+1))} {f g : Times (m+1) → ℂ}
   {e j : Fin (m+1)} {L : ℝ} {σ : Equiv.Perm (Fin (m+1))}
 
+/-- The factor `√x` in the first bound of `gap_sector`, and `1` in the second one. -/
 def weightFactor (tail : Bool) (x : ℝ) := if tail then 1 else Real.sqrt x
 
+/-- The strict inequality for the ranks of the first `N` edges, for all `N` such that these edges
+contain `e` but not `j`, or both `e` and `j` if `tail` is `true`. The graphs `G` and `B` are those
+along and normal to the defect, in `d` and `c` dimensions. -/
 def Gap (tail : Bool) (G : Graph (n+1) (m+1)) (B : Graph (p+1) (m+1)) (d c : ℕ)
     (e j : Fin (m+1)) : Prop :=
   ∀ N, e.val < N → (if tail then j.val < N ∧ N ≤ m+1 else N ≤ j.val) → (d+c)*N + 2 ≤ d * rk G N + c * rk B N + N
 
+/-- **The bound for the product of two coefficients without `dt_e`**, where the times are ordered as
+the edges. The two coefficients have no differential of a time in common, and the inequality for the
+ranks holds for all `N` and is strict as in `Gap`. -/
 theorem gap_sector {tail : Bool} (hf : Estimate G K d f) (hg : Estimate B U c g) (hj : Disjoint K U)
     (hr : ∀ N, 1 ≤ N → N ≤ m+1 → (d+c)*N + 1 ≤ d * rk G N + c * rk B N + N)
     (he : e ∉ K ∪ U) (hx : Gap tail G B d c e j) :

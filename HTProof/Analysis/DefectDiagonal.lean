@@ -3,11 +3,15 @@ module
 public import HTProof.Analysis.Diagonal
 
 /-!
-# Simultaneous collapse onto a linear defect
+# Concentration of a kernel on the diagonal of a subspace
 
-Layer A for §7. The tangential positions collapse to a common translation,
-the normal positions to zero. One integrable envelope in a tangential
-position suffices, with no separation assumption on the test.
+Layer A, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `n+1` points move in a
+space `E`, the directions along the defect, and let `Y` be the space of all normal positions. Let
+`K` be an integrable function of the `n` relative positions in `E`, and `W` one of the normal
+positions. Both are rescaled by `a`. **For `a → 0` the integral of `K W` against a function `f`
+tends to `∫ K · ∫ W` times the integral of `f` over the common position of all points, with the
+normal positions zero** (`tendsto_defect_diagonal`). It is enough that `f` is continuous and is
+bounded by an integrable function of one of the points.
 -/
 
 @[expose] public section
@@ -25,6 +29,8 @@ include hf hg hb
 
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [NormedSpace ℝ Y] [FiniteDimensional ℝ Y] [MeasureSpace Y] [BorelSpace Y]
   [Measure.IsAddHaarMeasure (volume : Measure Y)] in
+/-- The integral over the common position of all points is a continuous function of the relative
+positions and of the normal ones. -/
 theorem continuous_pinned_average :
     Continuous (fun p : (Fin n → E) × Y => ∫ z, f (fromOrigin p.1 z,p.2)) := by
   let b := fun (p : (Fin n → E) × Y) (z : E) =>
@@ -46,6 +52,9 @@ theorem continuous_pinned_average :
     exact hf.comp ((continuous_fromOrigin continuous_fst
       (hc.neg.add continuous_const)).prodMk continuous_snd)
 
+/-- **Concentration on the diagonal of a subspace.** Let `F a` be the product of `f` and the kernels
+`K` and `W`, rescaled by `a`. Its integral, divided by the power of `a` for the change of variables,
+tends to `∫ K · ∫ W` times the integral of `f` over the diagonal. -/
 theorem tendsto_defect_diagonal {K : (Fin n → E) → ℂ} (hK : Integrable K volume)
     {W : Y → ℂ} (hW : Integrable W volume)
     (F : ℝ → Y → (Fin (n+1) → E) → ℂ)

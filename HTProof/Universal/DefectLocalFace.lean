@@ -3,10 +3,19 @@ module
 public import HTProof.Universal.DefectFormula
 
 /-!
-# Locality of the original restricted graph on a mixed Laman face
+# The limit of a tight graph at fixed ratios of the times
 
-Section 7, U8(d). Reassemble the slot formula in the actual restricted
-exterior algebra, with one set of Schwinger variables for both kernels.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Consider a tight graph, that
+is, a connected graph with a vertex on the defect which satisfies the condition `Laman`, and the
+component of its integrand which contains the differentials of all Schwinger times but one.
+Integrate it over the positions at the times `L u`, multiply by `L^m`, and let `L → 0` at a fixed
+point `u` with positive coordinates. The limit exists for every test form. It is a finite sum of
+integrals over the defect of holomorphic derivatives of the coefficients of the test form,
+multiplied by functions of `u` (`Localizes`).
+
+This is proved first for the product of a form along the defect and a form in the normal directions
+(`paired_localizes`), then for a test form with one monomial in the differentials
+(`mixed_localizes`, `pulled_localizes`), and then for all test forms (`component_localizes`).
 -/
 
 @[expose] public section
@@ -20,6 +29,8 @@ variable {n m h t r s k l : ℕ} {D : Finset (Fin n)} {G : Graph n (m+1)}
   (hf : Derived D f) (hen : ∀ b, ∃ v, Enveloped (fun z => envelope (pin v) 1 z.1) (f b))
 
 include hg hd hl hk hf hen in
+/-- The limit at fixed ratios of the times exists (`Localizes`) for `paired`, the product of a form
+along the defect with the monomial `I` and a form in the normal directions with the monomial `J`. -/
 theorem paired_localizes (ho : Off D G) (I : Finset (PosDir n h t))
     (J : Finset (PosDir Dᶜ.card r s)) (q : Fin k → Fin (m+1) × Fin h)
     (w : Fin l → Fin (m+1) × Fin r) :
@@ -48,6 +59,8 @@ variable (u : Fin k → Fin (m+1) × Fin (h+r)) (hc : 0 < r+s)
 include hg hd hl hk hc
 
 include hf hen in
+/-- The limit at fixed ratios of the times exists for the integrand `mixed`, with the product of a
+monomial `I` along the defect and a monomial `J` in the normal directions. -/
 theorem mixed_localizes (I : Finset (PosDir n h t)) (J : Finset (PosDir Dᶜ.card r s)) :
     Localizes D (fun b => mixed D G u (f b) K
       (leftTest D (m+1) r s I * rightTest D (m+1) h t J)) := by
@@ -69,6 +82,8 @@ theorem mixed_localizes (I : Finset (PosDir n h t)) (J : Finset (PosDir Dᶜ.car
       by_contra fun hn => hv ⟨_,on_ambient D (z,τ),hτ,0,hn⟩
     rw [mixed,hz,mul_zero,map_zero,mul_zero]
 
+/-- The limit at fixed ratios of the times exists for the integrand `mixed`, with one monomial `M`
+of the test form and its coefficient. -/
 theorem pulled_localizes (M : Finset (PosDir n (h+r) (t+s))) :
     Localizes D (fun b => mixed D G u (restrictCoeff D h t r s M b) K
       (pullForm D (m+1) h t r s (monomial M))) := by
@@ -91,6 +106,10 @@ theorem pulled_localizes (M : Finset (PosDir n (h+r) (t+s))) :
   rw [mul_left_comm,mul_assoc (coeff _ x),mul_left_comm (coeff _ x)]
   rfl
 
+/-- **The limit for an arbitrary test form.** Let `K` contain all edges but one. For a tight graph
+the component of the integrand with the differentials of the times in `K` has a limit at fixed
+ratios of the times, given by integrals over the defect of holomorphic derivatives of the test
+form. -/
 theorem component_localizes :
     Localizes D (fun b : Probe n h t r s => componentDensity D G h t r s u b.a K) := by
   refine (Localizes.sum fun M => pulled_localizes hg hd hl hk u hc M).congr ?_

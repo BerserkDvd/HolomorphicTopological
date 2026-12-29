@@ -5,12 +5,21 @@ public import HTProof.Fields.TensorMonomials
 public import HTProof.Fields.DefectWick
 
 /-!
-# Realization of bulk momentum polynomials as interactions on the defect
+# Polynomials in the momenta of bulk fields as interactions on the defect
 
-Section 7, F3 and D3. Split each exponent into tangential jets and
-a normal label. Lifting the resulting word restores the original
-monomial. Its integral on the restricted test field reproduces the
-scalar action with the defect volume normalization.
+Layer F, for the statements F3 and D3 of `SPEC.md` with a defect (section 7). Let `x 0, …, x (k-1)`
+be bulk fields at one point of the defect. A monomial in their momenta, with `h+r` holomorphic
+directions for each field, stands for a product of derivatives `∂^p φ_i` of these fields. The normal
+part of the exponents gives the letters of the defect, and the other part gives derivatives of these
+letters along the defect (`packed`). So every polynomial `P` in the momenta defines an interaction
+on the defect (`realize`).
+
+* `lift_packed`: written as a word of bulk fields, the word `packed x d` is the product of the
+  derivatives of the fields `x i` with the exponents `d`.
+* `integral_realize`: the integral of the interaction of `P` on a test field of the bulk is the
+  integral over the defect of `P`, acting on the product of the letters. In `realize` there is a
+  power of `π`, because `integral` has the normalization of `dvol` and `Graph.Defect.action` has
+  not.
 -/
 
 @[expose] public section
@@ -21,19 +30,28 @@ open scoped Classical
 variable {ι σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J] {odd : ι → Bool}
   {k h t r s : ℕ}
 
+/-- The exponents of the letter `i` in the normal directions, for a monomial in the momenta of `k`
+letters. -/
 def normalIndex (d : Fin k × Fin (h+r) →₀ ℕ) (i : Fin k) (b : Fin r) := d (i,Fin.natAdd h b)
 
+/-- The exponents in the directions along the defect, for a monomial in the momenta of `k`
+letters. -/
 def tangentIndex (d : Fin k × Fin (h+r) →₀ ℕ) : Fin k × Fin h →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm (fun ia => d (ia.1,Fin.castAdd r ia.2))
 
 variable (x : Fin k → ι) (hk : 0 < k) (d : Fin k × Fin (h+r) →₀ ℕ)
 
+/-- **The word on the defect of a monomial in the momenta** with the exponents `d`. The `i`-th
+letter has the bulk field `x i` and the normal derivatives given by `d`, and its derivatives along
+the defect are given by the other exponents. -/
 def packed : JetWord (Jet ι r) h where
   len := k
   pos := hk
   label := jetLabels x (normalIndex d)
   jet := separate (tangentIndex d)
 
+/-- The word of bulk fields for `packed x d` consists of the fields `x i` with the derivatives given
+by `d`. -/
 theorem lift_packed : liftWord (packed x hk d) =
     (⟨k,hk,x,separate d⟩ : JetWord ι (h+r)) := by
   have he : (liftWord (packed x hk d)).jet = separate d := by
@@ -49,6 +67,8 @@ theorem lift_packed : liftWord (packed x hk d) =
 variable (φ : TestField odd (h+r) (t+s) σ J) (j : Fin k → J)
 
 omit [Fintype σ] [Fintype J] in
+/-- If the components at the letters contain no normal differential, the product of the derivatives
+of their functions at a point of the defect is the one for the restricted test field. -/
 theorem letter_product (ha : Tangential h t r s φ x j) (z : Space h t) :
     multiProduct (fun i => φ.fn (x i) (j i)) d (embedPoint r s z) =
       multiProduct (fun i => (restrict odd h t r s φ).fn
@@ -59,6 +79,9 @@ theorem letter_product (ha : Tangential h t r s φ x j) (z : Space h t) :
   exact jet_trace (φ.smooth (x i) (j i)) (fun a => d (i,a)) z
 
 omit [Fintype J] in
+/-- The action of a monomial in the momenta on one component of the test field at each letter is
+`π^h` times the integral over the defect of the derivatives along the defect of the same components
+of the restricted test field. -/
 theorem letter_component :
     Graph.Defect.action (letters φ x hk j) (monomial d 1) • φ.coefficient x j =
       (vertexFactor h)⁻¹ •
@@ -99,6 +122,8 @@ theorem letter_component :
     rw [he',hv]
     simp
 
+/-- The action of a monomial in the momenta on the product of the letters is `π^h` times the
+integral over the defect of the word `packed x d`. -/
 theorem letter_monomial :
     (∑ j : Fin k → J, Graph.Defect.action (letters φ x hk j) (monomial d 1) • φ.coefficient x j) =
       (vertexFactor h)⁻¹ • integral odd h t r s φ ((labels odd h t r).wordClass (packed x hk d)) := by
@@ -108,16 +133,23 @@ theorem letter_monomial :
   rw [tensor_separate,TestField.integrateJets_apply,Finset.smul_sum]
   exact Finset.sum_congr rfl fun j _ => letter_component x hk d φ j
 
+/-- **The interaction on the defect of a polynomial in the momenta** of the bulk fields
+`x 0, …, x (k-1)`: the linear map which takes the monomial with the exponents `d` to `π^h` times the
+class of the word `packed x d`. The factor `π^h` is the inverse of `vertexFactor h`. -/
 def realize (odd : ι → Bool) (h t r : ℕ) (x : Fin k → ι) (hk : 0 < k) :
     Momenta k h r →ₗ[ℂ] Local odd h r :=
   (basisMonomials _ ℂ).constr ℂ fun d =>
     (vertexFactor h)⁻¹ • (labels odd h t r).wordClass (packed x hk d)
 
+/-- The interaction of the monomial with the exponents `d` is `π^h` times the class of the word
+`packed x d`. -/
 theorem realize_monomial :
     realize odd h t r x hk (monomial d 1) =
       (vertexFactor h)⁻¹ • (labels odd h t r).wordClass (packed x hk d) :=
   Module.Basis.constr_basis (basisMonomials _ ℂ) ℂ _ d
 
+/-- **The integral of the interaction of `P`** on a test field of the bulk is the integral over the
+defect of the polynomial `P`, acting on the product of the letters `x i`. -/
 theorem integral_realize (P : Momenta k h r) :
     integral odd h t r s φ (realize odd h t r x hk P) =
       ∑ j : Fin k → J, Graph.Defect.action (letters φ x hk j) P • φ.coefficient x j := by

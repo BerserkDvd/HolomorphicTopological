@@ -4,14 +4,15 @@ public import HTProof.Analysis.TruncatedPolynomials
 public import HTProof.Examples.Consistency
 
 /-!
-# One coupling and a scalar loop parameter
+# The parameters `ℂ[r]/(r^N)`
 
-D6. The parameter algebra `ℂ[r]/(r^N)` with the ideal `(r)` and a complex number as loop parameter
-(`Parameters.oneParameter`). Every element is the sum of a complex number and an element of the
-ideal (`oneParameter_complex`), and the elements of `(r^k)` are the linear combinations of
-`r^k, …, r^(N-1)` (`mem_ideal_pow`). In `scripts/BulkExamples` the theorem
-`holomorphic_oneParameter_iff` tests abelian matter without topological directions over this
-algebra.
+Layer D, for examples of statement D6 of `SPEC.md`, section 5. For the couplings `F ⊗ r` of one
+density `F` one can use the algebra `ℂ[r]/(r^N)` with the ideal `(r)`. The loop parameter is a
+complex number `ħ` (`Parameters.oneParameter`).
+
+* `parameter_pow`, `parameter_ne_zero`: `r^N = 0`, and `r^k` is not zero for `k < N`.
+* `oneParameter_complex`: every element is the sum of a complex number and an element of the ideal.
+* `mem_ideal_pow`: the elements of `(r^k)` are the linear combinations of `r^k, …, r^(N-1)`.
 -/
 
 @[expose] public section
@@ -26,10 +27,12 @@ open Polynomial
 /-- The parameter `r` of the algebra `ℂ[r]/(r^N)`. -/
 def parameter (N : ℕ) : Truncation N := Ideal.Quotient.mk _ X
 
+/-- The power `r^N` is zero. -/
 theorem parameter_pow (N : ℕ) : parameter N ^ N = 0 := by
   rw [parameter, ← map_pow, Ideal.Quotient.eq_zero_iff_mem]
   exact Ideal.mem_span_singleton_self _
 
+/-- The powers `r^k` with `k < N` are not zero. -/
 theorem parameter_ne_zero {N k : ℕ} (h : k < N) : parameter N ^ k ≠ 0 := by
   rw [parameter, ← map_pow, Ne, Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton,
     X_pow_dvd_iff]
@@ -42,6 +45,7 @@ def oneParameter (N : ℕ) (ħ : ℂ) : Parameters (Truncation N) :=
     (by rw [Ideal.span_singleton_pow, parameter_pow, Ideal.span_singleton_eq_bot])
     (algebraMap ℂ _ ħ)
 
+/-- The parameter `r` is in the ideal `(r)`. -/
 theorem parameter_mem (N : ℕ) (ħ : ℂ) : parameter N ∈ (oneParameter N ħ).ideal :=
   Ideal.mem_span_singleton_self _
 

@@ -1,14 +1,15 @@
 module
 
-public import HTProof.Fields.IntrinsicWickExistence
+public import HTProof.Fields.IntrinsicWickAction
 public import HTProof.Universal.UpperFaces
 
 /-!
 # The upper faces and the kinetic part of the anomaly
 
-For D1 in section 7 of `SPEC.md`. The anomaly of the pair of couplings is a sum over graphs. It is
-split into the sum `wickUpper` of the terms in which the heat kernel `K_L` stands on one edge, and
-the sum `wickKinetic` of the terms with the differential of the test fields (`wickAnomaly_split`).
+Layer D, for statement D8 of `SPEC.md`, section 7, in particular for D1. The anomaly of the pair of
+couplings is a sum over graphs. It is split into the sum `wickUpper` of the terms in which the heat
+kernel `K_L` stands on one edge, and the sum `wickKinetic` of the terms with the differential of the
+test fields (`wickAnomaly_split`).
 -/
 
 @[expose] public section
@@ -67,6 +68,8 @@ def wickKinetic (b : ℕ) (L : ℝ) : Response σ R :=
       (expansion φ ψ B Y (masterOrientation h t r s) b)
 
 omit [LinearOrder σ] [Fintype σ] in
+/-- The anomaly of a sum over the graphs with one kind of vertices is the sum of the terms with the
+heat kernel on one edge minus the kinetic part. -/
 theorem value_insertion_split {H T : ℕ} (hd : 0 < H+T) {L : ℝ} (hL : 0 < L)
     (x : IntegralSum H T (Response σ R)) : IntegralSum.value (TestIntegral.insertion L) x =
       IntegralSum.value (TestIntegral.upperSum L) x -
@@ -75,6 +78,8 @@ theorem value_insertion_split {H T : ℕ} (hd : 0 < H+T) {L : ℝ} (hL : 0 < L)
   exact Finset.sum_congr rfl fun d _ => by rw [d.insertion_split hd hL]
 
 omit [LinearOrder σ] [Fintype σ] in
+/-- The anomaly of a sum over the graphs with both kinds of vertices is the sum of the terms with
+the heat kernel on one edge minus the kinetic part. -/
 theorem eval_anomaly_split (L : ℝ) (x : Mixed h t r s σ R) :
     Graph.Defect.Intrinsic.Series.anomaly x L =
       Graph.Defect.Intrinsic.Series.eval (fun d => d.upperSum L) x -

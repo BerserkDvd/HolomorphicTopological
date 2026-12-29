@@ -40,6 +40,13 @@ is the product of the heat kernels of the relative position along the defect and
 position of `u`, which concentrate on the diagonal (`heat_collapse`). The sign is the coefficient of
 the differentials of the positions (`coeff_edge`). A derivative on the edge is moved to the test
 data by the relation U4(b) at the vertex `u` (`localValue_derivative`).
+
+**Sources.** For `H = 0`, `t ≥ 1` and `s ≥ 2` the vanishing is known. If every bulk vertex has at
+least three edges, it is Lemma 4 of Turchin–Willwacher (arXiv:1409.0163), by counting degrees, and
+for `s > t` before them Lemma 10.2 of Lambrechts–Volić (arXiv:0808.0457). For bulk vertices with one
+or two edges see Lemmas 9.10 and 9.11 of the latter. See also Idrissi (arXiv:1809.07667, Corollary
+5.15). There the weights are integrals over compactified configuration spaces. That they are these
+weights, up to signs and factors, is not formalized.
 -/
 
 @[expose] public section

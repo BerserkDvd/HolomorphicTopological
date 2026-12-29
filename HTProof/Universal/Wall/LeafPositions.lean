@@ -138,7 +138,6 @@ theorem shift_preserving {A B : Type} [MeasureSpace B] [AddCommGroup A] [Measure
       (μ := (volume : Measure A)) (ν := (volume : Measure B))))
 
 theorem shiftLeaf_preserving : MeasurePreserving (shiftLeaf D v h t r s) volume volume := by
-  have : SFinite (volume : Measure (JointSpace n Dᶜ.card h t r s)) := Measure.prod.instSFinite
   have h1 := (shift_preserving (A := Space h t) (B := JointSpace n Dᶜ.card h t r s)
     (f := fun z => z.1 v) (by fun_prop)).comp (splitLeaf_preserving D)
   refine h1.congr (shiftLeaf D v h t r s).measurable (.of_forall fun z => ?_)

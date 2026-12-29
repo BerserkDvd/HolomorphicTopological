@@ -1,12 +1,14 @@
 module
 
-public import HTProof.Universal.DefectCornerSum
+public import HTProof.Universal.DefectSurface
 
 /-!
-# Removing the spare time coordinate
+# Integration over a time which is not used
 
-Section 7, U7. Changing variables to the marked time and its complement
-contributes exactly one factor of the upper cutoff.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). A function on the face `{t_i = L}`
+of the cube `(0, L]^(m+1)` can also be integrated over the whole cube, as a function which does not
+depend on `t_i`. This gives the factor `L` (`integral_freeze`). So the sum of such integrals over
+all faces is `L` times the sum of the integrals over the upper faces, `rimFlux` (`sum_freeze`).
 -/
 
 @[expose] public section
@@ -17,6 +19,8 @@ open scoped Classical
 open Function
 variable {m : ℕ} (F : Fin (m+1) → Times (m+1) → ℂ) {L : ℝ} (i : Fin (m+1))
 
+/-- **The integral over the cube of a function which does not depend on `t_i`** is `L` times the
+integral over the face `{t_i = L}`. -/
 theorem integral_freeze (hL : 0 < L) :
     (∫ t in cube (m+1) L, F i (update t i L)) =
       (L : ℂ) * ∫ v in cube m L, slice F L i v := by
@@ -37,6 +41,8 @@ theorem integral_freeze (hL : 0 < L) :
   simpa only [Function.comp_def, hφ, Fin.update_insertNth, slice, Measure.real,
     Measure.restrict_apply_univ, Real.volume_Ioc, sub_zero, ENNReal.toReal_ofReal hL.le, Complex.real_smul] using! h
 
+/-- If a function is integrable over the face `{t_i = L}`, then it is integrable over the cube as a
+function which does not depend on `t_i`. -/
 theorem integrable_freeze (hf : IntegrableOn (slice F L i) (cube m L)) :
     IntegrableOn (fun t => F i (update t i L)) (cube (m+1) L) := by
   let φ := (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (m + 1) => ℝ) i).symm
@@ -57,6 +63,7 @@ theorem integrable_freeze (hf : IntegrableOn (slice F L i) (cube m L)) :
   simpa only [Function.comp_def,hφ,Fin.update_insertNth,slice] using!
     (show Integrable (slice F L i) (volume.restrict (cube m L)) from hf).comp_snd (volume.restrict (Set.Ioc (0 : ℝ) L))
 
+/-- **The sum over all upper faces**: the integrals over the cube add up to `L` times `rimFlux`. -/
 theorem sum_freeze (hL : 0 < L) :
     (∑ j, ∫ t in cube (m+1) L, F j (update t j L)) = (L : ℂ) * rimFlux F L := by
   simp only [integral_freeze _ _ hL,rim_eq _ hL,Finset.mul_sum]

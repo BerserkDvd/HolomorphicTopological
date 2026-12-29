@@ -5,11 +5,21 @@ public import HTProof.Universal.IntrinsicPartition
 public import HTProof.Universal.IntrinsicLaman
 
 /-!
-# Critical prefixes for two species of propagators
+# Sets of edges with the smallest possible rank lie in a set of vertices with `τ = 0`
 
-Section 7, U8(d). Charge one tangent cost per edge, but only bulk
-edges incur normal cost. Each occupied incidence class costs at
-least one, so a critical prefix lies in a single tight cluster.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Consider a graph with vertices
+on a defect of positive dimension, whose defect edges are all edges between vertices on the defect.
+Let `τ ≥ 0` for every induced graph with an edge. Let `S` be the set of the first `N ≥ 1` edges in
+some order, and let `K` of them be bulk edges. If the two sides of the inequality `Rank` for `S` are
+equal, there is a set `C` of vertices with `τ(G[C]) = 0` such that all edges in `S` belong to `G[C]`
+(`Covered`, `covered_of_rank`).
+
+For the proof the vertices are divided into classes, such that the ends of an edge in `S` are in the
+same class. The cost of a class is the number of the directions in which its vertices can move
+relative to one of them, minus `h+t-1` for each edge of `S` in the class, and minus `r+s` more for
+each bulk edge among these (`cost`). It is at least one more than the exponent `τ` of the class if
+the class contains an edge of `S` (`cell_bound`), and by assumption the sum of all costs is at most
+one. So only one class contains edges of `S`, and its exponent is zero.
 -/
 
 @[expose] public section
@@ -18,10 +28,16 @@ namespace HTProof.Graph.Defect.Intrinsic
 open scoped Classical
 variable {n m h t r s : ℕ} {D : Finset (Fin n)} {G : Graph n m}
 
+/-- The cost of the class of the vertex `v`, for a map `a` which sends every vertex to the
+representative of its class: `h+t` for every other vertex of the class and `r+s` for each of those
+in the bulk, minus `h+t-1` for each of the `k` edges and `r+s` for each of the `l` bulk edges in the
+class. -/
 def cost (a : Fin n → Fin n) (D : Finset (Fin n)) (h t r s : ℕ) (v : Fin n) (k l : ℕ) : ℤ :=
   (↑(h+t : ℕ) : ℤ) * Defect.count a ∅ v + (↑(r+s : ℕ) : ℤ) * Defect.count a D v -
     ((↑(h+t : ℕ) : ℤ)-1) * k - (↑(r+s : ℕ) : ℤ) * l
 
+/-- The exponent `τ` of a class which contains an edge of `E` is not negative, and it is at most the
+cost of the class minus one. -/
 theorem cell_bound (hv : Sparse D G (G.edgeSet D) h t r s) (ht : 0 < h+t)
     (a : Fin n → Fin n) (ha : ∀ v, a (a v) = a v) (hd : ∀ v ∈ D, a v ∈ D)
     (v : Fin n) (E : Finset (Fin m)) (hne : E.Nonempty)
@@ -50,9 +66,13 @@ theorem cell_bound (hv : Sparse D G (G.edgeSet D) h t r s) (ht : 0 < h+t)
   push_cast
   nlinarith only [h0,h1,h3,h5,h6]
 
+/-- The edges in `S` belong to the induced graph of a set of vertices with `τ = 0`. -/
 def Covered (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m)) (h t r s : ℕ) (S : Finset (Fin m)) :=
   ∃ C, tau D G E C h t r s = 0 ∧ S ⊆ (G.edgeList C).toFinset
 
+/-- **Sets of edges with the smallest possible rank.** If the inequality `Rank` is not strict for
+the set `S` of the first edges in an order `σ`, these edges belong to the induced graph of a set of
+vertices with `τ = 0`. The defect has positive dimension. -/
 theorem covered_of_rank (hv : Sparse D G (G.edgeSet D) h t r s) (ht : 0 < h+t)
     (σ : Equiv.Perm (Fin m)) (ρ : Equiv.Perm (Fin (G.edgeSet D)ᶜ.card))
     {N K : ℕ} (hf : Prefix (clocks D G) σ ρ N K) (hk : K ≤ (G.edgeSet D)ᶜ.card)

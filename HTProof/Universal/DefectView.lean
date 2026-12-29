@@ -1,14 +1,24 @@
 module
 
+public import HTProof.Universal.DefectKernel
 public import HTProof.Universal.DefectSmooth
 
 /-!
-# Exterior Gaussian control at a cut
+# Gaussian decay in the positions outside a set of vertices
 
-Section 7, U8(d). Record the position supporting the original test and
-the differences on the uncollapsed edges. The exterior weight and the
-support envelope control the square norm of this list, independently
-of which vertex carries the support.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `C` be a set of vertices of
+a graph `G` and `v` a vertex. The list `view` consists of the position of `v` and of the relative
+positions of the ends of all edges which are not in the induced graph `G[C]`. The function `energy`
+is the square of its norm.
+
+* `view_bound`: at fixed positive times, a Gaussian in the position of `v` times the Gaussian
+  factors of the propagators outside `G[C]` is at most `exp (-c * energy)`, with a constant `c > 0`.
+  This holds for every vertex `v`.
+* `weights_test`: all derivatives of the product of these factors are bounded by multiples of its
+  modulus times `exp (c * energy)`, for every `c > 0`.
+
+In `DefectExteriorTest.lean` these bounds are applied to a test form with compact support in the
+position of `v`.
 -/
 
 @[expose] public section
@@ -17,19 +27,27 @@ namespace HTProof.Graph.Defect
 open scoped Classical
 variable {n m H T : ℕ} (G : Graph n m) (C : Finset (Fin n)) (v : Fin n)
 
+/-- The relative position of the ends of the edge `e`, as a linear function of the positions. -/
 def delta (H T : ℕ) (e : Fin m) : Positions n H T →L[ℝ] Space H T :=
   ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => Space H T) (G.src e) - ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => Space H T) (G.tgt e)
 
+/-- The position of the vertex `v` together with the relative positions of the ends of all edges
+outside the induced graph `G[C]`. -/
 def view (H T : ℕ) : Positions n H T →L[ℝ] (Option ↥(G.edgeSet C)ᶜ → Space H T) :=
   ContinuousLinearMap.pi fun i => i.elim (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => Space H T) v) (fun e => delta G H T e)
 
+/-- The square of the norm of `view`. -/
 def energy (x : Positions n H T) := ‖view G C v H T x‖^2
 
+/-- The edges which are not in the induced graph `G[C]`, in their order. -/
 def spectatorsList := (List.finRange m).filter fun i => i ∉ G.edgeSet C
 
+/-- The list `spectatorsList` contains exactly the edges outside `G[C]`. -/
 theorem mem_spectators (e : Fin m) : e ∈ spectatorsList G C ↔ e ∉ G.edgeSet C := by
   simp [spectatorsList]
 
+/-- The square of the norm of the relative position of the ends of an edge outside `G[C]` is at most
+`energy`. This is the condition of the structure `Energy`. -/
 theorem edge_energy {e : Fin m} (he : e ∉ G.edgeSet C) {a : ℝ} (ha : 0 < a) :
     Energy (energy G C v) (delta G H T e) a := by
   refine ⟨ha,fun _ => sq_nonneg _,fun x => ?_⟩
@@ -39,9 +57,13 @@ theorem edge_energy {e : Fin m} (he : e ∉ G.edgeSet C) {a : ℝ} (ha : 0 < a) 
 
 variable (τ : Times m)
 
+/-- The product of the Gaussian factors of the propagators of the edges in the list `l`, at the
+times `τ` and at shift zero. -/
 def weights (l : List (Fin m)) (x : Positions n H T) :=
   (l.map fun e => weightAt 0 (delta G H T e x,τ e)).prod
 
+/-- All derivatives of the product of the Gaussian factors of edges outside `G[C]` are bounded by
+multiples of its modulus times `exp (c * energy)`, for every `c > 0`. -/
 theorem weights_test {c : ℝ} (hc : 0 < c) (ht : ∀ i, 0 < τ i) (l : List (Fin m))
     (hl : ∀ i ∈ l, i ∉ G.edgeSet C) :
     Enveloped (fun x : Positions n H T => ‖weights G τ l x‖ * Real.exp (c * energy G C v x))
@@ -59,6 +81,9 @@ theorem weights_test {c : ℝ} (hc : 0 < c) (ht : ∀ i, 0 < τ i) (l : List (Fi
     simp only [weights,List.map_cons,List.prod_cons,norm_mul,le_refl]
 
 variable {τ}
+
+/-- The product of the Gaussian factors is at most one, and at most a Gaussian in the relative
+position of each of the edges. -/
 theorem weights_bound (ht : ∀ i, 0 < τ i) (x : Positions n H T) (l : List (Fin m)) :
     ‖weights G τ l x‖ ≤ 1 ∧ ∀ i ∈ l,
       ‖weights G τ l x‖ ≤ Real.exp (-(‖delta G H T i x‖^2 / τ i)) := by
@@ -76,6 +101,8 @@ theorem weights_bound (ht : ∀ i, 0 < τ i) (x : Positions n H T) (l : List (Fi
     · exact (mul_le_of_le_one_right (norm_nonneg _) ih.1).trans hw
     · exact (mul_le_of_le_one_left (norm_nonneg _) hh).trans (ih.2 j hj)
 
+/-- **Decay outside `G[C]`.** At fixed positive times, a Gaussian in the position of `v` times the
+Gaussian factors of all edges outside `G[C]` is at most `exp (-c * energy)`, for some `c > 0`. -/
 theorem view_bound (ht : ∀ i, 0 < τ i) :
     ∃ c : ℝ, 0 < c ∧ ∀ x : Positions n H T,
       Real.exp (-Space.esq (x v)) * ‖weights G τ (spectatorsList G C) x‖ ≤

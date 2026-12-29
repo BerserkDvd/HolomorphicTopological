@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Universal.GraphCollisionMomentum
+public import HTProof.Universal.GraphCollisionTrace
 
 /-!
 # The quotient insertion as a linear functional on the inner symbol

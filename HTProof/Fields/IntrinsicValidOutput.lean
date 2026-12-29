@@ -4,7 +4,14 @@ public import HTProof.Fields.IntrinsicValidInputs
 public import HTProof.Fields.IntrinsicCutOutput
 
 /-!
-# Contraction preserves the permitted derivatives on intrinsic fields
+# The contraction of a graph preserves the permitted derivatives
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let the fields of the defect have only
+derivatives along the defect (`valid`), and let them be at vertices on the defect (`Confined`). If
+the graph of a matching is contracted to one vertex, the matching gives a polynomial `output` in the
+derivatives of the letters which are not paired. In this polynomial the fields of the defect again
+have only derivatives along the defect (`output_mem`). The reason is that for a vertex on the defect
+the polynomial of the graph contains only the momenta along the defect.
 -/
 
 @[expose] public section
@@ -12,13 +19,15 @@ noncomputable section
 namespace HTProof.Pairing.Defect.Intrinsic.Volume.JetsAllowed
 open scoped Classical
 set_option maxHeartbeats 135000
-open MvPolynomial Graph Graph.Defect Operator JetWord TensorProduct Koszul
+open MvPolynomial Graph Graph.Defect Operator JetWord TensorProduct Koszul VariableSubset
 variable {ι κ : Type} {h t r s l k m n : ℕ}
 open Transfer
 variable (D : Finset (Fin (n+1))) (F : Graph (n+1) m) (E : Finset (Fin m))
   (ρ : Fin k → Fin (n+1)) (a : Fin k → ι ⊕ κ) (hc : 0 < r+s)
   (hd : D.Nonempty) (ha : Confined D ρ a)
 include hd ha in
+/-- The polynomial of a graph contains only permitted derivatives, after the momentum of each vertex
+is replaced by the sum of the derivatives of its letters. -/
 theorem symbol_mem (q : List (Fin m × Fin (h+r))) :
     aeval (fun i => jetAt ρ ((Function.Embedding.refl _) i.1) i.2)
       (symbol D F E t hc q) ∈ permitted (valid h r a) := by
@@ -41,6 +50,8 @@ theorem symbol_mem (q : List (Fin m × Fin (h+r))) :
   · exact Submodule.zero_mem _
 
 include hd ha in
+/-- The insertion of the polynomial of a graph for the derivatives in the shifts of its edges
+preserves the permitted derivatives. -/
 theorem reduce_mem {P : EdgeJets m (Fin k) (h+r)}
     (hp : P ∈ permitted (validEdge m h r a)) :
     reduce D F E (fun i => jetAt ρ ((Function.Embedding.refl _) i.1) i.2) t hc P ∈
@@ -62,6 +73,8 @@ theorem reduce_mem {P : EdgeJets m (Fin k) (h+r)}
   | smul c _ _ h => rw [map_smul]; exact Submodule.smul_mem _ c h
 
 include hd in
+/-- **The result `output` of a matching** contains only permitted derivatives if this holds for the
+polynomial `P` in the derivatives of all letters. -/
 theorem output_mem (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
     {w : Fin l → Fin (n+1)} (p : Matching w) (z : Fin l → ι ⊕ κ)
     (hz : Confined D w z) {P : Jets (Fin l) (h+r)} (hp : P ∈ permitted (valid h r z)) :

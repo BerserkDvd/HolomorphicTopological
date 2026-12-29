@@ -4,10 +4,18 @@ public import HTProof.Universal.DefectCutPull
 public import HTProof.Analysis.TopSign
 
 /-!
-# Counting directions in a restricted volume
+# The number of the differentials of a graph with vertices on the defect
 
-Section 7, U8(d). Position blocks have vertex-dependent sizes.
-Schwinger generators still follow all positions.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The differentials of the
+configurations with the vertices `D` on the defect are those of the positions of the vertices, `h+t`
+for a vertex on the defect and `h+r+t+s` for the others (`vertex_card`), and those of the times. So
+a sum over them is a sum over the vertices and a sum over the edges (`dir_sum`), and their number is
+`dir_card`.
+
+For a graph with `m` edges and `τ = 0` this number is `d m + 1`, where `d = h+r+t+s`, plus the
+number of the directions in which all vertices can be moved together, `Root` (`dir_tight_eq`). These
+are the directions along the defect if a vertex lies on the defect, and all directions if not
+(`root_card`).
 -/
 
 @[expose] public section
@@ -17,8 +25,8 @@ open Grassmann GraphDir
 open scoped Classical
 variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (C : Finset (Fin n))
 
-def width (h t r s : ℕ) (v : Fin n) := h+t + if v ∈ D then 0 else r+s
-
+/-- The number of the directions in which all vertices can be moved together: `h+t` if a vertex lies
+on the defect, and `h+r+t+s` if not. -/
 theorem root_card :
     Fintype.card (Root D h t r s) = h+t + if D.Nonempty then 0 else r+s := by
   by_cases hd : D.Nonempty
@@ -30,20 +38,27 @@ theorem root_card :
     simp [Fintype.card_lex]
     omega
 
+/-- The directions in which the vertex `v` can be moved. -/
 abbrev AtVertex (h t r s : ℕ) (v : Fin n) := Root ({v} ∩ D) h t r s
 
+/-- The set `{v} ∩ D` is not empty if and only if the vertex `v` lies on the defect. -/
 theorem at_mark (v : Fin n) : ({v} ∩ D).Nonempty ↔ v ∈ D := by
   simp [Finset.Nonempty]
 
+/-- The number of the directions of a vertex is `width`. -/
 theorem vertex_card (v : Fin n) : Fintype.card (AtVertex D h t r s v) = width D h t r s v := by
   simp only [AtVertex,root_card,at_mark,width]
 
+/-- The differentials of the position of the vertex `v`. -/
 def posDir (m : ℕ) (v : Fin n) (a : AtVertex D h t r s v) : Dir D m h t r s :=
   ⟨pos v a.val,(kept_pos _ _ _).mpr fun hv => a.prop ((at_mark D v).mpr hv)⟩
 
+/-- The differential of the time of the edge `e`. -/
 def clockDir (h t r s : ℕ) (e : Fin m) : Dir D m h t r s :=
   ⟨time e,fun v _ _ => (pos_ne_time v _ e).symm⟩
 
+/-- **A sum over all differentials** is a sum over the vertices and their directions plus a sum over
+the edges. -/
 theorem dir_sum (f : Dir D m h t r s → ℕ) :
     ∑ j, f j = (∑ v, ∑ a : AtVertex D h t r s v, f (posDir D m v a)) +
       ∑ e, f (clockDir D h t r s e) := by
@@ -64,19 +79,15 @@ theorem dir_sum (f : Dir D m h t r s → ℕ) :
   rw [← Equiv.sum_comp (Equiv.ofBijective g hg) f,Fintype.sum_sum_type,Fintype.sum_sigma]
   rfl
 
-theorem width_sum : ∑ i ∈ C, width D h t r s i = (h+t)*C.card + (r+s)*(C \ D).card := by
-  have he : C.filter (fun i => i ∉ D) = C \ D := by ext; simp
-  have hc (i : Fin n) : (if i ∈ D then 0 else r+s) = if i ∉ D then r+s else 0 := by
-    by_cases hi : i ∈ D <;> simp [hi]
-  simp only [width,Finset.sum_add_distrib,hc,← Finset.sum_filter,
-    he,Finset.sum_const,smul_eq_mul]
-  ring
-
+/-- **The number of the differentials** for a graph with `n` vertices and `m` edges is
+`(h+t) n + (r+s) b + m`, where `b` is the number of the vertices which are not on the defect. -/
 theorem dir_card :
     Fintype.card (Dir D m h t r s) = (h+t)*n + (r+s)*Dᶜ.card + m := by
   have he := dir_sum D (fun _ : Dir D m h t r s => 1)
   simpa [vertex_card,width_sum,show Finset.univ \ D = Dᶜ by ext; simp] using he
 
+/-- **The number of the differentials if `τ = 0`**: the `d` differentials of each propagator, one
+differential of a time, and the directions in which all vertices can be moved together. -/
 theorem dir_tight_eq (ht : tau D G Finset.univ h t r s = 0) :
     Fintype.card (Dir D m h t r s) =
       ((h+r)+(t+s))*m + 1 + Fintype.card (Root D h t r s) := by

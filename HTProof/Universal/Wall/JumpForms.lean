@@ -1,7 +1,9 @@
 module
 
-public import HTProof.Universal.Wall.Leaf
+public import HTProof.Universal.AmplitudeRules
+public import HTProof.Universal.HeatMajorant
 public import HTProof.Universal.Wall.HeightFunctions
+public import HTProof.Universal.Wall.Leaf
 
 /-!
 # Test forms with powers of the jump

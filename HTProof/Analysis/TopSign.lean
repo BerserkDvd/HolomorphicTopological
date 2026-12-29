@@ -4,10 +4,13 @@ public import HTProof.Analysis.TopCut
 public import HTProof.Analysis.GrassmannShuffle
 
 /-!
-# Sign of splitting a volume into two ordered parts
+# The sign of a division of the generators into two ordered blocks
 
-Layer A, for §7 and U8(d). Write the relative orientation as a sum
-over the original index set to allow blocks of unequal size.
+Layer A, for statement U8(d) of `SPEC.md` with a defect (section 7). Let the ordered generators be
+divided into two blocks, with the order of the generators in each of them. The sign `splitSign` of
+the division is `(-1)^N`, where `N` is the number of pairs in which a generator of the second block
+stands before one of the first block (`splitSign_eq`). The number `N` is written as a sum over all
+pairs of generators (`cutCount`).
 -/
 
 @[expose] public section
@@ -17,9 +20,11 @@ open scoped Classical
 variable {J A B : Type} [Fintype J] [LinearOrder J] [Fintype A] [LinearOrder A]
   [Fintype B] [LinearOrder B]
 
+/-- The number of pairs `j < i` for which `i` has the property `p` and `j` does not have it. -/
 def cutCount (p : J → Prop) [DecidablePred p] :=
   ∑ i, ∑ j, if p i ∧ ¬p j ∧ j < i then 1 else 0
 
+/-- For the increasing list of all indices the number of inversions `invCount p` is `cutCount p`. -/
 theorem cutCount_eq (p : J → Prop) [DecidablePred p] :
     invCount p Finset.univ.sort = cutCount p := by
   rw [invCount_ordered p _ (Finset.sortedLT_sort _).pairwise,Finset.sort_toFinset,
@@ -27,6 +32,7 @@ theorem cutCount_eq (p : J → Prop) [DecidablePred p] :
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases h : p i <;> simp [h,Finset.filter_filter,Finset.sum_boole]
 
+/-- The volume element of a block is the product of its generators in their order. -/
 theorem ordered_block {u : A → J} (hu : StrictMono u)
     (p : J → Prop) [DecidablePred p] (hp : ∀ j, p j ↔ j ∈ Set.range u) :
     ext u (monomial Finset.univ) =
@@ -39,6 +45,8 @@ theorem ordered_block {u : A → J} (hu : StrictMono u)
   rw [monomial_sorted,map_list_prod,← h,List.map_map,List.map_map]
   exact congrArg List.prod (List.map_congr_left fun i _ => ext_θ hu.injective i)
 
+/-- **The sign of a division into two ordered blocks** is `(-1)` to the number of the pairs in which
+a generator of the second block stands before one of the first block. -/
 theorem splitSign_eq {u : A → J} {v : B → J} (hu : StrictMono u) (hv : StrictMono v)
     (p : J → Prop) [DecidablePred p] (hp : ∀ j, p j ↔ j ∈ Set.range u)
     (hq : ∀ j, ¬p j ↔ j ∈ Set.range v) :

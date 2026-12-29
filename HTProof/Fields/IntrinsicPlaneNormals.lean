@@ -1,10 +1,19 @@
 module
 
-public import HTProof.Fields.IntrinsicPlanePair
+public import HTProof.Fields.DefectLastRule
 public import HTProof.Fields.IntrinsicPlaneInsert
+public import HTProof.Fields.IntrinsicPlanePair
 
 /-!
-# The normal derivatives all belong to surviving bulk letters
+# The normal derivatives of the letters in matchings on the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let all vertices of a graph be on the defect.
+
+* `unsupported_insert`: if an edge is not a defect edge, the insertion of the graph is zero.
+* `free_normals`, `arrange_lift`: if the Wick factor of a matching in the theory on the defect is
+  not zero, only fields of the defect are paired, and these have no normal derivatives. So all
+  normal derivatives belong to letters which are not paired, and their product is a factor of the
+  polynomial in the derivatives of the letters.
 -/
 
 @[expose] public section
@@ -19,6 +28,8 @@ variable {n m k l h t r s : ℕ} {ι κ : Type}
 variable (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
   {w : Fin l → Fin (n+1)} (a : Fin l → Label ι κ r) (p : Matching w)
 
+/-- If all vertices are on the defect and not all edges are defect edges, the insertion of the graph
+is zero. -/
 theorem unsupported_insert (F : Graph (n+1) m) (E : Finset (Fin m)) (ρ : Fin k → Fin (n+1))
     (hc : 0 < r+s) (he : E ≠ Finset.univ) (P : Jets (Letter m (Fin k)) (h+r)) :
     insert Finset.univ F E (Function.Embedding.refl _) ρ t hc P = 0 := by
@@ -37,6 +48,8 @@ variable (hw : wickFactor (oddPlaces (theory G.odd A r).odd a)
     ((theory G.odd A r).fields.coeff a) p ≠ 0)
 include hw
 
+/-- If the Wick factor of the theory on the defect is not zero, the product of the normal
+derivatives of all letters is that of the letters which are not paired. -/
 theorem free_normals :
     arrange p (tensorJets (normalMonomial h ∘ asJet ∘ a)) =
       rename (fun i => (Sum.inr (Sum.inr i.1),i.2))
@@ -55,6 +68,9 @@ theorem free_normals :
     funext j
     simp [he]
 
+/-- A polynomial in the derivatives along the defect, times the normal derivatives of the letters,
+after sorting the letters into pairs and remaining letters: the normal derivatives of the remaining
+letters are a factor. -/
 theorem arrange_lift (P : Jets (Fin l) h) :
     arrange p (liftJets h (asJet ∘ a) P) =
       rename (fun i => (Sum.inr (Sum.inr i.1),i.2))

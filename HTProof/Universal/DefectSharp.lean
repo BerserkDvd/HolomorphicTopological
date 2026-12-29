@@ -1,14 +1,27 @@
 module
 
 public import HTProof.Universal.DefectConvergence
+public import HTProof.Universal.DefectJointLimit
 public import HTProof.Universal.GraphFaceScale
 
 /-!
-# Retaining the exponent at the largest time
+# Bounds for small times with a power of the largest time
 
-Section 7, U8(d). At an upper face, one time differential is missing.
-The proper prefixes use the usual joint rank inequality. The full prefix
-also sees the missing generator and the excess of the whole graph.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The bounds of
+`DefectProduct.lean` are refined by a power of the largest Schwinger time. The property `Gain b f`
+says that on the unit cube
+
+  `|f(u)| ∏ u_j ≤ C √(u_i) (√(u_e))^b`
+
+for every `i`, if `u_e` is the largest time. The property `Sharp b F` says that the integral of `F`
+over the positions converges absolutely and has this bound.
+
+* `joint_sharp`: the product of a function of the positions and the kernels of two graphs has this
+  property, if no time differential occurs in both kernels and the ranks of the two graphs satisfy
+  `Rank` and the inequality `Extra` for the rank of all edges.
+* `extra_of_card`: let a connected graph with a vertex on the defect satisfy `Rank`, and let `V` be
+  a set of time differentials. Then the inequality `Extra` holds with the exponent `rate`, the
+  number `τ` of the whole graph plus the number of the edges which are not in `V`.
 -/
 
 @[expose] public section
@@ -19,11 +32,16 @@ open MeasureTheory
 variable {n p m d c b : ℕ} {G : Graph (n+1) (m+1)} {B : Graph (p+1) (m+1)}
   {K U : Finset (Fin (m+1))} {f g : Times (m+1) → ℂ}
 
+/-- The inequality `(d+c) (m+1) + 1 + b + |K| + |U| ≤ d rk(G, m+1) + c rk(B, m+1) + 2 (m+1)` for the
+ranks of all `m+1` edges in the two graphs. It gives the power `b` of the square root of the largest
+time. The sets `K` and `U` contain the time differentials of the two forms. -/
 def Extra (G : Graph (n+1) (m+1)) (B : Graph (p+1) (m+1)) (d c b : ℕ)
     (K U : Finset (Fin (m+1))) : Prop :=
   (d+c)*(m+1) + 1 + b + K.card + U.card ≤
     d * rk G (m+1) + c * rk B (m+1) + 2 * (m+1)
 
+/-- The bound for the product of two coefficients at times in increasing order, with the power `b`
+of the square root of the largest time. -/
 theorem sharp_sector (hf : Estimate G K d f) (hg : Estimate B U c g) (hj : Disjoint K U)
     (hr : ∀ N, 1 ≤ N → N ≤ m+1 → (d+c)*N + 1 ≤ d * rk G N + c * rk B N + N)
     (he : Extra G B d c b K U) :
@@ -75,16 +93,23 @@ theorem sharp_sector (hf : Estimate G K d f) (hg : Estimate B U c g) (hj : Disjo
 
 variable {E : Type} [MeasureSpace E] {F V : E × Times (m+1) → ℂ}
 
+/-- On the unit cube `|f(u)| ∏ u_j ≤ C √(u_i) (√(u_e))^b` for every `i` and every `e` for which
+`u_e` is the largest time. -/
 def Gain (b : ℕ) (f : Times (m+1) → ℂ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ u ∈ timeCube (m+1), ∀ e, (∀ j, u j ≤ u e) → ∀ i,
     ‖f u‖ * ∏ j, u j ≤ C * (Real.sqrt (u i) * Real.sqrt (u e)^b)
 
+/-- The integral of `F` over the positions converges as in `Converges`, and as a function of the
+times it has the bound `Gain b`. -/
 structure Sharp (b : ℕ) (F : E × Times (m+1) → ℂ) : Prop extends Converges F where
+  /-- The bound with the power of the largest time. -/
   gain : Gain b (integratePos F)
 
+/-- The function zero has the property `Sharp`. -/
 theorem Sharp.zero : Sharp b (fun _ : E × Times (m+1) => (0 : ℂ)) :=
   ⟨Converges.zero,0,le_rfl,fun _ _ _ _ _ => by simp [integratePos]⟩
 
+/-- The property `Sharp` depends only on the values at positive times. -/
 theorem Sharp.congr (hf : Sharp b F)
     (he : ∀ z u, u ∈ posTimes (m+1) → F (z,u) = V (z,u)) : Sharp b V := by
   obtain ⟨C,hc,h⟩ := hf.gain
@@ -93,12 +118,14 @@ theorem Sharp.congr (hf : Sharp b F)
     (.of_forall fun z => (he z u (fun i => (hu i (Set.mem_univ _)).1)).symm)]
   exact h u hu
 
+/-- A constant multiple of a function with the property `Sharp` has this property. -/
 theorem Sharp.mul (hf : Sharp b F) (c : ℂ) : Sharp b (fun z => c * F z) := by
   obtain ⟨C,hc,h⟩ := hf.gain
   refine ⟨hf.toConverges.mul c,‖c‖*C,mul_nonneg (norm_nonneg _) hc,fun u hu e hm i => ?_⟩
   rw [integratePos,integral_const_mul,norm_mul,mul_assoc,mul_assoc]
   exact mul_le_mul_of_nonneg_left (h u hu e hm i) (norm_nonneg _)
 
+/-- A finite sum of functions with the property `Sharp` has this property. -/
 theorem Sharp.sum {ι : Type} [Fintype ι] {w : ι → E × Times (m+1) → ℂ}
     (hw : ∀ j, Sharp b (w j)) : Sharp b (fun z => ∑ j, w j z) := by
   choose C h0 h using fun j => (hw j).gain
@@ -122,6 +149,10 @@ variable {h t r s k l a : ℕ}
   (he : ∀ σ, Extra (G.permEdges σ) (B.permEdges σ) (h+t) (r+s) b K U)
 
 include hg hb hτ hφ hr hd he in
+/-- **The bound for two graphs.** The integrand `jointIntegrand` of a function of all positions and
+the kernels of two graphs has the property `Sharp`, if the sets `K` and `U` of the time
+differentials of the two kernels are disjoint, and if the ranks of the two graphs satisfy `Rank`
+and, in every order of the edges, `Extra`. -/
 theorem joint_sharp : Sharp b (jointIntegrand G B I J K U q w φ) := by
   refine ⟨⟨fun hs hp => joint_absolute _ _ _ _ _ _ _ hg hb hτ hφ hs hp,
     fun hu => joint_fibre _ _ _ _ _ _ _ hg hb hτ hφ hu,
@@ -156,15 +187,23 @@ theorem joint_sharp : Sharp b (jointIntegrand G B I J K U q w φ) := by
       (Finset.sum_nonneg fun j _ => h0 j))
 
 end Joint
+
+/-- The rank of all edges is the number of the edges in the spanning forest. -/
 theorem rk_full (G : Graph (n+1) (m+1)) : rk G (m+1) = G.tree.card := by
   rw [rk,Finset.filter_true_of_mem (fun i _ => i.isLt)]
 
 variable {h t r s : ℕ} {D : Finset (Fin n)} {A : Graph n (m+1)}
 
+/-- The exponent for the component with the differentials of the times in `V`: the number `τ` of the
+whole graph plus the number of the edges which are not in `V`. It is zero if this sum is
+negative. -/
 def rate (D : Finset (Fin n)) (A : Graph n (m+1)) (h t r s : ℕ)
     (V : Finset (Fin (m+1))) :=
   (tau D A Finset.univ h t r s + (m+1 : ℤ) - V.card).toNat
 
+/-- If a vertex lies on the defect, the number `τ` of the whole graph is
+`(h+t) (n-1) + (r+s) b - (d-1) (m+1) - 1`. Here `n` is the number of the vertices, `b` that of the
+vertices in the bulk, `m+1` that of the edges, and `d = h+r+t+s`. -/
 theorem tau_full (hd : D.Nonempty) (A : Graph n (m+1)) (h t r s : ℕ) :
     tau D A Finset.univ h t r s =
       ((h : ℤ) + t) * (n - 1 : ℤ) + ((r : ℤ) + s) * Dᶜ.card -
@@ -178,6 +217,9 @@ theorem tau_full (hd : D.Nonempty) (A : Graph n (m+1)) (h t r s : ℕ) :
   rw [← he]
   ring
 
+/-- For a connected graph with a vertex on the defect which satisfies `Rank` the inequality `Extra`
+holds with the exponent `rate`, if the two forms have together at most as many time differentials as
+`V` has elements. -/
 theorem extra_of_card (ho : Off D A) (hg : A.Connected) (hd : D.Nonempty)
     (hr : Rank A.lift (pinned D A ho) (h+t) (r+s)) (v : Fin n)
     {V : Finset (Fin (m+1))} (hcard : K.card + U.card ≤ V.card) (σ : Equiv.Perm (Fin (m+1))) :

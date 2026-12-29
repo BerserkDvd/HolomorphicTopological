@@ -3,10 +3,26 @@ module
 public import HTProof.Universal.DefectQuotient
 
 /-!
-# Absolute integrability of the substituted momentum polynomial
+# The action of a polynomial on the contracted graph as an integral
 
-Section 7, U8(d). The jet identity integrates term by term. The only
-regularity used here is regularity of the original graph test.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `C` be a set of vertices of
+a graph `Γ`, and fix positive Schwinger times of the edges outside `C`, that is, of those which do
+not have both ends in `C`. The *contracted test* `cutScalar` is the integrand made of the test form
+and of the propagators of these edges, with the differentials of the positions of the vertices in
+`C` identified. It is a function of the positions of all vertices. A polynomial in the momenta of
+the vertices in `C` acts on it (`cutAction`): it is applied as a holomorphic differential operator
+in the positions of these vertices, they are put at the same point, and one integrates over this
+point and over the positions of the other vertices. The common point runs over the orbit (`Orbit`),
+the space of the common translations of the vertices in `C`.
+
+On the contracted graph these derivatives are derivatives of the test form and derivatives in the
+shifts of the edges outside `C` (`quotient_jet`). So the action is an absolutely convergent integral
+over the positions of the contracted graph (`quotient_action`). Only the decay of the contracted
+test outside `C` is used (`placed_quotient`).
+
+Let `Γ[C]` be connected with `τ(Γ[C]) = 0`. With the polynomial of `Γ[C]` this gives the
+contribution `insertion C` of the collision of the vertices in `C`: `Diagram.quotient_marked` if `C`
+contains a vertex on the defect, and `Diagram.quotient_bulk` if it does not.
 -/
 
 @[expose] public section
@@ -23,49 +39,57 @@ variable {k : ℕ} {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W]
   (τ : ↥(G.edgeSet C)ᶜ → ℝ) (O : Orbit (innerMarks D C) h t r s W)
   (μ : Measure W) [μ.IsAddHaarMeasure]
 
+/-- The sign `cutSign` of splitting the differentials is not zero. -/
 theorem cutSign_ne : cutSign D G C h t r s ≠ 0 := by
   rw [cutSign,edge_sign_eq,before_eq,after_eq]
   simp
 
+/-- The integrand of the contracted graph, as a functional on polynomials, with the power of `π` in
+the volume of its positions. The vertices in `C` are at the point `z.1` of the orbit and the others
+are at `z.2`. -/
 def quotientDensity (z : W × Spectators D C h t r s) :
     Module.Dual ℂ (MvPolynomial (G.InsertionVar C (h+r)) ℂ) :=
   normalization (outerMarks D C) h r • quotientAt D G C u a τ (quotientPosition D C O z)
 
+/-- The integral of `quotientDensity` over the orbit and over the positions of the vertices outside
+`C`. -/
 def quotientIntegral (P : MvPolynomial (G.InsertionVar C (h+r)) ℂ) :=
   ∫ z, quotientDensity D G C u a τ O z P ∂(μ.prod volume)
 
-theorem cut_integrable (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e)
-    (l : List (Fin C.card × Fin (h+r))) (hl : ∀ i ∈ l, Allowed (innerMarks D C) h r i) :
-    Integrable (cutJet D G C u a τ O l) (μ.prod volume) := by
-  have he := (exterior_jet D G C u a
-    (relativeVolume (innerMarks D C) (G.edgeSet C).card h t r s) τ O μ hg ha ht l hl).1
-  rw [cut_jet _ _ _ _ _ _ _ ht] at he
-  simpa only [smul_smul,inv_mul_cancel₀ (cutSign_ne D G C),one_smul] using
-    he.smul (cutSign D G C h t r s)⁻¹
+/-- The contracted test `cutScalar` decays outside `C`. -/
+theorem cutScalar_decays (ha : IsTestData a) (ht : ∀ e, 0 < τ e) :
+    DecaysOutside G C (cutScalar D G C u a τ) := by
+  have h := (exteriorScalar_decays D G C u a
+    (relativeVolume (innerMarks D C) (G.edgeSet C).card h t r s) τ ha ht).const_smul
+      (cutSign D G C h t r s)⁻¹
+  rwa [exterior_cut _ _ _ _ _ _ ht,smul_smul,inv_mul_cancel₀ (cutSign_ne D G C),one_smul] at h
 
-theorem quotient_action (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e)
+variable {G C}
+
+/-- **The action on a function which decays outside `C`**, if its derivatives in the positions of
+the vertices in `C` are given by linear functionals `Q z` of the substituted polynomials. The
+integral converges absolutely. -/
+theorem placed_quotient {F : Positions n (h+r) (t+s) → ℂ} (hF : DecaysOutside G C F)
+    (hg : G.Connected)
+    {Q : W × Spectators D C h t r s → Module.Dual ℂ (MvPolynomial (G.InsertionVar C (h+r)) ℂ)}
+    (hQ : ∀ (l : List (Fin C.card × Fin (h+r))) z,
+      placedJet D C F O l z = Q z (aeval (G.momentumOperator C) (variablesOf l)))
     {P : Momenta C.card h r} (hP : P ∈ allowedSpan (innerMarks D C) h r) :
-    Integrable (fun z => quotientDensity D G C u a τ O z
-      (aeval (G.momentumOperator C) P)) (μ.prod volume) ∧
-    cutAction D G C u a τ O μ P =
-      quotientIntegral D G C u a τ O μ (aeval (G.momentumOperator C) P) := by
+    Integrable (fun z => Q z (aeval (G.momentumOperator C) P)) (μ.prod volume) ∧
+    placedAction D C F O μ P = ∫ z, Q z (aeval (G.momentumOperator C) P) ∂(μ.prod volume) := by
   unfold allowedSpan at hP
-  unfold quotientIntegral
   induction hP using Submodule.span_induction with
   | mem P hP =>
     obtain ⟨l,hl,rfl⟩ := hP
     obtain ⟨d,hd,hperm⟩ := variablesOf_monomial l
     have hw : ∀ i ∈ (Finsupp.toMultiset d).toList, Allowed (innerMarks D C) h r i :=
       fun i hi => hl i (hperm.mem_iff.mp hi)
-    have he (z) : quotientDensity D G C u a τ O z (aeval (G.momentumOperator C) (variablesOf l)) =
-        normalization (outerMarks D C) h r *
-          cutJet D G C u a τ O (Finsupp.toMultiset d).toList z := by
-      rw [quotientDensity,LinearMap.smul_apply,smul_eq_mul,quotient_jet _ _ _ _ _ _ _ _ ha ht,
-        hd,variablesOf_list]
+    have he (z) : Q z (aeval (G.momentumOperator C) (variablesOf l)) =
+        placedJet D C F O (Finsupp.toMultiset d).toList z := by
+      rw [hQ,hd,variablesOf_list]
     simp_rw [he]
-    refine ⟨(cut_integrable D G C u a τ O μ hg ha ht _ hw).const_mul _,?_⟩
-    rw [integral_const_mul,hd]
-    exact Module.Basis.constr_basis (basisMonomials _ ℂ) ℂ _ d
+    refine ⟨(placed_jet D μ hF hg O _ hw).1,?_⟩
+    rw [hd,placed_monomial]
   | zero => simp
   | add P Q _ _ hp hq =>
     simp only [map_add]
@@ -74,6 +98,22 @@ theorem quotient_action (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < 
     simp only [map_smul,smul_eq_mul]
     exact ⟨hp.1.const_mul _,by rw [integral_const_mul,hp.2]⟩
 
+variable (G C)
+
+/-- **The action on the contracted test** as an integral over the positions of the contracted
+graph. -/
+theorem quotient_action (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e)
+    {P : Momenta C.card h r} (hP : P ∈ allowedSpan (innerMarks D C) h r) :
+    Integrable (fun z => quotientDensity D G C u a τ O z
+      (aeval (G.momentumOperator C) P)) (μ.prod volume) ∧
+    cutAction D G C u a τ O μ P =
+      quotientIntegral D G C u a τ O μ (aeval (G.momentumOperator C) P) := by
+  obtain ⟨hi,he⟩ := placed_quotient D O μ (cutScalar_decays D G C u a τ ha ht) hg
+    (fun l z => quotient_jet D G C u a τ O z ha ht l) hP
+  exact ⟨hi.const_mul _,(congrArg _ he).trans (integral_const_mul _ _).symm⟩
+
+/-- The substitution `f` for the momenta in the polynomial `bulkPoly` of a graph. The result is zero
+if the graph is not a Laman graph in the bulk. -/
 theorem substitute_bulk {ι : Type} (q : List (Fin m × Fin (h+r))) (T : ℕ)
     (f : Fin n × Fin (h+r) → MvPolynomial ι ℂ) :
     aeval f (bulkPoly G T q) = if G.Laman (h+r) T then G.substituteI T q f else 0 := by
@@ -96,6 +136,10 @@ theorem substitute_bulk {ι : Type} (q : List (Fin m × Fin (h+r))) (T : ℕ)
 namespace Diagram
 variable (d : Diagram h t r s) (B : Finset (Fin d.n))
 
+/-- **The contribution of a set `B` which contains a vertex on the defect**, with `τ(Γ[B]) = 0` and
+connected induced graph. It is the integral over the positions of the contracted graph, for the
+polynomial `mixedPoly` of the induced graph with the substitution `momentumOperator`. The factor is
+the sign `insertionOrientation` and a power of `π`. -/
 theorem quotient_marked (hc : 0 < r+s) (ht : tau d.D d.G B h t r s = 0)
     (hg : (d.G.induced B).Connected) {v : Fin B.card} (hv : v ∈ innerMarks d.D B)
     (ν : ↥(d.G.edgeSet B)ᶜ → ℝ) (hν : ∀ i, 0 < ν i) :
@@ -108,6 +152,10 @@ theorem quotient_marked (hc : 0 < r+s) (ht : tau d.D d.G B h t r s = 0)
   exact congrArg (_ * ·) (quotient_action d.D d.G B d.q d.a ν _ volume d.connected
     d.test hν (poly_allowed _ _ _ hg ⟨v,hv⟩ hc)).2
 
+/-- **The contribution of a set `B` of vertices in the bulk**, with `τ(Γ[B]) = 0` and connected
+induced graph. It is the integral over the positions of the contracted graph, for the polynomial
+`insertionPoly` of the induced graph, up to a sign. It is zero if the induced graph is not a Laman
+graph. -/
 theorem quotient_bulk (hc : 0 < r+s) (ht : tau d.D d.G B h t r s = 0)
     (hg : (d.G.induced B).Connected) (hd : innerMarks d.D B = ∅)
     (A : Orbit (innerMarks d.D B) h t r s (Space (h+r) (t+s))) (ho : ∀ z, A.e z = z)

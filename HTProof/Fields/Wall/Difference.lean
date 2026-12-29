@@ -1,12 +1,13 @@
 module
 
+public import HTProof.Fields.RestrictedLetters
 public import HTProof.Fields.Wall.DifferenceSum
 public import HTProof.Fields.Wall.Theorem
 
 /-!
 # Walls between two couplings whose difference contains only unpaired fields
 
-Layer F, for statement D13 of `SPEC.md`. Let `S` be a set of fields of the bulk, no two of which
+Layer D, for statement D13 of `SPEC.md`. Let `S` be a set of fields of the bulk, no two of which
 are paired, for example the fields `X^i` of a theory in which they are paired with their momenta.
 Let the coupling `δ` on the wall contain only fields of the wall and restrictions of fields from `S`
 (`LettersFrom`). It can have a finite part as in statement D12.
@@ -40,39 +41,6 @@ open scoped Classical
 
 variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {h t : ℕ} {P : Parameters R}
   {G : PairingData ι (h+0) (t+1)} {A : PairingData κ h t}
-
-section Letters
-
-/-- The words whose letters are all from `S`. -/
-def wordsFrom {ν : Type} (S : Set ν) (H : ℕ) : Set (JetWord ν H) := {x | ∀ a, x.label a ∈ S}
-
-/-- The words with at most one letter which is not from `S`. -/
-def wordsNear {ν : Type} (S : Set ν) (H : ℕ) : Set (JetWord ν H) :=
-  {x | ∀ a c, x.label a ∉ S → x.label c ∉ S → a = c}
-
-/-- **The coupling `δ` on the wall contains only fields of the wall and restrictions of fields of
-the bulk from the set `S`**: it is given by such words. -/
-def LettersFrom (S : Set ι) (δ : FiniteCoupling G A P) : Prop :=
-  ∃ y, Presents G A P y δ.val ∧ ∀ k a c, (y.word k).label a = .inl c → c.1 ∈ S
-
-/-- If a density `W` is a sum of words with the property `C`, so is the coupling `W ⊗ x`. -/
-theorem density_mem {ν : Type} {H T k : ℕ} (F : PairingData ν H T) {W : Alg F.odd H}
-    {C : (n : ℕ) → (Fin n → ν) → Prop} (hW : Homogeneous F.odd k W) (hC : W ∈ wordSpan F.odd C)
-    {x : R} (hx : x ∈ P.ideal) :
-    F.localClass W ⊗ₜ[ℂ] x ∈ smallSpan F P {x | C x.len x.label} := by
-  obtain ⟨w, rfl⟩ := exists_words F.odd hC hW
-  rw [← F.present_input w x]
-  exact Submodule.sum_mem _ fun i _ => Submodule.subset_span ⟨_, w.good i.val, _,
-    (P.ideal.restrictScalars ℂ).smul_mem (w.coeff i.val) hx, rfl⟩
-
-/-- The condition on the letters for a small coupling on the wall. -/
-theorem lettersFrom_small {S : Set ι} {δ : Coupling G.odd A P 0}
-    (hδ : δ.val ∈ smallSpan (theory G.odd A 0) P {x | ∀ a c, x.label a = .inl c → c.1 ∈ S}) :
-    LettersFrom S (.ofSmall δ : FiniteCoupling G A P) := by
-  obtain ⟨b, k0, m0, s0, v0⟩ := exists_family (theory G.odd A 0) P δ.prop hδ
-  exact ⟨b, .ofPresentation (Family.presentation m0 s0 v0), fun k => k0 k⟩
-
-end Letters
 
 section Main
 

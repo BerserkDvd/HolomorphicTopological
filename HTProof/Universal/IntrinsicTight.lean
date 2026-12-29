@@ -3,11 +3,17 @@ module
 public import HTProof.Universal.IntrinsicProjective
 
 /-!
-# The equality case in mixed power counting
+# The plane-wave integral vanishes unless `τ(Γ) = 0`
 
-Section 7, U3 and U6. A projective coefficient uses every time
-except the one fixed on the face. The two degrees count tangent
-propagators on all edges and normal propagators on bulk edges.
+Layer U, for statements U2 and U6 of `SPEC.md` with a defect (section 7).
+
+The integral over the positions of the tangential graph is a form in the Schwinger times whose
+degree is the number of its one-forms minus the number of the directions of its positions. The same
+is true for the normal graph, whose edges are the bulk edges. The density on a face contains all
+time differentials but one. So if `planeWeight` is not zero, the numbers of vertices and edges
+satisfy an equation (`total`). For a graph with a vertex on the defect, in which the defect edges
+are all edges between vertices on the defect, this equation is `τ(Γ) = 0` (`tight`). No condition
+for convergence is needed.
 -/
 
 @[expose] public section
@@ -31,6 +37,9 @@ private theorem card (S K : Finset (Fin (m+1))) (U : Finset (Fin b))
   have he := mul_right_cancel₀ hn hx
   exact Nat.pow_right_injective (le_refl 2) (by exact_mod_cast he)
 
+/-- If the plane-wave integral of a tangential graph with `n + 1` vertices and `m + 1` edges and a
+normal graph with `p + 1` vertices and `b` edges is not zero, the number of the time differentials
+on a face is the total degree of the two integrals over the positions. -/
 theorem total (lam : Fin n → Fin h → ℂ) (mu : Fin p → Fin r → ℂ)
     (z : Fin (m+1) → Fin h → ℂ) (w : Fin b → Fin r → ℂ)
     (hn : planeWeight A B j lam mu z w q u t s ≠ 0) :
@@ -64,6 +73,8 @@ theorem total (lam : Fin n → Fin h → ℂ) (mu : Fin p → Fin r → ℂ)
     · rw [B.omegaD_degree s mu w u hv U hb,mul_zero,zero_mul]
   · rw [A.omegaD_degree t lam z q hy K ha,zero_mul,zero_mul]
 
+/-- **The plane-wave integral of a graph with a vertex on the defect is zero unless `τ(Γ) = 0`.**
+The defect edges are all edges between vertices on the defect. -/
 theorem tight {D : Finset (Fin (n+1))} (hd : D.Nonempty)
     (v : Fin l → Fin (A.edgeSet D)ᶜ.card × Fin r)
     (lam : Fin n → Fin h → ℂ) (mu : Fin Dᶜ.card → Fin r → ℂ)

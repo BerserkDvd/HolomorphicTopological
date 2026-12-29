@@ -1,9 +1,16 @@
 module
 
 public import HTProof.Fields.IntrinsicVertexForms
+public import HTProof.Universal.IntrinsicVolumeVertex
 
 /-!
-# Transport of the mixed volume under a change of vertex labels
+# The amplitude of a graph under a permutation of the vertices
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let `π` be a permutation of the vertices of a
+graph which maps the set `D` of the defect vertices to the set `E`. The amplitude at the scale `L`
+of the graph with renumbered vertices, for the renumbered test form, is the amplitude of the
+original graph times the sign `(-1)^vertexInv` for the new order of the volume forms of the vertices
+(`mixed_vertices`).
 -/
 
 @[expose] public section
@@ -13,7 +20,6 @@ open scoped Classical
 set_option maxHeartbeats 195000
 open Graph Graph.Defect Koszul MeasureTheory
 open Graph.Defect.Intrinsic (position_top)
-attribute [local instance] jointBorel jointHaar
 variable {n m k h t r s : ℕ}
 variable (D E : Finset (Fin n)) (π : Equiv.Perm (Fin n))
   (he : ∀ i, π i ∈ E ↔ i ∈ D)
@@ -22,6 +28,7 @@ variable (D E : Finset (Fin n)) (π : Equiv.Perm (Fin n))
 
 include he hf
 
+/-- The integral over the positions at fixed times after a renumbering of the vertices. -/
 theorem mixed_fibre_vertices {τ : Times m} (ht : ∀ i, 0 < τ i) :
     Graph.Defect.Intrinsic.positionFibre E (B.permVertices π) F q (permForm π a) τ =
       (-1 : ℂ)^vertexInv D π h t r s * Graph.Defect.Intrinsic.positionFibre D B F q a τ := by
@@ -39,6 +46,7 @@ theorem mixed_fibre_vertices {τ : Times m} (ht : ∀ i, 0 < τ i) :
     Graph.Defect.Intrinsic.position_top _ _ _ hf ht,
     vertex_source B F π _ ht,hx,top_vertices D E π he]
 
+/-- **The amplitude at the scale `L` after a renumbering of the vertices** and of the test form. -/
 theorem mixed_vertices (L : ℝ) :
     Graph.Defect.Intrinsic.graphValue E (B.permVertices π) F q (permForm π a) L =
       (-1 : ℂ)^vertexInv D π h t r s * Graph.Defect.Intrinsic.graphValue D B F q a L := by

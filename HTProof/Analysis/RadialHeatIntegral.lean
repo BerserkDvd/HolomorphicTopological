@@ -7,12 +7,13 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
-# Off-diagonal radial heat integrals
+# Integrals of `t^r e^(-a/t)` over the heat time
 
-Layer A. Every real power of the heat time is integrable at
-zero in the presence of a positive Gaussian radius. Differentiation
-of the integrated coefficient in that radius lowers the power of
-time by one, with no restriction on derivative order.
+Layer A, for statement D8 of `SPEC.md`, section 7. For `a > 0` and any real exponent `r` the
+function `t^r e^(-a/t)` (`density`) is integrable over the times in `(0, L]` (`integrable`). Here
+`a` stands for the square of a distance. The integral (`integrated`) is a smooth function of `a > 0`
+(`integrated_smooth`), and its derivative is minus the integral for the exponent `r - 1`
+(`integrated_deriv`).
 -/
 
 @[expose] public section
@@ -22,14 +23,18 @@ namespace HTProof.RadialHeat
 
 open Filter Topology MeasureTheory Set
 
+/-- The function `t^r e^(-a/t)` of the time `t > 0`, continued by zero to `t ≤ 0`. -/
 def density (r a t : ℝ) : ℝ :=
   if 0 < t then t ^ r * Real.exp (-a / t) else 0
 
+/-- The value of `density` at a positive time. -/
 theorem density_pos {r a t : ℝ} (ht : 0 < t) :
     density r a t = t ^ r * Real.exp (-a / t) := if_pos ht
 
+/-- At the time zero the function `density` is zero. -/
 theorem density_zero (r a : ℝ) : density r a 0 = 0 := by simp [density]
 
+/-- For `a > 0` the function `t^r e^(-a/t)` tends to zero for `t → 0`, for every exponent `r`. -/
 theorem tendsto_zero (r : ℝ) {a : ℝ} (ha : 0 < a) :
     Tendsto (density r a) (𝓝[>] 0) (𝓝 0) := by
   have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (-r) a ha).comp
@@ -39,6 +44,7 @@ theorem tendsto_zero (r : ℝ) {a : ℝ} (ha : 0 < a) :
   have ht' : 0 < t := ht
   simp only [Function.comp_apply,density_pos ht',← Real.rpow_neg_eq_inv_rpow,neg_neg,div_eq_mul_inv]
 
+/-- For `a > 0` the function `density r a` of the time is continuous. -/
 theorem continuous (r : ℝ) {a : ℝ} (ha : 0 < a) : Continuous (density r a) := by
   refine continuous_iff_continuousAt.mpr fun t => ?_
   rcases lt_trichotomy t 0 with hn | rfl | hp
@@ -64,13 +70,16 @@ theorem continuous (r : ℝ) {a : ℝ} (ha : 0 < a) : Continuous (density r a) :
     filter_upwards [lt_mem_nhds hp] with u hu
     exact (density_pos hu).symm
 
+/-- For `a > 0` the function `t^r e^(-a/t)` is integrable over `(0, L]`. -/
 theorem integrable (r : ℝ) {a : ℝ} (ha : 0 < a) (L : ℝ) :
     IntegrableOn (density r a) (Ioc 0 L) :=
   ((continuous r ha).continuousOn.integrableOn_Icc).mono_set Ioc_subset_Icc_self
 
+/-- The integral `∫_0^L t^r e^(-a/t) dt` as a function of `a`. -/
 def integrated (r L a : ℝ) : ℝ :=
   ∫ t in Ioc 0 L, density r a t
 
+/-- The derivative of `t^r e^(-a/t)` in `a` is `-t^(r-1) e^(-a/t)`. -/
 theorem density_deriv (r a : ℝ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun u => density r u t) (-density (r-1) a t) a := by
   simp only [density_pos ht]
@@ -81,6 +90,7 @@ theorem density_deriv (r a : ℝ) {t : ℝ} (ht : 0 < t) :
     simp only [Pi.neg_apply,id_eq]
     ring
 
+/-- The function `t^r e^(-a/t)` is nonnegative and decreasing in `a`. -/
 theorem abs_density_le (r : ℝ) {a b t : ℝ} (ht : 0 < t) (hab : a ≤ b) :
     ‖density r b t‖ ≤ density r a t := by
   simp only [density_pos ht, Real.norm_eq_abs,
@@ -88,6 +98,7 @@ theorem abs_density_le (r : ℝ) {a b t : ℝ} (ht : 0 < t) (hab : a ≤ b) :
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by
     exact div_le_div_of_nonneg_right (neg_le_neg hab) ht.le)) (Real.rpow_nonneg ht.le _)
 
+/-- **The derivative of the integral** in `a > 0` is minus the integral for the exponent `r - 1`. -/
 theorem integrated_deriv (r L : ℝ) {a : ℝ} (ha : 0 < a) :
     HasDerivAt (integrated r L) (-integrated (r-1) L a) a := by
   let μ := volume.restrict (Ioc 0 L)
@@ -107,6 +118,7 @@ theorem integrated_deriv (r L : ℝ) {a : ℝ} (ha : 0 < a) :
     hB (hμ.mono fun t ht b _ => density_deriv r b ht.1)
   simpa only [integrated,μ,integral_neg] using! hh.2
 
+/-- **The integral is a smooth function of `a > 0`.** -/
 theorem integrated_smooth (r L : ℝ) :
     ContDiffOn ℝ (⊤ : ℕ∞) (integrated r L) (Ioi 0) := by
   apply contDiffOn_infty.mpr

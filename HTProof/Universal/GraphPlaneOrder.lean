@@ -1,6 +1,5 @@
 module
 
-public import HTProof.Universal.GraphPlanePair
 public import HTProof.Universal.GraphCollisionBlocks
 
 /-!

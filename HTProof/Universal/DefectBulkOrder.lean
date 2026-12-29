@@ -4,11 +4,14 @@ public import HTProof.Universal.DefectBulkVolume
 public import HTProof.Universal.GraphTightTime
 
 /-!
-# Orientation of the unmarked integral
+# The order of the differentials if no vertex lies on the defect
 
-Section 7, U8(d). The ambient order is the vertex order followed by
-the clock order. With no deleted generators the top functional agrees
-with the normalized bulk Berezin integral.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The integral of a graph with
+the vertices `D` on the defect is defined by the coefficient of the product of all differentials
+(`top` in `DefectDivergence.lean`). In the bulk one first integrates over the differentials of the
+positions, which also gives a factor `π^(-Hn)`, and then takes the coefficient of the product of all
+`dt_e`. If `D` is empty, the two are the same (`top_empty`). The reason is that the differentials of
+the positions come before those of the times in the order of the generators (`full_order`).
 -/
 
 @[expose] public section
@@ -19,24 +22,8 @@ open scoped Classical
 
 variable {n m H T h t r s : ℕ}
 
-theorem pos_sorted :
-    (posList : List (GraphDir n m H T)).Pairwise (· < ·) := by
-  rw [posList,List.pairwise_flatMap]
-  constructor
-  · intro v _
-    rw [List.pairwise_append,List.pairwise_ofFn,List.pairwise_ofFn]
-    refine ⟨fun i j h => Sum.Lex.inl (Prod.Lex.right _ (Sum.Lex.inl h)),
-      fun i j h => Sum.Lex.inl (Prod.Lex.right _ (Sum.Lex.inr h)),?_⟩
-    intro a ha b hb
-    obtain ⟨i,rfl⟩ := List.mem_ofFn.mp ha
-    obtain ⟨j,rfl⟩ := List.mem_ofFn.mp hb
-    exact Sum.Lex.inl (Prod.Lex.right _ (Sum.Lex.sep _ _))
-  · refine (List.sortedLT_finRange n).pairwise.imp ?_
-    intro v w hv a ha b hb
-    simp only [List.mem_append,List.mem_ofFn] at ha hb
-    rcases ha with ⟨i,rfl⟩|⟨i,rfl⟩ <;> rcases hb with ⟨j,rfl⟩|⟨j,rfl⟩ <;>
-      exact Sum.Lex.inl (Prod.Lex.left _ _ hv)
-
+/-- The generators in their order: first the differentials of the positions, vertex by vertex, then
+the `dt_e`. -/
 theorem full_order :
     (Finset.univ : Finset (GraphDir n m H T)).sort =
       posList ++ (List.finRange m).map time := by
@@ -44,7 +31,7 @@ theorem full_order :
     (List.sortedLT_finRange m).pairwise.map _ (fun _ _ h => Sum.Lex.inr h)
   have hs : ((posList : List (GraphDir n m H T)) ++ (List.finRange m).map time).Pairwise
       (· < ·) := by
-    refine List.pairwise_append.mpr ⟨pos_sorted,ht,fun a ha b hb => ?_⟩
+    refine List.pairwise_append.mpr ⟨posList_pairwise,ht,fun a ha b hb => ?_⟩
     obtain ⟨e,_,rfl⟩ := List.mem_map.mp hb
     rcases GraphDir.cases a with ⟨v,i,rfl⟩|⟨j,rfl⟩
     · exact Sum.Lex.sep _ _
@@ -55,6 +42,8 @@ theorem full_order :
   · simp [GraphDir.pos_mem_posList]
   · simp
 
+/-- The product of all generators is the product of the differentials of the positions times the
+product of the `dt_e`. -/
 theorem full_ref :
     monomial (Finset.univ : Finset (GraphDir n m H T)) = refElt n H T Finset.univ := by
   have he : (Finset.univ : Finset (Fin m)).sort = List.finRange m :=
@@ -64,6 +53,8 @@ theorem full_ref :
   congr 2
   exact List.map_congr_left fun e _ => (ext_θ (f := time) (fun _ _ hh => time_inj.mp hh) e).symm
 
+/-- **The top coefficient after integration over the differentials of the positions** is `π^(-Hn)`
+times the top coefficient. -/
 theorem full_coeff (a : Grassmann (GraphDir n m H T)) :
     coeff Finset.univ (fibreMap n m H T a) =
       ((Real.pi ^ (-((H*n : ℕ) : ℝ)) : ℝ) : ℂ) * coeff Finset.univ a := by
@@ -78,9 +69,12 @@ theorem full_coeff (a : Grassmann (GraphDir n m H T)) :
   rw [full_ref,coeff_fibreMap_refElt] at h
   exact h
 
+/-- The inclusion of the differentials of all positions and times into `Dir`, if no vertex lies on
+the defect. Then no differential is lost in the restriction to the defect. -/
 def allDir (n m h t r s : ℕ) : J n m h t r s ↪ Dir (emptySet n) m h t r s :=
   ⟨fun i => ⟨i,by simp [Kept,emptySet]⟩,fun _ _ h => congrArg Subtype.val h⟩
 
+/-- If no vertex lies on the defect, the restriction of forms preserves the top coefficient. -/
 theorem full_projection (a : Grassmann (J n m h t r s)) :
     coeff Finset.univ (ExteriorAlgebra.map (proj (emptySet n) m h t r s) a) =
       coeff Finset.univ a := by
@@ -109,6 +103,8 @@ theorem full_projection (a : Grassmann (J n m h t r s)) :
     simp [coeff,Finsupp.single_apply]
   exact DFunLike.congr_fun he a
 
+/-- **If no vertex lies on the defect**, the functional `top` is the integral over the differentials
+of the positions followed by the top coefficient in the times. -/
 theorem top_empty (a : Grassmann (J n m h t r s)) :
     top (emptySet n) m h t r s a = coeff Finset.univ (fibreMap n m (h+r) (t+s) a) := by
   rw [full_coeff,top,LinearMap.smul_apply,LinearMap.comp_apply,AlgHom.toLinearMap_apply,

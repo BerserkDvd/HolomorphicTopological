@@ -1,9 +1,19 @@
 module
 
+public import HTProof.Fields.IntrinsicCutOutput
 public import HTProof.Fields.IntrinsicMixedSymbol
 
 /-!
-# The mixed Maurer–Cartan class of the inserted polynomial
+# The result of a graph with bulk and defect vertices as an interaction on the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The result `output` of a matching is a polynomial
+in the derivatives of the remaining letters. `defectClass` maps such a polynomial to an interaction
+on the defect. A monomial in which a field of the defect has a normal derivative is mapped to zero.
+
+`mixed_output`, `etaTerm_output`: for a matching whose graph has vertices in the bulk and on the
+defect, the interaction of its result, times the power of the loop parameter and the coefficients of
+the words, is its term `etaTerm` in the vector field on the defect, with the signs
+`faceOrientation`.
 -/
 
 @[expose] public section
@@ -22,15 +32,22 @@ variable (hd : D.Nonempty) (hu : Dᶜ.Nonempty) (a : Fin l → ι ⊕ κ)
   {w : Fin l → Fin (n+1)} (p : Matching w)
 open Transfer
 
-/-- Projection to the defect quotient. The normalization is already in the inserted jets. -/
+/-- The interaction on the defect which is given by a polynomial in the derivatives of the letters
+`a`. This is `realize` without the factor `(vertexFactor h)⁻¹`, which is already contained in
+`output`. -/
 def defectClass (hl : 0 < l) : Jets (Fin l) (h+r) →ₗ[ℂ] Local G.odd A r :=
   vertexFactor h • realize A a hl G.odd
 
+/-- The interaction of a monomial. It is zero if a field of the defect has a normal derivative in
+it. -/
 theorem defectClass_monomial (hl : 0 < l) (d : Fin l × Fin (h+r) →₀ ℕ) :
     defectClass G A a hl (monomial d 1) = projectWord A (packed a hl d) G.odd := by
   rw [defectClass,LinearMap.smul_apply,realize_monomial,smul_smul,
     mul_inv_cancel₀ (vertexFactor_ne h),one_smul]
 
+/-- The interaction of the result of a matching whose graph is connected and has vertices in the
+bulk and on the defect. It is given by the polynomial `outputSymbol` of the vector field, times the
+sign `faceOrientation` of the graph and the Wick factor. -/
 theorem mixed_output (hg : (graph p).Connected) (hf : 0 < (unused p).card)
     (P : Jets (Fin l) (h+r)) :
     defectClass G A (a ∘ freeLabel p) hf (output G A D hc a p P) =
@@ -57,6 +74,8 @@ theorem mixed_output (hg : (graph p).Connected) (hf : 0 < (unused p).card)
 variable (z : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (u : Fin (n+1) → ℕ)
   (c : Fin (n+1) → R)
 
+/-- **The term of a matching in the vector field on the defect** is the interaction of its result,
+times the power of the loop parameter and the coefficients of the words. -/
 theorem etaTerm_output (p : Matching (JetWord.owner z)) :
     etaTerm D hd hu hc G A (faceOrientation h t r s) ℏ z u c p =
       if hf : 0 < (unused p).card then

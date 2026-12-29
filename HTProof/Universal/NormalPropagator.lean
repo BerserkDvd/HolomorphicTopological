@@ -33,7 +33,11 @@ the bulk, integrated over the defect and over all times, is `(-1)^(h+t+rt) ω` (
 This integral converges absolutely (`integrable_source`), so one can also integrate over the times
 first (`integral_normalForm_joinPoint`).
 
-This is the background made by a constant source on the defect. In the lowest codimensions `ω` is
+This is the background made by a constant source on the defect. Up to a constant factor, and with
+the real coordinates `x = √2 u`, `ω` is the generalized Bochner–Martinelli kernel of Wang–Williams
+(arXiv:2407.08667v3, Definition 3.3). That it is the limit of the heat kernel propagators is their
+Proposition 3.6, and for `s = 0` Lemma 3.7 of Williams (arXiv:1809.02661). This comparison is not
+formalized. In the lowest codimensions `ω` is
 
 * `-½ sign u` for `(r, s) = (0, 1)` (`normalForm_wall`),
 * `-1/z` for `(r, s) = (1, 0)` (`normalForm_pole`),

@@ -1,14 +1,15 @@
 module
 
-public import HTProof.Fields.LinearPart
+public import HTProof.Fields.Infinitesimals
 
 /-!
-# Square-zero ideals and an extra odd generator
+# Perturbations of first order and a new odd parameter
 
-Layer D, D5. The ideal J extends to J + Jθ. This remains square-zero
-and differs from the parameter ideal, where the coefficient of θ is
-arbitrary. Multiplication on the right by θ and coefficient extraction
-give split inclusions for both parities of tangent vectors.
+Layer F, for statement D5 of `SPEC.md`: the algebra of the parameters. Let `J` be an ideal of `R`
+with the square zero. In the algebra `R[θ]` with a new odd parameter the ideals `J + J θ`
+(`Infinitesimals.lift`) and `R θ` (`Infinitesimals.fresh`) have the square zero too. The map `mark`
+takes `x` to `x θ`. Every element with coefficients in `R[θ]` is the sum of its part without `θ` and
+of the product of its coefficient of `θ` with `θ` (`split_tensor`).
 -/
 
 @[expose] public section
@@ -27,6 +28,7 @@ namespace Infinitesimals
 
 variable (J : Infinitesimals P)
 
+/-- The ideal `J + J θ` of `R[θ]`. -/
 def liftIdeal : Ideal (Ext P.parity) where
   carrier := {x | body P.parity x ∈ J.ideal ∧ coeff P.parity x ∈ J.ideal}
   zero_mem' := by simp
@@ -41,6 +43,7 @@ def liftIdeal : Ideal (Ext P.parity) where
     exact ⟨Ideal.mul_mem_left _ _ hy.1,
       add_mem (Ideal.mul_mem_left _ _ hy.2) (Ideal.mul_mem_left _ _ (J.stable _ hy.1))⟩
 
+/-- The ideal `J + J θ` as an ideal of perturbations of first order. -/
 def lift : Infinitesimals P.extend where
   ideal := J.liftIdeal
   le := fun _ h => J.le h.1
@@ -55,6 +58,7 @@ def lift : Infinitesimals P.extend where
     · rw [body_mul,J.square _ hx.1 _ hy.1,map_zero]
     · rw [coeff_mul,J.square _ hx.1 _ hy.2,J.square _ hx.2 _ (J.stable _ hy.1),zero_add,map_zero]
 
+/-- The ideal `R θ` as an ideal of perturbations of first order. -/
 def fresh (P : Parameters R) : Infinitesimals P.extend where
   ideal := extendedIdeal P.parity ⊥
   le := fun _ hx => (bot_le : (⊥ : Ideal R) ≤ P.ideal) hx
@@ -78,6 +82,7 @@ namespace OddExtension
 
 variable (τ : R →ₐ[ℂ] R)
 
+/-- The map `x ↦ x θ`. -/
 def mark : R →ₗ[ℂ] Ext τ := (LinearMap.mulRight ℂ (gen τ)).comp (base τ).toLinearMap
 
 theorem body_mark (x : R) : body τ (mark τ x) = 0 := by
@@ -93,6 +98,7 @@ theorem parity_mark (x : R) : parity τ (mark τ x) = -mark τ (τ x) := by
   rw [map_mul,parity_base,parity_gen]
   exact mul_neg (base τ (τ x)) (gen τ)
 
+/-- The homomorphism `R[θ] → R` with `θ ↦ 0`. -/
 def reduce : Ext τ →ₐ[ℂ] R where
   toFun := body τ
   map_zero' := map_zero _
@@ -103,6 +109,8 @@ def reduce : Ext τ →ₐ[ℂ] R where
 
 variable {M : Type} [AddCommGroup M] [Module ℂ M]
 
+/-- **An element with coefficients in `R[θ]`** is the sum of its part without `θ` and of its
+coefficient of `θ`, times `θ`. -/
 theorem split_tensor (x : M ⊗[ℂ] Ext τ) :
     (base τ).toLinearMap.lTensor M ((body τ).lTensor M x) +
       (mark τ).lTensor M ((coeff τ).lTensor M x) = x := by
@@ -115,6 +123,7 @@ theorem split_tensor (x : M ⊗[ℂ] Ext τ) :
     · rw [map_add,coeff_base,coeff_mark,zero_add]
   | add x y hx hy => rw [map_add,map_add,map_add,map_add,add_add_add_comm,hx,hy]
 
+/-- The coefficient of `θ` in `x θ` is `x`. -/
 theorem coeff_mark_tensor (x : M ⊗[ℂ] R) :
     (coeff τ).lTensor M ((mark τ).lTensor M x) = x := by
   induction x using TensorProduct.inductionOn with

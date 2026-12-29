@@ -19,7 +19,8 @@ coupling
 
   `∑ J_a(X) Y^a - ∑ b_a E^a(X)`   (`fermionWall`)
 
-with polynomials `E^a` and `J_a`. This is a theory if and only if
+with polynomials `E^a` and `J_a`. The superpotentials have the coefficient `y²`, and the coupling on
+the wall has the coefficient `y`. For `y² ≠ 0` this is a theory if and only if
 
   `w₁ - w₀ = ∑ J_a E^a` up to a constant   (`fermionWall_iff`).
 
@@ -35,6 +36,11 @@ solution `E = w₁ - w₀`, `J = 1`.
 
 The free fields are the same on both sides. In the last two examples the superpotential contains
 only the fields `X₀` or `X` for `u < 0`, and only `X₁` or `X'` for `u > 0`.
+
+**Sources.** For interfaces in the plane see Khovanov–Rozansky (hep-th/0404189, section 3.3) and
+Brunner–Roggenkamp (arXiv:0707.0922, section 3.3). The factorization of `w(X') - w(X)` with the
+factors `X'^i - X^i` is in Khovanov–Rozansky (math/0401268, section 4), where it represents the
+identity functor.
 -/
 
 @[expose] public section

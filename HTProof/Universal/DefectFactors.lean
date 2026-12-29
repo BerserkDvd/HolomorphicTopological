@@ -4,11 +4,23 @@ public import HTProof.Universal.DefectSplit
 public import HTProof.Universal.DefectIntegral
 
 /-!
-# The two graphs before position integration
+# The factors along and normal to the defect of the form of a graph
 
-Section 7, U0 and U4. In the tangent directions all vertices move.
-In the normal directions all vertices in D give a single fixed root.
-Both substitutions on differential forms send each dt to the same dt.
+Layer U, for statements U6 and U8 of `SPEC.md` with a defect (section 7). Let the vertices in `D`
+lie on the defect `ℂ^h × ℝ^t` of the bulk `ℂ^(h+r) × ℝ^(t+s)`, and suppose that no edge joins two of
+them (`Off`). Then the form of the graph is, up to the sign `shuffleSign`, the product of two forms
+with the same times:
+
+* the form of the same graph in `ℂ^h × ℝ^t`, at the tangential positions of all vertices
+  (`tangentPoint`),
+* the form of the graph `pinned` in `ℂ^r × ℝ^s`, at the normal positions of the vertices outside `D`
+  (`normalPoint`). In this graph all vertices in `D` are identified to one vertex, which is the last
+  one and lies at zero.
+
+This is `product_factors` for the products of the propagators and `form_factors` with the plane
+waves, where all times are positive. The maps `tangentForms` and `normalForms` send the generators
+of the two forms to the differentials of the configurations with the vertices `D` on the defect.
+Both maps send `dt_e` to `dt_e`.
 -/
 
 @[expose] public section
@@ -18,15 +30,21 @@ open scoped Classical
 
 variable {n p m h t r s H T : ℕ} (D : Finset (Fin n))
 
+/-- The positions of all vertices along the defect, with the times of the edges. -/
 def tangentPoint (q : X n m h t r s) : GraphSpace n m h t :=
   (fun v => ((q.1 v).1 ∘ Fin.castAdd r, (q.1 v).2 ∘ Fin.castAdd s), q.2)
 
+/-- The normal position of the vertex `v`, a point of `ℂ^r × ℝ^s`. -/
 def normalPos (q : X n m h t r s) (v : Fin n) : Space r s :=
   ((q.1 v).1 ∘ Fin.natAdd h, (q.1 v).2 ∘ Fin.natAdd t)
 
+/-- The normal positions of the vertices outside `D`, in their order, with the times of the
+edges. -/
 def normalPoint (q : X n m h t r s) : GraphSpace Dᶜ.card m r s :=
   (fun i => normalPos q (outerVertex D i), q.2)
 
+/-- If the vertices in `D` lie on the defect, the normal position of a vertex `v` is the position of
+its image after the identification of the vertices in `D` to a last vertex at zero. -/
 theorem normal_eq {q : X n m h t r s} (hq : On D q) (v : Fin n) :
     (anchor _ m r s (normalPoint D q)).1 (collapse D v) = normalPos q v := by
   change anchorPos _ r s (normalPoint D q).1 (collapse D v) = _
@@ -35,7 +53,10 @@ theorem normal_eq {q : X n m h t r s} (hq : On D q) (v : Fin n) :
     exact Prod.ext (funext (hq v hv).1).symm (funext (hq v hv).2).symm
   · simp [collapse,hv,anchorPos_castSucc,normalPoint]
 
-/-- Send generators to their ambient positions and restrict to the allowed frame. -/
+/-- The map of differentials which is given by a map `v` of the vertices, a map `i` of the
+holomorphic coordinates and a map `j` of the topological ones: the differentials of the coordinates
+of the vertex `a` go to those of the vertex `v a`, and every `dt_e` goes to itself. The result is
+restricted to the configurations with the vertices `D` on the defect. -/
 def embed (m h t r s : ℕ) (v : Fin p → Fin n) (i : Fin H → Fin (h+r))
     (j : Fin T → Fin (t+s)) : (GraphDir p m H T → ℂ) →ₗ[ℂ] (Dir D m h t r s → ℂ) :=
   ∑ k : GraphDir p m H T, (LinearMap.proj k : (GraphDir p m H T → ℂ) →ₗ[ℂ] ℂ).smulRight
@@ -43,6 +64,7 @@ def embed (m h t r s : ℕ) (v : Fin p → Fin n) (i : Fin H → Fin (h+r))
     | .inl a => posVec (v (ofLex a).1) (Sum.map i j (ofLex (ofLex a).2))
     | .inr e => timeVec e))
 
+/-- The map `embed` sends the differential of a time to itself. -/
 theorem embed_time (v : Fin p → Fin n) (i : Fin H → Fin (h+r))
     (j : Fin T → Fin (t+s)) (e : Fin m) :
     embed D m h t r s v i j (timeVec e) = proj D m h t r s (timeVec e) := by
@@ -52,6 +74,8 @@ theorem embed_time (v : Fin p → Fin n) (i : Fin H → Fin (h+r))
     simp [timeVec,Pi.single_eq_of_ne hu]
   · simp
 
+/-- The map `embed` sends the differential of a coordinate of the vertex `a` to that of the
+corresponding coordinate of the vertex `v a`. -/
 theorem embed_pos (v : Fin p → Fin n) (i : Fin H → Fin (h+r))
     (j : Fin T → Fin (t+s)) (a : Fin p) (u : Fin H ⊕ₗ Fin T) :
     embed D m h t r s v i j (posVec a u) =
@@ -62,46 +86,30 @@ theorem embed_pos (v : Fin p → Fin n) (i : Fin H → Fin (h+r))
     simp [posVec,Pi.single_eq_of_ne hk]
   · simp
 
+/-- The inclusion of the differentials of the tangential positions of all vertices and of the
+times. -/
 def tangentForms (m h t r s : ℕ) :=
   embed D m h t r s id (Fin.castAdd r) (Fin.castAdd s)
 
+/-- The inclusion of the differentials of the normal positions of the vertices outside `D` and of
+the times. -/
 def normalForms (m h t r s : ℕ) :=
   embed D m h t r s (fun a => (outerVertex D a).val) (Fin.natAdd h) (Fin.natAdd t)
 
-private theorem cast_time (e : Fin m) :
-    LinearMap.funLeft ℂ ℂ castDir (timeVec e : GraphDir (p+1) m H T → ℂ) =
-      (timeVec e : GraphDir p m H T → ℂ) := by
-  funext j
-  revert j
-  refine Lex.rec ?_
-  intro j
-  cases j <;> simp [timeVec,castDir,GraphDir.time,GraphDir.pos,Pi.single_apply]
-
-private theorem cast_pos (v : Fin (p+1)) (a : Fin H ⊕ₗ Fin T) :
-    LinearMap.funLeft ℂ ℂ castDir (posVec v a : GraphDir (p+1) m H T → ℂ) =
-      Fin.lastCases (motive := fun _ : Fin (p+1) => GraphDir p m H T → ℂ)
-        0 (fun i => posVec i a) v := by
-  induction v using Fin.lastCases <;> funext j <;> revert j <;> refine Lex.rec ?_ <;>
-    rintro (b|e) <;> simp [posVec,castDir,GraphDir.time,GraphDir.pos,Pi.single_apply]
-  revert b
-  refine Lex.rec ?_
-  rintro ⟨v,j⟩
-  simp
-  split
-  · apply ite_eq_left
-    assumption
-  · apply ite_eq_right
-    assumption
-
+/-- The map `normalForms` sends the differential of a normal coordinate of the image of `v` in the
+graph `pinned` to that of this coordinate of `v`. For `v ∈ D` both are zero. -/
 theorem normal_forms_pos (v : Fin n) (a : Fin r ⊕ₗ Fin s) :
     normalForms D m h t r s (LinearMap.funLeft ℂ ℂ castDir (posVec (collapse D v) a)) =
       proj D m h t r s (posVec v (normal h t r s (ofLex a))) := by
-  rw [cast_pos]
+  rw [posVec_castDir]
   by_cases hv : v ∈ D
   · simp [hv,collapse,proj_normal]
   · simp [normalForms,collapse,hv,embed_pos]
     rfl
 
+/-- The propagators along two maps `φ` and `ψ` correspond under a linear map `M` of the
+differentials, if the two maps have the same value and `M` sends the one-forms `dy^a`, `ds^b` along
+`ψ` to those along `φ`. -/
 theorem prop_map {E E' I I' : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Fintype I] [LinearOrder I]
     [Fintype I'] [LinearOrder I'] (F : Frame E I) (F' : Frame E' I')
@@ -119,6 +127,8 @@ theorem prop_map {E E' I I' : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 variable (G : Graph n m)
 
+/-- **The factor along the defect** of the propagator of an edge is the propagator of this edge in
+`ℂ^h × ℝ^t`, at the tangential positions. -/
 theorem tangent_edge (e : Fin m) (z : Fin h → ℂ) {q : X n m h t r s} (hp : 0 < q.2 e) :
     propagatorAlong (frame D m h t r s) ((along h t r s).comp (G.edgeMap e)) z q =
       ExteriorAlgebra.map (tangentForms D m h t r s)
@@ -145,6 +155,8 @@ theorem tangent_edge (e : Fin m) (z : Fin h → ℂ) {q : X n m h t r s} (hp : 0
     simp only [tangentForms,map_add,map_smul,map_sub,embed_time,embed_pos]
     rfl
 
+/-- **The normal factor** of the propagator of an edge is the propagator of this edge of the graph
+`pinned` in `ℂ^r × ℝ^s`, if the vertices in `D` lie on the defect. -/
 theorem normal_edge (ho : Off D G) (e : Fin m) (z : Fin r → ℂ)
     {q : X n m h t r s} (hq : On D q) (hp : 0 < q.2 e) :
     propagatorAlong (frame D m h t r s) ((across h t r s).comp (G.edgeMap e)) z q =
@@ -168,7 +180,7 @@ theorem normal_edge (ho : Off D G) (e : Fin m) (z : Fin r → ℂ)
         ((graphFrame (Dᶜ.card+1) m r s).symVec
           ((yD a ((pinned D G ho).edgeMap e p)).comp ((pinned D G ho).edgeMap e))))
     rw [G.symVec_yD,Graph.symVec_yD]
-    simp only [pinned,p,map_add,map_smul,map_sub,cast_time,ht,normal_forms_pos,normal_eq D hq]
+    simp only [pinned,p,map_add,map_smul,map_sub,timeVec_castDir,ht,normal_forms_pos,normal_eq D hq]
     rfl
   · congr 1
     funext a
@@ -178,11 +190,12 @@ theorem normal_edge (ho : Off D G) (e : Fin m) (z : Fin r → ℂ)
         ((graphFrame (Dᶜ.card+1) m r s).symVec
           ((sD a ((pinned D G ho).edgeMap e p)).comp ((pinned D G ho).edgeMap e))))
     rw [G.symVec_sD,Graph.symVec_sD]
-    simp only [pinned,p,map_add,map_smul,map_sub,cast_time,ht,normal_forms_pos,normal_eq D hq]
+    simp only [pinned,p,map_add,map_smul,map_sub,timeVec_castDir,ht,normal_forms_pos,normal_eq D hq]
     rfl
 
-/-- Equality of forms before fibre integration. In particular, any
-repeated time generator from the two different graphs vanishes. -/
+/-- **The product of the propagators** of a graph with the vertices `D` on the defect is, up to a
+sign, the product for the graph itself at the tangential positions times the product for the graph
+`pinned` at the normal positions. -/
 theorem product_factors (ho : Off D G) (z : Fin m → Fin (h+r) → ℂ)
     {q : X n m h t r s} (hq : On D q) (hp : ∀ e, 0 < q.2 e) :
     product D G h t r s z q = shuffleSign m h t r s •
@@ -199,6 +212,8 @@ theorem product_factors (ho : Off D G) (z : Fin m → Fin (h+r) → ℂ)
   · exact congrArg List.prod (List.map_congr_left fun e _ => tangent_edge D G _ _ (hp e))
   · exact congrArg List.prod (List.map_congr_left fun e _ => normal_edge D G ho _ _ hq (hp e))
 
+/-- The plane wave is the product of a plane wave of the tangential positions and one of the normal
+positions. The normal momenta of the vertices on the defect do not enter. -/
 theorem wave_factors (lam : Fin n → Fin (h+r) → ℂ) {q : X n m h t r s} (hq : On D q) :
     planeWave lam q =
       planeWave (fun v => lam v ∘ Fin.castAdd r) (tangentPoint q) *
@@ -212,6 +227,8 @@ theorem wave_factors (lam : Fin n → Fin (h+r) → ℂ) {q : X n m h t r s} (hq
       Finset.attach_eq_univ,← (outerVertex D).toEquiv.sum_comp]
     rfl
 
+/-- **The form of a graph with the vertices `D` on the defect** is, up to a sign, the product of the
+forms of the two graphs. -/
 theorem form_factors (ho : Off D G) (lam : Fin n → Fin (h+r) → ℂ)
     (z : Fin m → Fin (h+r) → ℂ) {q : X n m h t r s} (hq : On D q) (hp : ∀ e, 0 < q.2 e) :
     form D G h t r s lam z q = shuffleSign m h t r s •

@@ -4,84 +4,43 @@ public import HTProof.Universal.DefectSpecimen
 public import HTProof.Universal.IntrinsicObserved
 
 /-!
-# Holomorphic insertion into the two-species exterior
+# Polynomials in the momenta acting on the integral over the other vertices
 
-Section 7, U8(d). Every allowed jet of the integrated exterior test
-is the absolutely convergent integral of the corresponding ambient
-jet. The differentiations act on both exterior propagator species as well
-as on the uncontracted test fields.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7), for a graph whose edges in `E`
+have propagators along the defect. Let `C` be a set of vertices. The polynomials in the momenta of
+the vertices in `C` act on the function `exteriorScalar` of `IntrinsicSmear.lean`
+(`exteriorAction`). The integral of this function over the positions of the other vertices is
+represented by a test form, on which the polynomials act in the same way (`exterior_probe`).
 -/
 
 @[expose] public section
 noncomputable section
 namespace HTProof.Graph.Defect.Intrinsic
-open MeasureTheory SplitPositions FibreEnvelope
+open MeasureTheory
 open scoped Classical
-variable {n m h t r s k : ℕ} (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m)) (C : Finset (Fin n))
-  {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
-  [MeasurableSpace W] [BorelSpace W]
+variable {n m h t r s k : ℕ} (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m))
+  (C : Finset (Fin n)) {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W] [MeasurableSpace W]
   (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
   (y : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s))
-  (τ : ↥(G.edgeSet C)ᶜ → ℝ)
+  (τ : ↥(G.edgeSet C)ᶜ → ℝ) (O : Orbit (innerMarks D C) h t r s W) (μ : Measure W)
 
-def exteriorScalar (x : Positions n (h+r) (t+s)) :=
-  externalTest D G E C u (a x) (x,frozen (G.edgeSet C) τ) y
+/-- The action of a polynomial in the momenta of the vertices in `C` on the function
+`exteriorScalar`. -/
+def exteriorAction : Module.Dual ℂ (Momenta C.card h r) :=
+  placedAction D C (exteriorScalar D G E C u a y τ) O μ
 
-variable (O : Orbit (innerMarks D C) h t r s W) (μ : Measure W) [μ.IsAddHaarMeasure]
-
-def exteriorJet (l : List (Fin C.card × Fin (h+r))) (z : W × Spectators D C h t r s) :=
-  positionWord (l.map (placed C)) (exteriorScalar D G E C u a y τ)
-    (place D C h t r s (O.ρ z.1,z.2))
-
-local instance : @BorelSpace (Spectators D C h t r s) _
-    (MeasureSpace.toMeasurableSpace) := Prod.borelSpace
-
-private theorem prod_haar {A B : Type} [NormedAddCommGroup A] [NormedAddCommGroup B]
-    [MeasurableSpace A] [MeasurableSpace B] [BorelSpace A] [BorelSpace B]
-    [SecondCountableTopology A] [SecondCountableTopology B]
-    [SigmaCompactSpace A] [SigmaCompactSpace B]
-    (ma : Measure A) (mb : Measure B)
-    (_ha : ma.IsAddHaarMeasure) (_hb : mb.IsAddHaarMeasure) :
-    (ma.prod mb).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure ma mb
-
-theorem exterior_jet (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e)
-    (l : List (Fin C.card × Fin (h+r))) (hl : ∀ i ∈ l, Allowed (innerMarks D C) h r i) :
-    Integrable (exteriorJet D G E C u a y τ O l) (μ.prod volume) ∧
-      differentiate (velocity (innerMarks D C) h t r s) l
-        (O.average μ (smear D G E C u a y τ)) 0 =
-      ∫ z, exteriorJet D G E C u a y τ O l z ∂(μ.prod volume) := by
-  let ν := (volume : Measure (Spectators D C h t r s))
-  have hh : ν.IsAddHaarMeasure := (spectatorsMeasure D C).1
-  have hs : SFinite ν := (spectatorsMeasure D C).2
-  have hij : (μ.prod ν).IsAddHaarMeasure := prod_haar μ ν inferInstance hh
-  obtain ⟨g,hg',hf⟩ := observed D G E C u a y τ hg ha ht (μ.prod ν) (shifted D C O.ρ)
-    (shifted_inj D C O.ρ O.injective) (fun w => by
-      change parallel D C (0 + O.ρ w.1)
-      rw [zero_add]
-      exact fun i j => (O.shift _ i).trans (O.shift _ j).symm)
-  let F := exteriorScalar D G E C u a y τ
-  let L := evaluateAt D C O
-  change Enveloped g (F ∘ L) at hf
-  have he : O.average μ (smear D G E C u a y τ) = marginal (μ.prod ν) (F ∘ L) := by
-    funext x
-    exact (integral_prod _ (hg'.integrable hf x)).symm
-  have hp : ∀ i, 0 < frozen (G.edgeSet C) τ i := by
-    intro i
-    unfold frozen
-    split
-    · exact ht _
-    · exact one_pos
-  obtain ⟨v,c,_,hb⟩ := external_bound D G E C u a ha hp
-  let V := velocity (innerMarks D C) h t r s
-  let U := horizontal (W × Spectators D C h t r s) V
-  have hx : differentiate U l (F ∘ L) = positionWord (l.map (placed C)) F ∘ L :=
-    evaluate_word D C O (hb y) l hl
-  have hz : (fun z => differentiate U l (F ∘ L) (0,z)) = exteriorJet D G E C u a y τ O l := by
-    funext z
-    rw [hx,Function.comp_apply]
-    exact congrArg (positionWord (l.map (placed C)) F) (evaluate_origin D C O _ _)
-  rw [← hz,he,word_marginal hg' hf]
-  exact ⟨hg'.integrable (differentiate_test hf U l) 0,rfl⟩
+/-- **The integral of `exteriorScalar` over the positions of the vertices which are not in `C`** is
+represented by a test form `B`. It is a function with bounded derivatives times a constant form `b`,
+and the polynomials in the momenta act on it as on `exteriorScalar`. -/
+theorem exterior_probe [FiniteDimensional ℝ W] [BorelSpace W] [μ.IsAddHaarMeasure]
+    (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e)
+    (b : Grassmann (PosDir C.card (h+r) (t+s))) :
+    ∃ (B : Probe C.card h t r s) (g : Positions C.card (h+r) (t+s) → ℂ),
+      Representative (innerMarks D C) (smear D G E C u a y τ) b B ∧
+      (∀ x, B.a x = g x • b) ∧ BoundedDerivs g ∧
+      ∀ P ∈ allowedSpan (innerMarks D C) h r,
+        orbitAction D C O μ g P = exteriorAction D G E C u a y τ O μ P :=
+  placed_probe D μ (exteriorScalar_decays D G E C u a y τ ha ht) hg O b
 
 end HTProof.Graph.Defect.Intrinsic
 end

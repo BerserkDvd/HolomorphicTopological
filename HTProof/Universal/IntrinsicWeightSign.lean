@@ -1,7 +1,9 @@
 module
 
-public import HTProof.Universal.IntrinsicWeightList
 public import HTProof.Universal.IntrinsicPlane
+public import HTProof.Analysis.ListProducts
+public import HTProof.Universal.GraphSplitBerezin
+public import HTProof.Universal.IntrinsicWickAmplitude
 
 /-!
 # The order of the positions for a graph with bulk and defect vertices
@@ -23,6 +25,22 @@ positions of the bulk vertices. This file computes the signs of the two orders.
 
 @[expose] public section
 noncomputable section
+
+namespace HTProof
+open Grassmann GraphDir
+
+variable {n m H T : ℕ}
+
+/-- The integral over the differentials of the positions, for their ordered product times a form `X`
+in the times, is `π^(-H n)` times `X`. -/
+theorem fibreMap_listProd (X : Grassmann (Fin m)) :
+    fibreMap n m H T (listProd posList * Grassmann.ext time X) =
+      ((Real.pi ^ (-((H * n : ℕ) : ℝ)) : ℝ) : ℂ) • X := by
+  rw [fibreMap_apply, listProd, Grassmann.berezin_prod_θ_mul _ posList_nodup _ fun i hi =>
+    Grassmann.contract_ext_of_notMem _ (fun e he => time_notMem_posList e (he ▸ hi)) _,
+    timePart_ext_time]
+
+end HTProof
 
 namespace HTProof.Graph.Defect.Intrinsic
 open Grassmann GraphDir
@@ -257,14 +275,14 @@ theorem sum_factor {X : Grassmann (Fin m)} (hX : HasParity κ X) (Y : Grassmann 
   have h1 : Grassmann.ext (leftDir D m h t r s) (listProd posList *
         Grassmann.ext GraphDir.time X) =
       listProd (posList.map (leftDir D m h t r s)) * Grassmann.ext (clockDir D h t r s) X := by
-    rw [map_mul, ext_listProd (left_inj D), ext_ext (fun _ _ h => time_inj.mp h) (left_inj D)]
+    rw [map_mul, ext_listProd (left_inj D), ext_comp_injective (fun _ _ h => time_inj.mp h) (left_inj D)]
     rfl
   have h2 : Grassmann.ext (normalDir D j h t r s) (listProd posList *
         Grassmann.ext GraphDir.time Y) =
       listProd (posList.map (rightDir D m h t r s)) *
         Grassmann.ext (clockDir D h t r s) (Grassmann.ext j Y) := by
     rw [map_mul, ext_listProd (normal_injective D j), map_normalDir,
-      ext_ext (fun _ _ h => time_inj.mp h) (normal_injective D j), ext_ext j.injective hc]
+      ext_comp_injective (fun _ _ h => time_inj.mp h) (normal_injective D j), ext_comp_injective j.injective hc]
     rfl
   have h3 := ((hX.map (extLin (clockDir D h t r s))).comm
     (hasParity_θprod (posList.map (rightDir D m h t r s))))

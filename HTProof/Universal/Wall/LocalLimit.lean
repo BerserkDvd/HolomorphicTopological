@@ -2,7 +2,7 @@ module
 
 public import HTProof.Analysis.UniformProducts
 public import HTProof.Analysis.SmoothExhaustion
-public import HTProof.Universal.AmplitudeRules
+public import HTProof.Universal.TestData
 
 /-!
 # Sequences of smooth functions which are eventually constant near every point
@@ -31,12 +31,6 @@ structure LocalLimit (f : ℕ → E → ℂ) (g : E → ℂ) : Prop where
   near : ∀ x, ∀ᶠ k in atTop, f k =ᶠ[𝓝 x] g
 
 /-! ### Functions with bounded derivatives -/
-
-theorem Enveloped.boundedDerivs {g : E → ℂ} (hg : Enveloped (fun _ => 1) g) : BoundedDerivs g :=
-  ⟨hg.1, by simpa only [mul_one] using hg.2⟩
-
-theorem BoundedDerivs.enveloped {g : E → ℂ} (hg : BoundedDerivs g) : Enveloped (fun _ => 1) g :=
-  Graph.bounded_envelope hg
 
 theorem BoundedDerivs.mul {f g : E → ℂ} (hf : BoundedDerivs f) (hg : BoundedDerivs g) :
     BoundedDerivs fun x => f x * g x := by

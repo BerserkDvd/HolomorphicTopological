@@ -1,14 +1,25 @@
 module
 
+public import HTProof.Universal.DefectBulkVolume
 public import HTProof.Universal.DefectMarginal
+public import HTProof.Universal.DefectVertex
 
 /-!
-# Orbit integrals in physical coordinates
+# Averages over common translations of the vertices
 
-Section 7, U8(d). Use the actual centre of a marked or unmarked
-cluster as translation parameter. The compact probe and the original
-exterior integral have the same average on every orbit, including
-orbits through configurations with nonzero relative displacement.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The kernel of a graph with the
+vertices `D` on the defect does not change if all vertices are moved by the same vector. If `D` is
+not empty, this vector must be parallel to the defect. An `Orbit` is a vector space `W` of such
+translations with a vertex `v` whose position determines the translation. There are two cases:
+
+* the translations along the defect, for a vertex `v` on the defect (`markedOrbit`; a *marked*
+  vertex is one on the defect),
+* all translations of the bulk, if no vertex lies on the defect (`bulkOrbit_exists`).
+
+`Orbit.average` is the integral of a function of the positions over these translations. If it is
+smooth with bounded derivatives, then the function can be replaced by a test form with compact
+support in the position of `v` (`Orbit.compact`): the integrals against all functions which are
+invariant under the translations remain the same, and so does the average.
 -/
 
 @[expose] public section
@@ -19,16 +30,27 @@ open scoped Classical
 variable {n h t r s : ℕ} {D : Finset (Fin n)}
   {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
+/-- A vector space `W` of translations which move all vertices by the same vector and keep the
+vertices `D` on the defect, with a vertex `v` whose position determines the translation. -/
 structure Orbit (D : Finset (Fin n)) (h t r s : ℕ) (W : Type)
     [NormedAddCommGroup W] [NormedSpace ℝ W] where
+  /-- The vertex whose position determines the translation. -/
   v : Fin n
+  /-- The configuration in which all vertices are at the point `e w`. -/
   ρ : W →L[ℝ] Config D h t r s
+  /-- The vector in the bulk by which the vertices are moved. -/
   e : W →L[ℝ] Space (h+r) (t+s)
+  /-- The translation which moves zero to the position of the vertex `v`. -/
   P : Config D h t r s →L[ℝ] W
+  /-- Different elements of `W` give different vectors. -/
   inj : Function.Injective e
+  /-- All vertices are moved by the same vector. -/
   shift : ∀ w i, merge D h t r s (ρ w) i = e w
+  /-- The vector of the translation `P x` is the position of the vertex `v` in the configuration
+  `x`. -/
   anchor : ∀ x, e (P x) = merge D h t r s x v
 
+/-- The translations along the defect. The vertex `v` lies on the defect. -/
 def markedOrbit (h t r s : ℕ) {v : Fin n} (hv : v ∈ D) : Orbit D h t r s (Space h t) where
   v := v
   ρ := LinearMap.toContinuousLinearMap {
@@ -43,6 +65,8 @@ def markedOrbit (h t r s : ℕ) {v : Fin n} (hv : v ∈ D) : Orbit D h t r s (Sp
     change embedPoint r s (x.1 v) = _
     simp [merge,pinned_zero D _ hv,embedPoint]
 
+/-- If no vertex lies on the defect, all translations of the bulk form such a space, for every
+vertex `v`. -/
 theorem bulkOrbit_exists (v : Fin n) :
     ∃ O : Orbit (emptySet n) h t r s (Space (h+r) (t+s)), O.v = v ∧ ∀ z, O.e z = z := by
   obtain ⟨P,hP⟩ := projection (h := h) (t := t) (r := r) (s := s) (emptySet n)
@@ -59,32 +83,35 @@ theorem bulkOrbit_exists (v : Fin n) :
 namespace Orbit
 variable (O : Orbit D h t r s W)
 
+/-- The translation is determined by the position of the vertex `v`. -/
 theorem left (w : W) : O.P (O.ρ w) = w := O.inj ((O.anchor _).trans (O.shift w _))
+/-- Different elements of `W` are different translations. -/
 theorem injective : Function.Injective O.ρ := Function.LeftInverse.injective O.left
 
+/-- The configuration `x` moved by the translation `w`. -/
 def move : Config D h t r s × W →L[ℝ] Config D h t r s :=
   ContinuousLinearMap.fst ℝ _ _ + O.ρ.comp (ContinuousLinearMap.snd ℝ _ _)
 
+/-- The configuration `x` moved by `w` is the sum of `x` and the configuration `ρ w`. -/
 theorem move_apply (x : Config D h t r s) (w : W) : O.move (x,w) = x + O.ρ w := rfl
 
 variable [MeasurableSpace W] [BorelSpace W] [FiniteDimensional ℝ W]
   (μ : Measure W) [μ.IsAddHaarMeasure]
 
-local instance configBorel {p : ℕ} : @BorelSpace (JointSpace n p h t r s) _
-    (MeasureSpace.toMeasurableSpace) := Prod.borelSpace
-
-local instance configHaar {p : ℕ} : (volume : Measure (JointSpace n p h t r s)).IsAddHaarMeasure :=
-  Measure.prod.instIsAddHaarMeasure (volume : Measure (Positions n h t))
-    (volume : Measure (Positions p r s))
-
+/-- The integral of a function of the positions over the translations. -/
 def average (f : Config D h t r s → ℂ) (x : Config D h t r s) := ∫ w, f (x + O.ρ w) ∂μ
 
 omit [FiniteDimensional ℝ W] in
+/-- The average over the translations is invariant under the translations. -/
 theorem average_shift (f : Config D h t r s → ℂ) (x : Config D h t r s) (z : W) :
     O.average μ f (x + O.ρ z) = O.average μ f x := by
   simpa only [average,map_add,add_assoc] using
     (integral_add_left_eq_self (fun w => f (x + O.ρ w)) z (μ := μ))
 
+/-- **A test form with the same average.** Let the average of `f` be smooth with bounded
+derivatives, and let `b` be a constant form. There is a test form `g b`, where `g` is a function
+with compact support in the position of `v`, with the same average as `f`. It represents `f` against
+all invariant functions. -/
 theorem compact (f : Config D h t r s → ℂ) (hf : Enveloped 1 (O.average μ f))
     (b : Grassmann (PosDir n (h+r) (t+s))) :
     ∃ (a : Probe n h t r s) (g : Positions n (h+r) (t+s) → ℂ),

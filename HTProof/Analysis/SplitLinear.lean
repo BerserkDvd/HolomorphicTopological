@@ -3,10 +3,12 @@ module
 public import HTProof.Analysis.SplitPositions
 
 /-!
-# Linearity of the position splitting
+# Splitting off selected positions, as a linear map
 
-Layer A, for U8(d). The same volume-preserving rearrangement used for
-Fubini acts on derivatives as a continuous linear map.
+Layer A, for statement U8(d) of `SPEC.md` with a defect (section 7). In `SplitPositions.lean` the
+coordinates of two families of vectors are divided into selected and remaining ones. Here these maps
+are continuous and linear: `assemble` for one family and `rejoin` for two. So the derivative of a
+function of all positions can be computed in the divided coordinates.
 -/
 
 @[expose] public section
@@ -20,11 +22,15 @@ variable {A B : Type} [NormedAddCommGroup A] [NormedSpace ℝ A] [FiniteDimensio
   (j : Fin l → Fin m) (hj : Function.Injective j)
 
 omit [FiniteDimensional ℝ A] [NormedSpace ℝ A] [NormedAddCommGroup A] in
+/-- The coordinate of the joined family at an index `a` which is not selected is the coordinate of
+the second part. -/
 theorem join_right (x : (Fin k → A) × (Rest i → A)) (a : Rest i) :
     join i hi A x a.val = x.2 a :=
   MeasurableEquiv.piCongrLeft_apply_apply (indices i hi) (β := fun _ => A)
     ((MeasurableEquiv.sumPiEquivProdPi (fun _ : Fin k ⊕ Rest i => A)).symm x) (Sum.inr a)
 
+/-- The map `join`, which puts together the selected and the remaining coordinates of a family, as a
+continuous linear map. -/
 def assemble (A : Type) [NormedAddCommGroup A] [NormedSpace ℝ A] [FiniteDimensional ℝ A]
     [MeasureSpace A] :
     ((Fin k → A) × (Rest i → A)) →L[ℝ] (Fin n → A) :=
@@ -49,6 +55,7 @@ def assemble (A : Type) [NormedAddCommGroup A] [NormedSpace ℝ A] [FiniteDimens
       | inr b => change join i hi A (c • x) b.val = c • join i hi A x b.val
                  rw [join_right,join_right]; rfl }
 
+/-- The map `together` for two families as a continuous linear map. -/
 def rejoin :
     (((Fin k → A) × (Fin l → B)) × ((Rest i → A) × (Rest j → B))) →L[ℝ]
       ((Fin n → A) × (Fin m → B)) :=
@@ -65,6 +72,7 @@ def rejoin :
       · exact map_smul (assemble i hi A) c (x.1.1,x.2.1)
       · exact map_smul (assemble j hj B) c (x.1.2,x.2.2) }
 
+/-- The linear map `rejoin` is the map `together` of measure spaces. -/
 theorem rejoin_apply (x : ((Fin k → A) × (Fin l → B)) × ((Rest i → A) × (Rest j → B))) :
     rejoin i hi j hj x = together i j hi hj A B x := rfl
 

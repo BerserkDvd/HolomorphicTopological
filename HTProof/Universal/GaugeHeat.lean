@@ -4,10 +4,12 @@ public import HTProof.Universal.GaugeFixing
 public import HTProof.Analysis.HeatRadialDerivative
 
 /-!
-# The gauge-fixed heat kernel
+# The gauge fixing operator on the heat kernel
 
-The Schwinger time coefficient of the actual HT mixed propagator is
-the gauge fix of its heat component, at every positive time.
+Layer U, for statement D8 of `SPEC.md`, section 7. Let `K_t` and `p_t` be the components of the
+mixed propagator of section 1. For every `t > 0` the gauge fixing operator maps `K_t` to `p_t`
+(`gaugeFix_heat`). For the proof `K_t` is written as the function `heatScalar t` times the product
+`heatTopForm` of all differentials (`heatK_radial`).
 -/
 
 @[expose] public section
@@ -20,13 +22,17 @@ open scoped Classical
 
 variable {H T : ℕ}
 
+/-- The ordered product of all differentials `dx̄_a` and `dx_b`. -/
 def heatTopForm (H T : ℕ) : Grassmann (Dir H T) :=
   ((Dir.spaceList : List (Dir H T)).map θ).prod
 
+/-- The function `π^(-T/2) t^(-H-T/2) e^(-|x|²/t)`, which is the coefficient of the heat kernel
+`K_t`. -/
 def heatScalar (t : ℝ) (x : Space H T) : ℂ :=
   ((Real.pi ^ (-(T : ℝ)/2) : ℝ) : ℂ) *
     (RadialHeat.density (radialPower H T + 1) (Space.esq x) t : ℂ)
 
+/-- The coefficient of the heat kernel is a smooth function of the position. -/
 theorem heatScalar_smooth (t : ℝ) (ht : 0 < t) :
     ContDiff ℝ (⊤ : ℕ∞) (heatScalar (H := H) (T := T) t) := by
   have h : ContDiff ℝ (⊤ : ℕ∞) (fun x : Space H T =>
@@ -40,6 +46,7 @@ theorem heatScalar_smooth (t : ℝ) (ht : 0 < t) :
   rw [he]
   exact contDiff_const.mul (Complex.ofRealCLM.contDiff.comp h)
 
+/-- The heat kernel `K_t` is the function `heatScalar t` times the product of all differentials. -/
 theorem heatK_radial (x : Space H T) {t : ℝ} (ht : 0 < t) :
     propagatorK (x,t) = heatScalar t x • heatTopForm H T := by
   have hp : t ^ (radialPower H T + 1) = t⁻¹ ^ H * (Real.sqrt t)⁻¹ ^ T := by
@@ -50,11 +57,15 @@ theorem heatK_radial (x : Space H T) {t : ℝ} (ht : 0 < t) :
   congr 1
   ring
 
+/-- The product of all differentials is the product over the list of the holomorphic directions
+followed by the topological directions. -/
 theorem heatTop_radialList :
     heatTopForm H T = (((List.finRange H).map Sum.inl ++ (List.finRange T).map Sum.inr).map
       (θ ∘ radialGen)).prod := by
   simp [heatTopForm,Dir.spaceList,List.ofFn_eq_map,List.map_append,List.map_map,Function.comp_def,radialGen]
 
+/-- The derivatives of the coefficient of the heat kernel are multiples of the functions
+`radialLinear`. -/
 theorem gauge_heatScalar (x : Space H T) (i : Fin H ⊕ Fin T) {t : ℝ} (ht : 0 < t) :
     (gaugeFrame H T).deriv i (heatScalar t) x =
       (((Real.pi ^ (-(T : ℝ)/2) : ℝ) : ℂ) *
@@ -85,8 +96,8 @@ theorem gauge_heatScalar (x : Space H T) (i : Fin H ⊕ Fin T) {t : ℝ} (ht : 0
       (RadialHeat.density (radialPower H T) (Space.esq x) t : ℂ) := by ring
     _ = _ := by rw [he]; dsimp [C]; ring
 
-/-- The precise gauge-fixing operator recovers the propagator used
-throughout U8. The equality retains the exterior signs. -/
+/-- **The gauge fixing operator maps the heat kernel `K_t` to the component `p_t` of the mixed
+propagator**, with the signs of the exterior algebra. -/
 theorem gaugeFix_heat (t : ℝ) (ht : 0 < t) :
     gaugeFix (fun x : Space H T => propagatorK (x,t)) =
       fun x => propagatorP (x,t) := by

@@ -3,10 +3,20 @@ module
 public import HTProof.Universal.DefectRimFlux
 
 /-!
-# The cut polynomial on the quotient surface
+# The polynomial of a set of vertices on the upper faces of the contracted graph
 
-Section 7, U7. Integrate each exterior clock on the same cube, then sum
-them to form a single surface operation on the quotient.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). Let `C` be a nonempty set of
+vertices, and let `P` be a polynomial in the derivatives of the test form and the derivatives in the
+shifts of the edges outside `C`, that is, of those which do not have both ends in `C`. For an edge
+`j` outside `C` let `side D G C u a L P j` be the integral over the positions of the contracted
+graph for `P`, with the differential of the Schwinger time of `j` inserted and with this time equal
+to `L`.
+
+By `side_integral` the sum over `j` of the integrals of these functions over the cube `(0, L]` of
+the times is `-L` times the value `contracted D G C u a L P`, up to a sign. On a monomial the
+functional `contracted` is the integral `surface` over the upper faces of the contracted graph, with
+the derivatives which are given by the monomial. It is used in the quadratic identity
+`Diagram.corner_identity` at the scale `L`.
 -/
 
 @[expose] public section
@@ -18,22 +28,33 @@ open Function MvPolynomial
 variable {n m h t r s k : ℕ} (D : Finset (Fin n)) (G : Graph n m) (C : Finset (Fin n))
   (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s)) {L : ℝ}
 
+/-- The integral over the positions of the contracted graph for the polynomial `P`, with the marked
+edge `j`, whose time is replaced by `L`, as a function of the times `τ`. -/
 def side (L : ℝ) (P : MvPolynomial (G.InsertionVar C (h+r)) ℂ)
     (j : Fin (G.edgeSet C)ᶜ.card) (τ : Times (G.edgeSet C)ᶜ.card) :=
   fibreDual D G C j u a (update τ j L) P
 
+/-- The number of the differentials of the positions of the contracted graph. -/
 def degree (h t r s : ℕ) := (h+t)*(Cᶜ.card+1) + (r+s)*(outerMarks D C)ᶜ.card
 
+/-- The integral over the upper faces of the contracted graph, for a word `w` of holomorphic
+derivatives of the test form and of derivatives in the shifts. -/
 def outerValue (L : ℝ) (w : List (G.InsertionVar C (h+r))) :=
   surface (outerMarks D C) (G.contract C)
     (G.outerWord C u ++ w.filterMap Sum.getRight?).get
     (partialJet (collapse C) (w.filterMap Sum.getLeft?) a) L
 
+/-- The linear functional on the polynomials in the derivatives of the test form and the derivatives
+in the shifts whose value on a monomial is the integral `outerValue` over the upper faces of the
+contracted graph. -/
 def contracted (L : ℝ) :
     Module.Dual ℂ (MvPolynomial (G.InsertionVar C (h+r)) ℂ) :=
   (basisMonomials _ ℂ).constr ℂ fun d =>
     outerValue D G C u a L (Finsupp.toMultiset d).toList
 
+/-- **The sum over the marked edge.** The functions `side` are integrable over the cube of the
+times, and the sum of their integrals is `-L` times the functional `contracted` at `P`, up to the
+sign from the number of the differentials of the positions. -/
 theorem side_integral (hg : G.Connected) (hd : D.Nonempty) (hc : 0 < r+s)
     (hn : C.Nonempty) (ha : IsTestData a) (hL : 0 < L)
     (P : MvPolynomial (G.InsertionVar C (h+r)) ℂ) :

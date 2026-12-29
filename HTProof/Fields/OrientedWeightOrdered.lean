@@ -8,9 +8,9 @@ public import HTProof.Fields.DefectLambdaTargets
 /-!
 # The vector field on a defect without fields of its own in the form of `SPEC.md`
 
-Statement D8 of `SPEC.md`, section 7, for a defect without fields of its own, of any dimension
-`p = h+t`. It can be a point. The dimension of the bulk is `d = h+r+t+s`. `defectEta_eq_ordered`:
-the vector field on the coupling of the defect is `(-1)^p` times
+Layer F, for statement D8 of `SPEC.md`, section 7, for a defect without fields of its own, of any
+dimension `p = h+t`. It can be a point. The dimension of the bulk is `d = h+r+t+s`.
+`defectEta_eq_ordered`: the vector field on the coupling of the defect is `(-1)^p` times
 
   `∑_(b, a ≥ 1) 1/(a! b!) ∑_q ħ^(b₁(Γ)) χ'(Γ) σ(Γ) ⟨q⟩ I_Γ(∂; z) ▷ (g, …, g, δ, …, δ)_q`
 
@@ -101,7 +101,7 @@ coefficients. -/
 theorem weightedSum_permute (D E : Finset (Fin (n+1))) (π : Equiv.Perm (Fin (n+1)))
     (he : ∀ i, π i ∈ E ↔ i ∈ D) (hd : D.Nonempty) (x : Fin (n+1) → JetWord ι (h+r))
     (u : Fin (n+1) → ℕ) (c : Fin (n+1) → R)
-    (hp : Profile (degree G.odd ∘ x) u (profile D h t r s)) (hr : SuperCommutes u c) :
+    (hp : Profile (degree G.odd ∘ x) u (width D h t r s)) (hr : SuperCommutes u c) :
     weightedSum G hc ℏ (collect (degree G.odd ∘ (x ∘ π.symm)) (u ∘ π.symm) (c ∘ π.symm) Finset.univ)
         f E (JetWord.owner (x ∘ π.symm)) (JetWord.labels (x ∘ π.symm))
           (tensorJets (jets (x ∘ π.symm))) =
@@ -161,6 +161,8 @@ def orderedTerm (p : Matching (JetWord.owner x)) : Local G.odd h r ⊗[ℂ] R :=
 
 variable {D}
 
+/-- If the last vertex is on the defect, the contribution of a matching has the signs which are
+written out in `orderedTerm`. -/
 theorem weightTerm_last (hD : Fin.last n ∈ D) (hu : Dᶜ.Nonempty)
     (p : Matching (JetWord.owner x)) :
     weightTerm D G (masterOrientation h t r s) ℏ x u c p = orderedTerm D G ℏ x u c p := by

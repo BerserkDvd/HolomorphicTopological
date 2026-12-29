@@ -1,12 +1,20 @@
 module
 
+public import HTProof.Universal.DefectShift
 public import HTProof.Universal.DefectSurface
 
 /-!
-# Integration by parts on the upper faces
+# Integration by parts in the integral over the upper faces
 
-Section 7, U8(d). Insert the time differential before extracting
-the top component. The same tangential integration by parts applies.
+Layer U, for statements U4(b) and U8(d) of `SPEC.md` with a defect (section 7). This is the analogue
+of `DefectShift.lean` for the integral `surface` of a connected graph over the upper faces of the
+cube of its times. Let `j` be a holomorphic direction in which the vertex `v` can move: any
+direction if `v` is in the bulk, and a direction along the defect otherwise (`Allowed`). The
+integral with the derivative of the test form in the direction `j` of the position of `v` is minus
+the signed sum of the integrals with one more derivative in the shift of an edge at `v`. This holds
+for every component of the flux at fixed times (`flow_vertex`). So it holds for `surface`, if the
+graph has an edge and a vertex on the defect and the defect is smaller than the bulk
+(`surface_vertex`).
 -/
 @[expose] public section
 noncomputable section
@@ -15,12 +23,13 @@ open Grassmann MeasureTheory GraphDir Filter Topology
 open scoped Classical
 variable {n m h t r s k : ℕ}
 
-attribute [local instance] jointBorel jointHaar
 variable (D : Finset (Fin n)) (G : Graph n m)
   (q : List (Fin m × Fin (h+r))) (a : TestForm n (h+r) (t+s))
   (hg : G.Connected) (hm : 0 < m) (hd : D.Nonempty) (hc : 0 < r+s)
   (ha : IsTestData a) (v : Fin n) (j : Fin (h+r)) (hv : Allowed D h r (v,j))
 
+/-- A component of the current of the graph is the function `edgeTest` of the positions of all
+vertices, for the linear functional `current` on the forms. -/
 theorem field_edge (i : Fin m) (τ : Times m) (z : Config D h t r s) :
     field D G q.get a (time i) (z,τ) =
       G.edgeTest τ (current D m h t r s (time i)) q a (merge D h t r s z) := by
@@ -29,6 +38,8 @@ theorem field_edge (i : Fin m) (τ : Times m) (z : Config D h t r s) :
 
 include hg ha hv
 
+/-- **U4(b) for the flux** at fixed positive times, for an allowed direction `j` of the vertex
+`v`. -/
 theorem flow_vertex (i : Fin m) {τ : Times m} (ht : ∀ e, 0 < τ e) :
     flow D G q.get (partialJet id [(v,j)] a) i τ =
       ∑ e, -(G.lift.incidence e v : ℂ) * flow D G ((e,j)::q).get a i τ := by
@@ -45,6 +56,9 @@ theorem flow_vertex (i : Fin m) {τ : Times m} (ht : ∀ e, 0 < τ e) :
   simp only [field_edge,(G.edgeTest_deriv τ _ q ha v j _ ht).2]
 
 include hm hd hc in
+/-- **U4(b) for the integral over the upper faces**: the integral with the derivative of the test
+form in an allowed direction `j` of the position of `v` is minus the signed sum of the integrals
+with one more derivative in the shift of an edge at `v`. -/
 theorem surface_vertex {L : ℝ} (hL : 0 < L) :
     surface D G q.get (partialJet id [(v,j)] a) L =
       ∑ e, -(G.lift.incidence e v : ℂ) * surface D G ((e,j)::q).get a L := by

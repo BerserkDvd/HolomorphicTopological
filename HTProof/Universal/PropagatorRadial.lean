@@ -1,15 +1,17 @@
 module
 
-public import HTProof.Universal.GraphGauss
+public import HTProof.Analysis.CoeffHomogeneous
 public import HTProof.Analysis.ExteriorTime
+public import HTProof.Universal.GraphGauss
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
-# Radial expression for the Schwinger-time kernel
+# The coefficient of `dt` in the mixed propagator
 
-Separate the time dependence of the mixed propagator's dt
-coefficient from its spatial exterior factor. All normalizations are
-those of U0. This is an equality of forms, retaining their signs.
+Layer U, for statement D8 of `SPEC.md`, section 7. Let `p_t` be the coefficient of `dt` in the mixed
+propagator of section 1. It is the function `π^(-T/2) t^(-H-T/2-1) e^(-|x|²/t)` times a form
+`radialForm`, which does not depend on `t` (`propagatorP_radial`). The coefficients of this form are
+real-linear functions of `x`. They are smooth (`radialForm_smooth`).
 -/
 
 @[expose] public section
@@ -22,14 +24,20 @@ open scoped Classical
 
 variable {H T : ℕ}
 
+/-- The differentials `dx̄_a` and `dx_b`, indexed by the holomorphic and the topological
+directions. -/
 def radialGen : Fin H ⊕ Fin T → Dir H T
   | .inl a => Dir.bar a
   | .inr b => Dir.real b
 
+/-- The functions `-x̄_a` and `-x_b/2` of the position. They are the coefficients of `dt/t` in
+`t dy^a` and `√t ds^b`. -/
 def radialLinear (x : Space H T) : Fin H ⊕ Fin T → ℂ
   | .inl a => -(starRingEnd ℂ) (x.1 a)
   | .inr b => -((x.2 b : ℝ) : ℂ) / 2
 
+/-- The factor of `p_t` which does not depend on the time: the alternating sum over the directions
+of the function `radialLinear` times the product of the differentials of the other directions. -/
 def radialForm (x : Space H T) : Grassmann (Dir H T) :=
   timeCoeff (θ ∘ radialGen) (radialLinear x)
     ((List.finRange H).map Sum.inl ++ (List.finRange T).map Sum.inr)
@@ -54,6 +62,8 @@ theorem contract_radial_coeff (c : Fin H ⊕ Fin T → ℂ) (l : List (Fin H ⊕
     rw [contract_radial_product,ih,if_neg (Ne.symm (radialGen_ne i)),
       zero_smul,smul_zero,mul_zero,sub_zero,sub_zero]
 
+/-- The coefficient of `dt` in the ordered product of the one-forms `θ_i + c_i dt` is
+`timeCoeff`. -/
 theorem contract_normalized (c : Fin H ⊕ Fin T → ℂ) (l : List (Fin H ⊕ Fin T)) :
     contract (Dir.time : Dir H T)
       ((l.map fun i => θ (radialGen i) + c i • θ Dir.time).prod) =
@@ -69,6 +79,8 @@ theorem contract_normalized (c : Fin H ⊕ Fin T → ℂ) (l : List (Fin H ⊕ F
   rw [hs,map_add,contract_θ_mul,contract_radial_product,contract_radial_coeff,
       if_pos rfl,one_smul,mul_zero,sub_zero,zero_add]
 
+/-- If the coefficients `c` are multiplied by a number `z`, the element `timeCoeff` is multiplied by
+`z`. -/
 theorem timeCoeff_scale (c : Fin H ⊕ Fin T → ℂ) (z : ℂ) (l : List (Fin H ⊕ Fin T)) :
     timeCoeff (θ ∘ radialGen) (fun i => z * c i) l =
       z • timeCoeff (θ ∘ radialGen) c l := by
@@ -77,6 +89,8 @@ theorem timeCoeff_scale (c : Fin H ⊕ Fin T → ℂ) (z : ℂ) (l : List (Fin H
   | cons i l ih =>
     simp only [timeCoeff,ih,smul_sub,smul_smul,mul_smul_comm]
 
+/-- At a positive time the one-form `dy^a` is `1/t` times the sum of `dx̄_a` and a multiple of `dt`,
+with the coefficient `radialLinear` divided by `t`. -/
 theorem dy_normalized (a : Fin H) (x : Space H T) {t : ℝ} (ht : 0 < t) :
     dy a (x,t) = (t : ℂ)⁻¹ •
       (θ (radialGen (Sum.inl a : Fin H ⊕ Fin T)) +
@@ -87,6 +101,8 @@ theorem dy_normalized (a : Fin H) (x : Space H T) {t : ℝ} (ht : 0 < t) :
   congr 2
   field_simp
 
+/-- At a positive time the one-form `ds^b` is `1/√t` times the sum of `dx_b` and a multiple of `dt`,
+with the coefficient `radialLinear` divided by `t`. -/
 theorem ds_normalized (b : Fin T) (x : Space H T) {t : ℝ} (ht : 0 < t) :
     ds b (x,t) = (((Real.sqrt t)⁻¹ : ℝ) : ℂ) •
       (θ (radialGen (Sum.inr b : Fin H ⊕ Fin T)) +
@@ -99,6 +115,7 @@ theorem ds_normalized (b : Fin T) (x : Space H T) {t : ℝ} (ht : 0 < t) :
   congr 2
   field_simp
 
+/-- The Gaussian factor of the propagator is `π^(-T/2) e^(-|x|²/t)`. -/
 theorem weight_radial (x : Space H T) {t : ℝ} (ht : 0 < t) :
     propagatorWeight (x,t) =
       ((Real.pi ^ (-(T : ℝ)/2) * Real.exp (-Space.esq x / t) : ℝ) : ℂ) := by
@@ -113,8 +130,11 @@ theorem weight_radial (x : Space H T) {t : ℝ} (ht : 0 < t) :
   rw [← Finset.sum_div,← Finset.sum_div]
   ring
 
+/-- The exponent `-H - T/2 - 1` of the time in `p_t`. -/
 def radialPower (H T : ℕ) : ℝ := -(H : ℝ) - (T : ℝ)/2 - 1
 
+/-- The power of the time as a product: a factor `1/t` for every holomorphic direction, `1/√t` for
+every topological direction, and one more factor `1/t`. -/
 theorem radialPower_eq (H T : ℕ) {t : ℝ} (ht : 0 < t) :
     t ^ radialPower H T = t⁻¹ ^ H * (Real.sqrt t)⁻¹ ^ T * t⁻¹ := by
   have hT : (Real.sqrt t)⁻¹ ^ T = (t ^ ((T : ℝ)/2))⁻¹ := by
@@ -126,6 +146,8 @@ theorem radialPower_eq (H T : ℕ) {t : ℝ} (ht : 0 < t) :
     Real.rpow_natCast,hT,inv_pow]
   ring
 
+/-- **The coefficient `p_t` of `dt` in the mixed propagator** is a function of `|x|²` and `t` times
+the form `radialForm`. -/
 theorem propagatorP_radial (x : Space H T) {t : ℝ} (ht : 0 < t) :
     propagatorP (x,t) =
       ((Real.pi ^ (-(T : ℝ)/2) * (t ^ radialPower H T * Real.exp (-Space.esq x / t)) : ℝ) : ℂ)
@@ -156,6 +178,7 @@ theorem radialLinear_smooth (i : Fin H ⊕ Fin T) :
     exact ((Complex.ofRealCLM.contDiff.comp (f := fun x : Space H T => x.2 b)
       (by fun_prop)).neg).div_const _
 
+/-- The coefficients of the form `radialForm` are smooth. -/
 theorem radialForm_smooth (I : Finset (Dir H T)) :
     ContDiff ℝ (⊤ : ℕ∞) (fun x : Space H T => Grassmann.coeff I (radialForm x)) := by
   have h (l : List (Fin H ⊕ Fin T)) (L : Grassmann (Dir H T) →ₗ[ℂ] ℂ) :
@@ -169,6 +192,7 @@ theorem radialForm_smooth (I : Finset (Dir H T)) :
         (ih (L.comp (LinearMap.mulLeft ℂ ((θ ∘ radialGen) i))))
   exact h _ _
 
+/-- The function `|x|²` is smooth. -/
 theorem Space.esq_smooth : ContDiff ℝ (⊤ : ℕ∞) (Space.esq : Space H T → ℝ) := by
   unfold Space.esq
   simp_rw [← Complex.normSq_eq_norm_sq,Complex.normSq_apply]
@@ -178,6 +202,7 @@ theorem Space.esq_smooth : ContDiff ℝ (⊤ : ℕ∞) (Space.esq : Space H T �
   have hi := Complex.imCLM.contDiff.comp h
   exact (hr.mul hr).add (hi.mul hi)
 
+/-- The function `|x|²` is positive for `x ≠ 0`. -/
 theorem Space.esq_pos {x : Space H T} (hx : x ≠ 0) : 0 < Space.esq x :=
   (pow_pos (norm_pos_iff.mpr hx) _).trans_le (Space.norm_sq_le_esq x)
 

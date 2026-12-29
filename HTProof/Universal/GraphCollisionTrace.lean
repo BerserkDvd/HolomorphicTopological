@@ -1,6 +1,8 @@
 module
 
 public import HTProof.Universal.GraphCollisionOrder
+public import HTProof.Universal.GraphCollisionPerm
+public import HTProof.Universal.GraphSplitTrace
 
 /-!
 # The mixed moment formula for an arbitrary proper collision

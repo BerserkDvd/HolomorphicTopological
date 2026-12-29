@@ -3,12 +3,23 @@ module
 public import HTProof.Universal.DefectPartition
 
 /-!
-# Equality in the joint power count
+# Equality in the power counting
 
-Section 7, U8(d). Each nonempty incidence class costs at least one
-unit. Equality therefore puts the entire prefix inside one tight
-induced cluster. This works also in ambient HT dimension one, where
-the prefix need not contain all the edges of the cluster.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Take `N ≥ 1` edges of a graph
+`Γ` with the vertices `D` on the defect. Let `ρ` be their rank in `Γ`, and `ρ'` their rank in the
+graph in which the vertices in `D` are identified. If the restricted product of the propagators is
+not identically zero (`Survives`), then
+
+  `(d-1) N + 1 ≤ (h+t) ρ + (r+s) ρ'`,  where `d = h+r+t+s`.
+
+`covered_of_rank` says when equality is possible: then the `N` edges all belong to the induced graph
+`Γ[C]` of one set `C` of vertices with `τ(Γ[C]) = 0` (`Covered`).
+
+For the proof the vertices are divided into classes, such that the two ends of each of the `N` edges
+are in the same class (`DefectPartition.lean`). The right side minus `(d-1) N` is at least the sum
+of the numbers `cost` of the classes. A class which contains one of the edges contributes at least
+`τ + 1` with `τ ≥ 0` (`cell_bound`), so in the case of equality there is only one such class, and
+its `τ` is zero.
 -/
 
 @[expose] public section
@@ -17,11 +28,17 @@ namespace HTProof.Graph.Defect
 open scoped Classical
 variable {n m h t r s : ℕ} {D : Finset (Fin n)} {G : Graph n m}
 
+/-- The class with the representative `v`, where `a` maps every vertex to the representative of its
+class. -/
 def cells (a : Fin n → Fin n) (v : Fin n) := Finset.univ.filter fun w => a w = v
 
+/-- The number of the vertices in the class with the representative `v` which do not lie in `D` and
+are different from `v`. -/
 def count (a : Fin n → Fin n) (D : Finset (Fin n)) (v : Fin n) :=
   ((freeSet a D).filter fun w => a w = v).card
 
+/-- The class with the representative `v` consists of `v`, the vertices counted by `count`, and the
+vertices in `D` other than `v`, if the vertices in `D` have their representatives in `D`. -/
 theorem count_eq (a : Fin n → Fin n)
     (hd : ∀ v ∈ D, a v ∈ D) (v : Fin n) (hv : a v = v) :
     count a D v + ((cells a v ∩ D).card - 1) + 1 = (cells a v).card := by
@@ -51,10 +68,15 @@ theorem count_eq (a : Fin n → Fin n)
     rw [he',Finset.card_empty,Finset.card_erase_of_mem hv']
     omega
 
+/-- The contribution of the class with the representative `v` to the right side of the inequality
+for the ranks minus `(d-1) k`, if the class contains `k` of the edges. Here `d = h+r+t+s` is the
+dimension of the bulk. -/
 def cost (a : Fin n → Fin n) (D : Finset (Fin n)) (h t r s : ℕ) (v : Fin n) (k : ℕ) : ℤ :=
   (↑(h+t : ℕ) : ℤ) * count a ∅ v + (↑(r+s : ℕ) : ℤ) * count a D v -
     ((↑(h+t+(r+s) : ℕ) : ℤ)-1) * k
 
+/-- A class `C` which contains a nonempty set of edges satisfies `0 ≤ τ(Γ[C])`, and its contribution
+is at least `τ(Γ[C]) + 1`. -/
 theorem cell_bound (hv : Survives D G h t r s) (hc : 0 < r+s)
     (a : Fin n → Fin n) (ha : ∀ v, a (a v) = a v) (hd : ∀ v ∈ D, a v ∈ D)
     (v : Fin n) (E : Finset (Fin m)) (hne : E.Nonempty)
@@ -77,9 +99,14 @@ theorem cell_bound (hv : Survives D G h t r s) (hc : 0 < r+s)
   push_cast
   nlinarith
 
+/-- The edges in `S` belong to the induced graph `Γ[C]` of a set `C` of vertices with
+`τ(Γ[C]) = 0`. -/
 def Covered (D : Finset (Fin n)) (G : Graph n m) (h t r s : ℕ) (S : Finset (Fin m)) :=
   ∃ C, tau D G C h t r s = 0 ∧ S ⊆ (G.edgeList C).toFinset
 
+/-- **Equality in the inequality for the ranks.** Let the restricted product of the propagators not
+vanish identically. If the first `N ≥ 1` edges in the order `σ` do not satisfy the strict
+inequality, they belong to `Γ[C]` for a set `C` of vertices with `τ(Γ[C]) = 0`. -/
 theorem covered_of_rank (hv : Survives D G h t r s) (hc : 0 < r+s)
     (ho : Off D G) (σ : Equiv.Perm (Fin m)) (N : ℕ)
     (S : Finset (Fin m)) (hs : S.Nonempty) (hp : ∀ i, σ i ∈ S ↔ i.val < N)

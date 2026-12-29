@@ -5,11 +5,15 @@ public import HTProof.Universal.GraphLoops
 public import HTProof.Analysis.LinearChange
 
 /-!
-# U6: odd-loop weights with a topological direction
+# The weights of graphs with an odd number of loops
 
-Reflect one real coordinate simultaneously at every vertex. The edge
-forms give a sign for each edge, while fibre integration gives a sign
-for each unpinned vertex. Holomorphic shift words are unchanged.
+Layer U, for statement U6 of `SPEC.md`, section 3. If there is at least one topological direction,
+the weight of a graph with an odd number of loops is zero (`Graph.I_odd_loops`), with all
+derivatives in the shifts. For the proof one topological coordinate is reflected in all positions.
+Every propagator changes its sign (`TopologicalReflection.propagatorAlong_refST`). The integral over
+the differentials of the positions changes its sign for every vertex which is integrated
+(`TopologicalReflection.fibreMap_ref`). The factors for the derivatives in the shifts do not change
+(`TopologicalReflection.zFactor_refG`).
 
 The argument is that of Budzik–Gaiotto–Kulp–Wu–Yu, arXiv:2207.14321, section "Two-Dimensional
 Topological B-Twist", and Gaiotto–Kulp–Wu, arXiv:2403.13049, section "A Projective Perspective and a
@@ -27,6 +31,7 @@ namespace TopologicalReflection
 /-- The sign of the topological direction `b` under the reflection of the direction `b₀`. -/
 def refSign (b₀ b : Fin T) : ℝ := if b = b₀ then -1 else 1
 
+/-- The square of the sign `refSign` is one. -/
 theorem refSign_mul_self (b₀ b : Fin T) : refSign b₀ b * refSign b₀ b = 1 := by
   unfold refSign
   split <;> norm_num
@@ -159,6 +164,7 @@ noncomputable def refG (b₀ : Fin T) : GraphSpace n m H T →L[ℝ] GraphSpace 
 theorem refG_apply (b₀ : Fin T) (p : GraphSpace n m H T) :
     refG b₀ p = (fun v => refS b₀ (p.1 v), p.2) := rfl
 
+/-- The reflection of all the positions is an involution. -/
 theorem refG_refG (b₀ : Fin T) (p : GraphSpace n m H T) : refG b₀ (refG b₀ p) = p :=
   Prod.ext (funext fun v => refS_refS b₀ (p.1 v)) rfl
 
@@ -234,6 +240,7 @@ theorem anchoredEdgeMap_comp_refG (G : Graph (n + 1) m) (e : Fin m) (b₀ : Fin 
     = refS b₀ (anchorPos n H T p.1 (G.src e) - anchorPos n H T p.1 (G.tgt e))
   rw [anchorPos_ref, anchorPos_ref, map_sub]
 
+/-- The plane wave depends only on the holomorphic coordinates, so it does not change. -/
 theorem planeWave_refG (lam : Fin n → Fin H → ℂ) (b₀ : Fin T) (p : GraphSpace n m H T) :
     planeWave lam (refG b₀ p) = planeWave lam p := rfl
 
@@ -383,6 +390,8 @@ theorem I_odd (G : Graph (n + 1) (m + 1)) (hT : 0 < T) (hodd : Odd (m + 1 + n))
   rw [Graph.faceDensity, omegaD_odd G hT hodd lam z q (faceTimes_pos e₀ ht'), mul_zero,
     map_zero]
 
+/-- **The weight of a graph with an odd number of loops is zero**, if there is at least one
+topological direction. -/
 theorem I_odd_loops (G : Graph (n+1) (m+1)) (hT : 0 < T)
     (ho : Odd (Pairing.loops (n+1) (m+1)))
     (lam : Fin n → Fin H → ℂ) (z : Fin (m+1) → Fin H → ℂ)

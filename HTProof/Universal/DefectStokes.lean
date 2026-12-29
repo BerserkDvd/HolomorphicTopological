@@ -1,13 +1,24 @@
 module
 
 public import HTProof.Universal.DefectDivergence
+public import HTProof.Universal.DefectFlux
 
 /-!
-# Stokes on the mixed graph and the lower flux
+# Stokes' theorem on the box of the Schwinger times
 
-Section 7, U8(c). The sum of the lower faces is the upper flux minus
-the integrated kinetic differential, with the sign fixed by the total
-number of free position generators. Its cutoff limit exists.
+Layer U, for statement U8(c) of `SPEC.md` with a defect (section 7). Let `d` be a connected graph
+with a vertex on the defect, with a test form (`Diagram`), and let the defect be smaller than the
+bulk. Consider the box on which all Schwinger times are in `[ε,L]`, for `0 < ε ≤ L`.
+
+* `stokes`: the sum of the integrals over the upper faces, minus `(-1)^N` times the integral with
+  the differential of the test form, is the sum of the integrals over the lower faces (`lower`).
+  Here `N` is the number of the differentials of the positions. The left side is `anomalyAt ε L`.
+* `lower_limit`: so for `ε → 0` the sum over the lower faces tends to `anomaly L`.
+
+For the proof, the integrals over the positions are the components of a vector field on the space of
+the times (`vector`). It is differentiable at positive times, and its divergence is the integral
+with the differential of the test form (`vector_diff`, `vector_div`). The statement `Series.stokes`
+is the one for finite sums of graphs with coefficients in a vector space.
 -/
 
 @[expose] public section
@@ -18,13 +29,19 @@ open scoped Classical
 
 variable {h t r s : ℕ} (d : Diagram h t r s)
 
+/-- The flux in the direction of the time of the edge `e`: the top coefficient of `dt_e` times the
+form of the graph, integrated over the positions, with the sign `(-1)^N` for the number `N` of the
+differentials of the positions. -/
 def vector (e : Fin (d.m+1)) (τ : Times (d.m+1)) :=
   (-1 : ℂ)^d.positionDegree * flow d.D d.G d.q d.a e τ
 
+/-- The flux is differentiable at positive times. -/
 theorem vector_diff (e : Fin (d.m+1)) {τ : Times (d.m+1)} (hp : τ ∈ posTimes (d.m+1)) :
     DifferentiableAt ℝ (d.vector e) τ :=
   (diff_flow d.D d.q d.connected d.test hp e).const_mul _
 
+/-- The differentials of all positions and of the times of all edges but `e` are all differentials
+except `dt_e`. -/
 theorem erase (e : Fin (d.m+1)) :
     output d.D h t r s (Finset.univ.erase e) = Finset.univ.erase (d.dt e) := by
   ext j
@@ -36,6 +53,8 @@ theorem erase (e : Fin (d.m+1)) :
     subst i
     exact hn (Subtype.ext hi)
 
+/-- The differential of a time is not changed by the restriction to the configurations with the
+vertices on the defect. -/
 theorem projected_time (e : Fin (d.m+1)) :
     ExteriorAlgebra.map (proj d.D (d.m+1) h t r s) (θ (time e)) = θ (d.dt e) := by
   rw [θ,θ,ExteriorAlgebra.map_apply_ι]
@@ -49,6 +68,8 @@ theorem projected_time (e : Fin (d.m+1)) :
   · exact (h1 (congrArg Subtype.val h3)).elim
   · rfl
 
+/-- The flux at positive times is the integral over the positions of `componentDensity`, for all
+edges except `e`, times the sign `faceSign e`. -/
 theorem vector_eq (e : Fin (d.m+1)) {τ : Times (d.m+1)} (hp : τ ∈ posTimes (d.m+1)) :
     d.vector e τ = d.faceSign e *
       integratePos (componentDensity d.D d.G h t r s d.q d.a (Finset.univ.erase e)) τ := by
@@ -63,6 +84,8 @@ theorem vector_eq (e : Fin (d.m+1)) {τ : Times (d.m+1)} (hp : τ ∈ posTimes (
   ring_nf
   congr 9 <;> exact Subsingleton.elim _ _
 
+/-- **The divergence of the flux** is, up to a sign, the integral over the positions for the
+differential of the test form. -/
 theorem vector_div {τ : Times (d.m+1)} (hp : τ ∈ posTimes (d.m+1)) :
     (∑ e, fderiv ℝ (d.vector e) τ (Pi.single e 1)) =
       (-1 : ℂ)^d.positionDegree * integratePos d.kinetic τ := by
@@ -78,16 +101,22 @@ theorem vector_div {τ : Times (d.m+1)} (hp : τ ∈ posTimes (d.m+1)) :
   simp only [top,LinearMap.smul_apply,LinearMap.comp_apply,AlgHom.toLinearMap_apply,
     projected _ _ _ _ _ he,map_smul,smul_eq_mul,kinetic,integrand,mul_assoc]
 
+/-- The integral of the flux over the face `t_e = c` of the box, with the other times in `[ε,L]`. -/
 def boxFace (ε L : ℝ) (e : Fin (d.m+1)) (c : ℝ) :=
   ∫ x in timeBox d.m ε L, d.vector e (Fin.insertNth (α := fun _ => ℝ) e c x)
 
+/-- The sum of the integrals over the lower faces `t_e = ε` of the box. -/
 def lower (ε L : ℝ) := ∑ e, d.boxFace ε L e ε
 
+/-- The integral of the flux over the upper face `t_e = L` of the box is that of the density
+`upperDensity`. -/
 theorem box_upper {ε L : ℝ} (hε : 0 < ε) (hL : 0 < L) (e : Fin (d.m+1)) :
     d.boxFace ε L e L = ∫ x in timeBox d.m ε L, d.upperDensity L e x :=
   setIntegral_congr_fun measurableSet_Icc fun _ hx =>
     d.vector_eq e (insertNth_pos e hL fun j => hε.trans_le (hx.1 j))
 
+/-- **Stokes' theorem on the box `[ε,L]` of the times**: the sum over the upper faces minus the term
+with the differential of the test form is the sum over the lower faces. -/
 theorem stokes (hc : 0 < r+s) {ε L : ℝ} (hε : 0 < ε) (hle : ε ≤ L) :
     d.anomalyAt ε L = d.lower ε L := by
   let a : Times (d.m+1) := fun _ => ε
@@ -117,6 +146,7 @@ theorem stokes (hc : 0 < r+s) {ε L : ℝ} (hε : 0 < ε) (hle : ε ≤ L) :
   simp_rw [box_upper d hε (hε.trans_le hle)] at hh
   rw [anomalyAt,hh,sub_sub_cancel]
 
+/-- For `ε → 0` the sum over the lower faces tends to the anomaly at the scale `L`. -/
 theorem lower_limit (hc : 0 < r+s) {L : ℝ} (hL : 0 < L) :
     Tendsto (fun ε => d.lower ε L) (𝓝[>] 0) (𝓝 (d.anomaly L)) := by
   refine (d.anomaly_limit hc hL).congr' ?_
@@ -128,8 +158,10 @@ end HTProof.Graph.Defect.Diagram
 namespace HTProof.Graph.Defect.Series
 variable {h t r s : ℕ} {M : Type} [AddCommGroup M] [Module ℂ M] (x : Series h t r s M)
 
+/-- The sum over the lower faces for a finite sum of graphs with coefficients in a vector space. -/
 def lower (ε L : ℝ) : M := eval (fun d => d.lower ε L) x
 
+/-- Stokes' theorem on the box of the times, for a finite sum of graphs. -/
 theorem stokes (hc : 0 < r+s) {ε L : ℝ} (hε : 0 < ε) (hle : ε ≤ L) :
     x.anomalyAt ε L = x.lower ε L := by
   rw [anomalyAt,lower]

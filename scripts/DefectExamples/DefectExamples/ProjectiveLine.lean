@@ -13,6 +13,10 @@ and `p` and the coupling `E = ± p c₀ + c₁ q`. So `c₀` and `c₁` are the 
 (`no_solution`). The anomaly is cancelled by the term `e c₀ c₁` of the bulk with the source `-f` on
 the line (`solution`). In the graphs `e` stands for a function or form of the position normal to the
 line, for example for `½ sign u` if the bulk is a plane.
+
+That a projective action of a symmetry on a quantum mechanics is an anomaly, which a term in a
+two-dimensional bulk can cancel, is explained in Gaiotto–Kapustin–Komargodski–Seiberg
+(arXiv:1703.00501, appendix D.1).
 -/
 
 @[expose] public section

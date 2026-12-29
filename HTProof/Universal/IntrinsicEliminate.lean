@@ -1,15 +1,28 @@
 module
 
+public import HTProof.Analysis.BoxSlices
+public import HTProof.Universal.IntrinsicCritical
 public import HTProof.Universal.IntrinsicMove
 public import HTProof.Universal.IntrinsicRay
-public import HTProof.Universal.IntrinsicCritical
 
 /-!
-# Only maximal tight clusters can contribute to a mixed anomaly
+# Only maximal sets of edges contribute to the anomaly
 
-Section 7, U8(d). Strict rank gives decay up to the first exterior
-time. If rank is saturated but the prefix is smaller than a tight
-cluster, move the mark to an exterior edge of that cluster.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `S` be a proper nonempty
+subset of the edges of a graph with defect edges. Consider times at which the edges in `S` have
+times of order `a`, while the other times are fixed. The flux, multiplied by the Jacobian of the
+scaling, tends to zero for `a → 0`, unless `S` is the edge set of an induced graph with `τ = 0` and
+is maximal with this property (`Maximal`, `ray_zero`). There are two cases.
+
+* If `S` is not contained in an induced graph with `τ = 0`, the inequality `Rank` is strict for `S`
+  (`strict_prefix`), which gives an additional power of `a`.
+* If `S` is contained in an induced graph with `τ = 0` which has an edge outside `S`, the component
+  of the flux for an edge in `S` is compared with the one for this edge, whose time does not tend to
+  zero.
+
+So the integral of the flux near the face of `S` tends to zero (`inner_zero`), and only the proper
+maximal sets (`blocks`) contribute to the anomaly besides the whole graph (`anomaly_of_maximal`).
+The defect has positive dimension and is smaller than the bulk.
 -/
 
 @[expose] public section
@@ -19,6 +32,8 @@ open MeasureTheory Filter Topology BoxTrace
 open scoped Classical
 variable {n m h t r s : ℕ} {D : Finset (Fin n)} {G : Graph n (m+1)}
 
+/-- If the first `N` edges in the order `σ`, `M` of them bulk edges, are not contained in an induced
+graph with `τ = 0`, the inequality `Rank` is strict for them. -/
 theorem strict_prefix {E : Finset (Fin (m+1))} (hv : Sparse D G E h t r s) (ht : 0 < h+t)
     (heq : E = G.edgeSet D) (σ : Equiv.Perm (Fin (m+1))) {N M : ℕ} (hn : N ≤ m+1)
     (hM : M ≤ (G.edgeSet D)ᶜ.card)
@@ -42,12 +57,15 @@ namespace Diagram
 variable (d : Diagram h t r s) (hp₀ : 0 < h+t) (hc : 0 < r+s)
   {S : Finset (Fin (d.m+1))} {e : Fin (d.m+1)} {L : ℝ} {x y : Times (d.m+1)}
 
-/-- Maximality is by edge inclusion. -/
+/-- The set `S` of edges is not empty, it is the edge set of an induced graph with `τ = 0`, and it
+is not contained in a larger set of this kind. The product of the propagators of the graph does not
+vanish identically. -/
 def Maximal (S : Finset (Fin (d.m+1))) : Prop :=
   d.Survives ∧ S.Nonempty ∧ Covered d.D d.G d.E h t r s S ∧
   ∀ C, tau d.D d.G d.E C h t r s = 0 → S ⊆ (d.G.edgeList C).toFinset →
     (d.G.edgeList C).toFinset ⊆ S
 
+/-- A maximal set of edges is the edge set of an induced graph with `τ = 0`. -/
 theorem induced (hs : d.Maximal S) :
     ∃ C, tau d.D d.G d.E C h t r s = 0 ∧ S = (d.G.edgeList C).toFinset := by
   obtain ⟨C,ht,he⟩ := hs.2.2.1
@@ -69,6 +87,7 @@ private theorem choose_mark (hv : d.Survives)
       (List.mem_toFinset.mp (hs he)) hp⟩
   · exact ⟨e,.inl ⟨rfl,hcov⟩,fun _ _ => rfl⟩
 
+/-- The flux is zero if the product of the propagators vanishes identically. -/
 theorem vector_zero (hv : ¬d.Survives) (e : Fin (d.m+1))
     {u : Times (d.m+1)} (hu : ∀ i, 0 < u i) : d.vector e u = 0 := by
   have hz (z : JointSpace d.n d.Dᶜ.card h t r s) :
@@ -77,12 +96,17 @@ theorem vector_zero (hv : ¬d.Survives) (e : Fin (d.m+1))
   rw [d.vector_eq e hu]
   simp only [integratePos,Intrinsic.density,hz,mul_zero,map_zero,integral_zero]
 
+/-- If the product of the propagators does not vanish identically, the defect edges are all edges
+between vertices on the defect. -/
 theorem species (hc : 0 < r+s) (hs : d.Survives) : d.E = d.G.edgeSet d.D := by
   obtain ⟨_,hq,hp,z,hn⟩ := hs
   exact selection d.D d.G hq hp hc z d.allowed hn
 
 include hp₀ hc
 
+/-- **The flux tends to zero** if the times of the edges in a proper subset, which is not maximal,
+tend to zero at fixed ratios. The subset is the set of the edges for which the lower end `x` of the
+box is zero. -/
 theorem ray_zero (hL : 0 < L) (hv : Valid L x y)
     (he : e ∈ zeros x) (hproper : zeros x ≠ Finset.univ) (hx : ¬d.Maximal (zeros x))
     {u : Times d.m} (hu : u ∈ ratios x y e) :
@@ -135,6 +159,7 @@ theorem ray_zero (hL : 0 < L) (hv : Valid L x y)
   rw [norm_ray_prod _ _ _ ha.1,d.faces_eq e ha.1 (fun i => (hv' i (Set.mem_univ _)).1)]
   simpa only [z,v,prod_erase_insertNth,Fin.insertNth_apply_same] using h
 
+/-- The integral of the flux near the face of a proper subset which is not maximal tends to zero. -/
 theorem inner_zero (hL : 0 < L) (hv : Valid L x y)
     (hproper : zeros x ≠ Finset.univ) (hx : ¬d.Maximal (zeros x)) :
     Tendsto (inner d.faces x y) (𝓝[>] 0) (𝓝 0) := by
@@ -142,11 +167,17 @@ theorem inner_zero (hL : 0 < L) (hv : Valid L x y)
     (fun _ he _ hu => d.ray_zero hp₀ hc hL hv he hproper hx hu)
 
 omit hp₀ hc in
+/-- The proper subsets of the edges which are maximal among the edge sets of induced graphs with
+`τ = 0`. -/
 def blocks := (Finset.univ.erase Finset.univ).filter d.Maximal
 
 omit hp₀ hc in
+/-- The elements of `blocks` are the proper subsets with the property `Maximal`. -/
 theorem mem_blocks : S ∈ d.blocks ↔ S ≠ Finset.univ ∧ d.Maximal S := by simp [blocks]
 
+/-- **The anomaly from the maximal sets of edges.** If for every `S` in `blocks` the flux near the
+face of `S` converges to the integral of an integrable function `f S` of the other times, the
+anomaly is the contribution of the whole graph plus the sum of the integrals of the `f S`. -/
 theorem anomaly_of_maximal (hL : 0 < L)
     (f : ∀ S : Finset (Fin (d.m+1)), Density S)
     (hf : ∀ S ∈ d.blocks, IntegrableOn (f S) (BoxTrace.cube _ L))
@@ -177,6 +208,7 @@ theorem anomaly_of_maximal (hL : 0 < L)
   have hne := (Finset.mem_erase.mp hS).1
   by_cases h : d.Maximal S <;> simp [g,mem_blocks,h,hne]
 
+/-- If `blocks` is empty, the anomaly is the contribution of the whole graph. -/
 theorem anomaly_no_blocks (hL : 0 < L) (hb : d.blocks = ∅) : d.anomaly L = d.collision := by
   simpa [hb] using d.anomaly_of_maximal hp₀ hc hL (fun _ => 0) (by simp [hb]) (by simp [hb])
 

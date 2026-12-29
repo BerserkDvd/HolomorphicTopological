@@ -1,13 +1,25 @@
 module
 
-public import HTProof.Universal.IntrinsicPlaneAction
 public import HTProof.Universal.GraphPositionCurrent
+public import HTProof.Universal.IntrinsicPlaneAction
+public import HTProof.Universal.IntrinsicPureLimit
 
 /-!
-# Restricting a momentum word to the intrinsic plane
+# Tangential derivatives in the shifts
 
-Section 7, U8(d). A word is tangential or contains a normal slot.
-On a wholly marked cluster the second kind vanishes identically.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The bulk is `ℂ^(h+r) × ℝ^(t+s)`
+and the defect is `ℂ^h × ℝ^t`.
+
+A word of derivatives in the shifts either consists of tangential derivatives or contains a normal
+derivative (`plane_or_normal`). If the vertices in `D` are on the defect, the factors of a word of
+tangential derivatives depend only on the tangential positions and the Schwinger times
+(`plane_zFactor`). A normal derivative of a defect edge gives zero. So for a graph with all vertices
+and edges on the defect only the words of the first kind matter.
+
+`tight_scalar`: for a connected graph with `τ(Γ) = 0` and a vertex `v` on the defect, the limit
+`localValue` of the boundary terms depends only on the scalar part `Probe.scalar` of the test form.
+This is the coefficient of the volume form of the defect, after the differentials of the positions
+of all vertices are identified. The dimension and the codimension of the defect are positive.
 -/
 
 @[expose] public section
@@ -18,6 +30,9 @@ open MeasureTheory Filter Topology
 variable {n m h t r s k : ℕ} {D : Finset (Fin n)} {G : Graph n m}
   {E : Finset (Fin m)} {v : Fin n}
 
+/-- On the configurations with the vertices in `D` on the defect, the product of the factors of a
+word of tangential derivatives is that of the same word for the tangential positions in
+`ℂ^h × ℝ^t`. -/
 theorem plane_zFactor (D : Finset (Fin n)) (G : Graph n m)
     (w : List (Fin m × Fin h)) (z : Points D h t r s m) :
     G.lift.zFactor (w.map (extendIndex r)).get (ambient D z) =
@@ -27,6 +42,8 @@ theorem plane_zFactor (D : Finset (Fin n)) (G : Graph n m)
   refine List.map_congr_left fun i _ => ?_
   simpa only [Function.comp_apply,extendIndex,lift_anchoredEdgeMap] using congrArg Neg.neg (shift_left D G i.1 i.2 z)
 
+/-- A word of derivatives in the shifts comes from a word of tangential derivatives, or it contains
+a normal derivative. -/
 theorem plane_or_normal (q : List (Fin m × Fin (h+r))) :
     (∃ w : List (Fin m × Fin h), w.map (extendIndex r) = q) ∨
       ∃ e j, (e,Fin.natAdd h (j : Fin r)) ∈ q := by
@@ -41,6 +58,9 @@ theorem plane_or_normal (q : List (Fin m × Fin (h+r))) :
       · exact .inr ⟨i.1,b,by simp [hb]⟩
     · exact .inr ⟨e,j,List.mem_cons_of_mem _ he⟩
 
+/-- For a connected graph with `τ(Γ) = 0` and a vertex `v` on the defect, the limit of the boundary
+terms does not change if the test form is replaced by its scalar part times the volume along the
+defect at `v`. -/
 theorem tight_scalar (u : Fin k → Fin m × Fin (h+r))
     (hg : G.Connected) (hv : v ∈ D) (had : E ⊆ G.edgeSet D)
     (hp₀ : 0 < h+t) (hc : 0 < r+s) (ht : tau D G E Finset.univ h t r s = 0)

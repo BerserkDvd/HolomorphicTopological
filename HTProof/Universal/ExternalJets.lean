@@ -6,9 +6,10 @@ public import HTProof.Universal.VertexProduct
 /-!
 # Derivatives of products of functions at different vertices
 
-Layer U. A holomorphic derivative in the position of one vertex acts on a product of functions of
-the positions only through the factors at this vertex. If the supports are disjoint, the product of
-the restrictions to one point is zero.
+Layer U, for statement U8 of `SPEC.md`, sections 3 and 7. A holomorphic derivative in the position
+of one vertex acts on a product of functions of the positions only through the factors at this
+vertex (`wirt_external_prod`, `positionWord_external`, `partialJet_external`). If the supports are
+disjoint, the product of the restrictions to one point is zero (`partialJet_separated_zero`).
 -/
 
 @[expose] public section
@@ -28,6 +29,8 @@ section
 variable (f : Fin k → Space H T → ℂ) (hf : ∀ i, ContDiff ℝ (⊤ : ℕ∞) (f i)) (v : Fin k) (a : Fin H)
 include hf
 
+/-- The derivative in the position of the vertex `v` of a function of the position of the vertex
+`i`. -/
 theorem wirt_factor (i : Fin k) (x : Fin k → Space H T) :
     wirt v a (fun z => f i (z i)) x = if i = v then holDir a (f i) (x i) else 0 := by
   let π : (Fin k → Space H T) →L[ℝ] Space H T := ContinuousLinearMap.proj i
@@ -51,6 +54,7 @@ theorem wirt_factor (i : Fin k) (x : Fin k → Space H T) :
   · rfl
   · simp
 
+/-- The derivative in the position of `v` of a product acts on the factor at `v`. -/
 theorem wirt_external_prod (x : Fin k → Space H T) :
     wirt v a (fun z => ∏ i, f i (z i)) x =
       ∏ i, (Function.update f v (holDir a (f v))) i (x i) := by
@@ -83,6 +87,8 @@ theorem wirt_external_prod (x : Fin k → Space H T) :
 
 end
 
+/-- A word of derivatives acts on every factor by the derivatives for its vertex, in their order.
+The words do not depend on the functions. -/
 theorem positionWord_external (l : List (Fin k × Fin H)) :
     ∃ q : Fin k → List (Fin H), ∀ (f : Fin k → Space H T → ℂ),
       (∀ i, ContDiff ℝ (⊤ : ℕ∞) (f i)) → ∀ c : ℂ,
@@ -110,6 +116,7 @@ theorem positionWord_external (l : List (Fin k × Fin H)) :
     · subst i; rw [Function.update_self,Function.update_self]; rfl
     · rw [Function.update_of_ne hi,Function.update_of_ne hi]
 
+/-- The same for the test form with these functions, after the vertices are identified by `ρ`. -/
 theorem partialJet_external (ρ : Fin k → Fin n) (l : List (Fin k × Fin H)) :
     ∃ q : Fin k → List (Fin H), ∀ (f : Fin k → Space H T → ℂ),
       (∀ i, ContDiff ℝ (⊤ : ℕ∞) (f i)) → ∀ D x,
@@ -131,6 +138,8 @@ namespace HTProof
 open Filter Topology Set
 open scoped Classical
 
+/-- At a point outside of the support of one of the functions all derivatives of the test form are
+zero. -/
 theorem partialJet_separated_zero {k n H T : ℕ} (f : Fin k → Space H T → ℂ)
     (a : Grassmann (PosDir k H T)) (ρ : Fin k → Fin n) (l : List (Fin k × Fin H))
     (x : Fin n → Space H T) (i : Fin k) (hi : x (ρ i) ∉ tsupport (f i)) :

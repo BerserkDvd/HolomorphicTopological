@@ -1,26 +1,33 @@
 module
 
-public import HTProof.Universal.DefectFacePull
-public import HTProof.Universal.PositionChain
 public import HTProof.Fields.TestField
+public import HTProof.Universal.DefectTestSplit
 
 /-!
-# Bulk probes invisible to the local mixed obstruction
+# Test fields with a differential normal to the defect
 
-Section 7, F3 and D4. A letter carrying a normal differential disappears
-under the common pullback. Arbitrary holomorphic differentiations of the
-external test preserve this vanishing.
+Layer F, for the statements F3 and D4 of `SPEC.md` with a defect (section 7). The local terms on the
+defect are obtained by putting all vertices of a graph at one point of the defect. A differential in
+a normal direction is zero there. So a product of letters gives zero if one of its letters is taken
+from a component of the test field with a normal differential (`normal_vanish`), for example from a
+form of top degree on the bulk, if the codimension of the defect is positive (`volume_vanish`). This
+also holds after holomorphic derivatives of the letters (`partialJet_vanish`).
 -/
 
 @[expose] public section
 noncomputable section
 namespace HTProof.Pairing.Defect
-open Graph Grassmann Operator
+open Graph Grassmann
 open scoped Classical
 
 variable {n k m h t r s H T : ℕ} {D : Finset (Fin n)}
   {ι σ J : Type} [LinearOrder σ] {odd : ι → Bool}
 
+/-- Let `a` be a test form in the positions of `k` letters, and let the letter `i` be put at the
+vertex `w i`. Let `L` be a homomorphism of algebras which is zero on the values of `a` for all
+positions of the letters, after the differentials of the letters at the same vertex have been
+identified. Then `L` is also zero on the holomorphic derivatives of `a`, with the letters at the
+vertices. -/
 theorem partialJet_vanish {A : Type} [LinearOrder A] [Fintype A]
     (L : Grassmann (PosDir n H T) →ₐ[ℂ] Grassmann A)
     (w : Fin k → Fin n) (l : List (Fin k × Fin H)) {a : TestForm k H T}
@@ -39,6 +46,7 @@ theorem partialJet_vanish {A : Type} [LinearOrder A] [Fintype A]
   rw [he,positionWord_zero (Filter.EventuallyEq.rfl) l] at hx
   simpa only [partialJet,map_sum,map_smul,smul_eq_mul,map_zero,c] using hx.symm
 
+/-- A homomorphism of algebras which is zero on one factor is zero on the ordered product. -/
 theorem map_ordered_zero {A B : Type} [Ring A] [Ring B] [Algebra ℂ A] [Algebra ℂ B]
     (L : A →ₐ[ℂ] B) (f : Fin k → A) (i : Fin k) (hi : L (f i) = 0) :
     L (orderedProduct f) = 0 := by
@@ -50,6 +58,8 @@ theorem map_ordered_zero {A B : Type} [Ring A] [Ring B] [Algebra ℂ A] [Algebra
     | zero => rw [hi,zero_mul]
     | succ i => rw [ih _ i hi,mul_zero]
 
+/-- A homomorphism of Grassmann algebras which is zero on one generator of a monomial is zero on the
+monomial. -/
 theorem map_monomial_zero {A B : Type} [LinearOrder A] [Fintype A] [LinearOrder B]
     (L : Grassmann A →ₐ[ℂ] Grassmann B) (M : Finset A) {i : A}
     (hi : i ∈ M) (hz : L (θ i) = 0) : L (monomial M) = 0 := by
@@ -59,10 +69,15 @@ theorem map_monomial_zero {A B : Type} [LinearOrder A] [Fintype A] [LinearOrder 
   obtain ⟨v,hv⟩ := hm
   exact List.mem_map.mpr ⟨θ i,List.mem_ofFn.mpr ⟨v,by simp [hv]⟩,hz⟩
 
+/-- The pullback of forms in the positions of `n` vertices in the bulk: all vertices are put at the
+position of the vertex `v`, and the vertices in `D` are restricted to the defect. -/
 def atMark (D : Finset (Fin n)) (m h t r s : ℕ) (v : Fin n) :=
   (Graph.Defect.pullForm D m h t r s).comp
     (partialPull (fun _ : Fin n => v) (H := h+r) (T := t+s))
 
+/-- **A component with a normal differential vanishes on the defect.** Let all vertices be put at a
+vertex `v` on the defect. A product of letters with derivatives is zero there if the component
+chosen for one letter contains a differential in a normal direction. -/
 theorem normal_vanish {v : Fin n} (hv : v ∈ D)
     (φ : TestField odd (h+r) (t+s) σ J)
     (a : Fin k → ι) (j : Fin k → J) (hk : 0 < k) (w : Fin k → Fin n)
@@ -84,6 +99,8 @@ theorem normal_vanish {v : Fin n} (hv : v ∈ D)
   exact (congrArg (ExteriorAlgebra.ι ℂ) (Graph.Defect.proj_normal
     (m := m) (h := h) (t := t) D hv b)).trans (map_zero _)
 
+/-- A product of letters is zero on the defect if the component chosen for one letter is a form of
+top degree on the bulk, and the codimension `r+s` is positive. -/
 theorem volume_vanish {v : Fin n} (hv : v ∈ D) (hc : 0 < r+s)
     (φ : TestField odd (h+r) (t+s) σ J)
     (a : Fin k → ι) (j : Fin k → J) (hk : 0 < k) (w : Fin k → Fin n)

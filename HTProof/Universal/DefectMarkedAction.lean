@@ -3,11 +3,19 @@ module
 public import HTProof.Universal.DefectExteriorAction
 
 /-!
-# Inserting a marked collision into the exterior graph
+# The collision of a set of vertices which contains a vertex on the defect
 
-Section 7, U8(d). The same mixed momentum polynomial as on the
-total diagonal acts on the uncut exterior integrand. The answer has
-no auxiliary cutoff or choice of compact representative.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `C` be a set of vertices of
+a graph `Γ` which contains a vertex on the defect, such that `Γ[C]` is connected and `τ(Γ[C]) = 0`.
+Fix positive Schwinger times of the edges outside `C`, that is, of those which do not have both ends
+in `C`. By `insertion_marked` the contribution `insertion C` is the action of a polynomial on the
+test form and the propagators of the edges outside `C` (`exteriorAction`), up to the factor
+`relativeFactor`. The polynomial is `mixedPoly` of the graph induced on `C`, in the momenta of the
+vertices in `C`. By `local_polynomial` it also gives the limit in which all vertices of the induced
+graph collide.
+
+The formula contains a form `y` such that all forms `pulse` of the induced graph are multiples of
+`y` (`Normalized`). There is such a form, and it is the same for all times (`marked_symbol`).
 -/
 
 @[expose] public section
@@ -17,11 +25,9 @@ open MeasureTheory Grassmann
 open scoped Classical
 variable {n h t r s : ℕ}
 
-theorem scalar_root (v : Fin n) :
-    scalarTrace n h t r s (rootVolume v h t r s) = 1 := by
-  rw [scalarTrace,LinearMap.comp_apply,AlgHom.toLinearMap_apply,rootVolume,tangentPull_push]
-  simp [coeff]
-
+/-- Let the test form `B` be a function `g` times the volume form of the defect at the vertex `v`.
+The action of a polynomial in the momenta on `B` is its action on `g`, where the vertices in `C`
+move together along the defect. -/
 theorem scalar_orbit {D C : Finset (Fin n)} {v : Fin C.card}
     (hv : v ∈ innerMarks D C) (B : Probe C.card h t r s)
     (g : Positions C.card (h+r) (t+s) → ℂ)
@@ -29,7 +35,7 @@ theorem scalar_orbit {D C : Finset (Fin n)} {v : Fin C.card}
     action B = orbitAction D C (markedOrbit h t r s hv) volume g := by
   have he : B.scalar = g := by
     funext x
-    rw [Probe.scalar,hB,map_smul,scalar_root,smul_eq_mul,mul_one]
+    rw [Probe.scalar,hB,map_smul,scalarTrace_root,smul_eq_mul,mul_one]
   rw [action,he]
   rfl
 
@@ -38,6 +44,9 @@ variable (d : Diagram h t r s) (C : Finset (Fin d.n))
   (hc : 0 < r+s) (ht : tau d.D d.G C h t r s = 0)
   (hg : (d.G.induced C).Connected) {v : Fin C.card} (hv : v ∈ innerMarks d.D C)
 
+/-- **The contribution of a set `C` which contains a vertex on the defect.** At positive times `τ`
+of the edges outside `C` it is the action of the polynomial `mixedPoly` of the induced graph on the
+integrand of the edges outside `C`, up to the factor `relativeFactor`. -/
 theorem insertion_marked
     (y : Grassmann (Dir (innerMarks d.D C) (d.G.edgeSet C).card h t r s))
     (hy : Normalized (innerMarks d.D C) (d.G.induced C) (rootVolume v h t r s) y)
@@ -53,6 +62,8 @@ theorem insertion_marked
     scalar_orbit hv B g hB,hp _ (poly_allowed _ _ _ hg ⟨v,hv⟩ hc)]
 
 include ht in
+/-- There is a form `y` as in `Normalized` for the induced graph, and with it the formula of
+`insertion_marked` holds for all positive times of the edges outside `C`. -/
 theorem marked_symbol :
     ∃ y : Grassmann (Dir (innerMarks d.D C) (d.G.edgeSet C).card h t r s),
       Normalized (innerMarks d.D C) (d.G.induced C) (rootVolume v h t r s) y ∧

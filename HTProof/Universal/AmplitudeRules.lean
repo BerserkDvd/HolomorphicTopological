@@ -6,25 +6,20 @@ public import HTProof.Universal.HeatDecay
 /-!
 # Rules for the amplitudes of a graph
 
-Layer U, for statement U8 of `SPEC.md`. The limit `Graph.WL` of the amplitudes is linear in the
-test form, for test forms which decay along the edges (`Graph.Decay`), and for the graph with one
-vertex it is the integral of the test form (`Graph.WL_single`).
+Layer U, for statement U8 of `SPEC.md`, section 3. The amplitude of a graph at the scale `L` is the
+integral `Graph.WL` over the times in `(0, L]`. The function `Graph.heatTop` of the times is its
+integrand.
+
+* `Graph.Decay.WL_finsetSum`: the amplitude of a sum of test forms which decay along auxiliary edges
+  (`Graph.Decay`) is the sum of the amplitudes.
+* `Graph.heat_sum_limit`: if the integrand is a sum of integrable functions, the amplitude is the
+  sum of the integrals, and it is the limit of the amplitudes with the lower cutoff `ε → 0`.
+* `Graph.dOn_weightTest`: the Leibniz rule for the product of a test form and a function.
+* `Graph.WL_single`: the amplitude of the graph with one vertex is the integral of the test form.
 -/
 
 @[expose] public section
 noncomputable section
-
-namespace HTProof.Graph
-
-open MeasureTheory Filter Topology
-open scoped Classical
-open BoxTrace
-
-theorem bounded_envelope {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
-    {f : X → ℂ} (hf : BoundedDerivs f) : Enveloped (fun _ => 1) f :=
-  ⟨hf.1,by simpa only [mul_one] using hf.2⟩
-
-end HTProof.Graph
 
 namespace HTProof.Graph
 
@@ -37,6 +32,8 @@ open BoxTrace
 
 variable {A : TestForm s H T} (p : Fin k → Fin a × Fin H)
 
+/-- If the integrand is integrable over the times in `(0, L]`, the amplitude with the lower cutoff
+`ε` converges to the amplitude for `ε → 0`. -/
 theorem cutoff_of_integrable {L : ℝ}
     (hi : IntegrableOn (G.heatTop A p) (cube _ L)) :
     Tendsto (fun ε => G.WD A p ε L) (𝓝[>] 0) (𝓝 (G.WL A p L)) := by
@@ -51,6 +48,8 @@ theorem cutoff_of_integrable {L : ℝ}
 
 variable {I : Type} [Fintype I]
 
+/-- The integral over the positions is additive in the test form, if the integrands are
+integrable. -/
 theorem heatTop_sum {U : I → TestForm s H T} {t : Fin a → ℝ}
     (hi : ∀ i, Integrable (G.heatPosition (U i) p t)) :
     G.heatTop (∑ i, U i) p t = ∑ i, G.heatTop (U i) p t := by
@@ -59,6 +58,9 @@ theorem heatTop_sum {U : I → TestForm s H T} {t : Fin a → ℝ}
   refine integral_congr_ae (.of_forall fun x => ?_)
   simp only [heatPosition,Finset.sum_apply,map_sum,Finset.mul_sum]
 
+/-- Let the integrands for the `U i` be integrable over the times in `(0, L]`. If the integrand for
+`D` is their sum at all positive times, the amplitude for `D` is the sum of the amplitudes, and it
+is the limit of the amplitudes with the lower cutoff `ε → 0`. -/
 theorem heat_sum_limit {D : TestForm s H T} {U : I → TestForm s H T} {L : ℝ}
     (hi : ∀ i, IntegrableOn (G.heatTop (U i) p) (cube _ L))
     (he : ∀ t, (∀ e, 0 < t e) → G.heatTop D p t = ∑ i, G.heatTop (U i) p t) :
@@ -84,6 +86,8 @@ open BoxTrace
 
 variable {A : TestForm s H T}
 
+/-- The coefficients of the form are smooth with bounded derivatives. There is no condition on the
+support. -/
 def SmoothCoeffs (A : TestForm s H T) : Prop := ∀ I, BoundedDerivs (Form.coeff I A)
 
 end HTProof.Graph
@@ -97,6 +101,7 @@ set_option maxHeartbeats 1000000
 
 variable {s H T : ℕ} {A : TestForm s H T}
 
+/-- The product of the differential `d` of a position and test data is again test data. -/
 theorem test_leftTheta (hA : IsTestData A) (d : PosDir s H T) :
     IsTestData (fun x => θ d * A x) := by
   have he (I : Finset (PosDir s H T)) : Form.coeff I (fun x => θ d * A x) =
@@ -126,6 +131,8 @@ section Differentiation
 
 variable {n H T : ℕ} {a : TestForm n H T} {g : (Fin n → Space H T) → ℂ}
 
+/-- **The Leibniz rule** for the product of the test form `a` and the function `g`: the derivatives
+of `g` come with the differentials of the positions, written on the left. -/
 theorem dOn_weightTest (ha : SmoothCoeffs a) (hg : BoundedDerivs g)
     (s : Finset (PosDir n H T)) :
     Form.dOn (posFrame n H T) s (weightTest a g) =
@@ -157,6 +164,7 @@ variable {n m H T k : ℕ} {G : Graph n m} {a : TestForm n H T} (p : Fin k → F
   (ha : G.Decay a) {g : (Fin n → Space H T) → ℂ} (hg : Enveloped (fun _ => 1) g) (hd : 0 < H+T)
   {L : ℝ} (hL : 0 < L)
 include hd hL in
+/-- The amplitude is additive for families of test forms which decay along auxiliary edges. -/
 theorem Decay.WL_sum_tests {I : Type} [Fintype I] (U : I → TestForm n H T)
     (hU : ∀ i, G.Decay (U i)) :
     G.WL (∑ i, U i) p L = ∑ i, G.WL (U i) p L :=
@@ -176,6 +184,7 @@ set_option maxHeartbeats 1000000
 
 variable {n m : ℕ}
 
+/-- Two graphs are equal if their edges have the same ends. -/
 theorem eq_of_endpoints {D F : Graph n m} (hs : ∀ i, D.src i = F.src i)
     (ht : ∀ i, D.tgt i = F.tgt i) : D = F := by
   cases D
@@ -197,6 +206,7 @@ namespace Graph
 
 variable {n m r : ℕ} (G : Graph n m)
 
+/-- The amplitude of the test form zero is zero. -/
 theorem WL_zero_test (q : Fin r → Fin m × Fin H) (L : ℝ) :
     G.WL (0 : TestForm n H T) q L = 0 := by
   unfold WL
@@ -218,6 +228,7 @@ namespace Graph
 
 variable {n m H T k : ℕ}
 
+/-- A multiple of a test form which decays along auxiliary edges has the same property. -/
 theorem Decay.smul {D : Graph n m} {a : TestForm n H T} (ha : D.Decay a) (c : ℂ) :
     D.Decay (c • a) := by
   obtain ⟨N,A,τ,hA,hτ,h⟩ := ha
@@ -230,14 +241,8 @@ theorem Decay.smul {D : Graph n m} {a : TestForm n H T} (ha : D.Decay a) (c : �
 
 variable (D : Graph n m)
 
-theorem WL_smul_test (q : Fin k → Fin m × Fin H) (a : TestForm n H T)
-    (c : ℂ) (L : ℝ) : D.WL (c • a) q L = c * D.WL a q L := by
-  change (∫ t in cube _ L, D.heatTop (c • a) q t) = c * ∫ t in cube _ L, D.heatTop a q t
-  have he (t : Fin m → ℝ) : D.heatTop (c • a) q t = c * D.heatTop a q t := by
-    simp only [heatTop_eq,heatPosition,Pi.smul_apply,map_smul,smul_eq_mul,
-      mul_left_comm (D.lift.zFactor q _ ) c,integral_const_mul]
-  simp only [he,integral_const_mul]
-
+/-- **The amplitude of a finite sum of test forms is the sum of the amplitudes**, if the test forms
+decay along auxiliary edges. -/
 theorem Decay.WL_finsetSum {ι : Type} (s : Finset ι) (a : ι → TestForm n H T)
     (ha : ∀ i ∈ s, D.Decay (a i)) (q : Fin k → Fin m × Fin H)
     (hd : 0 < H+T) {L : ℝ} (hL : 0 < L) :
@@ -260,6 +265,7 @@ set_option maxHeartbeats 800000
 
 variable {k H T : ℕ}
 
+/-- **The amplitude of the graph with one vertex and no edges** is the integral of the test form. -/
 theorem WL_single (G : Graph 1 0) (a : TestForm 1 H T)
     (q : Fin k → Fin 0 × Fin H) (L : ℝ) : G.WL a q L = vertexIntegral a := by
   have hG : G = pointGraph := eq_of_endpoints (fun i => i.elim0) (fun i => i.elim0)

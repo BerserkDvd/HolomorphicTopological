@@ -1,16 +1,23 @@
 module
 
-public import HTProof.Fields.DefectSigns
-public import HTProof.Fields.OutputParity
 public import HTProof.Fields.DefectExpansion
-public import HTProof.Universal.DefectContract
+public import HTProof.Fields.DefectSigns
 
 /-!
-# Parity of the output of a mixed collision
+# The parity of the interaction at the contracted vertex
 
-Section 7, F1 and D3. Tightness accounts for the loss of normal
-positions. The result has the integration degree of the collapsed
-vertex plus one, regardless of how many inner vertices were confined.
+Layer F, for the statements F1 and D3 of `SPEC.md` with a defect (section 7). A vertex is integrated
+over the defect, of dimension `h+t`, or over the bulk, of dimension `d = h+r+t+s` (`width`). Let a
+set `C` of vertices be contracted to one vertex. The new vertex is on the defect if one of the
+vertices in `C` is, and `rootDegree` is the dimension of its plane.
+
+* `degree_count`: if `τ(Γ[C]) = 0`, the sum of the dimensions for the vertices in `C` is `d-1` times
+  the number of the edges in `C`, plus the dimension for the new vertex, plus one.
+* `output_sign`, `output_parity`: so the letters left over in `C` and the coefficients have together
+  the parity of the dimension for the new vertex plus one. This does not depend on the number of the
+  vertices in `C` which are on the defect.
+* `tuple_profile`: the words of two couplings of the parities `d` and `h+t` have the parities given
+  by `width`.
 -/
 
 @[expose] public section
@@ -21,43 +28,21 @@ open scoped Classical
 
 variable {n m h t r s l : ℕ} (D C : Finset (Fin n))
 
-def profile (D : Finset (Fin n)) (h t r s : ℕ) (i : Fin n) :=
-  h+t + if i ∈ D then 0 else r+s
+export Graph.Defect (width width_sum)
 
+/-- The dimension of the plane of the new vertex, after the contraction of the vertices in `C`:
+`h+t` if one of them is on the defect, and `h+r+t+s` if not. -/
 def rootDegree (D C : Finset (Fin n)) (h t r s : ℕ) :=
   h+t + if (C ∩ D).Nonempty then 0 else r+s
 
-theorem profile_root :
-    profile (Graph.Defect.outerMarks D C) h t r s (Fin.last _) = rootDegree D C h t r s := by
-  simp only [profile,rootDegree,Graph.Defect.root_marked]
-
-theorem profile_out (j : Fin Cᶜ.card) :
-    profile (Graph.Defect.outerMarks D C) h t r s j.castSucc =
-      profile D h t r s (outerVertex C j) := by
-  have hh : j.castSucc ∈ Graph.Defect.outerMarks D C ↔ (outerVertex C j).val ∈ D := by
-    rw [Graph.Defect.outerMarks,Finset.mem_image]
-    refine ⟨?_,fun h => ⟨_,h,collapse_outer C j⟩⟩
-    rintro ⟨i,hi,he⟩
-    rw [← collapse_outer C j,collapse_eq] at he
-    rcases he with rfl|h
-    · exact hi
-    · exact (Finset.mem_compl.mp (outerVertex C j).prop h.2).elim
-  simp only [profile,hh]
-
-theorem profile_card :
-    ∑ i ∈ C, profile D h t r s i = (h+t)*C.card + (r+s)*(C \ D).card := by
-  have he : C.filter (fun i => i ∉ D) = C \ D := by ext; simp
-  have hc (i : Fin n) : (if i ∈ D then 0 else r+s) = if i ∉ D then r+s else 0 := by
-    by_cases hi : i ∈ D <;> simp [hi]
-  simp only [profile,Finset.sum_add_distrib,hc,← Finset.sum_filter,
-    he,Finset.sum_const,smul_eq_mul]
-  ring
-
+/-- **The count of the dimensions.** If `τ(Γ[C]) = 0`, the sum of the dimensions for the vertices in
+`C` is `d-1` for each edge in `C`, plus the dimension for the new vertex, plus one. Here `d` is the
+dimension of the bulk. -/
 theorem degree_count (G : Graph n m) (hd : 0 < h+r+(t+s))
     (ht : Graph.Defect.tau D G C h t r s = 0) :
-    ∑ i ∈ C, profile D h t r s i =
+    ∑ i ∈ C, width D h t r s i =
       (h+r+(t+s)-1)*(G.edgeSet C).card + (rootDegree D C h t r s + 1) := by
-  rw [profile_card,rootDegree]
+  rw [width_sum,rootDegree]
   rw [Graph.Defect.tau,Graph.tau,← edgeSet_card,Graph.Defect.loss] at ht
   have hm := Finset.card_sdiff_add_card_inter C D
   split
@@ -74,19 +59,25 @@ theorem degree_count (G : Graph n m) (hd : 0 < h+r+(t+s))
     push_cast at ht
     nlinarith
 
+/-- Let `τ(Γ[C]) = 0`, and let the vertices have the total parities given by `width`. Then the odd
+letters and the coefficients at the vertices in `C`, the dimension for the new vertex and one have
+together the parity of `d-1` for each edge in `C`. -/
 theorem output_sign (G : Graph n m) (hd : 0 < h+r+(t+s))
     (ht : Graph.Defect.tau D G C h t r s = 0) {f u : Fin n → ℕ}
-    (hp : Profile f u (profile D h t r s)) :
+    (hp : Profile f u (width D h t r s)) :
     (-1 : ℂ)^((∑ i ∈ C, f i) + (rootDegree D C h t r s+1 + ∑ i ∈ C, u i)) =
       (-1 : ℂ)^((h+r+(t+s)-1)*(G.edgeSet C).card) := by
   rw [add_comm (rootDegree D C h t r s+1),← add_assoc,pow_add,profile_sum _ _ _ C hp,
     degree_count D C G hd ht,pow_add,mul_assoc,negOne_sq,mul_one]
 
+/-- **The parity of the output.** If the whole graph has `τ = 0`, the odd letters which are left
+over and the coefficients have together the parity of the dimension of the plane of the output plus
+one. -/
 theorem output_parity (D : Finset (Fin (n+1))) {w : Fin l → Fin (n+1)} (p : Matching w)
     (σ : Finset (Fin l)) (u : Fin (n+1) → ℕ) (hd : 0 < h+r+(t+s))
     (ht : Graph.Defect.tau D (graph p) Finset.univ h t r s = 0)
     (he : EdgeParity σ (rankOf p) (h+r+(t+s)))
-    (hp : Profile (count σ w) u (profile D h t r s)) :
+    (hp : Profile (count σ w) u (width D h t r s)) :
     (-1 : ℂ)^((freeOdd p σ).card + ∑ i, u i) =
       (-1 : ℂ)^(rootDegree D Finset.univ h t r s+1) := by
   have hh := profile_sum _ _ _ Finset.univ hp
@@ -103,11 +94,13 @@ variable {ι R : Type} [Ring R] [Algebra ℂ R]
   (B : Presentation G P (h+r+(t+s)) g)
   (Y : Presentation (labels G.odd h t r) P (h+t) δ)
 
+/-- The words of a coupling in the bulk and a coupling on the defect have, together with their
+coefficients, the parities of the dimensions of their planes. -/
 theorem tuple_profile (e : Fin n → B.Index ⊕ Y.Index) :
     Profile (degree G.odd ∘ (Sum.elim B.word (liftWord ∘ Y.word) ∘ e))
-      (Sum.elim B.parity Y.parity ∘ e) (profile (marked e) h t r s) := by
+      (Sum.elim B.parity Y.parity ∘ e) (width (marked e) h t r s) := by
   intro i
-  simp only [Function.comp_apply,profile,marked,Finset.mem_filter,Finset.mem_univ,true_and]
+  simp only [Function.comp_apply,width,marked,Finset.mem_filter,Finset.mem_univ,true_and]
   cases e i with
   | inl b => simpa [show h+t+(r+s) = h+r+(t+s) by omega] using B.degree_eq b
   | inr y => simpa [lift_degree,labels] using Y.degree_eq y

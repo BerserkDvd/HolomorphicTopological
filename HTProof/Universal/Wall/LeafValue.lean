@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Universal.Wall.LeafIntegral
+public import HTProof.Universal.Wall.WickValues
 
 /-!
 # A leaf, integrated over the wall and over the time of its edge
@@ -39,7 +40,6 @@ theorem integral_leaf_time {G : Graph n m} {v : Fin n} {u : Fin k → Fin m × F
         f' (z, (Fin.cons a τ : Times (m+1))) =
       (if l = [] then 1 else 0) * (leafSign h t *
         ∫ z : JointSpace n Dᶜ.card h t 0 1, wickDensity D G u (jumpAt L v b) f (z, τ)) := by
-  have : SFinite (volume : Measure (JointSpace n Dᶜ.card h t 0 1)) := Measure.prod.instSFinite
   have h1 : Measurable (heightAt D v (h := h) (t := t)) :=
     (show Measurable fun x : Positions n (h+0) (t+1) => (x v).2 (Fin.last t) by fun_prop).comp
       (merge D h t 0 1).continuous.measurable

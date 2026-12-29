@@ -3,10 +3,14 @@ module
 public import HTProof.Fields.DefectLastEval
 
 /-!
-# Inserting an interaction
+# The contraction of some of the vertices as an interaction at the last vertex
 
-Section 7, D3. After summing over the inner matchings, the exterior
-evaluation acts on one tensor in the bulk or defect quotient.
+Layer F, for statement D3 of `SPEC.md` with a defect (section 7). Let words `x v` be at the vertices
+outside a set of vertices, and words `y v` at the vertices in this set. The set is contracted to one
+vertex, the last one. The sum over the matchings is `contracted`. It depends on the words `y v` only
+through an interaction at the last vertex. If all of them are in the bulk, this is their bracket in
+the bulk theory (`bulk_contract`). If at least one of them is on the defect, it is their
+contribution to the component of the vector field on the defect (`defect_contract`).
 -/
 
 @[expose] public section
@@ -27,14 +31,20 @@ variable {ι J σ R : Type} [Ring R] [Algebra ℂ R] [LinearOrder σ] [Fintype �
   (d : ℕ) (c : R) (E : Finset (Fin (k+1))) (y : Fin (k+1) → JetWord ι (h+r))
   (u : Fin (k+1) → ℕ) (v : Fin (k+1) → R)
 
+/-- The sum over the matchings of the words `y v`, whose outputs are put at the last vertex of the
+amplitude for the words `x v`. Here `E` is the set of the vertices of the words `y v` which are on
+the defect. The coefficients of the words `x v` have the product `c` of parity `d`, and there is the
+sign for moving it past the output. -/
 def contracted : Response σ R :=
   interchange d (rootDegree E Finset.univ h t r s + 1 + ∑ i, u i) •
     full G φ ℏ L D x (fun m =>
       c * (ℏ ^ loops (k+1) m * collect (degree G.odd ∘ y) u v Finset.univ))
       hc E (JetWord.owner y) (JetWord.labels y) (jets y)
 
+/-- **Contraction of words in the bulk**: the result is the linear map `bulkMap` for the words
+`x v`, applied to the bracket of the words `y v`. -/
 theorem bulk_contract (hu : Fin.last _ ∉ D)
-    (hp : Profile (degree G.odd ∘ y) u (profile ∅ h t r s)) :
+    (hp : Profile (degree G.odd ∘ y) u (width ∅ h t r s)) :
     LoopPolynomial.carry (bulkMap G φ ℏ L D x (crossed d c) hG hc hL hn hd hu)
       (G.wordBracket (by omega) y u v ℏ) =
     contracted G φ ℏ L D x hc d c ∅ y u v := by
@@ -46,8 +56,11 @@ theorem bulk_contract (hu : Fin.last _ ∉ D)
   rw [carry_tmul,bulkMap_class _ _ _ _ _ _ _ _ _ _ _ _ _ _ hf,last_cross,
     output_cross G _ hc (JetWord.labels y) u q _ d (by rw [count_owner]; exact hp) hz,PairingData.matchWeight]
 
+/-- **Contraction of words of which at least one is on the defect**: the result is the linear map
+`defectMap` for the words `x v`, applied to the contribution of the words `y v` to the vector field
+on the defect, with the sign `faceSign`. -/
 theorem defect_contract (he : E.Nonempty) (hk : 0 < k)
-    (hp : Profile (degree G.odd ∘ y) u (profile E h t r s)) :
+    (hp : Profile (degree G.odd ∘ y) u (width E h t r s)) :
     LoopPolynomial.carry (defectMap G φ ℏ L D x (crossed d c) hG hc hL hn hd)
       (faceSign E h t r s • ∑ q, etaTerm E he hc G ℏ y u v q) =
     contracted G φ ℏ L D x hc d c E y u v := by

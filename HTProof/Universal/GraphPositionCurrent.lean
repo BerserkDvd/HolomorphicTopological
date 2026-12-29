@@ -1,14 +1,16 @@
 module
 
-public import HTProof.Universal.VertexShift
+public import HTProof.Universal.GraphDiagonalJet
 
 /-!
-# Holomorphic differentiation before taking a partial diagonal
+# Derivatives of the propagators in the positions
 
-Section 7, U8(d). At fixed positive times every linear functional of
-the propagator product has the same logarithmic derivative, in the
-sense of a multiplicative identity valid at zeros. No connectedness
-assumption is needed on the graph of exterior edges.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The times of the edges are
+fixed and positive. Consider the product of the propagators of a graph, with derivatives in the
+formal shifts of the edges along a word `q`, and with a linear functional applied to the form. This
+is a function of the positions (`Graph.testedEdges`). Its holomorphic derivative in the position of
+a vertex is a sum over the edges at this vertex, with signs. The term of an edge has one more
+derivative in the shift of this edge (`Graph.incidence_edges`). The graph need not be connected.
 -/
 
 @[expose] public section
@@ -20,7 +22,9 @@ variable {n m H T : ℕ} (G : Graph n m) (τ : Fin m → ℝ)
 
 variable (v : Fin n) (j : Fin H) (x : Fin n → Space H T)
 
-private theorem slice_hol {f : GraphSpace n m H T → ℂ} (hf : DifferentiableAt ℝ f (x,τ)) :
+/-- A holomorphic derivative in the position of `v` at fixed times is half of the derivative along the
+field `holFrame v j`. -/
+theorem slice_hol {f : GraphSpace n m H T → ℂ} (hf : DifferentiableAt ℝ f (x,τ)) :
     DifferentiableAt ℝ (fun z => f (z,τ)) x ∧
     wirt v j (fun z => f (z,τ)) x =
       (holFrame v j).deriv (pos v (Sum.inlₗ j)) f (x,τ) / 2 := by
@@ -51,9 +55,13 @@ private theorem constant_forms (L : Module.Dual ℂ (Grassmann (GraphDir n m H T
 
 variable (q : List (Fin m × Fin H))
 
+/-- The Gaussian factor of all propagators at the times `τ`, multiplied by the factor `zFactor` for
+the word `q` in the shifts, as a function of the positions. -/
 def edgeWeight (x : Fin n → Space H T) :=
   G.lift.zFactor q.get (x,τ) * G.lift.anchoredWeight 0 0 (x,τ)
 
+/-- The function `edgeWeight` is differentiable. Its holomorphic derivative in the position of `v`
+is minus its product with the function `shiftFun`. -/
 theorem edgeWeight_deriv (ht : ∀ e, 0 < τ e) :
     DifferentiableAt ℝ (G.edgeWeight τ q) x ∧
     wirt v j (G.edgeWeight τ q) x = -G.lift.shiftFun v j (x,τ) * G.edgeWeight τ q x := by
@@ -72,9 +80,14 @@ theorem edgeWeight_deriv (ht : ∀ e, 0 < τ e) :
   rw [wirt_eq,Frame.deriv_mul_const _ _ hd,← wirt_eq,he]
   ring
 
+/-- The value of the linear functional `L` at the product of the propagators at the times `τ`,
+multiplied by the factor `zFactor` for the word `q` in the shifts, as a function of the
+positions. -/
 def testedEdges (L : Module.Dual ℂ (Grassmann (GraphDir n m H T))) (x : Fin n → Space H T) :=
   G.lift.zFactor q.get (x,τ) * L (G.lift.anchoredForm 0 0 (x,τ))
 
+/-- At positive times the function `testedEdges` of the positions is differentiable. Its holomorphic
+derivative in the position of `v` is minus its product with the function `shiftFun`. -/
 theorem testedEdges_deriv (L : Module.Dual ℂ (Grassmann (GraphDir n m H T)))
     (ht : ∀ e, 0 < τ e) :
     DifferentiableAt ℝ (G.testedEdges τ q L) x ∧
@@ -90,6 +103,7 @@ theorem testedEdges_deriv (L : Module.Dual ℂ (Grassmann (GraphDir n m H T)))
   refine ⟨hd.mul hd',?_⟩
   rw [wirt_eq,Frame.deriv_mul _ _ hd hd',← wirt_eq,he,he',mul_zero,add_zero,mul_assoc]
 
+/-- The factor `zFactor` of a word in the shifts as the product over a list. -/
 theorem zFactor_list (p : GraphSpace n m H T) :
     G.lift.zFactor q.get p = (q.map fun i => -yCoord i.2 (G.edgeMap i.1 p)).prod := by
   simp only [zFactor,lift_anchoredEdgeMap]
@@ -97,6 +111,8 @@ theorem zFactor_list (p : GraphSpace n m H T) :
   change ∏ i, f (q.get i) = _
   rw [← List.prod_ofFn,← Function.comp_def,← List.map_ofFn,List.ofFn_get]
 
+/-- **The holomorphic derivative in the position of `v`** is the sum over the edges, with the signs
+of the incidence matrix, of the function with one more letter in the word. -/
 theorem incidence_edges (L : Module.Dual ℂ (Grassmann (GraphDir n m H T)))
     (ht : ∀ e, 0 < τ e) :
     wirt v j (G.testedEdges τ q L) x = ∑ e, (G.lift.incidence e v : ℂ) *

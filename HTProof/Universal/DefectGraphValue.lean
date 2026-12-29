@@ -3,10 +3,12 @@ module
 public import HTProof.Universal.DefectAllCuts
 
 /-!
-# The marked graph as a functional on tests
+# The value of a graph as a function of the test form
 
-Section 7, U8(d). Use the absolute bounds on the position fibres
-and the open time cube to distribute finite sums of test jets.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The integral `graphValue` of a
+graph with vertices on the defect at a scale `L` is additive in the test form (`graphValue_sum`),
+since all integrals converge absolutely. It does not depend on the order of the derivatives in the
+shifts (`graphValue_perm`).
 -/
 
 @[expose] public section
@@ -18,6 +20,8 @@ variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (C : Finset (F
 
 open MeasureTheory
 
+/-- **The value of a connected graph with an edge and with a vertex on the defect is additive in the
+test form.** -/
 theorem graphValue_sum {ι : Type} (S : Finset ι) (a : ι → TestForm n (h+r) (t+s))
     (ha : ∀ i, IsTestData (a i)) (hg : G.Connected) (hm : 0 < m) (hd : D.Nonempty)
     (hc : 0 < r+s) {k : ℕ} (u : Fin k → Fin m × Fin (h+r)) {L : ℝ} (hL : 0 < L) :
@@ -31,13 +35,11 @@ theorem graphValue_sum {ι : Type} (S : Finset ι) (a : ι → TestForm n (h+r) 
   refine integral_congr_ae (.of_forall fun x => ?_)
   simp only [positionKernel,Finset.sum_apply,map_sum,Finset.sum_mul,Finset.mul_sum]
 
+/-- The value of a graph does not depend on the order of the derivatives in the shifts. -/
 theorem graphValue_perm (a : TestForm n (h+r) (t+s)) {u v : List (Fin m × Fin (h+r))}
     (hu : u.Perm v) (L : ℝ) : graphValue D G u.get a L = graphValue D G v.get a L := by
-  have he (p : GraphSpace n m (h+r) (t+s)) : G.lift.zFactor u.get p = G.lift.zFactor v.get p := by
-    let Y := fun i : Fin m × Fin (h+r) => -yCoord i.2 (G.lift.anchoredEdgeMap i.1 p)
-    have hs (w : List (Fin m × Fin (h+r))) : (w.map Y).prod = ∏ j, Y (w.get j) := by
-      rw [← List.prod_ofFn, ← Function.comp_def, ← List.map_ofFn, List.ofFn_get]
-    exact (hs u).symm.trans (((hu.map Y).prod_eq).trans (hs v))
+  have he (p : GraphSpace n m (h+r) (t+s)) : G.lift.zFactor u.get p = G.lift.zFactor v.get p :=
+    G.lift.zFactor_perm (by rwa [List.ofFn_get,List.ofFn_get]) p
   simp only [graphValue,positionFibre,positionKernel,he]
 
 end HTProof.Graph.Defect

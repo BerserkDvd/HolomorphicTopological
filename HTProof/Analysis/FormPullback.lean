@@ -8,9 +8,11 @@ public import HTProof.Analysis.TopWedge
 /-!
 # Pull-backs of forms and the differential
 
-Layer A. The product of a generator with a monomial, the maps `relabel e` and `ext e` for an
-embedding `e` of the generators, and the differential of forms with values in a Grassmann algebra:
-in coordinates, under pull-backs along linear maps, and its square.
+Layer A of `SPEC.md`: no graph and no field appears here. The differential of forms with values in a
+Grassmann algebra commutes with the pull-backs along linear maps which respect the frames
+(`Form.d_ext`, `Form.d_relabel`), and its square is zero (`Form.d_d`). Here `ext e` and `relabel e`
+are the maps of the Grassmann algebras for an embedding `e` of the generators, and `relabel e` after
+`ext e` is the identity (`Grassmann.relabel_ext`).
 -/
 
 @[expose] public section
@@ -56,7 +58,7 @@ theorem relabel_θ_of_notMem (e : J' ↪ J) {j : J} (h : ∀ c, e c ≠ j) : rel
     funext fun c => Pi.single_eq_of_ne (h c) _, map_zero]
 
 omit [LinearOrder J] [Fintype J] [LinearOrder J'] in
-/-- Conversely `ext e` embeds the algebra of the generators in the image of `e`. -/
+/-- The map `relabel e` after `ext e` is the identity. So `ext e` is injective. -/
 theorem relabel_ext (e : J' ↪ J) (x : Grassmann J') : relabel e (ext e x) = x := by
   have h : (relabel e).comp (ext e) = AlgHom.id ℂ _ := by
     refine ExteriorAlgebra.hom_ext (LinearMap.ext fun v => ?_)

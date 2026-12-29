@@ -1,15 +1,22 @@
 module
 
-public import HTProof.Analysis.MovingGaussian
 public import HTProof.Analysis.EnvelopedProduct
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# Smooth factors of subexponential growth in a given energy
+# Functions which grow slower than every exponential of an energy
 
-Layer A, for U8(d). Constants, linear coordinates bounded by the
-square root of the energy and their polynomials cost an arbitrarily
-small fraction of a Gaussian. Exponentiation costs the modulus of
-the exponential itself in addition.
+Layer A, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `p ≥ 0` be a function, for
+example the square of a distance. A smooth function `f` satisfies `Slow p f` if for every `c > 0`
+each of its derivatives is bounded by a constant times `e^(c p)`.
+
+* Constants, and linear functions `L` with `|L x|² ≤ K p(x)`, have this property (`Slow.constant`,
+  `Slow.linear`), and so have sums and products of such functions (`Slow.add`, `Slow.sum`,
+  `Slow.mul`).
+* If `f` has this property, every derivative of `e^f` is bounded by a constant times
+  `|e^f| e^(c p)`, for every `c > 0` (`Slow.exp`).
+
+So such a factor changes a Gaussian bound `e^(-a p)` only by an arbitrarily small part of `a`.
 -/
 
 @[expose] public section
@@ -18,33 +25,41 @@ namespace HTProof
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {p q : E → ℝ} {f g : E → ℂ}
 
+/-- The bounding function of the derivatives can be replaced by a larger one. -/
 theorem Enveloped.weaken (hf : Enveloped p f) (hp : ∀ x, 0 ≤ p x)
     (h : ∀ x, p x ≤ q x) : Enveloped q f := by
   refine ⟨hf.1,fun k => ?_⟩
   obtain ⟨C,hc⟩ := hf.2 k
   exact ⟨|C|,fun x => (hc x).trans (mul_le_mul (le_abs_self _) (h x) (hp x) (abs_nonneg _))⟩
 
+/-- **The function `f` grows slower than every exponential of `p`**: for every `c > 0` it is smooth
+with all derivatives bounded by constants times `e^(c p)`. -/
 def Slow (p : E → ℝ) (f : E → ℂ) :=
   ∀ c : ℝ, 0 < c → Enveloped (fun x => Real.exp (c * p x)) f
 
 namespace Slow
 
+/-- The sum of two slowly growing functions grows slowly. -/
 theorem add (hf : Slow p f) (hg : Slow p g) :
     Slow p (fun x => f x + g x) := fun c hc => (hf c hc).add (hg c hc)
 
+/-- A constant multiple of a slowly growing function grows slowly. -/
 theorem const_mul (hf : Slow p f) (z : ℂ) :
     Slow p (fun x => z * f x) := fun c hc => (hf c hc).const_mul z
 
+/-- The product of two slowly growing functions grows slowly. -/
 theorem mul (hf : Slow p f) (hg : Slow p g) : Slow p (fun x => f x * g x) := by
   intro c hc
   refine ((hf _ (half_pos hc)).mul (hg _ (half_pos hc))).weaken
     (fun _ => by positivity) (fun x => ?_)
   rw [← Real.exp_add,← add_mul,add_halves]
 
+/-- A finite sum of slowly growing functions grows slowly. -/
 theorem sum {α : Type} (s : Finset α) (F : α → E → ℂ) (h : ∀ i ∈ s, Slow p (F i)) :
     Slow p (fun x => ∑ i ∈ s, F i x) :=
   fun c hc => Enveloped.sum _ _ fun i hi => h i hi c hc
 
+/-- A constant function grows slowly, if `p ≥ 0`. -/
 theorem constant (hp : ∀ x, 0 ≤ p x) (z : ℂ) : Slow p (fun _ => z) := by
   intro c hc
   refine ⟨contDiff_const,fun k => ?_⟩
@@ -55,6 +70,7 @@ theorem constant (hp : ∀ x, 0 ≤ p x) (z : ℂ) : Slow p (fun _ => z) := by
     exact le_mul_of_one_le_right (norm_nonneg _) (Real.one_le_exp (mul_nonneg hc.le (hp x)))
   | succ k => exact ⟨0,fun x => by simp [iteratedFDeriv_succ_const]⟩
 
+/-- A linear function with `|L x|² ≤ K p(x)` grows slowly. -/
 theorem linear (hp : ∀ x, 0 ≤ p x) (L : E →L[ℝ] ℂ) {K : ℝ} (hk : 0 < K)
     (h : ∀ x, ‖L x‖^2 ≤ K * p x) : Slow p L := by
   intro c hc
@@ -78,6 +94,7 @@ theorem linear (hp : ∀ x, 0 ≤ p x) (L : E →L[ℝ] ℂ) {K : ℝ} (hk : 0 <
       (Real.one_le_exp (mul_nonneg hc.le (hp x))))
     cases k <;> simp [iteratedFDeriv_succ_const]
 
+/-- All derivatives of the complex exponential function are bounded by its absolute value. -/
 theorem exp_deriv (z : ℂ) (n : ℕ) : ‖iteratedFDeriv ℝ n Complex.exp z‖ ≤ ‖Complex.exp z‖ := by
   induction n with
   | zero => exact (norm_iteratedFDeriv_zero ..).le
@@ -93,6 +110,8 @@ theorem exp_deriv (z : ℂ) (n : ℕ) : ‖iteratedFDeriv ℝ n Complex.exp z‖
     exact (L.norm_iteratedFDeriv_comp_left hd.contDiffAt (by exact_mod_cast le_top)).trans
       ((mul_le_of_le_one_left (norm_nonneg _) (ContinuousLinearMap.opNorm_mul_le ℝ ℂ)).trans ih)
 
+/-- **The exponential of a slowly growing function `f`**, for `p ≥ 0`: every derivative of `e^f` is
+bounded by a constant times `|e^f| e^(c p)`, for every `c > 0`. -/
 theorem exp (hp : ∀ x, 0 ≤ p x) (hf : Slow p f) {c : ℝ} (hc : 0 < c) :
     Enveloped (fun x => ‖Complex.exp (f x)‖ * Real.exp (c * p x)) (Complex.exp ∘ f) := by
   have hd : ContDiff ℝ (⊤ : ℕ∞) Complex.exp := Complex.contDiff_exp

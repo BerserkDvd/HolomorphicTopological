@@ -7,8 +7,8 @@ public import HTProof.Universal.IntrinsicEdge
 /-!
 # The vector field on a defect without fields of its own, with the integrals as weights
 
-Statement D8 of `SPEC.md`, section 7, for a defect without fields of its own. The only condition on
-the dimensions is `r+s > 0`, so the defect can be a point. All edges are bulk edges.
+Layer F, for statement D8 of `SPEC.md`, section 7, for a defect without fields of its own. The only
+condition on the dimensions is `r+s > 0`, so the defect can be a point. All edges are bulk edges.
 
 In `OrientedWickTheory.lean` the weight of a graph in the vector field `defectEta` is a polynomial
 that is only known to exist, by the limit of the boundary terms at small scales. Here the weights
@@ -170,6 +170,8 @@ def weightEta : Local G.odd h r ⊗[ℂ] R :=
       weightTerm (marked e) G χ P.hbar (Sum.elim B.word (liftWord ∘ Y.word) ∘ e)
         (Sum.elim B.parity Y.parity ∘ e) (Sum.elim B.coeff Y.coeff ∘ e) p
 
+/-- The sum over the graphs with the polynomials of `OrientedWickTheory.lean` is the sum with the
+integrals `I_Γ`. -/
 theorem etaOf_eq_weight : etaOf B Y χ hc = weightEta B Y χ :=
   Finset.sum_congr rfl fun k _ => congrArg (_ • ·) (Finset.sum_congr rfl fun e _ =>
     tupleEta_eq_weight B Y χ hc (Nat.succ_pos k) e)

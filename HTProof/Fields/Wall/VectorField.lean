@@ -5,7 +5,7 @@ public import HTProof.Fields.Wall.EvaluatedField
 /-!
 # The vector field on the coupling of a wall
 
-Layer F, D1 and D3 for a wall, for statement D13 of `SPEC.md`. The bulk coupling is `g₀` below the
+Layer D, D1 and D3 for a wall, for statement D13 of `SPEC.md`. The bulk coupling is `g₀` below the
 wall and `g₁` above it, and `δ` is the coupling on the wall. The vector field has the components
 `η(g₀)`, `η(g₁)` and `η_Y(g₀, g₁, δ)`, which is `eta` here.
 

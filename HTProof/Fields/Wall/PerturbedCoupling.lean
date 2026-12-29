@@ -3,9 +3,10 @@ module
 public import HTProof.Fields.FiniteCoupling
 
 /-!
-# A coupling on a wall and a small perturbation
+# The sum of a coupling on a wall and a small one
 
-Layer F, section 7 of `SPEC.md`. The sum of a coupling on a wall and of a small one.
+Layer F, for statement D13 of `SPEC.md`, section 7. `Wall.perturbed δ n` is the coupling `δ + n` on
+a wall, for a coupling `δ` which can have a finite part and a small coupling `n`.
 -/
 
 @[expose] public section

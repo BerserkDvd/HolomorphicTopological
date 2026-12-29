@@ -1,11 +1,22 @@
 module
 
-public import HTProof.Fields.IntrinsicValidOutput
-public import HTProof.Fields.IntrinsicValidClass
-public import HTProof.Fields.DefectLastEval
+public import HTProof.Fields.IntrinsicCutOutput
+public import HTProof.Fields.IntrinsicResidual
 
 /-!
-# Coefficient order and parity for a marked inner output
+# Coefficients and parities at the last vertex
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The result of a matching of the letters at a
+contracted set of vertices is placed at the last vertex of a graph with the words `x` at the other
+vertices. The coefficients of the words `x` have to be moved past the letters at the last vertex. If
+they have the parity `d`, this gives the sign `(-1)^d` for each odd letter, which is contained in
+the coefficient `Marked.crossed d c`.
+
+* `last_cross`: the multiplication of the amplitude by a coefficient `z` on the right.
+* `output_pos`: if the result of a matching is not zero, some letter remains.
+* `output_cross`: the number of the odd letters which a matching with a nonzero result leaves has
+  the parity of `rootDegree E Finset.univ h t r s + 1 + ∑ i, u i`, where `u i` are the parities of
+  the coefficients of the words. So the sign is the same for all matchings.
 -/
 
 @[expose] public section
@@ -22,6 +33,9 @@ variable {n m h t r s k l : ℕ} {ι κ σ R J : Type}
   (x : Fin n → JetWord (ι ⊕ κ) (h+r)) (b : ℕ → R) (a : Fin l → ι ⊕ κ)
 open LoopPolynomial
 
+/-- The amplitude with the coefficient `Marked.crossed d c` of the words `x`, multiplied by `z` on
+the right. The result has the coefficient `c * z` and the sign for moving `c`, of parity `d`, past
+the odd letters `a` at the last vertex. -/
 theorem last_cross (d : ℕ) (c z : R) (P : Jets (Fin l) (h+r)) :
     times z (last G A φ ℏ L D x (Marked.crossed d c) a P) =
       interchange d (oddPlaces (Sum.elim G.odd A.odd) a).card •
@@ -37,13 +51,16 @@ theorem last_cross (d : ℕ) (c z : R) (P : Jets (Fin l) (h+r)) :
 variable (E : Finset (Fin (k+1))) (hc : 0 < r+s) {w : Fin l → Fin (k+1)}
   (u : Fin (k+1) → ℕ) (q : Matching w) (P : Jets (Fin l) (h+r))
 
+/-- A matching with a nonzero result leaves a letter. -/
 theorem output_pos (hp : output G A E hc a q P ≠ 0) : 0 < (unused q).card := by
   by_contra hn
   have hh : ¬(unused q).Nonempty := mt Finset.card_pos.mpr hn
   simp [output,hh] at hp
 
+/-- **The sign for moving a coefficient of parity `d` past the letters which a matching leaves.** It
+depends only on the parities `u` of the coefficients of the words, not on the matching. -/
 theorem output_cross (ht : 0 < h+t) (he : E.Nonempty) (d : ℕ)
-    (hu : Profile (count (oddPlaces (Sum.elim G.odd A.odd) a) w) u (profile E h t r s))
+    (hu : Profile (count (oddPlaces (Sum.elim G.odd A.odd) a) w) u (width E h t r s))
     (hp : output G A E hc a q P ≠ 0) :
     interchange d (oddPlaces (Sum.elim G.odd A.odd) (a ∘ freeLabel q)).card =
       interchange d (rootDegree E Finset.univ h t r s + 1 + ∑ i, u i) := by

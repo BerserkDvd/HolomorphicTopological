@@ -1,13 +1,24 @@
 module
 
+public import HTProof.Universal.DefectRootMeasure
 public import HTProof.Universal.IntrinsicChartAction
 
 /-!
-# A single polynomial for a cut in all three channels
+# The operator of a subgraph on the contracted graph
 
-Section 7, U8(d). Apply the graph momentum substitution to the bulk, mixed
-or intrinsic polynomial and use the same quotient amplitude in both cases.
-Its odd and even indices are precisely those of the contracted graph.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). A set `C` of vertices acts on
+the contracted graph `G(C)` by a polynomial in the holomorphic gradients at the vertices and in the
+shifts of the edges outside `G[C]` (`cutOperator`). It is the polynomial of `G[C]` in its momenta,
+with a sign and a normalization, after the substitution `λ_v ↦ λ_v + ∂_v` of U7 and U8(d)
+(`momentumOperator`). It is zero unless `G[C]` is connected and `τ(G[C]) = 0`. If a vertex of `C` is
+on the defect, the polynomial is `markedPoly`, also if all of them are. Otherwise it is the one of a
+Laman graph in the bulk.
+
+Let `C` be a proper subset of the vertices with a connected induced graph. The theorem
+`positive_insertion` states that at positive times of the edges outside `G[C]` the contribution of
+`C` to the limit of the lower faces is the action of this operator on the integrand of the
+contracted graph, integrated over the positions. The defect has positive dimension and is smaller
+than the bulk.
 -/
 
 @[expose] public section
@@ -20,6 +31,9 @@ variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (E : Finset (F
 open MvPolynomial
 variable {k : ℕ} (u : Fin k → Fin m × Fin (h+r))
 
+/-- The operator of the set `C` of vertices: the polynomial of the induced graph `G[C]`, with the
+derivatives `u` in the shifts, after the substitution `momentumOperator`, with its sign and
+normalization. It is zero unless `G[C]` is connected and `τ(G[C]) = 0`. -/
 def cutOperator (t : ℕ) (had : E ⊆ G.edgeSet D) (hc : 0 < r+s) : MvPolynomial (G.InsertionVar C (h+r)) ℂ :=
   if ht : tau D G E C h t r s = 0 ∧ C.Nonempty ∧ (G.induced C).Connected then
     if hd : (innerMarks D C).Nonempty then
@@ -35,6 +49,8 @@ def cutOperator (t : ℕ) (had : E ⊆ G.edgeSet D) (hc : 0 < r+s) : MvPolynomia
 namespace Diagram
 variable (d : Diagram h t r s) (B : Finset (Fin d.n))
 
+/-- **The contribution of a connected proper subgraph** at fixed positive times `τ` of the other
+edges is the action of its operator on the contracted graph. -/
 theorem positive_insertion (hp₀ : 0 < h+t) (hc : 0 < r+s) (hb : B ∈ d.connectedCuts)
     (τ : ↥(d.G.edgeSet B)ᶜ → ℝ) (hτ : ∀ i, 0 < τ i) :
     d.insertion B τ = fibreDual d.D d.G d.E B d.q d.a (outerTimes d.G B τ)

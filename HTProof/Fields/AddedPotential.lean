@@ -18,9 +18,12 @@ linear in the momenta (`MomentumData`), `𝒬` its charge, and `O` a density wit
 * `MomentumData.consistent_add_iff`: if `F` defines a theory, then `F + O` defines a theory if and
   only if `𝒬 O` is a total derivative, up to a constant.
 
-This holds in every dimension, also without topological directions, where there are terms with
-loops. In a term with a loop there are at least as many pairs as words, and every pair contains one
-momentum. So every word has a momentum, and the words of `O` do not occur
+* `MomentumData.closed_of_consistent`: `F` defines a theory only if `𝒬 Q^a = 0` for all `a` and
+  `𝒬 W` is a total derivative, up to a constant.
+
+The first two hold in every dimension, also without topological directions, where there are terms
+with loops. In a term with a loop there are at least as many pairs as words, and every pair contains
+one momentum. So every word has a momentum, and the words of `O` do not occur
 (`PairingData.finiteEta_loops`). For `T ≥ 1` there are no terms with loops, and the formula is
 `MomentumData.eta_add_potential`.
 -/
@@ -125,28 +128,45 @@ theorem sum_single_value [Fintype ν] (hd : 0 < H + T) {l : ℕ}
 
 end PairingData
 
-/-- The variational derivatives in the momenta of an operator without momenta are zero. -/
-theorem euler_base {κ : Type} {o : κ → Bool} {O : Alg (cotangentOdd H T o) H}
-    (hO : O ∈ baseJets H T o) (a : κ) : euler (cotangentOdd H T o) (.inr a) O = 0 := by
-  rw [euler_partial _ _ _ fun p _ => partialJet_base a p hO]
-  exact partialJet_base a 0 hO
-
 namespace MomentumData
 
 variable {κ : Type} [Fintype κ] {o : κ → Bool} (D : MomentumData H T o)
 
-/-- The classical bracket of two densities without momenta vanishes. -/
-theorem bracket_base {O O' : Alg (cotangentOdd H T o) H} (hO : O ∈ baseJets H T o)
-    (hO' : O' ∈ baseJets H T o) : (cotangent H T o).classicalBracket O O' = 0 := by
-  rw [PairingData.classicalBracket_apply]
-  refine Finset.sum_eq_zero fun e _ => Finset.sum_eq_zero fun f _ => ?_
-  rcases e with a | a <;> rcases f with c | c
-  · exact zero_smul _ _
-  · rw [show euler (cotangent H T o).odd (.inr c) O' = 0 from euler_base hO' c, mul_zero, map_zero,
-      smul_zero]
-  · rw [show euler (cotangent H T o).odd (.inr a) O = 0 from euler_base hO a, zero_mul, map_zero,
-      smul_zero]
-  · exact zero_smul _ _
+/-- **The equations of a theory which is linear in the momenta.** If `F = ∑ b_a Q^a + W` defines a
+theory, then `𝒬 Q^a = 0` for all `a`, and `𝒬 W` is a total derivative, up to a constant. -/
+theorem closed_of_consistent (hF : (cotangent H T o).Consistent D.density) :
+    (∀ a, D.charge (D.Q a) = 0) ∧ (cotangent H T o).localClass (D.charge D.W) = 0 := by
+  have h0 := D.classical hF
+  let ε (a : κ) : ℂ := (-1) ^ (1 * ((cotangentOdd H T o) (.inr a)).toNat)
+  have h1 : D.charge D.density =
+      ∑ a, jet (cotangentOdd H T o) (.inr a) 0 * (ε a • D.charge (D.Q a)) + D.charge D.W := by
+    rw [density, map_add, map_sum]
+    refine congrArg (· + _) (Finset.sum_congr rfl fun a _ => ?_)
+    rw [charge_mul, charge_momentum, zero_mul, zero_add,
+      twist_homogeneous 1 (homogeneous_jet _ _ _), smul_mul_assoc, mul_smul_comm]
+  have hQ (a : κ) : D.charge (D.Q a) = 0 := by
+    have h2 := (cotangent H T o).euler_class (.inr a) h0
+    have h3 (p : Fin H → ℕ) : partialJet (cotangentOdd H T o) (.inr a) p (D.charge D.density) =
+        if p = 0 then ε a • D.charge (D.Q a) else 0 := by
+      rw [h1, map_add, map_sum, partialJet_base a p (D.charge_base D.baseW), add_zero]
+      refine (Finset.sum_eq_single a (fun c _ hc => ?_) fun h =>
+        absurd (Finset.mem_univ a) h).trans ?_
+      · rw [partialJet_mul, partialJet_jet, ite_eq_right fun h => hc (Sum.inr_injective h.1),
+          zero_mul, zero_add, map_smul, partialJet_base a p (D.charge_base (D.baseQ c)), smul_zero,
+          mul_zero]
+      · rw [partialJet_mul, partialJet_jet, map_smul,
+          partialJet_base a p (D.charge_base (D.baseQ a)), smul_zero, mul_zero, add_zero]
+        by_cases hp : p = 0
+        · subst hp
+          simp
+        · rw [ite_eq_right fun h => hp h.2.symm, zero_mul, ite_eq_right hp]
+    have h4 : Operator.euler (cotangentOdd H T o) (.inr a) (D.charge D.density) =
+        ε a • D.charge (D.Q a) := by
+      rw [euler_partial _ _ _ fun p hp => by rw [h3, ite_eq_right hp], h3, ite_eq_left rfl]
+    exact (smul_eq_zero.mp (h4.symm.trans h2)).resolve_left (pow_ne_zero _ (by norm_num))
+  refine ⟨hQ, ?_⟩
+  rw [h1, Finset.sum_eq_zero fun a _ => by rw [hQ a, smul_zero, mul_zero], zero_add] at h0
+  exact h0
 
 section Family
 

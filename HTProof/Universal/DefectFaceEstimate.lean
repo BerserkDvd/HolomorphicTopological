@@ -4,11 +4,18 @@ public import HTProof.Universal.DefectMarked
 public import HTProof.Universal.DefectTest
 
 /-!
-# Transfer of marked estimates to general defect tests
+# Improved bounds on the faces for a graph with a test form
 
-Section 7, U8(d). The two exterior monomials have disjoint clock sets.
-Since their union misses the marked edge, every surviving term admits
-the same weighted estimate.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The bounds of `DefectGap.lean`
+are transferred to the integrand of a graph with vertices on the defect, for the coefficients
+without the differential `dt_e` of one edge (`component_weighted`). `Weighted` is the bound for all
+times in `(0, L]` which are in the order `σ`. The condition `FaceGap` says that the inequality for
+the ranks of the edges in this order is strict where it is needed.
+
+The proof goes from the product of the forms of the two graphs along and normal to the defect
+(`paired_weighted`) to the product of the propagators restricted to the defect (`mixed_weighted`),
+and then to a function of the positions times a monomial in the differentials of the positions in
+the bulk (`pulled_weighted`).
 -/
 
 @[expose] public section
@@ -19,6 +26,9 @@ open scoped Classical
 
 variable {n m h t r s k l : ℕ} {tail : Bool} {e j : Fin (m+1)} {σ : Equiv.Perm (Fin (m+1))}
 
+/-- The condition `Gap` for the edge `e` and the two graphs along and normal to the defect, with the
+edges in the order `σ`. The place `j` refers to this order. If an edge joins two vertices on the
+defect, nothing is demanded, since then the integrand is zero. -/
 def FaceGap (tail : Bool) (D : Finset (Fin n)) (G : Graph n (m+1)) (h t r s : ℕ)
     (e : Fin (m+1)) (σ : Equiv.Perm (Fin (m+1))) (j : Fin (m+1)) : Prop :=
   ∀ ho : Off D G, Gap tail (G.lift.permEdges σ) ((pinned D G ho).permEdges σ)
@@ -37,6 +47,7 @@ variable (hg : G.Connected) (hd : D.Nonempty)
   (v : Fin n) (hf : Enveloped (fun z => envelope (pin v) 1 z.1) f)
 
 include hg hd hr hf he hx in
+/-- The bound for the coefficients without `dt_e` of the product of the forms of the two graphs. -/
 theorem paired_weighted : Weighted tail e σ j (paired D G ho I J q w f K) := by
   simp only [show paired D G ho I J q w f K = _ from funext (paired_eq D G ho I J q w f K)]
   apply Weighted.sum
@@ -67,6 +78,8 @@ variable {f : JointSpace n Dᶜ.card h t r s → ℂ} (v : Fin n)
   (hf : Enveloped (fun z => envelope (pin v) 1 z.1) f)
 
 include hf in
+/-- The bound for the restricted product of the propagators, with derivatives in the shifts and with
+a monomial in the differentials of the positions along and normal to the defect. -/
 theorem mixed_weighted (I : Finset (PosDir n h t)) (J : Finset (PosDir Dᶜ.card r s)) :
     Weighted tail e σ j (mixed D G u f K (leftTest D (m+1) r s I * rightTest D (m+1) h t J)) := by
   by_cases hv : Survives D G h t r s
@@ -88,6 +101,8 @@ theorem mixed_weighted (I : Finset (PosDir n h t)) (J : Finset (PosDir Dᶜ.card
     rw [mixed,hz,mul_zero,map_zero,mul_zero]
 
 end
+/-- The bound for a function of the positions times a monomial in the differentials of the positions
+in the bulk. -/
 theorem pulled_weighted (M : Finset (PosDir n (h+r) (t+s)))
     {f : JointSpace n Dᶜ.card h t r s → ℂ} (v : Fin n)
     (hf : Enveloped (fun z => envelope (pin v) 1 z.1) f) :
@@ -107,6 +122,8 @@ theorem pulled_weighted (M : Finset (PosDir n (h+r) (t+s)))
   rw [mul_left_comm,mul_assoc (coeff _ x),mul_left_comm (coeff _ x)]
   rfl
 
+/-- **The bound for a graph with a test form**, for the coefficients without `dt_e` of its
+integrand. -/
 theorem component_weighted {a : Form (Positions n (h+r) (t+s)) (PosDir n (h+r) (t+s))}
     (ha : IsTestData a) : Weighted tail e σ j (componentDensity D G h t r s u a K) := by
   obtain ⟨v,hv⟩ := ha.exists_enveloped

@@ -6,12 +6,12 @@ public import HTProof.Fields.IntrinsicSquarePinned
 /-!
 # The quadratic identities of the `λ`-brackets, and D1 for theories with a defect
 
-Statement D1 of `SPEC.md` for theories with a defect, proved for couplings with plane waves. The
-brackets of inputs with momenta are the `λ`-brackets. The vector field on couplings with plane waves
-is their generating function, so all their quadratic identities together say that it squares to
-zero. This is proved for a bulk theory (`WaveSum.bulk_square`) and for a bulk theory with a linear
-defect of positive dimension, with or without fields of its own (`WaveSum.square`). For a defect
-without fields of its own, which can be a point, see `OrientedWickSquare.lean`.
+Layer D, for statements D1 (section 5) and D8 (section 7) of `SPEC.md`. The vector field on
+couplings with plane waves is the generating function of the `λ`-brackets, so all their quadratic
+identities together say that it squares to zero. This is proved for a bulk theory
+(`WaveSum.bulk_square`) and for a bulk theory with a linear defect of positive dimension, with or
+without fields of its own (`WaveSum.square`). For a defect without fields of its own, which can be a
+point, see `OrientedWickSquare.lean`.
 
 For the proof write a coupling with plane waves as the plane-wave value of a coupling with
 background letters, such that every word contains a background letter. For the bulk theory D1 is
@@ -33,6 +33,7 @@ open Operator Operator.JetWord Operator.PairingData Lambda TensorProduct Koszul 
 open Defect (Presentation)
 open scoped Classical
 
+/-- The change of the loop parameter commutes with the extension by an odd parameter. -/
 theorem Parameters.withLoop_extend {R : Type} [Ring R] [Algebra ℂ R] (P : Parameters R) (z : ℂ) :
     (P.withLoop z).extend = P.extend.withLoop z := by
   have h : (P.withLoop z).extend.hbar = (P.extend.withLoop z).hbar :=
@@ -40,6 +41,7 @@ theorem Parameters.withLoop_extend {R : Type} [Ring R] [Algebra ℂ R] (P : Para
   unfold Parameters.withLoop Parameters.extend at h ⊢
   congr 1
 
+/-- Eta has the same value for equal parameters and equal couplings. -/
 theorem eta_parameters {ι R : Type} [Ring R] [Algebra ℂ R] {H T : ℕ} (G : PairingData ι H T)
     (hd : 0 < H+T) (hG : G.fields.Compatible) {P Q : Parameters R} (h : P = Q)
     (g : G.SpaceAt P (H+T)) (g' : G.SpaceAt Q (H+T)) (hg : g.val = g'.val) :
@@ -135,6 +137,7 @@ theorem background_self (G : PairingData ι H T) : Background G G (Sum.inl : ι 
   odd_eq _ := rfl
   pair_eq _ _ := rfl
 
+/-- Without background letters the parities do not change. -/
 theorem parity_self (odd : ι → Bool) (i : ι) :
     odd i = parityOf odd (Sum.inl : ι → ι ⊕ Empty) i := rfl
 
@@ -142,6 +145,7 @@ theorem parity_self (odd : ι → Bool) (i : ι) :
 def fromIn (odd : ι → Bool) (H : ℕ) : In odd H →ₗ[ℂ] WaveIn odd H :=
   waveValue (parity_self odd) Empty.elim Empty.elim
 
+/-- Without background letters an operator becomes the operator with momentum zero. -/
 theorem evaluate_self (odd : ι → Bool) (x : Alg odd H) :
     evaluate (parity_self odd) Empty.elim Empty.elim x = AddMonoidAlgebra.single 0 x := by
   induction x using Operator.induction with
@@ -150,10 +154,13 @@ theorem evaluate_self (odd : ι → Bool) (x : Alg odd H) :
   | mul x y hx hy => rw [map_mul, hx, hy, AddMonoidAlgebra.single_mul_single, add_zero]
   | add x y hx hy => rw [map_add, hx, hy, AddMonoidAlgebra.single_add]
 
+/-- The map `fromIn` sends the class of an operator modulo total derivatives to the class of the
+same operator with the momentum zero. -/
 theorem fromIn_mk (odd : ι → Bool) (x : Op odd H) :
     fromIn odd H ((totalsOp odd H).mkQ x) = waveClass odd H (AddMonoidAlgebra.single 0 x.val) :=
   congrArg (waveClass odd H) (evaluate_self odd x.val)
 
+/-- An interaction is determined by the corresponding interaction with momentum zero. -/
 theorem fromIn_injective (odd : ι → Bool) : Function.Injective (fromIn odd H) := by
   rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
   intro x hx
@@ -178,6 +185,7 @@ theorem constant_bodies {g : G.SpaceAt P d} (B : Presentation G P d g) :
   · refine ((congrArg (· • B.coeff i) ?_).trans (one_smul ℂ _)).symm
     exact Finset.prod_eq_one fun _ _ => rfl
 
+/-- The momentum zero along the defect is the momentum zero of the bulk. -/
 theorem along_zero (h r : ℕ) : fromDefect r (0 : Mom h) = 0 := by
   funext j
   refine Fin.addCases (fun i => ?_) (fun i => ?_) j
@@ -193,6 +201,8 @@ open Wave
 
 variable {ι R : Type} [Ring R] [Algebra ℂ R] {H T d : ℕ} {G : PairingData ι H T} {P : Parameters R}
 
+/-- The value of the sum `constant B`, in which all words have the momentum zero, is the coupling
+`g` as an interaction with momentum zero. -/
 theorem constant_value {g : G.SpaceAt P d} (B : Presentation G P d g) :
     (constant B).value = (fromIn G.odd H).rTensor R g.val :=
   (constant_bodies B).value_eq (background_self G)
@@ -211,6 +221,8 @@ variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {h t r s : ℕ} {P : Paramete
   {g : G.SpaceAt P (h+r+(t+s))} {δ : Coupling G.odd A P r}
   (B : Presentation G P (h+r+(t+s)) g) (Y : Presentation (theory G.odd A r) P (h+t) δ)
 
+/-- At momentum zero the sum over the graphs with both kinds of vertices is the one without plane
+waves. -/
 theorem constant_mixed (χ : Orientation) (hc : 0 < r+s) :
     mixedEta (constant B) (constant Y) χ hc =
       (fromIn (theory G.odd A r).odd h).rTensor R (Defect.Intrinsic.mixedEta B Y χ hc) := by
@@ -245,6 +257,8 @@ theorem constant_lineEta (hA : A.fields.Compatible) (hd : 0 < h+t) (hc : 0 < r+s
     constant_eta (compatible _ _ hA r) hd Y, ← map_smul, ← map_add]
   rfl
 
+/-- Adding `θ` times an interaction commutes with the inclusion of the couplings without plane
+waves. -/
 theorem constant_shift {H T : ℕ} {F : PairingData ι H T} {f : F.SpaceAt P (H+T)}
     {z : F.SpaceAt P (H+T+1)} (B : Presentation F P (H+T) f) (V : Presentation F P (H+T+1) z) :
     (constant B).shift (constant V) = constant (Defect.Oriented.shift B V) := by

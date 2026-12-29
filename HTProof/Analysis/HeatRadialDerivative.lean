@@ -5,11 +5,19 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
-# Differentiating radial heat integrals in a spatial variable
+# Derivatives in the position of integrals over the heat time
 
-Layer A. The spatial dependence is allowed in both the smooth multiplier
-and the radius. The derivative at a positive radius integrates
-absolutely and can be taken under the time integral.
+Layer A, for statement D8 of `SPEC.md`, section 7. Consider the function `g(x) t^r e^(-a(x)/t)` of a
+position `x` and a time `t`, with differentiable functions `a` and `g`, for example the square of a
+distance and a component of a form.
+
+* `spatial_density_derivative` is its derivative in `x`. It lowers the power of `t` by one in one of
+  the two terms.
+* For `a(x) > 0` the derivative is integrable over the times in `(0, L]`
+  (`spatial_derivative_integrable`), and its integral is the derivative of the integral
+  (`spatial_derivative_integral`).
+* `tendsto_cutoff`: the integral of an integrable function over `(0, L]` is the limit of the
+  integrals over `[ε, L]` for `ε → 0`.
 -/
 
 @[expose] public section
@@ -22,6 +30,7 @@ open MeasureTheory Filter Topology Set
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {a : E → ℝ} {g : E → ℂ} {x : E}
 
+/-- The derivative of `g(x) t^r e^(-a(x)/t)` in the direction `v`, at a fixed time `t > 0`. -/
 theorem spatial_density_derivative (r : ℝ) (ha : DifferentiableAt ℝ a x)
     (hg : DifferentiableAt ℝ g x) {t : ℝ} (ht : 0 < t) (v : E) :
     fderiv ℝ (fun y => g y * (density r (a y) t : ℂ)) x v =
@@ -37,6 +46,8 @@ theorem spatial_density_derivative (r : ℝ) (ha : DifferentiableAt ℝ a x)
     Complex.ofRealCLM_apply,Function.comp_apply,smul_eq_mul,Complex.ofReal_mul,Complex.ofReal_neg]
   ring
 
+/-- The derivative of `g(x) ∫_0^L t^r e^(-a(x)/t) dt` in the direction `v`, at a point with
+`a(x) > 0`. -/
 theorem spatial_integrated_derivative (r L : ℝ) (ha : DifferentiableAt ℝ a x)
     (hg : DifferentiableAt ℝ g x) (hax : 0 < a x) (v : E) :
     fderiv ℝ (fun y => g y * (integrated r L (a y) : ℂ)) x v =
@@ -51,6 +62,8 @@ theorem spatial_integrated_derivative (r L : ℝ) (ha : DifferentiableAt ℝ a x
     Complex.ofRealCLM_apply,Function.comp_apply,smul_eq_mul,Complex.ofReal_mul,Complex.ofReal_neg]
   ring
 
+/-- At a point with `a(x) > 0` the derivative of `g(x) t^r e^(-a(x)/t)` in a direction is integrable
+over the times in `(0, L]`. -/
 theorem spatial_derivative_integrable (r L : ℝ) (ha : DifferentiableAt ℝ a x)
     (hg : DifferentiableAt ℝ g x) (hax : 0 < a x) (v : E) :
     IntegrableOn (fun t => fderiv ℝ (fun y => g y * (density r (a y) t : ℂ)) x v)
@@ -60,6 +73,7 @@ theorem spatial_derivative_integrable (r L : ℝ) (ha : DifferentiableAt ℝ a x
   exact (h₁.sub h₂).congr ((ae_restrict_mem measurableSet_Ioc).mono
     fun t ht => (spatial_density_derivative r ha hg ht.1 v).symm)
 
+/-- **Differentiation under the integral over the time**, at a point with `a(x) > 0`. -/
 theorem spatial_derivative_integral (r L : ℝ) (ha : DifferentiableAt ℝ a x)
     (hg : DifferentiableAt ℝ g x) (hax : 0 < a x) (v : E) :
     fderiv ℝ (fun y => g y * (integrated r L (a y) : ℂ)) x v =
@@ -76,8 +90,8 @@ theorem spatial_derivative_integral (r L : ℝ) (ha : DifferentiableAt ℝ a x)
     integral_const_mul,integral_const_mul,integral_complex_ofReal,integral_complex_ofReal,
     integrated,integrated]
 
-/-- One-dimensional version of the lower heat-box limit, for any
-integrable function. The endpoints are not assigned special values. -/
+/-- **The limit of the lower cutoff.** The integrals of an integrable function over `[ε, L]` tend to
+the integral over `(0, L]` for `ε → 0`. -/
 theorem tendsto_cutoff {f : ℝ → ℂ} {L : ℝ} (hf : IntegrableOn f (Ioc 0 L)) :
     Tendsto (fun ε : ℝ => ∫ t in Icc ε L, f t) (𝓝[>] 0)
       (𝓝 (∫ t in Ioc 0 L, f t)) := by

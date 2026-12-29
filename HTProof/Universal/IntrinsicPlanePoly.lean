@@ -1,13 +1,25 @@
 module
 
+public import HTProof.Universal.DefectCutAction
 public import HTProof.Universal.IntrinsicPlaneWord
 
 /-!
-# Intrinsic collision polynomial
+# The polynomial of a graph with all vertices on the defect
 
-Section 7, U8(d). Compute the tangential operator in the same momentum
-ring as mixed insertions. The sign and vertex factor convert the bulk
-diagonal convention in dimension (h,t) to the marked scalar convention.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The bulk is `ℂ^(h+r) × ℝ^(t+s)`
+and the defect is `ℂ^h × ℝ^t`.
+
+For a graph in `ℂ^h × ℝ^t` without a defect, the contribution of the whole graph to the limit of the
+boundary terms is given by a polynomial in the momenta (`bulkPoly`), which is zero unless the graph
+is Laman. If such a graph is considered as a graph on a defect in the bulk, this polynomial has to
+be written in the momenta and the conventions of the graphs with a defect. This is `planePoly`: the
+same polynomial in the tangential momenta, with the sign `(-1)^((h+t)(n-1))` and the factor
+`vertexFactor h = π^(-h)`.
+
+`local_plane` shows for a connected graph with `τ(Γ) = 0`, all vertices and edges on the defect and
+tangential derivatives in the shifts, that the limit `localValue` of the boundary terms is the
+action of `planePoly` on the test form. The dimension and the codimension of the defect are
+positive.
 -/
 
 @[expose] public section
@@ -17,6 +29,10 @@ open scoped Classical
 open MeasureTheory MvPolynomial
 variable {n m h t r s : ℕ}
 
+/-- The contribution of the whole graph in `ℂ^h × ℝ^t` for the restriction of the test form
+`Probe.scalarize`, which is the scalar part of a test form `a` of the bulk times the volume of the
+defect at the vertex `v`. It is the action of the polynomial `bulkPoly` on the restricted scalar
+part, times a constant. -/
 theorem plane_whole (G : Graph (n+1) (m+1)) (w : List (Fin (m+1) × Fin h))
     (a : Probe (n+1) h t r s) (v : Fin (n+1)) :
     G.wholeTerm (planeTest (a.scalarize v)) w.get =
@@ -45,10 +61,16 @@ theorem plane_whole (G : Graph (n+1) (m+1)) (w : List (Fin (m+1) × Fin h))
     rfl
   rw [LinearMap.smul_apply,smul_eq_mul,hx,diagonalJet_bulk hf,mul_assoc]
 
+/-- The polynomial in the momenta of a graph with all vertices and edges on the defect: the
+polynomial `bulkPoly` of the graph in `ℂ^h × ℝ^t`, in the tangential momenta, times
+`(-1)^((h+t)(n-1)) π^(-h)`. -/
 def planePoly (G : Graph n m) (t r : ℕ) (w : List (Fin m × Fin h)) :
     Momenta n h r :=
   ((-1 : ℂ)^((h+t)*(n-1)) * vertexFactor h) • rename (extendIndex r) (bulkPoly G t w)
 
+/-- **The contribution of a whole graph on the defect.** Let the graph be connected with `τ(Γ) = 0`,
+let all vertices and edges be on the defect, and let the derivatives in the shifts be tangential.
+Then the limit of the boundary terms is the action of `planePoly` on the test form. -/
 theorem local_plane {D : Finset (Fin n)} {G : Graph n m}
     (w : List (Fin m × Fin h)) (hg : G.Connected) (hd : D = Finset.univ)
     (hv : D.Nonempty) (had : Finset.univ ⊆ G.edgeSet D)

@@ -1,13 +1,22 @@
 module
 
 public import HTProof.Universal.DefectMoments
+public import HTProof.Universal.DefectSlices
 
 /-!
-# Current identities for a defect collision
+# Integration by parts in the positions
 
-Section 7, U8(d). Each insertion differentiates the same joint test,
-in the tangent or normal direction specified by its label. There is
-no derivative at the collapsed normal root.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). A *moment* is the integral over
+the positions of a function `f` times the Gaussian weights of the two graphs along and normal to the
+defect and times products of the functions `y_e^a` and `s_e^b` of the edges. A function `y_e^a` can
+be removed by integration by parts, and then a holomorphic derivative acts on `f`. The reason is
+that the `y_e^a` are linear combinations of their signed sums over the edges at the vertices, and
+the Gaussian weight times such a sum is, up to a sign, a holomorphic derivative of the weight. The
+coefficients of these linear combinations are a matrix as in `Graph.IsResponse`.
+
+The derivatives act in the tangential position of every vertex except the last one
+(`moment_tangent`), or in the normal position of every vertex which is not on the defect
+(`moment_normal`).
 -/
 
 @[expose] public section
@@ -17,6 +26,7 @@ open MeasureTheory
 variable {n p m h t r s k l : ℕ} {G : Graph (n+1) m} {B : Graph (p+1) m}
   {u : Times m} {C : Fin m → Fin n → ℂ} {E : Fin m → Fin p → ℂ}
 
+/-- Integration by parts for one function `y_e^a` in a graph whose last vertex is fixed at zero. -/
 theorem pinned_current (hB : B.IsResponse u E)
     {a : Fin r} {Ψ : GraphSpace p m r s → ℂ} (hΨ : B.IsWeight u a Ψ)
     {f : (Fin p → Space r s) → ℂ} (hf : B.Tame u f) (e : Fin m) :
@@ -35,6 +45,8 @@ theorem pinned_current (hB : B.IsResponse u E)
   simp only [hB.yCoord_eq, Finset.sum_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun v _ => by ring
 
+/-- Integration by parts for the first of the functions `y_e^a` which are given by the word `w`, in
+the normal positions. -/
 theorem pinned_step (hB : B.IsResponse u E) (hu : ∀ i, 0 < u i)
     {b : Positions p r s → ℂ} (hf : B.Tame u b)
     (w : Fin (l+1) → Fin m × Fin r) (S : Finset (Fin m × Fin s)) :
@@ -47,9 +59,11 @@ theorem pinned_step (hB : B.IsResponse u E) (hu : ∀ i, 0 < u i)
   simp only [ysProd, Fin.prod_univ_succ, Fin.tail]
   ring
 
+/-- Fubini: the integral over all positions, with the normal positions first. -/
 theorem inner_normal {F : JointSpace n p h t r s → ℂ} (hi : Integrable F volume) :
     (∫ z, F z) = ∫ x, ∫ y, F (x,y) := integral_prod _ hi
 
+/-- Fubini: the integral over all positions, with the tangential positions first. -/
 theorem inner_tangent {F : JointSpace n p h t r s → ℂ} (hi : Integrable F volume) :
     (∫ z, F z) = ∫ y, ∫ x, F (x,y) := integral_prod_symm _ hi
 
@@ -59,10 +73,14 @@ variable {v : Fin (n+1)} {f : JointSpace (n+1) p h t r s → ℂ}
   (R : Finset (Fin m × Fin t)) (S : Finset (Fin m × Fin s))
 include hg hb hu hf
 
+/-- The integrand of a moment is absolutely integrable at positive times. -/
 theorem fibre (q : Fin k → Fin m × Fin h) (w : Fin l → Fin m × Fin r) :
     Integrable (integrandMoment G.lift B q w R S f u) volume :=
   moment_fibre q w R S (pin v) (hg.lift_append_pin v) hb (fun _ => one_pos) hu hf
 
+/-- **Integration by parts in the normal positions** removes the first function `y_e^a` for a normal
+direction `a`. Instead a holomorphic derivative `normalDeriv` acts on `f`, with the coefficients
+`E`. -/
 theorem moment_normal (hB : B.IsResponse u E)
     (q : Fin k → Fin m × Fin h) (w : Fin (l+1) → Fin m × Fin r) :
     moment G.lift B q w R S f u =
@@ -79,6 +97,9 @@ theorem moment_normal (hB : B.IsResponse u E)
   simp only [integrandMoment,integral_mul_const,he,Finset.sum_mul]
   simp only [mul_assoc]
 
+/-- **Integration by parts in the tangential positions** removes the first function `y_e^a` for a
+direction `a` along the defect. Instead a holomorphic derivative `tangential` acts on `f`, with the
+coefficients `C`. -/
 theorem moment_tangent (hG : G.IsResponse u C)
     (q : Fin (k+1) → Fin m × Fin h) (w : Fin l → Fin m × Fin r) :
     moment G.lift B q w R S f u =

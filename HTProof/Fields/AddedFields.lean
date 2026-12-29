@@ -1,13 +1,13 @@
 module
 
-public import HTProof.Examples.OneLoop
+public import HTProof.Fields.OneLoop
 public import HTProof.Fields.Solutions.MappedBrackets
 
 /-!
 # Theories with more fields
 
-Layer D, for statements D6 and D21 of `SPEC.md`. A density defines a theory if it gives a zero of
-eta over every parameter algebra (`PairingData.Consistent`).
+Layers F and D, for statements D6 and D21 of `SPEC.md`. A density defines a theory if it gives a
+zero of eta over every parameter algebra (`PairingData.Consistent`).
 
 * `LetterMap.consistent`: let a map of the letters of a theory to those of another theory preserve
   the pairings. Then the image of a density which defines a theory defines a theory. An example is
@@ -67,8 +67,6 @@ theorem pairs_height_zero {l n : ℕ} {w : Fin l → Fin n} (p : Matching w) (b 
 namespace Operator.PairingData
 
 open JetWord
-open Examples.ChiralDefect (loopTotal)
-open Examples.HolomorphicGauge (parameter_ne_zero zero_of_tmul)
 
 variable {ν : Type} {H T : ℕ}
 
@@ -164,7 +162,7 @@ theorem Consistent.add_higher [Fintype ν] {G : PairingData ν H T} {F F' : Alg 
     -- the terms with one loop cancel for `F`
     have h1 : loopTotal w.input x G = 0 := by
       have hr := Parameters.coupling_mem (H + 3)
-      have h2 := (Examples.ChiralDefect.eta_loop x G hβ (fun i => (w.good i.val).1) h.pos
+      have h2 := (eta_one_loop x G hβ (fun i => (w.good i.val).1) h.pos
         h.compatible (Parameters.truncated (H + 3)) h.homogeneous hr rfl
           (fun i _ => G.degree_input w i) ((G.present_input w _).trans (by rw [hv]))).symm.trans
             (congrArg Subtype.val (h.eta _ hr rfl))
@@ -174,7 +172,7 @@ theorem Consistent.add_higher [Fintype ν] {G : PairingData ν H T} {F F' : Alg 
     have h2 : loopTotal (Sum.elim w.input w'.input) (Sum.elim x y) G = 0 :=
       (G.loopTotal_height hβ hl (fun i => (w.good i.val).1) (fun i => (w.good i.val).2)
         (fun i => (w'.good i.val).1) (fun i => (w'.good i.val).2) x y).trans h1
-    refine Subtype.ext ((Examples.ChiralDefect.eta_loop (X := Sum.elim w.input w'.input)
+    refine Subtype.ext ((eta_one_loop (X := Sum.elim w.input w'.input)
       (Sum.elim x y) G hβ (Sum.forall.mpr ⟨fun i => (w.good i.val).1, fun i => (w'.good i.val).1⟩)
         h.pos h.compatible P hs hr he (Sum.forall.mpr ⟨fun i _ => G.degree_input w i,
           fun i _ => G.degree_input w' i⟩) ?_).trans ?_)

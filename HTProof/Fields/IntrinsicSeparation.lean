@@ -3,10 +3,18 @@ module
 public import HTProof.Fields.IntrinsicFields
 
 /-!
-# Faithfulness for a bulk class and a defect with its own fields
+# The integrals determine an interaction of the bulk and one on the defect
 
-Section 7, F3. Changing the normal volume component of the bulk probe
-leaves both parts of the defect test unchanged.
+Layer F, for statement D8 of `SPEC.md`, section 7. This is statement F3 for a defect with fields of
+its own. Let the codimension `r+s` of the defect be positive. Let `x` be an interaction of the bulk
+and `y` an interaction on the defect. If the integral of `x` over the bulk plus the integral of `y`
+over the defect is zero for all test fields, then `x = 0` and `y = 0` (`sum_eq_zero_iff`). So the
+functional `I_g + ∫_Y δ` of a pair of couplings (`combined`) determines `g` and `δ`
+(`combined_eq_iff`).
+
+The proof first shows `x = 0` (`separate`). It uses pairs of test fields of the bulk which have the
+same restriction to the defect and differ in a component of top degree (`withoutVolume`). The
+difference of the values on the two is a value of `x` alone.
 -/
 
 @[expose] public section
@@ -19,6 +27,8 @@ open Probe
 
 variable (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
 
+/-- If the integral of `x` over the bulk plus the integral of `y` over the defect is zero for all
+test fields, then `x = 0`. -/
 theorem separate (hc : 0 < r+s) (x : In G.odd (h+r)) (y : Local G.odd A r)
     (he : ∀ {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
       (φ : TestField G.odd (h+r) (t+s) σ J) (ψ : TestField A.odd h t σ J),
@@ -40,6 +50,8 @@ theorem separate (hc : 0 < r+s) (x : In G.odd (h+r)) (y : Local G.odd A r)
   dsimp only
   rw [LinearMap.smul_apply,LinearMap.comp_apply,h₂,removed,smul_zero]
 
+/-- **Test fields detect the interactions of the bulk and on the defect independently.** The
+interactions `x` and `y` have coefficients in a vector space `V`. -/
 theorem sum_eq_zero_iff (hc : 0 < r+s) {V : Type} [AddCommGroup V] [Module ℂ V]
     (x : In G.odd (h+r) ⊗[ℂ] V) (y : Local G.odd A r ⊗[ℂ] V) :
     (∀ {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
@@ -63,11 +75,14 @@ theorem sum_eq_zero_iff (hc : 0 < r+s) {V : Type} [AddCommGroup V] [Module ℂ V
 
 variable {R : Type} [Ring R] [Algebra ℂ R] (P : Parameters R)
 
+/-- The functional `I_g + ∫_Y δ` of the coupling `g` of the bulk and the coupling `δ` on the defect,
+for the test fields `φ` of the bulk and `ψ` of the defect. -/
 def combined (g : G.SpaceAt P (h+r+(t+s))) (δ : Coupling G.odd A P r)
     [Fintype σ] [Fintype J] (φ : TestField G.odd (h+r) (t+s) σ J)
     (ψ : TestField A.odd h t σ J) : Grassmann σ ⊗[ℂ] R :=
   (G.integratedClass φ).rTensor R g.val + (integral G.odd A φ ψ).rTensor R δ.val
 
+/-- **The two couplings are determined by the functional** `I_g + ∫_Y δ` on all test fields. -/
 theorem combined_eq_iff (hc : 0 < r+s) (g g' : G.SpaceAt P (h+r+(t+s)))
     (δ δ' : Coupling G.odd A P r) :
     (∀ {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]

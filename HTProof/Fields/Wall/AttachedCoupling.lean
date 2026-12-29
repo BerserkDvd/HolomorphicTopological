@@ -7,7 +7,7 @@ public import HTProof.Fields.Wall.Difference
 /-!
 # Bulk couplings of a wall which can be joined only once
 
-Layer F, for statements D13 and D21 of `SPEC.md`. Let `V` be a density of the bulk whose words have
+Layer D, for statements D13 and D21 of `SPEC.md`. Let `V` be a density of the bulk whose words have
 at most one letter of a type `b` and such that every pairing of one of their letters contains a
 letter of type `b` (`AttachedLetters`). Let the bulk couplings `g₀` and `g₁` on the two sides of a
 wall and the coupling `δ` of the wall have no letters of type `b`. If `V ⊗ x` is added to the bulk

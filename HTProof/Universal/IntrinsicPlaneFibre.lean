@@ -3,11 +3,20 @@ module
 public import HTProof.Universal.IntrinsicCutOperator
 
 /-!
-# Exterior time convergence including a wholly marked quotient
+# Integrability over the times, also for graphs on the defect
 
-Section 7, U8(d). A contraction can put every remaining vertex on
-the defect. For this case identify the position integral with the
-intrinsic graph amplitude at positive times, before integrating times.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The bulk is `ℂ^(h+r) × ℝ^(t+s)`
+and the defect is `ℂ^h × ℝ^t`. The dimension and the codimension of the defect are positive.
+
+If a subgraph is contracted, all remaining vertices can lie on the defect, and the convergence
+theorem `test_converges` for graphs with bulk vertices does not apply. In this case the integral
+`positionFibre` over the positions is zero, unless all edges are defect edges and the derivatives in
+the shifts are tangential. Then it is the integral of the graph in `ℂ^h × ℝ^t`, without a defect,
+with the restricted test form (`plane_fibre`).
+
+Together with `test_converges` this shows for every connected graph with an edge and a vertex on the
+defect that the integral over the positions is absolutely integrable over the Schwinger times in
+`(0, L]` (`positionFibre_integrable`).
 -/
 
 @[expose] public section
@@ -18,6 +27,9 @@ open MeasureTheory Grassmann
 variable {n m h t r s k l : ℕ} {D : Finset (Fin n)} {G : Graph n m}
   {E : Finset (Fin m)} (u : Fin k → Fin m × Fin (h+r)) (a : Probe n h t r s)
 
+/-- If all vertices and edges are on the defect and the factors of the derivatives are those of a
+word `w` of tangential derivatives, then the integral over the positions is that of the graph in
+`ℂ^h × ℝ^t` with the test form restricted to the defect. -/
 theorem plane_fibre (w : Fin l → Fin m × Fin h) (hd : D = Finset.univ)
     (hu : ∀ z : Points D h t r s m, G.lift.zFactor u (ambient D z) =
       G.lift.zFactor w (z.1.1,z.2)) (τ : Times m) (hp : ∀ i, 0 < τ i) :
@@ -39,6 +51,8 @@ theorem plane_fibre (w : Fin l → Fin m × Fin h) (hd : D = Finset.univ)
   rw [mul_assoc,mul_left_comm]
   rfl
 
+/-- **The integral over the positions is absolutely integrable over the times in `(0, L]`**, for
+every connected graph with an edge and a vertex on the defect. All vertices may be on the defect. -/
 theorem positionFibre_integrable (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m))
     (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
     (hm : 0 < m) (hg : G.Connected) (hd : D.Nonempty) (had : E ⊆ G.edgeSet D)

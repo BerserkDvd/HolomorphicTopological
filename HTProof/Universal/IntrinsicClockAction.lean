@@ -4,11 +4,20 @@ public import HTProof.Universal.IntrinsicPlaneFibre
 public import HTProof.Universal.DefectClockAction
 
 /-!
-# Integrating the two-species exterior clocks
+# The integral of the contracted graph over its times
 
-Section 7, U8(d). Positive-time substitution extends to the full
-exterior cube for every proper cut. Each operator word integrates
-against its own contracted graph density.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The integral of a graph with
+defect edges over the positions and over the times in `(0,L]` is `graphValue`. Let a set `C` of
+vertices be contracted. A monomial in the gradients at the vertices and in the shifts of the edges
+outside `G[C]` gives the integral of the contracted graph with the corresponding derivatives
+(`outerValue`), and `contracted` is the linear functional on polynomials with these values.
+
+* `contracted_integral`: the functional `fibreDual` at fixed times, applied to a polynomial, is
+  integrable over the times in `(0,L]`, and its integral is `contracted`. Here the graph is
+  connected with a vertex on the defect, `C` is a nonempty proper subset of the vertices, and the
+  defect has positive dimension and is smaller than the bulk. After the contraction all vertices can
+  be on the defect.
+* `contracted_word`: the value on a monomial which is given by a word in any order.
 -/
 
 @[expose] public section
@@ -22,18 +31,28 @@ open MeasureTheory BoxTrace MvPolynomial Filter Topology
 variable {k : ℕ} (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
   {L : ℝ}
 
+/-- The integral of a graph with defect edges `E` over the positions and over the times in `(0,L]`,
+for the test form `a` and the derivatives `u` in the shifts. -/
 def graphValue (L : ℝ) := ∫ t' in cube m L, positionFibre D G E u a t'
 
+/-- The integral of the contracted graph for a word `w` in the gradients at the vertices and in the
+shifts of the edges outside `G[C]`. The gradients in `w` act on the test form before the
+contraction, and the shifts in `w` are further derivatives in the shifts. -/
 def outerValue (L : ℝ) (w : List (G.InsertionVar C (h+r))) :=
   graphValue (outerMarks D C) (G.contract C) (outerSpecies G E C)
     (G.outerWord C u ++ w.filterMap Sum.getRight?).get
     (partialJet (collapse C) (w.filterMap Sum.getLeft?) a) L
 
+/-- The linear functional on polynomials in the gradients at the vertices and in the shifts of the
+edges outside `G[C]` whose value on a monomial is the integral `outerValue` of the contracted
+graph. -/
 def contracted (L : ℝ) :
     Module.Dual ℂ (MvPolynomial (G.InsertionVar C (h+r)) ℂ) :=
   (basisMonomials _ ℂ).constr ℂ fun d =>
     outerValue D G E C u a L (Finsupp.toMultiset d).toList
 
+/-- **The integral over the times of the contracted graph** converges absolutely for every
+polynomial `P`, and it is `contracted`. If `P` is not zero, the set `C` must not be empty. -/
 theorem contracted_integral (hg : G.Connected) (hd : D.Nonempty) (had : E ⊆ G.edgeSet D)
     (hp₀ : 0 < h+t) (hc : 0 < r+s)
     (hp : C ≠ Finset.univ) (ha : IsTestData a) (hL : 0 < L)
@@ -61,6 +80,8 @@ theorem contracted_integral (hg : G.Connected) (hd : D.Nonempty) (had : E ⊆ G.
     simp only [map_add]
     exact ⟨hP.1.add hQ.1,by rw [integral_add hP.1 hQ.1,hP.2,hQ.2]⟩
 
+/-- The value of `contracted` on the monomial of a word `w` is `outerValue`, whatever the order of
+the variables in `w` is. -/
 theorem contracted_word (hg : G.Connected) (hd : D.Nonempty) (had : E ⊆ G.edgeSet D)
     (hp₀ : 0 < h+t) (hc : 0 < r+s)
     (hn : C.Nonempty) (hp : C ≠ Finset.univ) (ha : IsTestData a) (hL : 0 < L)

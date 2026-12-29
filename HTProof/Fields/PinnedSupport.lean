@@ -8,10 +8,11 @@ public import HTProof.Universal.IntrinsicLargeScale
 /-!
 # The graphs of pinned couplings
 
-For D1 in section 7 of `SPEC.md`. The action and the anomaly of a pair of couplings are finite sums
-over the matchings of the letters of two presentations. The factor of a matching contains the
-pairing of every matched pair. So in a term which is not zero a letter without a pairing is not
-matched. It stays at its vertex as a test field (`freeOwner_surjective`).
+Layers F and D, for statement D8 of `SPEC.md`, section 7, in particular for D1. The action and the
+anomaly of a pair of couplings are finite sums over the matchings of the letters of two
+presentations. The factor of a matching contains the pairing of every matched pair. So in a term
+which is not zero a letter without a pairing is not matched. It stays at its vertex as a test field
+(`freeOwner_surjective`).
 
 The test form of such a term is a product of derivatives of components of the test fields, taken at
 the positions of the letters which are not matched. Every component has compact support. If every
@@ -97,12 +98,15 @@ theorem remainder_compact (a : Fin k → ι) (j : Fin k → J) {ρ : Fin k → F
 
 variable {R : Type} [Ring R] [Algebra ℂ R] [Fintype σ] [Fintype J]
 
+/-- The test forms of the graph with one vertex have compact support. -/
 theorem vertexTerm_compact (r : R) (x : JetWord ι H) :
     φ.vertexTerm r x ∈ compactSums H T σ R := by
   refine Submodule.sum_mem _ fun p _ => Submodule.smul_mem _ _ (Submodule.sum_mem _ fun j _ => ?_)
   refine Finsupp.single_mem_supported _ _ (φ.remainder_compact x.label j (fun v => ?_) _)
   exact ⟨⟨0, x.pos⟩, Subsingleton.elim _ _⟩
 
+/-- The test forms of a graph have compact support in all positions, if every vertex has a letter
+which is not matched. -/
 theorem edgePolynomial_compact (a : Fin k → ι) {w : Fin k → Fin (n+1)}
     (hw : Function.Surjective w) (G : Graph (n+1) m) (r : R) (hk : 0 < k) (hg : G.Connected)
     (P : EdgeJets m (Fin k) H) : φ.edgePolynomial a w G r hk hg P ∈ compactSums H T σ R := by
@@ -125,6 +129,8 @@ variable {ι R σ J β : Type} [Ring R] [Algebra ℂ R] [LinearOrder σ] [Fintyp
 
 variable (G : PairingData ι H T) (φ : TestField G.odd H T σ J)
 
+/-- The test forms in the contribution of a matching have compact support in all positions, if every
+word has a letter without a pairing. -/
 theorem connectedTerm_compact {n : ℕ} (h : R) (x : Fin (n+1) → JetWord ι H)
     (hx : ∀ v, ∃ j, Unpaired G ((x v).label j)) (t : Fin (n+1) → ℕ) (r : Fin (n+1) → R)
     (p : Matching (JetWord.owner x)) : G.connectedTerm φ h x t r p ∈ compactSums H T σ R := by
@@ -165,6 +171,8 @@ abbrev compactMixed (h t r s : ℕ) (σ R : Type) [Ring R] [Algebra ℂ R] :
     Submodule ℂ (Mixed h t r s σ R) :=
   Finsupp.supported (Response σ R) ℂ {d : Graph.Defect.Intrinsic.Diagram h t r s | d.Compact}
 
+/-- The test forms of a graph with both kinds of vertices have compact support in all positions, if
+every vertex has a letter which is not matched. -/
 theorem polynomial_compact {odd : ι → Bool} (φ : TestField odd (h+r) (t+s) σ J)
     (D : Finset (Fin (n+1))) (hd : D.Nonempty) (hu : Dᶜ.Nonempty) (a : Fin k → ι)
     {w : Fin k → Fin (n+1)} (hw : Function.Surjective w) (b : R) (B : Graph (n+1) m)
@@ -198,6 +206,8 @@ theorem pair_eq_zero (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
       · rfl
       · exact (ite_congr rfl (fun _ => (hi _).2) fun _ => rfl).trans (ite_self _)
 
+/-- For a graph with both kinds of vertices the test forms in the contribution of a matching have
+compact support in all positions, if every word has a letter without a pairing. -/
 theorem term_compact (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
     (D : Finset (Fin (n+1))) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (F : TestField (Sum.elim G.odd A.odd) (h+r) (t+s) σ J) (χ : Orientation) (ℏ : R)

@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Fields.IteratedBracket
 public import HTProof.Fields.JetWord
 
 /-!

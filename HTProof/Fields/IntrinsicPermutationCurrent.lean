@@ -3,7 +3,19 @@ module
 public import HTProof.Fields.IntrinsicPermutationKernel
 
 /-!
-# Time component of the two-colour current under edge permutations
+# The integrand of a graph under a permutation of the edges
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The integrand of a graph with bulk and defect
+vertices is the product `source` of the test form, the forms of the edges, their exponential
+functions and the factors of the holomorphic derivatives in the shifts of the edges. Let the edges
+be renumbered by `e`, also in these derivatives. Then the integrand is obtained from that of the
+original graph by the renumbering of the times and of their differentials, up to signs
+(`source_move`). The sets `E` and `J'` contain the defect edges before and after the renumbering.
+
+For the boundary terms one needs the coefficient of all differentials except that of one time
+(`current`). In the formula for it the sign of `e` cancels with the sign of the permutation of the
+differentials of the times (`current_move`). Only the sign `suspendedOrder` and the signs
+`wickPhase` of the two graphs are left.
 -/
 
 @[expose] public section
@@ -21,6 +33,8 @@ variable (D : Finset (Fin n)) (B : Graph n m) (E J' : Finset (Fin m)) (e : Equiv
 variable (q : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
 include he
 
+/-- The factor of the holomorphic derivatives `q` in the shifts of the edges after a renumbering of
+the edges. -/
 theorem mult_move :
     Graph.Defect.Intrinsic.mult (B.permEdges e.symm) J' q t s p =
       Graph.Defect.Intrinsic.mult B E (Prod.map e.symm id ∘ q) t s (permTimes e.symm p) := by
@@ -35,6 +49,8 @@ theorem mult_move :
 
 include hp
 
+/-- The integrand without the test form after a renumbering of the edges, up to the signs
+`orientedChange` and `wickPhase`. -/
 theorem kernel_move :
     orientedChange E J' e h t r s • Graph.Defect.Intrinsic.kernel (B.permEdges e.symm) J' q t s p =
       wickPhase E h t r s • Grassmann.relabel (permDir e.symm)
@@ -43,6 +59,8 @@ theorem kernel_move :
     weight_move B E J' e he p,map_mul,AlgHom.commutes]
   rw [← mul_smul_comm,blocks_move B E J' e he p hp,← mul_smul_comm]
 
+/-- **The integrand after a renumbering of the edges**, up to the signs `orientedChange` and
+`wickPhase`. -/
 theorem source_move :
     orientedChange E J' e h t r s • Graph.Defect.Intrinsic.source (B.permEdges e.symm) J' q a p =
       wickPhase E h t r s • Grassmann.relabel (permDir e.symm)
@@ -51,6 +69,8 @@ theorem source_move :
     kernel_move B E J' e he p hp,map_mul,relabel_permDir_posEmbed,← mul_smul_comm]
   rfl
 
+/-- **The coefficient of all differentials except that of the time of the edge `i`**, after a
+renumbering of the edges, up to the signs `suspendedOrder` and `wickPhase`. -/
 theorem current_move (i : Fin m) :
     (suspendedOrder E e h t r s * wickPhase J' h t r s) *
       (Graph.Defect.current D m h t r s (time i)

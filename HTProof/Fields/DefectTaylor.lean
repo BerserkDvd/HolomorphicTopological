@@ -3,11 +3,15 @@ module
 public import HTProof.Fields.TaylorRegroup
 
 /-!
-# Summing the proper cuts with independent tuples
+# A sum over proper subsets as a sum over two tuples
 
-Section 7, D3. Identify each proper block with a value on two
-tuples and transfer the cutoff on total arity to a rectangular
-sum. An empty exterior or fewer than two inner vertices give zero.
+Layer F, for statement D3 of `SPEC.md` with a defect (section 7). This is a formula for exponential
+generating functions. A function `K` of two tuples, of lengths `i` and `j`, is given, for example
+the tuples of the words at the vertices outside a set `C` and in `C`. Its value for a tuple `e` and
+a set `C` of indices is that on the entries of `e` outside `C` and in `C`. The sum of these values
+over all tuples of length `n` and all proper subsets `C`, with the factor `1/n!`, is a sum over the
+two tuples independently, with the factors `1/i!` and `1/j!` (`proper_regroup`). Here `K` is zero
+for `i = 0` and for `j < 2`, and the values are zero for tuples of length at least `b`.
 -/
 
 @[expose] public section
@@ -24,6 +28,8 @@ variable {β M : Type} [Fintype β] [AddCommGroup M] [Module ℂ M]
   (hl : ∀ {n : ℕ} (C : Finset (Fin (n+1))) e, b ≤ n+1 → A C e = 0)
 
 include he hc hl in
+/-- The sum for two tuples of lengths `i` and `j` is zero if `i = 0`, if `j < 2`, or if `i + j` is
+at least `b`. -/
 theorem weight_of_proper (i j : ℕ) (h : i = 0 ∨ j < 2 ∨ b ≤ i+j) :
     weight K i j = 0 := by
   rw [weight]
@@ -47,6 +53,8 @@ theorem weight_of_proper (i j : ℕ) (h : i = 0 ∨ j < 2 ∨ b ≤ i+j) :
     rw [hc C hp e,hl C e hb]
 
 include he hc in
+/-- The sum over the tuples of length `k+2` and their proper subsets is the sum over two tuples of
+total length `k+2`. -/
 theorem proper_diagonal (k : ℕ) :
     (Nat.factorial (k+2) : ℂ)⁻¹ •
       ∑ C ∈ Finset.univ.erase (Finset.univ : Finset (Fin (k+2))),
@@ -70,6 +78,8 @@ theorem proper_diagonal (k : ℕ) :
   exact he _ _ _ _ (Or.inl (by simp [hu]))
 
 include he hc hl in
+/-- **The sum over tuples and proper subsets of their indices is a sum over two independent
+tuples**, of the lengths `i+1` and `j+2`. The values are zero for tuples of length at least `b`. -/
 theorem proper_regroup :
     ∑ k ∈ Finset.range (b-2), (Nat.factorial (k+2) : ℂ)⁻¹ •
       ∑ C ∈ Finset.univ.erase (Finset.univ : Finset (Fin (k+2))),

@@ -4,7 +4,21 @@ public import HTProof.Fields.IntrinsicVertexValue
 public import HTProof.Fields.DefectOddLast
 
 /-!
-# Extract exactly one perturbation from the mixed Taylor coefficient
+# Exactly one vertex carries the odd direction
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let `(z, w)` be a direction for the couplings
+`(g, δ)`, with presentations `Z` and `W`. The couplings `g + θ z` and `δ + θ w`, with an odd
+parameter `θ`, have the presentations `shift B Z` and `shift Y W`. The action of the mixed graphs is
+the sum over the graphs with vertices in the bulk and on the defect. In a term of this action at the
+shifted couplings every vertex carries a word of a coupling or a word of a direction.
+
+* `picked` is the coefficient of `θ` in the term of a choice `e` of words.
+* `picked_zero`: it is zero unless exactly one vertex carries a word of a direction. It is also zero
+  for `n+1 ≥ P.bound - 1` vertices, if the coefficients of the directions are in the square of the
+  ideal.
+* `select_one`: since the terms do not depend on the order of the vertices, the sum over all choices
+  for `n+1` vertices is `n+1` times the sum over the choices in which the last vertex carries the
+  direction.
 -/
 
 @[expose] public section
@@ -33,17 +47,23 @@ variable {z : G.SpaceAt P (h+r+(t+s)+1)}
   (Z : Presentation G P (h+r+(t+s)+1) z)
   (W : Presentation (theory G.odd A r) P (h+t+1) w)
 
+/-- The words of the couplings and the words of the directions, listed first by coupling or
+direction, or first by bulk or defect. -/
 abbrev exchange :
     (B.Index ⊕ Y.Index) ⊕ (Z.Index ⊕ W.Index) ≃
     (shift B Z).Index ⊕ (shift Y W).Index :=
   Equiv.sumSumSumComm B.Index Y.Index Z.Index W.Index
 
+/-- The coefficient of `θ` in the term of the action at the shifted couplings with the words chosen
+by `e`. -/
 def picked
     (e : Fin (n+1) → (B.Index ⊕ Y.Index) ⊕ (Z.Index ⊕ W.Index)) :=
   (coeff P.parity).lTensor _ (value φ ψ (shift B Z) (shift Y W) L (exchange B Y Z W ∘ e))
 
 variable (e : Fin (n+1) → (B.Index ⊕ Y.Index) ⊕ (Z.Index ⊕ W.Index))
 
+/-- The coefficient of `θ` in the product of the coefficients of the words is zero in the two cases
+of `picked_zero`. -/
 theorem collected_zero
     (hz : marks (Sum.isRight ∘ e) ≠ 1 ∨
       ((∀ i, Z.coeff i ∈ P.ideal^2) ∧ (∀ i, W.coeff i ∈ P.ideal^2) ∧ P.bound ≤ n+2)) :
@@ -81,6 +101,9 @@ theorem collected_zero
     rw [h,map_zero,zero_mul,map_zero]
   · exact rightCoeff_power P.parity y _ hb
 
+/-- The coefficient of `θ` is zero unless exactly one vertex carries a word of a direction, and also
+for at least `P.bound - 1` vertices if the coefficients of the directions are in the square of the
+ideal. -/
 theorem picked_zero
     (hz : marks (Sum.isRight ∘ e) ≠ 1 ∨
       ((∀ i, Z.coeff i ∈ P.ideal^2) ∧ (∀ i, W.coeff i ∈ P.ideal^2) ∧ P.bound ≤ n+2)) :
@@ -95,6 +118,8 @@ theorem picked_zero
   · rw [map_zero]
 
 include ht hG hA in
+/-- **The sum over all choices of words** for `n+1` vertices is `n+1` times the sum over the choices
+in which the last vertex carries a word of a direction and the others words of the couplings. -/
 theorem select_one :
     ∑ e : Fin (n+1) → (shift B Z).Index ⊕ (shift Y W).Index,
       (coeff P.parity).lTensor _ (value φ ψ (shift B Z) (shift Y W) L e) =

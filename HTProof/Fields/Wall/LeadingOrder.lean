@@ -7,7 +7,7 @@ public import HTProof.Fields.Wall.SmallScales
 /-!
 # The sums over graphs for a wall in the leading order of a direction
 
-Layer F, for statement D13 of `SPEC.md`. The results of `Fields/LeadingOrder.lean`, which are for
+Layer D, for statement D13 of `SPEC.md`. The results of `Fields/LeadingOrder.lean`, which are for
 statement D12, are proved here for the values of graphs with step functions. Let `I` be the ideal of
 the parameters, and add an odd parameter `θ`. Let the couplings below, above and on the wall be
 given by families of words whose coefficients have the coefficient of `θ` in `I^m`. Consider the

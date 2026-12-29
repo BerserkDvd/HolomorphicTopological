@@ -5,7 +5,7 @@ public import HTProof.Fields.Wall.VectorField
 /-!
 # Change of the parameters for a wall
 
-Layer F, for statement D13 of `SPEC.md`. A morphism of parameter algebras maps the action, the
+Layer D, for statement D13 of `SPEC.md`. A morphism of parameter algebras maps the action, the
 anomaly and the vector field for a wall to those of the images of the couplings
 (`effectiveAction_natural`, `effectiveAnomaly_natural`, `eta_natural`). This follows from the same
 statements for D12, applied to the theory with the additional letters. In particular the action has

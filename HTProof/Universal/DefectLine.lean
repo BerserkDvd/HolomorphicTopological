@@ -4,12 +4,22 @@ public import HTProof.Analysis.TopWedge
 public import HTProof.Universal.DefectSeparate
 
 /-!
-# One line for the marked currents of a tight graph
+# The form of a graph with `τ = 0`, with one time differential inserted
 
-Section 7, U8(d). After adjoining the marked time the form fills the
-projected relative subspace. Its line is independent of the point,
-the clocks, the mark, and the derivative word. On this line a single
-test in position differentials detects the current.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The form `pulse` of a graph is
+the product of the restricted propagators, multiplied by the differential `dt_e` of the Schwinger
+time of an edge and by the factors of a word of derivatives. All its one-forms lie in the space
+spanned by the differentials of the times and of the relative positions. If `τ = 0` for the whole
+graph, their number is at least the dimension of this space. This has two consequences.
+
+* `pulse_line`: for all edges, words of derivatives, positions and positive times these forms are
+  multiples of one form `y`.
+* `normalize_pulse`: there are a constant test form `b` and a form `y` such that each form `pulse`
+  is `y` times the value of the integrand with the test form `b` (`Normalized`).
+
+The value with a constant test form `a` is given by a linear functional `pairing` on forms
+(`pairing_pulse`). A form which is not zero and is annihilated by the differentials of all times has
+a nonzero value for some `a` (`pos_detect`).
 -/
 
 @[expose] public section
@@ -19,6 +29,8 @@ open Grassmann GraphDir
 open scoped Classical
 variable {n m h t r s k : ℕ} (D : Finset (Fin n)) (G : Graph n m)
 
+/-- If `τ = 0`, there is one form `y` such that the forms `pulse` are multiples of `y`, for all
+words of derivatives, edges, positions and positive times. -/
 theorem pulse_line (ht : tau D G Finset.univ h t r s = 0) :
     ∃ y : Grassmann (Dir D m h t r s), ∀ {k : ℕ} (u : Fin k → Fin m × Fin (h+r))
       (e : Fin m) (q : X n m h t r s), (∀ j, 0 < q.2 j) → ∃ c : ℂ, pulse D G u e q = c • y := by
@@ -64,6 +76,9 @@ theorem pulse_line (ht : tau D G Finset.univ h t r s = 0) :
     (0 : Fin m → Fin (h+r) → ℂ) _ (fun i _ => hp i),mul_smul_comm,hc,smul_smul,smul_smul]
   exact ⟨_,rfl⟩
 
+/-- Let `y` be a form which is not zero and which is annihilated by the differentials of all times.
+Then its product with some form in the differentials of the positions has a nonzero top
+coefficient. -/
 theorem pos_detect {y : Grassmann (Dir D m h t r s)} (hy : y ≠ 0)
     (ht : ∀ e, ExteriorAlgebra.ι ℂ (proj D m h t r s (timeVec e)) * y = 0) :
     ∃ a, coeff Finset.univ (involute (pullForm D m h t r s a) * y) ≠ 0 := by
@@ -102,10 +117,15 @@ theorem pos_detect {y : Grassmann (Dir D m h t r s)} (hy : y ≠ 0)
   rw [monomial_sorted,ha] at hi
   exact ⟨a,hi⟩
 
+/-- The linear functional which takes the top coefficient of the product with the constant test form
+`a`. The parity automorphism `involute` gives the sign of moving `a` past the differential of a
+time. -/
 def pairing (m : ℕ) (a : Grassmann (PosDir n (h+r) (t+s))) :
     Grassmann (Dir D m h t r s) →ₗ[ℂ] ℂ :=
   coeff Finset.univ ∘ₗ LinearMap.mulLeft ℂ (involute (pullForm D m h t r s a))
 
+/-- On the form `pulse` the functional `pairing` is the value `traceForm` of the graph with the test
+form `a`, times the factors of the derivatives. -/
 theorem pairing_pulse (u : Fin k → Fin m × Fin (h+r)) (e : Fin m) (q : X n m h t r s)
     (a : Grassmann (PosDir n (h+r) (t+s))) :
     pairing (h := h) (t := t) (r := r) (s := s) D m a (pulse D G u e q) =
@@ -114,16 +134,22 @@ theorem pairing_pulse (u : Fin k → Fin m × Fin (h+r)) (e : Fin m) (q : X n m 
     LinearMap.mulLeft_apply,LinearMap.mulRight_apply,AlgHom.toLinearMap_apply]
   rw [← mul_assoc (ExteriorAlgebra.ι ℂ _),ι_mul _ (pullForm D m h t r s a),mul_assoc]
 
-/-- One test and one form work simultaneously for every derivative word.
-No nonvanishing assumption on the graph or its numerical weight is needed. -/
+/-- For every word of derivatives and every edge, the form `pulse` of the graph is a multiple of
+`y`, and the factor is the value of the integrand with the test form `b`: the factors of the
+derivatives times `traceForm`. -/
+def Normalized (b : Grassmann (PosDir n (h+r) (t+s))) (y : Grassmann (Dir D m h t r s)) :=
+  ∀ {k : ℕ} (u : Fin k → Fin m × Fin (h+r)) (e : Fin m) (q : X n m h t r s),
+    (∀ j, 0 < q.2 j) → pulse D G u e q = (G.lift.zFactor u q * traceForm D G e q b) • y
+
+/-- **One test form for all derivatives.** If `τ = 0`, there are a constant test form and a form `y`
+as in `Normalized`. It is not assumed that some form `pulse` is different from zero. -/
 theorem normalize_pulse (ht : tau D G Finset.univ h t r s = 0) :
     ∃ (a : Grassmann (PosDir n (h+r) (t+s))) (y : Grassmann (Dir D m h t r s)),
-      ∀ {k : ℕ} (u : Fin k → Fin m × Fin (h+r)) (e : Fin m) (q : X n m h t r s),
-        (∀ j, 0 < q.2 j) → pulse D G u e q = (G.lift.zFactor u q * traceForm D G e q a) • y := by
+      Normalized D G a y := by
   obtain ⟨y,hy⟩ := pulse_line D G ht
   by_cases h₀ : ∀ {k : ℕ} (u : Fin k → Fin m × Fin (h+r)) (e : Fin m) (q : X n m h t r s),
       (∀ j, 0 < q.2 j) → pulse D G u e q = 0
-  · exact ⟨0,0,fun u e q hp => (h₀ u e q hp).trans (smul_zero _).symm⟩
+  · exact ⟨0,0,fun {_} u e q hp => (h₀ u e q hp).trans (smul_zero _).symm⟩
   push Not at h₀
   obtain ⟨k₀,u₀,e₀,q₀,hp₀,hn⟩ := h₀
   have hm (i : Fin m) : i ∈ G.edgeList Finset.univ := by simp [mem_edgeList]

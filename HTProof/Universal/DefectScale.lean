@@ -4,11 +4,18 @@ public import HTProof.Universal.DefectSharp
 public import HTProof.Universal.DefectFlux
 
 /-!
-# Uniform estimates on rescaled mixed faces
+# Bounds for the integral over an upper face
 
-Section 7, U8(d). Removing a Schwinger generator gives one extra
-square root in the estimate. The surface Jacobian then leaves the
-whole-graph excess. The dominating function is independent of scale.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let the integral of a function
+`F` over the positions have the bound `Sharp (b+1)` for small Schwinger times. Consider the upper
+face `t_e = L` of the cube `(0, L]^(m+1)` of the times with `L ≤ 1`.
+
+* `Sharp.face_bound`: the absolute value of the density on this face, as a function of the ratios of
+  the other times to `L` and with the Jacobian `L^m`, is at most `(√L)^b` times an integrable
+  function which does not depend on `L`.
+* `Sharp.flux_bound`: so the absolute value of the integral over the face is at most a constant
+  times `(√L)^b`.
+* `Sharp.flux_small`: for `b > 0` the integral tends to zero for `L → 0`.
 -/
 
 @[expose] public section
@@ -19,6 +26,9 @@ open MeasureTheory Filter Topology
 variable {m b : ℕ} {E : Type} [MeasureSpace E]
   {F : E × Times (m+1) → ℂ}
 
+/-- For `L ≤ 1` the absolute value of the density on the face `t_e = L`, as a function of the ratios
+`u` of the other times to `L`, is at most `(√L)^b` times an integrable function which does not
+depend on `L`. -/
 theorem Sharp.face_bound (hf : Sharp (b+1) F) (c : ℂ) (e : Fin (m+1)) :
     ∃ B : Times m → ℝ, IntegrableOn B (timeCube m) volume ∧
       ∀ L : ℝ, 0 < L → L ≤ 1 → ∀ u ∈ timeCube m,
@@ -52,6 +62,8 @@ theorem Sharp.face_bound (hf : Sharp (b+1) F) (c : ℂ) (e : Fin (m+1)) :
     conv_rhs => arg 2; rw [← Real.sq_sqrt hL.le]
     ring
 
+/-- For `L ≤ 1` the absolute value of the integral over the face `t_e = L` is at most a constant
+times `(√L)^b`. -/
 theorem Sharp.flux_bound (hf : Sharp (b+1) F) (c : ℂ) (e : Fin (m+1)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ L : ℝ, 0 < L → L ≤ 1 →
       ‖∫ x in cube m L, face c F e L x‖ ≤ C * Real.sqrt L ^ b := by
@@ -62,6 +74,7 @@ theorem Sharp.flux_bound (hf : Sharp (b+1) F) (c : ℂ) (e : Fin (m+1)) :
   refine (ae_restrict_iff' measurableSet_timeCube).mpr (.of_forall fun u hu => ?_)
   exact (h L hL hl u hu).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
 
+/-- If `b > 0`, the integral over the face `t_e = L` tends to zero for `L → 0`. -/
 theorem Sharp.flux_small (hf : Sharp (b+1) F) (hb : 0 < b) (c : ℂ) (e : Fin (m+1)) :
     Tendsto (fun L => ∫ x in cube m L, face c F e L x) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨C,_,h⟩ := hf.flux_bound c e

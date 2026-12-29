@@ -3,12 +3,20 @@ module
 public import HTProof.Universal.IntrinsicTail
 
 /-!
-# Vanishing outside linked time faces
+# The anomaly of a tight graph does not depend on the scale
 
-Section 7, U8(d). The lower flux on an arbitrary measurable moving
-region tends to zero whenever some linked edge time stays positive
-uniformly. In particular the whole anomaly is independent of scale
-when all the marks are linked.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The defect is smaller than the
+bulk. Let `V_e` be the components of the flux of a graph with defect edges, on the space of its
+times. Two edges `e` and `f` are linked if `t_f V_e = t_e V_f` at all positive times (`Linked`). All
+edges of a set of vertices with `τ = 0` are linked.
+
+* `exterior_zero`: the integral of `V_e` over subsets of the face `t_e = ε` tends to zero for
+  `ε → 0`, if at each of their points an edge which is linked to `e` has a time of at least `c`, for
+  a fixed `c > 0`.
+* `lower_difference`: so if `e` is linked to all edges, the difference of the integrals over the
+  lower faces `t_e = ε` of the boxes `[ε,L]` and `[ε,c]` tends to zero.
+* `anomaly_linked`, `anomaly_tight`: if all edges are linked, in particular for a tight graph, the
+  anomaly at every scale `L` is the contribution `collision` of the whole graph.
 -/
 
 @[expose] public section
@@ -21,6 +29,8 @@ variable {h t r s : ℕ} (d : Diagram h t r s) {L c : ℝ}
 variable (hc : 0 < r+s)
 include hc
 
+/-- The integral of the flux over a subset `R ε` of the face `t_e = ε` tends to zero for `ε → 0`, if
+at every point of these sets an edge which is linked to `e` has a time of at least `c > 0`. -/
 theorem exterior_zero (hL : 0 < L) (hp : 0 < c) (e : Fin (d.m+1))
     (R : ℝ → Set (Times d.m))
     (hm : ∀ ε, MeasurableSet (R ε)) (hb : ∀ ε, R ε ⊆ timeBox d.m ε L)
@@ -54,6 +64,8 @@ theorem exterior_zero (hL : 0 < L) (hp : 0 < c) (e : Fin (d.m+1))
   exact mul_nonneg (mul_nonneg hC (Real.rpow_nonneg hε.1.le _)) (Finset.prod_nonneg
     fun i _ => Real.rpow_nonneg (hx i (Set.mem_univ _)).1.le _)
 
+/-- If `e` is linked to all edges, the part of the lower face `t_e = ε` on which some other time is
+larger than `c` does not contribute to the limit `ε → 0`. -/
 theorem lower_difference (hL : 0 < L) (hp : 0 < c) (hle : c ≤ L)
     (e : Fin (d.m+1)) (he : ∀ f, d.Linked e f) :
     Tendsto (fun ε => d.boxFace ε L e ε - d.boxFace ε c e ε) (𝓝[>] 0) (𝓝 0) := by
@@ -77,6 +89,7 @@ theorem lower_difference (hL : 0 < L) (hp : 0 < c) (hle : c ≤ L)
   exact setIntegral_sdiff measurableSet_Icc hi.integrableOn_Icc
     (Set.Icc_subset_Icc_right (fun _ => hle))
 
+/-- If all edges are linked, the anomaly at every scale is the contribution of the whole graph. -/
 theorem anomaly_linked (hl : ∀ e f, d.Linked e f) (hL : 0 < L) :
     d.anomaly L = d.collision := by
   have hu : ∀ᶠ c in 𝓝[>] (0 : ℝ), d.anomaly c = d.anomaly L := by
@@ -88,6 +101,7 @@ theorem anomaly_linked (hl : ∀ e f, d.Linked e f) (hL : 0 < L) :
       ((d.lower_limit hc hL).sub (d.lower_limit hc hc'.1)) hz)).symm
   exact (tendsto_nhds_unique ((d.collapse hc).congr' hu) tendsto_const_nhds).symm
 
+/-- **The anomaly of a tight graph** is the contribution of the whole graph, at every scale `L`. -/
 theorem anomaly_tight (ht : d.Tight) (hL : 0 < L) : d.anomaly L = d.collision :=
   d.anomaly_linked hc (fun _ _ => d.tight_link ht.1 (by simp [edgeList]) (by simp [edgeList])) hL
 

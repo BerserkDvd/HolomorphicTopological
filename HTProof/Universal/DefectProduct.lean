@@ -1,13 +1,23 @@
 module
 
 public import HTProof.Universal.DefectBlocks
+public import HTProof.Universal.GraphConverge
 
 /-!
-# Two blocks with one set of time differentials
+# Products of two forms on the space of times
 
-Section 7, U6 and U8. The total exponent in a prefix of N edges
-is at least N minus the weighted sum of the two cycle ranks.
-Overlapping time differentials vanish in the exterior product.
+Layer U, for statements U6 and U8 of `SPEC.md` with a defect (section 7). Let `F` and `U` be forms
+on the space of the Schwinger times of `m + 1` edges, which come from two graphs with these edges:
+`G` in `d` directions and `B` in `c` directions. In every order of the times each of them has a
+bound for small times which contains the ranks of the first `N` edges (`Controlled`). The condition
+`Rank` says that for every order of the edges and `1 ≤ N ≤ m + 1`
+
+  `(d+c) N + 1 ≤ d rk(G, N) + c rk(B, N) + N`.
+
+By `wedge` every coefficient `f` of the product `F U` then has the bound `Majorized`:
+`|f(t)| ∏ t_e ≤ C √t_i` on the unit cube `(0, 1]^(m+1)` for every `i`. This bound makes it
+integrable over the times (`DefectLimits.lean`). In a term of the product which is not zero the two
+forms have no differential `dt_e` in common.
 -/
 
 @[expose] public section
@@ -18,16 +28,24 @@ open Grassmann
 variable {n p m d c : ℕ} {G : Graph (n+1) (m+1)} {B : Graph (p+1) (m+1)}
   {K J : Finset (Fin (m+1))} {f g : Times (m+1) → ℂ}
 
-/-- Tangential and normal dimensions are d and c. -/
+/-- The condition for the convergence of the integrals over small times. In every order `σ` of the
+edges and for every `N ≥ 1` the ranks of the first `N` edges satisfy
+`(d+c) N + 1 ≤ d rk(G, N) + c rk(B, N) + N`. Here `d` is the number of the directions of `G`, along
+the defect, and `c` that of `B`, normal to it. For a graph with bulk edges only this is the
+inequality `τ(F) ≥ 0` for every nonempty set `F` of edges. -/
 def Rank (G : Graph (n+1) (m+1)) (B : Graph (p+1) (m+1)) (d c : ℕ) : Prop :=
   ∀ (σ : Equiv.Perm (Fin (m+1))) N, 1 ≤ N → N ≤ m+1 →
     (d+c)*N + 1 ≤ d * rk (G.permEdges σ) N + c * rk (B.permEdges σ) N + N
 
+/-- The function is continuous at positive times, and on the unit cube `(0, 1]^(m+1)` it satisfies
+`|f(t)| ∏ t_e ≤ C √t_i` for every `i`. -/
 def Majorized (f : Times (m+1) → ℂ) : Prop :=
   (∀ t, (∀ i, 0 < t i) → ContinuousAt f t) ∧
     ∃ C : ℝ, 0 ≤ C ∧ ∀ t ∈ timeCube (m+1), ∀ i,
       ‖f t‖ * ∏ e, t e ≤ C * Real.sqrt (t i)
 
+/-- The bound for the product of two coefficients at times in increasing order, if the sets `K` and
+`J` of their time differentials are disjoint. -/
 theorem sector_mul (hf : Estimate G K d f) (hg : Estimate B J c g) (hj : Disjoint K J)
     (hr : ∀ N, 1 ≤ N → N ≤ m+1 → (d+c)*N + 1 ≤ d * rk G N + c * rk B N + N) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ t : Times (m+1), (∀ i, 0 < t i) → Monotone t →
@@ -65,6 +83,7 @@ theorem sector_mul (hf : Estimate G K d f) (hg : Estimate B J c g) (hj : Disjoin
 
 variable {F U : TimeForm (m+1)}
 
+/-- The bound for the product of two coefficients whose sets of time differentials are disjoint. -/
 theorem pair (hf : Controlled G d F) (hu : Controlled B c U)
     (hr : Rank G B d c) (hj : Disjoint K J) :
     Majorized (fun t => coeff K (F t) * coeff J (U t)) := by
@@ -84,6 +103,7 @@ theorem pair (hf : Controlled G d F) (hu : Controlled B c U)
   exact hs.trans (mul_le_mul (Finset.single_le_sum (f := C) (fun j _ => h0 j) (Finset.mem_univ σ))
     (Real.sqrt_le_sqrt hi) (Real.sqrt_nonneg _) (Finset.sum_nonneg fun j _ => h0 j))
 
+/-- A constant multiple of a function with the bound has the bound. -/
 theorem Majorized.const_mul (hf : Majorized f) (b : ℂ) :
     Majorized (fun t => b * f t) := by
   obtain ⟨hc,C,h0,h⟩ := hf
@@ -92,6 +112,7 @@ theorem Majorized.const_mul (hf : Majorized f) (b : ℂ) :
   rw [norm_mul,mul_assoc,mul_assoc]
   exact mul_le_mul_of_nonneg_left (h t ht i) (norm_nonneg _)
 
+/-- A finite sum of functions with the bound has the bound. -/
 theorem Majorized.sum {α : Type} [Fintype α] {u : α → Times (m+1) → ℂ}
     (hu : ∀ a, Majorized (u a)) : Majorized (fun t => ∑ a, u a t) := by
   refine ⟨fun t ht => tendsto_finsetSum _ (fun a _ => ((hu a).1 t ht).tendsto),?_⟩
@@ -113,6 +134,8 @@ private theorem overlap (A : Finset (Fin (m+1))) (hj : ¬ Disjoint K J) :
   · linear_combination h / 2
   · linear_combination h / 3
 
+/-- **The bound for the product of two forms.** Under the condition `Rank` every coefficient of the
+product has the bound `Majorized`. -/
 theorem wedge (hf : Controlled G d F) (hu : Controlled B c U)
     (hr : Rank G B d c) (A : Finset (Fin (m+1))) :
     Majorized (fun t => coeff A (F t * U t)) := by

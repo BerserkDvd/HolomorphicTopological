@@ -1,15 +1,15 @@
 module
 
-public import HTProof.Fields.ClassicalBracket
 public import HTProof.Fields.IteratedBracket
 
 /-!
 # The contribution of a matching of listed letters
 
-Layer F. A bracket of words is a sum over the matchings of their letters. The contribution of a
-matching depends on the words only through the list of their letters with derivatives and through
-the product of the coefficients (`Operator.PairingData.matchingTerm`). It contains the product of
-the pairings of the paired letters (`Operator.PairingData.matchingTerm_eq`).
+Layer F, for statements F2 and D8 of `SPEC.md`. A bracket of words is a sum over the matchings of
+their letters. The contribution of a matching depends on the words only through the list of their
+letters with derivatives and through the product of the coefficients
+(`Operator.PairingData.matchingTerm`). It contains the product of the pairings of the paired letters
+(`Operator.PairingData.matchingTerm_eq`).
 -/
 
 @[expose] public section

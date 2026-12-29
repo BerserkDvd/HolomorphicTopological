@@ -2,7 +2,6 @@ module
 
 public import HTProof.Universal.Wall.LeafEdge
 public import HTProof.Universal.Wall.LeafPositions
-public import HTProof.Universal.Wall.WickValues
 public import Mathlib.Analysis.Complex.Isometry
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
@@ -184,7 +183,6 @@ theorem integral_shiftLeaf (h0 : 0 < τ 0) (g : JointSpace n Dᶜ.card h t 0 1 �
     (hF : ∀ z, F z = leafKernel (h := h) l (τ 0) (shiftLeaf D v h t 0 1 z).1 *
       g (shiftLeaf D v h t 0 1 z).2) :
     ∫ z, F z = (if l = [] then 1 else 0) * ∫ z, g z := by
-  have : SFinite (volume : Measure (JointSpace n Dᶜ.card h t 0 1)) := Measure.prod.instSFinite
   rw [funext hF, (shiftLeaf_preserving D v).integral_comp'
     (fun p : Space h t × JointSpace n Dᶜ.card h t 0 1 => leafKernel (h := h) l (τ 0) p.1 * g p.2),
     Measure.volume_eq_prod, integral_prod_mul (leafKernel (h := h) l (τ 0)) g,

@@ -1,7 +1,6 @@
 module
 
-public import HTProof.Fields.CrossMatching
-public import HTProof.Fields.WallOperator
+public import HTProof.Fields.IntrinsicWeightOrdered
 
 /-!
 # The sum over the matchings for letters with derivatives, listed in any order

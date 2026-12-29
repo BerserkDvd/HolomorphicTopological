@@ -1,6 +1,6 @@
 module
 
-public import HTProof.Fields.IteratedBracket
+public import HTProof.Fields.GradedInputs
 public import Mathlib.Order.Sigma
 
 /-!

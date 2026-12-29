@@ -4,11 +4,19 @@ public import HTProof.Analysis.UniformKernel
 public import HTProof.Universal.DefectIntegral
 
 /-!
-# Uniform sector estimates as bounds on kernels
+# The kernel of a graph and its bounds for small times
 
-Section 7, U8. A coefficient of the position integral on a test
-monomial is a scalar kernel. Normalize by the sector monomial
-before applying it to a family of tests.
+Layer U, for statement U8 of `SPEC.md` with a defect (section 7). Let the last vertex of a graph be
+at zero. For a test form `f dx_I` with one monomial in the differentials, the coefficient of `dt_K`
+in the integral over the positions is the integral of `f` times a function of the positions and of
+the Schwinger times. This function is the kernel `scalar G I K q` (`scalar_integral`).
+
+In every order of the times this integral is bounded, for small times, by a product of powers of the
+square roots of the times with the exponents `power`, divided by the product of the times.
+
+* `scalar_estimate`: the bound is uniform for a bounded set of functions `f`.
+* `normal_uniform`: the kernels, divided by this bound, define linear functionals which are
+  uniformly bounded on bounded sets of functions with bounded derivatives (`UniformKernel`).
 -/
 
 @[expose] public section
@@ -19,10 +27,13 @@ open Grassmann MeasureTheory
 
 variable {n m H T k a : ℕ} {ι : Type}
 
+/-- The positions of `n` points in `ℂ^H × ℝ^T`. -/
 abbrev Positions (n H T : ℕ) := Fin n → Space H T
 
 variable {G : Graph (n+1) (m+1)} {K : Finset (Fin (m+1))} {d : ℕ}
 
+/-- The bound `FamilyEstimate` passes to a family of functions with the same absolute values up to a
+constant factor `b ≥ 0`. -/
 theorem FamilyEstimate.transfer {f u : ι → Times (m+1) → ℂ} (hf : FamilyEstimate G K d f)
     (b : ℝ) (hb : 0 ≤ b) (he : ∀ i t, (∀ e, 0 < t e) → ‖u i t‖ = b * ‖f i t‖) :
     FamilyEstimate G K d u := by
@@ -31,6 +42,8 @@ theorem FamilyEstimate.transfer {f u : ι → Times (m+1) → ℂ} (hf : FamilyE
   rw [he i t ht,mul_assoc,mul_assoc]
   exact mul_le_mul_of_nonneg_left (h i t ht hm hl) hb
 
+/-- For a bounded set of test forms the coefficients of the integrals over the positions satisfy the
+bound for small times with one constant, in every order `σ` of the times. -/
 theorem family_permute (A : Graph (n+1) a) (hg : (G.append A).Connected)
     {τ : Fin a → ℝ} (hτ : ∀ i, 0 < τ i) {u : ι → Form (Positions n H T) (PosDir n H T)}
     (hu : ∀ I, UniformTests (fun x => Real.exp (-A.quad x τ)) (fun i => Form.coeff I (u i)))
@@ -49,6 +62,7 @@ theorem family_permute (A : Graph (n+1) a) (hg : (G.append A).Connected)
   rw [G.coeff_wA_permEdges σ (u i) _ ht,hq,norm_mul,hs,one_mul,hc,norm_mul]
   rfl
 
+/-- The bound of `family_permute` for the integrals at the times `L t`, with a scale `L > 0`. -/
 theorem family_scaled (A : Graph (n+1) a) (hg : (G.append A).Connected)
     {τ : Fin a → ℝ} (hτ : ∀ i, 0 < τ i) {u : ι → Form (Positions n H T) (PosDir n H T)}
     (hu : ∀ I, UniformTests (fun x => Real.exp (-A.quad x τ)) (fun i => Form.coeff I (u i)))
@@ -78,13 +92,18 @@ theorem family_scaled (A : Graph (n+1) a) (hg : (G.append A).Connected)
   intro i t ht
   rw [← he,G.coeff_wA_scale (u i) q (t := t ∘ σ.symm) (fun i => ht _) hr,norm_mul]
 
+/-- The kernel of a graph for the monomial `I` of the test form and the coefficient of `dt_K`, at
+the times `t` and the positions `x`. The word `q` lists the derivatives in the shifts. -/
 def scalar (G : Graph (n+1) m) (I : Finset (PosDir n H T)) (K : Finset (Fin m))
     (q : Fin k → Fin m × Fin H) (t : Times m) (x : Positions n H T) :=
   G.zFactor q (x,t) * testFunctional K I (G.anchoredForm 0 0 (x,t))
 
+/-- The test form `f dx_I` with one monomial in the differentials. -/
 def simple (I : Finset (PosDir n H T)) (f : Positions n H T → ℂ) :
     Form (Positions n H T) (PosDir n H T) := fun x => f x • monomial I
 
+/-- The integral of `f` times the kernel is the coefficient of `dt_K` in the integral of the graph
+with the test form `f dx_I`. -/
 theorem scalar_integral (G : Graph (n+1) m) (I : Finset (PosDir n H T)) (K : Finset (Fin m))
     (q : Fin k → Fin m × Fin H) (t : Times m) (f : Positions n H T → ℂ) :
     (∫ x, f x * scalar G I K q t x) = coeff K (G.wA (simple I f) q t) := by
@@ -93,6 +112,8 @@ theorem scalar_integral (G : Graph (n+1) m) (I : Finset (PosDir n H T)) (K : Fin
   simp only [simple,scalar,testFunctional_apply,map_smul,smul_mul_assoc,smul_eq_mul]
   ring
 
+/-- If the derivatives of the functions `f i` have common bounds, so have those of the coefficients
+of the test forms `f i dx_I`. -/
 theorem simple_uniform (I : Finset (PosDir n H T)) {f : ι → Positions n H T → ℂ}
     {g : Positions n H T → ℝ} (hf : UniformTests g f) (J : Finset (PosDir n H T)) :
     UniformTests g (fun i => Form.coeff J (simple I (f i))) := by
@@ -103,6 +124,8 @@ theorem simple_uniform (I : Finset (PosDir n H T)) {f : ι → Positions n H T �
   rw [he]
   exact hf.const_mul _
 
+/-- The integrals of a bounded set of functions against the kernel have a common bound for small
+times, in every order of the times. -/
 theorem scalar_estimate (A : Graph (n+1) a) (hg : (G.append A).Connected)
     {τ : Fin a → ℝ} (hτ : ∀ i, 0 < τ i) {f : ι → Positions n H T → ℂ}
     (hf : UniformTests (fun x => Real.exp (-A.quad x τ)) f)
@@ -113,6 +136,8 @@ theorem scalar_estimate (A : Graph (n+1) a) (hg : (G.append A).Connected)
   simp_rw [scalar_integral]
   exact family_scaled A hg hτ (simple_uniform I hf) q σ K hL
 
+/-- The kernel of a connected graph has Gaussian bounds in the positions, uniformly for times in a
+compact set of positive times. -/
 theorem scalar_gauss {G : Graph (n+1) m} (hg : G.Connected) (I : Finset (PosDir n H T))
     (K : Finset (Fin m)) (q : Fin k → Fin m × Fin H) :
     Gauss1 (posTimes m) (fun p : GraphSpace n m H T => scalar G I K q p.2 p.1) := by
@@ -124,21 +149,28 @@ theorem scalar_gauss {G : Graph (n+1) m} (hg : G.Connected) (I : Finset (PosDir 
   rw [scalar,Graph.anchoredForm_eq_smul,map_smul,smul_eq_mul]
   ring
 
+/-- The times in increasing order, `0 < t_0 ≤ … ≤ t_m ≤ 1`. -/
 abbrev Sector (m : ℕ) :=
   {t : Times (m+1) // (∀ e, 0 < t e) ∧ Monotone t ∧ t (Fin.last m) ≤ 1}
 
+/-- The inverse of the bound for small times: the product of the times divided by the product of the
+powers of their square roots with the exponents `power`. -/
 def multiplier (G : Graph (n+1) (m+1)) (K : Finset (Fin (m+1))) (d : ℕ)
     (t : Times (m+1)) := (∏ e, t e) / mon t (power G d K)
 
+/-- The function `multiplier` is positive at positive times. -/
 theorem multiplier_pos {t : Times (m+1)} (ht : ∀ e, 0 < t e) : 0 < multiplier G K d t :=
   div_pos (Finset.prod_pos fun _ _ => ht _) (mon_pos ht _)
 
+/-- The kernel divided by its bound for small times, at the times `L t` in the order `σ`. -/
 def normalized (G : Graph (n+1) (m+1)) (I : Finset (PosDir n H T))
     (q : Fin k → Fin (m+1) × Fin H) (σ : Equiv.Perm (Fin (m+1))) (K : Finset (Fin (m+1)))
     (L : ℝ) (t : Sector m) (x : Positions n H T) : ℂ :=
   (multiplier (G.permEdges σ) K (H+T) t.val : ℂ) *
     scalar G I (K.map σ.toEmbedding) q (L • (t.val ∘ σ.symm)) x
 
+/-- **Uniformly bounded functionals.** For a connected graph the kernels divided by their bounds are
+uniformly bounded on every bounded set of functions with bounded derivatives. -/
 theorem normal_uniform (hg : G.Connected) (I : Finset (PosDir n H T))
     (q : Fin k → Fin (m+1) × Fin H) (σ : Equiv.Perm (Fin (m+1))) (K : Finset (Fin (m+1)))
     {L : ℝ} (hL : 0 < L) : UniformKernel volume (normalized G I q σ K L) := by

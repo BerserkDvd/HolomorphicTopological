@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Universal.GraphTestIntegrable
 public import HTProof.Universal.GraphTestLift
 
 /-!

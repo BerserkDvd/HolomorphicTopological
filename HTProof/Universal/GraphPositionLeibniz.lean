@@ -1,12 +1,17 @@
 module
 
 public import HTProof.Universal.GraphPositionCurrent
+public import HTProof.Universal.VertexShift
 
 /-!
-# The vertex derivative with an arbitrary odd functional
+# The Leibniz rule for a test form times the propagators
 
-Section 7, U8(d). The derivative splits into the derivative of the
-test and one shift derivative for each incident edge with its sign.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). At fixed positive times
+consider a test form times the propagators of a graph, with a linear functional applied to the form,
+as a function of the positions (`Graph.edgeTest`). Its holomorphic derivative in the position of a
+vertex has two parts. In the first the test form is differentiated. The second is the sum over the
+edges at the vertex, with signs, of the terms with a derivative in the shift of the edge
+(`Graph.edgeTest_deriv`, `Graph.edgeTest_word`).
 -/
 
 @[expose] public section
@@ -19,12 +24,19 @@ variable {n m H T : ℕ} (G : Graph n m) (τ : Fin m → ℝ)
 variable (L : Module.Dual ℂ (Grassmann (GraphDir n m H T)))
   (q : List (Fin m × Fin H)) (a : TestForm n H T)
 
+/-- The value of the linear functional `L` at the test form `a` times the propagators at the times
+`τ`, multiplied by the factor `zFactor` for the word `q` in the shifts, as a function of the
+positions. -/
 def edgeTest (x : Fin n → Space H T) :=
   G.lift.zFactor q.get (x,τ) * L (posEmbed (a x) * G.lift.anchoredForm 0 0 (x,τ))
 
+/-- The functional `L` after multiplication by the product of the differentials in `I` from the
+left. -/
 def withPosition (I : Finset (PosDir n H T)) : Module.Dual ℂ (Grassmann (GraphDir n m H T)) :=
   L ∘ₗ LinearMap.mulLeft ℂ (posEmbed (monomial I))
 
+/-- The function `edgeTest` is the sum over `I` of the coefficient `I` of the test form times the
+function `testedEdges` for the functional `withPosition L I`. -/
 theorem edgeTest_sum (x : Fin n → Space H T) :
     G.edgeTest τ L q a x = ∑ I, Form.coeff I a x * G.testedEdges τ q (withPosition L I) x := by
   rw [edgeTest]
@@ -37,6 +49,8 @@ variable {a} (ha : IsTestData a) (v : Fin n) (j : Fin H) (x : Fin n → Space H 
   (ht : ∀ e, 0 < τ e)
 
 include ha ht in
+/-- **The Leibniz rule**: the derivative in the position of `v` is the term with the derivative of
+the test form plus the sum over the edges with one more letter in the word of shifts. -/
 theorem edgeTest_deriv :
     DifferentiableAt ℝ (G.edgeTest τ L q a) x ∧
     wirt v j (G.edgeTest τ L q a) x =
@@ -62,6 +76,8 @@ theorem edgeTest_deriv :
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
 
 include ha ht in
+/-- The Leibniz rule for a test form which is already differentiated along the word `l`. The
+additional letters stand at the end of the words. -/
 theorem edgeTest_word (l : List (Fin n × Fin H)) :
     wirt v j (G.edgeTest τ L q (partialJet id l a)) x =
       G.edgeTest τ L q (partialJet id (l ++ [(v,j)]) a) x +

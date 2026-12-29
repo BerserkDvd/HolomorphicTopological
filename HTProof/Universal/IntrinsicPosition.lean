@@ -4,12 +4,21 @@ public import HTProof.Universal.IntrinsicDivergence
 public import HTProof.Universal.GraphPositionLeibniz
 
 /-!
-# Holomorphic shifts for a mixed edge product
+# The derivative at a vertex of the propagators
 
-Section 7, U4(b). The intrinsic blocks retain a subset of the ambient
-one-forms. Their product is annihilated by the same holomorphic
-derivative. We use the unrestricted scalar shifts in the ambient space
-and identify them on the confined subspace.
+Layer U, for statement U4(b) of `SPEC.md` with a defect (section 7).
+
+The one-forms `dy^a` and `ds^b` of the edges do not depend on the holomorphic coordinates of the
+positions (`hol_blocks`). Only the Gaussians of the edges depend on them. At fixed Schwinger times
+let `testedEdges` be the value of a linear functional on the product of the one-forms, multiplied by
+the Gaussians and by the factors of derivatives in the shifts, as a function of the positions. Its
+derivative in a holomorphic coordinate of the position of a vertex is the sum over the edges at the
+vertex, with the sign of their direction, of the same functions with one more derivative in the
+shift of the edge (`incidence_edges`).
+
+A defect edge has only the one-forms along the defect, but its Gaussian here has all directions of
+the bulk. So the equations hold at all positions of the vertices, not only for vertices on the
+defect.
 -/
 
 @[expose] public section
@@ -19,6 +28,8 @@ open scoped Classical
 open Grassmann GraphDir Filter
 variable {n m h t r s : ℕ} (G : Graph n m) (E : Finset (Fin m)) (τ : Times m)
 
+/-- The product of the one-forms of the edges is differentiable at positive times, and the
+derivatives of its coefficients in the holomorphic coordinate `a` of the vertex `v` are zero. -/
 theorem hol_blocks (v : Fin n) (a : Fin (h+r))
     (j : GraphDir n m (h+r) (t+s)) {p : GraphSpace n m (h+r) (t+s)} (hp : ∀ e, 0 < p.2 e) :
     Form.DiffAt (blocks G E h t r s).prod p
@@ -46,17 +57,6 @@ theorem hol_blocks (v : Fin n) (a : Fin (h+r))
 
 variable (v : Fin n) (j : Fin (h+r)) (x : Fin n → Space (h+r) (t+s))
 
-private theorem slice_hol {f : GraphSpace n m (h+r) (t+s) → ℂ} (hf : DifferentiableAt ℝ f (x,τ)) :
-    DifferentiableAt ℝ (fun z => f (z,τ)) x ∧
-    wirt v j (fun z => f (z,τ)) x =
-      (holFrame v j).deriv (pos v (Sum.inlₗ j)) f (x,τ) / 2 := by
-  have hd : HasFDerivAt (fun y => f (y,τ))
-      ((fderiv ℝ f (x,τ)).comp (ContinuousLinearMap.inl ℝ (Fin n → Space (h+r) (t+s)) (Fin m → ℝ))) x :=
-    hf.hasFDerivAt.comp x (hasFDerivAt_prodMk_left x τ)
-  exact ⟨hd.differentiableAt,by
-    rw [wirt,hd.fderiv]
-    rfl⟩
-
 private theorem constant_forms (L : Module.Dual ℂ (Grassmann (GraphDir n m (h+r) (t+s))))
     (ht : ∀ e, 0 < τ e) :
     DifferentiableAt ℝ (fun y => L ((blocks G E h t r s).prod (y,τ))) x ∧
@@ -77,9 +77,14 @@ private theorem constant_forms (L : Module.Dual ℂ (Grassmann (GraphDir n m (h+
 
 variable (q : List (Fin m × Fin (h+r)))
 
+/-- At fixed times `τ` the function of the positions `x` given by the value of the linear functional
+`L` on the product of the one-forms of the edges, multiplied by the Gaussians of the edges and by
+the factors of the derivatives `q` in the shifts. -/
 def testedEdges (L : Module.Dual ℂ (Grassmann (GraphDir n m (h+r) (t+s)))) (x : Fin n → Space (h+r) (t+s)) :=
   G.edgeWeight τ q x * L ((blocks G E h t r s).prod (x,τ))
 
+/-- The derivative in the holomorphic coordinate `j` of the vertex `v` multiplies `testedEdges` by
+minus the sum, with signs, of the functions `y^j` along the edges at `v`. -/
 theorem testedEdges_deriv (L : Module.Dual ℂ (Grassmann (GraphDir n m (h+r) (t+s))))
     (ht : ∀ e, 0 < τ e) :
     DifferentiableAt ℝ (testedEdges G E τ q L) x ∧
@@ -91,6 +96,10 @@ theorem testedEdges_deriv (L : Module.Dual ℂ (Grassmann (GraphDir n m (h+r) (t
   refine ⟨hd.mul hd',?_⟩
   rw [wirt_eq,Frame.deriv_mul _ _ hd hd',← wirt_eq,he,he',mul_zero,add_zero,mul_assoc]
 
+/-- **The derivative in the position of a vertex as derivatives in the shifts.** The derivative of
+`testedEdges` in the holomorphic coordinate `j` of the vertex `v` is the sum over the edges at `v`,
+with the sign `1` for an edge which starts at `v` and `-1` for one which ends there, of the
+functions with a further derivative in the shift of the edge. -/
 theorem incidence_edges (L : Module.Dual ℂ (Grassmann (GraphDir n m (h+r) (t+s))))
     (ht : ∀ e, 0 < τ e) :
     wirt v j (testedEdges G E τ q L) x = ∑ e, (G.lift.incidence e v : ℂ) *

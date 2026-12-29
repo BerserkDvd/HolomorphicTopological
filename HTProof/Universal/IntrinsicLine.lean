@@ -5,12 +5,21 @@ public import HTProof.Universal.IntrinsicSeparate
 public import HTProof.Universal.DefectLine
 
 /-!
-# One line for the marked currents of a tight mixed graph
+# The form of a graph with `τ(Γ) = 0` on the faces is unique up to a factor
 
-Section 7, U8(d). After adjoining the marked time the form fills the
-projected relative subspace. Its line is independent of the point,
-the clocks, the mark, and the derivative word. On this line a single
-test in position differentials detects the current.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+On the face of the edge `e` the integrand is given by the form `pulse`: `dt_e` times the product of
+the propagators and of the factors of the derivatives in the shifts. It is a product of one-forms in
+the space spanned by the differentials of the relative positions and of the Schwinger times. For
+`τ(Γ) = 0` their number is at least the dimension of this space. So up to a factor the form does not
+depend on the edge, the positions, the times and the derivatives (`pulse_line`).
+
+`Normalized D G E b y` says that the form is `y` times a factor, and that the factor is its value on
+the constant test form `b`. This value is the coefficient of all differentials in `dt_e` times `b`
+times the propagators (`traceForm`), with the factors of the derivatives in the shifts. For
+`τ(Γ) = 0` such `b` and `y` exist (`normalize_pulse`). With them the integral over the positions of
+the vertices of a subgraph can be separated from the other positions, in `IntrinsicSmear.lean`.
 -/
 
 @[expose] public section
@@ -20,6 +29,9 @@ open Grassmann GraphDir
 open scoped Classical
 variable {n m h t r s k : ℕ} (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m))
 
+/-- **The form on the faces is unique up to a factor, if `τ(Γ) = 0`.** There is an element `y` of
+the exterior algebra such that `dt_e` times the product of the propagators is a multiple of `y`, for
+every edge `e`, all positions, all positive times and all derivatives in the shifts. -/
 theorem pulse_line (ht : tau D G E Finset.univ h t r s = 0) :
     ∃ y : Grassmann (Dir D m h t r s), ∀ {k : ℕ} (u : Fin k → Fin m × Fin (h+r))
       (e : Fin m) (q : X n m h t r s), (∀ j, 0 < q.2 j) → ∃ c : ℂ, pulse D G E u e q = c • y := by
@@ -67,6 +79,9 @@ theorem pulse_line (ht : tau D G E Finset.univ h t r s = 0) :
   rw [pulse,product,List.ofFn_eq_map,hd,mul_smul_comm,hc,smul_smul,smul_smul]
   exact ⟨_,rfl⟩
 
+/-- The value of the form `pulse` on the test form `a` is the product of the factors of the
+derivatives times `traceForm`, the coefficient of all differentials in `dt_e` times `a` times the
+product of the propagators. -/
 theorem pairing_pulse (u : Fin k → Fin m × Fin (h+r)) (e : Fin m) (q : X n m h t r s)
     (a : Grassmann (PosDir n (h+r) (t+s))) :
     pairing (h := h) (t := t) (r := r) (s := s) D m a (pulse D G E u e q) =
@@ -75,16 +90,23 @@ theorem pairing_pulse (u : Fin k → Fin m × Fin (h+r)) (e : Fin m) (q : X n m 
     LinearMap.mulLeft_apply,LinearMap.mulRight_apply,AlgHom.toLinearMap_apply]
   rw [← mul_assoc (ExteriorAlgebra.ι ℂ _),ι_mul _ (pullForm D m h t r s a),mul_assoc]
 
-/-- One test and one form work simultaneously for every derivative word.
-No nonvanishing assumption on the graph or its numerical weight is needed. -/
+/-- For every word `u` of derivatives, every edge `e`, all positions and all positive times the form
+`pulse` is `y` times its value on the constant test form `b`. By `pairing_pulse` this value is the
+product of the factors of the derivatives and of `traceForm`. -/
+def Normalized (b : Grassmann (PosDir n (h+r) (t+s))) (y : Grassmann (Dir D m h t r s)) :=
+  ∀ {k : ℕ} (u : Fin k → Fin m × Fin (h+r)) (e : Fin m) (q : X n m h t r s),
+    (∀ j, 0 < q.2 j) → pulse D G E u e q = (G.lift.zFactor u q * traceForm D G E e q b) • y
+
+/-- **The factor as the value on a test form.** For `τ(Γ) = 0` there are a constant test form `a`
+and a form `y` such that `pulse` is `y` times its value on `a`, for all edges and all words of
+derivatives. This includes the case in which the product of the propagators is identically zero. -/
 theorem normalize_pulse (ht : tau D G E Finset.univ h t r s = 0) :
     ∃ (a : Grassmann (PosDir n (h+r) (t+s))) (y : Grassmann (Dir D m h t r s)),
-      ∀ {k : ℕ} (u : Fin k → Fin m × Fin (h+r)) (e : Fin m) (q : X n m h t r s),
-        (∀ j, 0 < q.2 j) → pulse D G E u e q = (G.lift.zFactor u q * traceForm D G E e q a) • y := by
+      Normalized D G E a y := by
   obtain ⟨y,hy⟩ := pulse_line D G E ht
   by_cases h₀ : ∀ {k : ℕ} (u : Fin k → Fin m × Fin (h+r)) (e : Fin m) (q : X n m h t r s),
       (∀ j, 0 < q.2 j) → pulse D G E u e q = 0
-  · exact ⟨0,0,fun u e q hp => (h₀ u e q hp).trans (smul_zero _).symm⟩
+  · exact ⟨0,0,fun {_} u e q hp => (h₀ u e q hp).trans (smul_zero _).symm⟩
   push Not at h₀
   obtain ⟨k₀,u₀,e₀,q₀,hp₀,hn⟩ := h₀
   have hm (i : Fin m) : i ∈ G.edgeList Finset.univ := by simp [mem_edgeList]

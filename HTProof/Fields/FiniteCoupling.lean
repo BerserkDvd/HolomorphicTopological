@@ -2,7 +2,6 @@ module
 
 public import HTProof.Fields.ClassicalBracket
 public import HTProof.Fields.IntrinsicFields
-public import HTProof.Fields.QuantumJetChain
 public import HTProof.Fields.WordFamily
 
 /-!

@@ -1,13 +1,23 @@
 module
 
-public import HTProof.Universal.DefectSmear
+public import HTProof.Universal.DefectBoxes
+public import HTProof.Universal.GraphMarkedDiagonal
 
 /-!
-# The inner ratio cube in the induced edge order
+# Integrals over the upper faces of a cube of times
 
-Section 7, U8(d). Rename the edges of a cut, including the punctured
-index set of each face. The resulting radial integral is the sum of
-ordinary upper faces of the smaller graph.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). For functions `F e` of `n`
+Schwinger times, one for each index `e`, let `rimFlux F` be the function of `a > 0` which is the sum
+over `e` of the integral of `F e` over the upper face `t_e = a` of the cube `(0, a]^n`. The union of
+these faces is the *rim* in this name.
+
+* `radial_inner`: let `S` be a set of edges of a graph, and fix the times of the other edges.
+  Suppose that functions `V e`, for `e` in `S`, are a constant times functions `F` of the times of
+  the edges in `S`. Then the sum of the integrals of `V e` over the faces where `t_e = a` is the
+  largest time of the edges in `S` is this constant times `rimFlux F a`.
+* `Diagram.radial_upper`: for the flux of a graph `rimFlux` is the sum of the integrals over its
+  upper faces.
+* `Diagram.radial_limit`: this sum tends to `Diagram.collision` for `a → 0`.
 -/
 
 @[expose] public section
@@ -17,11 +27,15 @@ open MeasureTheory Filter Topology
 open scoped Classical
 variable {m k h t r s : ℕ} {S : Finset (Fin (m+1))}
 
+/-- The sum over `e` of the integral of `F e` over the upper face `t_e = a` of the cube `(0, a]^n`.
+The integral is written in the ratios `u` of the other times to `a`. The sum is zero for `n = 0`. -/
 def rimFlux : {n : ℕ} → (Fin n → Times n → ℂ) → ℝ → ℂ
   | 0, _, _ => 0
   | n+1,F,a => ∑ e, ∫ u in timeCube n,
       (a : ℂ)^n * F e (Fin.insertNth (α := fun _ => ℝ) e a (a • u))
 
+/-- A numbering `σ` of the elements of `S` gives a numbering of the elements of `S` other than
+`σ e`. -/
 def punctured (σ : Fin (k+1) ≃ ↥S) (e : Fin (k+1)) :
     Fin k ≃ ↥(S.erase (σ e).val) :=
   Equiv.ofBijective
@@ -29,7 +43,8 @@ def punctured (σ : Fin (k+1) ≃ ↥S) (e : Fin (k+1)) :
       fun he => Fin.succAbove_ne _ _ (σ.injective (Subtype.ext he)),(σ _).prop⟩⟩) (by
       constructor
       · intro i j h
-        have hh : (σ (e.succAbove i)).val = (σ (e.succAbove j)).val := congrArg (fun x : ↥(S.erase (σ e).val) => x.val) h
+        have hh : (σ (e.succAbove i)).val = (σ (e.succAbove j)).val :=
+          congrArg (fun x : ↥(S.erase (σ e).val) => x.val) h
         exact Fin.succAbove_right_injective (σ.injective (Subtype.ext hh))
       · rintro ⟨i,hi⟩
         obtain ⟨hne,hs⟩ := Finset.mem_erase.mp hi
@@ -40,6 +55,8 @@ def punctured (σ : Fin (k+1) ≃ ↥S) (e : Fin (k+1)) :
           exact hne (congrArg Subtype.val hj.symm))
         exact ⟨l,Subtype.ext (congrArg (fun v : ↥S => v.val) hj)⟩)
 
+/-- The integral over the unit cube for the elements of `S` other than `σ e`, written in the
+numbering `punctured σ e`. -/
 theorem punctured_integral (σ : Fin (k+1) ≃ ↥S) (e : Fin (k+1))
     (f : (↥(S.erase (σ e).val) → ℝ) → ℂ) :
     (∫ u in BoxTrace.cube _ 1, f u) =
@@ -59,6 +76,8 @@ theorem punctured_integral (σ : Fin (k+1) ≃ ↥S) (e : Fin (k+1))
   rw [hpre] at hi
   exact hi.symm
 
+/-- The times of the edges in `S` on the face where the time of `σ e` is `a`, in the numbering `σ`:
+the time with the index `e` is `a`, and the others are `a` times the ratios `u`. -/
 theorem times_punctured (σ : Fin (k+1) ≃ ↥S) (e : Fin (k+1)) (τ : ↥Sᶜ → ℝ)
     (a : ℝ) (u : Times k) :
     (fun i => collisionTimes (σ e) a τ
@@ -74,17 +93,7 @@ theorem times_punctured (σ : Fin (k+1) ≃ ↥S) (e : Fin (k+1)) (τ : ↥Sᶜ 
   exact congrArg (a * ·) (MeasurableEquiv.piCongrLeft_apply_apply (punctured σ e)
     (β := fun _ => ℝ) u j)
 
-theorem times_positive (e : ↥S) {a : ℝ} (ha : 0 < a) {τ : ↥Sᶜ → ℝ} (hτ : ∀ i, 0 < τ i)
-    {u : ↥(S.erase e.val) → ℝ} (hu : u ∈ BoxTrace.cube _ 1) :
-    ∀ i, 0 < collisionTimes e a τ u i := by
-  intro i
-  unfold collisionTimes
-  split
-  · split
-    · exact ha
-    · exact mul_pos ha (hu _ (Set.mem_univ _)).1
-  · exact hτ _
-
+/-- The sum over the faces for the edges in `S`, in the numbering `σ`, is `rimFlux F a`. -/
 theorem radial_rename (σ : Fin k ≃ ↥S) (F : Fin k → Times k → ℂ)
     (τ : ↥Sᶜ → ℝ) (a : ℝ) :
     (∑ e : ↥S, ∫ u in BoxTrace.cube (↥(S.erase e.val)) 1,
@@ -100,9 +109,29 @@ theorem radial_rename (σ : Fin k ≃ ↥S) (F : Fin k → Times k → ℂ)
     rw [punctured_integral σ e]
     simp only [hs,Nat.add_sub_cancel,Equiv.symm_apply_apply,times_punctured]
 
+/-- **The upper faces for a set `S` of edges.** Let the functions `V e`, for the edges `e` in `S`,
+be `c` times functions `F` of the times of the edges in `S` alone, if the other edges have the times
+`τ`. Then the sum of the integrals of `V e` over the faces where `t_e = a` is the largest time of
+the edges in `S` is `c` times the integral of `F` over the upper faces of the cube. -/
+theorem radial_inner (σ : Fin k ≃ ↥S) (V : Fin (m+1) → Times (m+1) → ℂ) (F : Fin k → Times k → ℂ)
+    (c : ℂ) {τ : ↥Sᶜ → ℝ} (hτ : ∀ i, 0 < τ i)
+    (hV : ∀ ν : Times (m+1), (∀ e, 0 < ν e) → (∀ j : ↥Sᶜ, ν j = τ j) →
+      ∀ i, V (σ i) ν = c * F i (fun j => ν (σ j))) {a : ℝ} (ha : 0 < a) :
+    (∑ e : ↥S, ∫ u in BoxTrace.cube (↥(S.erase e.val)) 1,
+      (a : ℂ)^(S.card-1) * V e.val (collisionTimes e a τ u)) = c * rimFlux F a := by
+  rw [← radial_rename σ F τ a,Finset.mul_sum]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  rw [← integral_const_mul]
+  refine setIntegral_congr_fun (BoxTrace.measurableSet_region _ _) fun u hu => ?_
+  have h := hV _ (collisionTimes_pos e ha hτ hu)
+    (fun i => dite_eq_right (Finset.mem_compl.mp i.prop)) (σ.symm e)
+  rw [σ.apply_symm_apply] at h
+  rw [h,mul_left_comm]
+
 namespace Diagram
 variable (d : Diagram h t r s)
 
+/-- For the flux of a graph `rimFlux` is the sum of the integrals over its upper faces. -/
 theorem radial_upper {a : ℝ} (ha : 0 < a) :
     rimFlux d.vector a = ∑ e, d.upper e a := by
   rw [rimFlux]
@@ -117,6 +146,8 @@ theorem radial_upper {a : ℝ} (ha : 0 < a) :
     Complex.real_smul,Complex.ofReal_pow]
   rfl
 
+/-- **The collision of all vertices.** The integral of the flux over the upper faces of the cube
+`(0, a]` of the times tends to `Diagram.collision` for `a → 0`. -/
 theorem radial_limit (hc : 0 < r+s) :
     Tendsto (rimFlux d.vector) (𝓝[>] 0) (𝓝 d.collision) := by
   have ht := (d.collapse hc).add

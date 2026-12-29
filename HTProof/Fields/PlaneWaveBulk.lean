@@ -1,15 +1,15 @@
 module
 
-public import HTProof.Fields.PinnedCouplings
 public import HTProof.Fields.PlaneWaveWords
+public import HTProof.Fields.Unpaired
 
 /-!
 # The bracket of words with background letters
 
-Layer F, for the proof of D1 for theories with a defect. For the `λ`-brackets see `PlaneWaves.lean`.
-Let `F` be the theory `G` with additional background letters, which are even and not paired. Take
-plane waves for the background fields. Then the bracket of `F` on words with background letters is a
-number (`wordWeight`) times the `λ`-bracket of `G` on the words without them, at the momenta of the
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). Let `F` be the theory `G` with
+additional background letters, which are even and not paired. Take plane waves for the background
+fields. Then the bracket of `F` on words with background letters is a number (`wordWeight`) times
+the `λ`-bracket (see `PlaneWaves.lean`) of `G` on the words without them, at the momenta of the
 background letters (`waveValue_wordBracket`). If one of the words has background letters only, the
 bracket is zero (`wordBracket_background`).
 

@@ -1,9 +1,19 @@
 module
 
+public import HTProof.Fields.IntrinsicMixedOutput
 public import HTProof.Fields.IntrinsicPlaneNormals
+public import HTProof.Fields.IntrinsicPurePhase
+public import HTProof.Universal.IntrinsicInteriorSupport
 
 /-!
-# The defect-only inner output is the lift of the autonomous Wick polynomial
+# The result of a matching with all vertices on the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. If the graph of a matching is contracted to one
+vertex, the matching gives a polynomial in the derivatives of the letters which are not paired
+(`Volume.output`). Let all vertices be on the defect. Then this polynomial is that of the same
+matching in the theory on the defect (`outputPolynomial`), times the normal derivatives of the
+remaining letters (`plane_output`). In particular both are zero if the graph is not Laman for the
+dimension of the defect.
 -/
 
 @[expose] public section
@@ -18,6 +28,8 @@ variable {n m k l h t r s : ℕ} {ι κ : Type}
 variable (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
   {w : Fin l → Fin (n+1)} (a : Fin l → Label ι κ r) (p : Matching w)
 
+/-- **The result of a matching with all vertices on the defect** is that of the theory on the
+defect, times the normal derivatives of the remaining letters. -/
 theorem plane_output (hc : 0 < r+s) (ht : 0 < h+t) (P : Jets (Fin l) h) :
     Volume.output G A Finset.univ hc (Prod.fst ∘ asJet ∘ a) p (liftJets h (asJet ∘ a) P) =
       liftJets h (asJet ∘ (a ∘ freeLabel p)) ((theory G.odd A r).outputPolynomial a p P) := by

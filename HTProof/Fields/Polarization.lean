@@ -6,8 +6,10 @@ public import HTProof.Fields.QuantumOddSum
 /-!
 # Parameters for polarization
 
-Layer F. A parameter algebra is extended by even parameters of square zero, one for each input. The
-coefficient of their product in a function of a sum is the polarization (`Quantum.Polarization`).
+Layer F, for statements D8 and D12 of `SPEC.md`, section 7. An algebra of parameters is extended by
+even parameters `ε_n` with the square zero, one for each input. The coefficient of their product in
+a function of a sum `∑ ε_n x_n` is the polarization of this function (`Quantum.Polarization`,
+`Quantum.exists_polarization`).
 -/
 
 @[expose] public section

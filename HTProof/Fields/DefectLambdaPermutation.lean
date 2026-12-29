@@ -3,11 +3,14 @@ module
 public import HTProof.Fields.DefectLambdaVertices
 
 /-!
-# Transport of a mixed contraction under a vertex permutation
+# The contribution of a matching after a permutation of the vertices
 
-Section 7, F1. The two signs record crossings of the odd letters
-and crossings of the retained volumes. The momentum identification
-is the identity on the polynomial representatives.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). If the inputs of a bracket are
+permuted, together with their momenta and with the set of the vertices on the defect, the
+contribution of a matching changes by two signs: one for the permutation of the odd letters of the
+inputs, and one for the permutation of the volume forms of the vertices (`term_vertices`). The
+momentum of the output does not change, and `identify` is the corresponding identification of the
+spaces of the outputs.
 -/
 @[expose] public section
 noncomputable section
@@ -23,17 +26,20 @@ variable [Ring R] [Algebra ℂ R] (G : PairingData ι (h+r) (t+s))
   (hc : 0 < r+s) (μ : Fin (n+1) → Lambda.Mom (h+r)) (ℏ b : R)
   (hG : G.fields.Compatible) (hn : 0 < n)
 
+/-- The momentum of the output does not depend on the order of the inputs. -/
 theorem tangent_perm : tangent (h := h) (r := r) (μ ∘ π.symm) = tangent μ := by
   funext a
   exact Equiv.sum_comp π.symm (fun i => μ i (Fin.castAdd r a))
 
 include he in
+/-- The output of a graph after a permutation `π` of its vertices changes by the sign for the
+permutation of the volume forms. -/
 theorem exterior_vertices (odd : ι → Bool) (t : ℕ) (a : Fin k → ι) (ρ : Fin k → Fin (n+1))
     (A : Graph (n+1) m) (hk : 0 < k) (hd : D.Nonempty) (hg : A.Connected) (hm : 0 < m)
     (U : Jets (Letter m (Fin k)) (h+r)) :
     Lambda.changeMom (jetOdd odd r) (tangent_perm π μ)
       (exterior odd E hc (μ ∘ π.symm) t a (π ∘ ρ) (A.permVertices π) hk U) =
-      fieldMove (profile D h t r s) π • exterior odd D hc μ t a ρ A hk U := by
+      fieldMove (width D h t r s) π • exterior odd D hc μ t a ρ A hk U := by
   have H := pack_mem odd a hk t (tangent μ)
     (reduce_vertices D E π he A hc hd hg hm ρ μ t (differences m (Fin k) (h+r) U))
   simp only [exterior,LinearMap.comp_apply,act,AlgHom.toLinearMap_apply,Lambda.changeMom,
@@ -42,14 +48,18 @@ theorem exterior_vertices (odd : ι → Bool) (t : ℕ) (a : Fin k → ι) (ρ :
   rw [← Submodule.Quotient.mk_smul,← Submodule.Quotient.mk_sub,← map_smul,← map_sub]
   exact (Submodule.Quotient.mk_eq_zero _).mpr H
 
+/-- The identification of the spaces of the outputs for the inputs in the two orders, for which the
+momenta of the outputs are equal. -/
 def identify : Target G.odd h r (μ ∘ π.symm) R →ₗ[ℂ] Target G.odd h r μ R :=
   (Lambda.changeMom (jetOdd G.odd r) (tangent_perm π μ)).rTensor R
 
 include he hn in
+/-- **The contribution of a matching after a permutation `π` of the inputs** changes by the signs
+for the permutation of the odd letters and of the volume forms. -/
 theorem term_vertices (hd : D.Nonempty) (w : Fin l → Fin (n+1)) (a : Fin l → ι)
     (U : Jets (Fin l) (h+r)) (p : Matching w) :
     identify G π μ (term G E hc (μ ∘ π.symm) ℏ b a (relabel π w p) U) =
-      (fieldMove (count (oddPlaces G.odd a) w) π * fieldMove (profile D h t r s) π) •
+      (fieldMove (count (oddPlaces G.odd a) w) π * fieldMove (width D h t r s) π) •
         term G D hc μ ℏ b a p U := by
   have hh : (graph (relabel π w p)).Connected ↔ (graph p).Connected := by
     rw [graph_relabel]

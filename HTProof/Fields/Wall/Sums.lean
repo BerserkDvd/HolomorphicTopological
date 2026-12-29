@@ -1,6 +1,6 @@
 module
 
-public import HTProof.Fields.FiniteCouplingExistence
+public import HTProof.Fields.WordFamilySums
 public import HTProof.Universal.Wall.FormValues
 
 /-!

@@ -6,12 +6,12 @@ public import HTProof.Fields.PlaneWaveLifts
 /-!
 # The vector field on couplings with plane waves is well defined
 
-Layer F, for the proof of D1 for theories with a defect. A coupling with plane waves is an element
-of the direct sum of the spaces `In_μ`, tensored with the parameters. It can be written in many ways
-as a finite sum of words times plane waves. The vector field depends only on the coupling
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). A coupling with plane waves is an
+element of the direct sum of the spaces `In_μ`, tensored with the parameters. It can be written in
+many ways as a finite sum of words times plane waves. The vector field depends only on the coupling
 (`WaveSum.eta_congr`, and `WaveSum.lineEta_congr` for a defect). In particular the terms
 `(∂_j + μ_j) O e^(μ·x)`, which are total derivatives, do not contribute. This is the sesquilinearity
-of the `λ`-brackets.
+of the `λ`-brackets (see `PlaneWaves.lean`).
 
 For the proof lift the two sums to couplings with background letters. The plane-wave value of their
 difference is zero. By `Wave.Lift.kernel` the difference has a presentation whose bodies are also

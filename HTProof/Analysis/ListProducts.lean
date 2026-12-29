@@ -1,21 +1,17 @@
 module
 
-public import HTProof.Analysis.GeneratorMaps
-public import HTProof.Universal.IntrinsicWickAmplitude
+public import HTProof.Analysis.GrassmannProject
+public import HTProof.Analysis.TopWedge
 
 /-!
 # Ordered products of generators
 
-Tools for the sign of the weight of a graph with bulk and defect vertices, section 7 of `SPEC.md`.
-
-The first part belongs to layer A and mentions no graph. The ordered product `listProd l` of a list
-of odd generators is the monomial of its elements if the list increases (`listProd_sorted`). In a
-product of blocks, each made of four parts, the second and the fourth parts can be moved to the
-right of all others. The exponent of the sign counts the pairs of a block which has these parts and
-a later block (`listProd_split`).
-
-The second part shows that the differentials of the positions of a graph are listed in increasing
-order and computes the integral over the positions of their product (`fibreMap_listProd`).
+Layer A, for statement U6 of `SPEC.md` with a defect (section 7), where these lemmas give signs. The
+ordered product `listProd l` of a list of generators of a Grassmann algebra is the monomial of its
+elements if the list increases (`listProd_sorted`). In a product of blocks, each made of four parts,
+the second and the fourth parts can be moved to the right of all others. The sign depends on the
+number of the blocks which have these parts, and on the number of the pairs of such a block and a
+later block (`listProd_split`).
 -/
 
 @[expose] public section
@@ -32,12 +28,15 @@ def laterPairs (p : α → Prop) [DecidablePred p] : List α → ℕ
   | [] => 0
   | i :: l => (if p i then l.length else 0) + laterPairs p l
 
+/-- The number of pairs of a marked entry and a later entry, for the image of a list. -/
 theorem laterPairs_map (p : β → Prop) [DecidablePred p] (f : α → β) (l : List α) :
     laterPairs p (l.map f) = laterPairs (p ∘ f) l := by
   induction l with
   | nil => rfl
   | cons i l ih => simp only [List.map_cons, laterPairs, ih, List.length_map, Function.comp_apply]
 
+/-- The number of pairs of a marked and a later index among `0, …, m-1` is the sum over the marked
+indices of the number of larger indices. -/
 theorem laterPairs_finRange {m : ℕ} (p : Fin m → Prop) [DecidablePred p] :
     laterPairs p (List.finRange m) = ∑ i with p i, (Finset.Ioi i).card := by
   induction m with
@@ -54,14 +53,16 @@ variable {J : Type*} [LinearOrder J]
 /-- The ordered product of a list of generators. -/
 def listProd (l : List J) : Grassmann J := (l.map θ).prod
 
+/-- The ordered product of two lists, one after the other, is the product of their ordered
+products. -/
 theorem listProd_append (l l' : List J) : listProd (l ++ l') = listProd l * listProd l' := by
   rw [listProd, List.map_append, List.prod_append, listProd, listProd]
 
+/-- Two ordered products commute up to a sign, whose exponent is the product of the lengths of the
+lists. -/
 theorem listProd_comm (l l' : List J) :
-    listProd l * listProd l' = (-1 : ℂ) ^ (l.length * l'.length) • (listProd l' * listProd l) := by
-  unfold listProd θ
-  simpa only [List.map_map, List.length_map, Function.comp_def] using
-    prod_mul_prod_comm (l.map fun j => Pi.single j (1 : ℂ)) (l'.map fun j => Pi.single j (1 : ℂ))
+    listProd l * listProd l' = (-1 : ℂ) ^ (l.length * l'.length) • (listProd l' * listProd l) :=
+  commute_θ_lists l l'
 
 /-- The product of an increasing list is the monomial of its elements. -/
 theorem listProd_sorted [Fintype J] {l : List J} (hl : l.Pairwise (· < ·)) {S : Finset J}
@@ -70,13 +71,18 @@ theorem listProd_sorted [Fintype J] {l : List J} (hl : l.Pairwise (· < ·)) {S 
   congr 2
   exact List.SortedLT.eq_of_mem_iff hl.sortedLT (Finset.sortedLT_sort _) fun i => by simp [hS]
 
+/-- An injective map of the generators sends the ordered product of a list to the ordered product of
+the image of the list. -/
 theorem ext_listProd {J' : Type*} [LinearOrder J'] {f : J → J'} (hf : Function.Injective f)
     (l : List J) : ext f (listProd l) = listProd (l.map f) := by
   rw [listProd, listProd, map_list_prod, List.map_map, List.map_map]
   exact congrArg List.prod (List.map_congr_left fun i _ => ext_θ hf i)
 
-/-- **Splitting a product of blocks.** The second and the fourth part of each block are moved to the
-right of all blocks. Only the marked blocks have these parts. -/
+/-- **Splitting a product of blocks.** The four parts of a block have the lengths `a`, `b`, `c` and
+`e`, and only the marked blocks have the second and the fourth part. These two parts are moved to
+the right of all blocks. The exponent of the sign is `b c` times the number of the marked blocks
+plus `(b + e) (a + c)` times the number `laterPairs` of the pairs of a marked block and a later
+block. -/
 theorem listProd_split {α : Type*} (A B C E : α → List J) {p : α → Prop} [DecidablePred p]
     {a b c e : ℕ} (hA : ∀ i, (A i).length = a) (hB : ∀ i, (B i).length = if p i then b else 0)
     (hC : ∀ i, (C i).length = c) (hE : ∀ i, (E i).length = if p i then e else 0) (l : List α) :
@@ -114,7 +120,8 @@ theorem listProd_split {α : Type*} (A B C E : α → List J) {p : α → Prop} 
         by_cases hi : p i <;> simp [hi]
         ring
 
-/-- A coefficient of a product with a monomial in front. -/
+/-- Let `S` be the union of the disjoint sets `A` and `B`. The coefficient of `S` in
+`monomial A * x` is the coefficient of `B` in `x` times that of `S` in `monomial A * monomial B`. -/
 theorem coeff_monomial_front [Fintype J] {A B S : Finset J} (hd : Disjoint A B)
     (hS : ∀ j, j ∈ S ↔ j ∈ A ∨ j ∈ B) (x : Grassmann J) :
     coeff S (monomial A * x) = coeff S (monomial A * monomial B) * coeff B x := by
@@ -127,40 +134,4 @@ theorem coeff_monomial_front [Fintype J] {A B S : Finset J} (hd : Disjoint A B)
   exact mul_left_cancel₀ (Finset.prod_ne_zero_iff.mpr fun j _ => hκ j) h
 
 end HTProof.Grassmann
-
-namespace HTProof
-open Grassmann GraphDir
-
-variable {n m H T : ℕ}
-
-/-- The differentials of the positions are listed in increasing order. -/
-theorem posList_pairwise : (posList : List (GraphDir n m H T)).Pairwise (· < ·) := by
-  unfold posList
-  rw [List.pairwise_flatMap]
-  refine ⟨fun v _ => ?_, (List.sortedLT_finRange n).pairwise.imp ?_⟩
-  · rw [List.pairwise_append]
-    refine ⟨?_, ?_, ?_⟩
-    · rw [List.pairwise_ofFn]
-      exact fun i j h => Sum.Lex.inl (Prod.Lex.right _ (Sum.Lex.inl h))
-    · rw [List.pairwise_ofFn]
-      exact fun i j h => Sum.Lex.inl (Prod.Lex.right _ (Sum.Lex.inr h))
-    · intro x hx y hy
-      obtain ⟨a, rfl⟩ := List.mem_ofFn.mp hx
-      obtain ⟨b, rfl⟩ := List.mem_ofFn.mp hy
-      exact Sum.Lex.inl (Prod.Lex.right _ (Sum.Lex.sep _ _))
-  · intro v w hvw x hx y hy
-    simp only [List.mem_append, List.mem_ofFn] at hx hy
-    rcases hx with ⟨a, rfl⟩ | ⟨a, rfl⟩ <;> rcases hy with ⟨b, rfl⟩ | ⟨b, rfl⟩ <;>
-      exact Sum.Lex.inl (Prod.Lex.left _ _ hvw)
-
-/-- The integral over the positions of the ordered product of their differentials times a form in
-the times. -/
-theorem fibreMap_listProd (X : Grassmann (Fin m)) :
-    fibreMap n m H T (listProd posList * Grassmann.ext time X) =
-      ((Real.pi ^ (-((H * n : ℕ) : ℝ)) : ℝ) : ℂ) • X := by
-  rw [fibreMap_apply, listProd, Grassmann.berezin_prod_θ_mul _ posList_nodup _ fun i hi =>
-    Grassmann.contract_ext_of_notMem _ (fun e he => time_notMem_posList e (he ▸ hi)) _,
-    timePart_ext_time]
-
-end HTProof
 end

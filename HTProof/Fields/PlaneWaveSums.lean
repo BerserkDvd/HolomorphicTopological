@@ -1,18 +1,17 @@
 module
 
+public import HTProof.Fields.IntrinsicWickTheory
 public import HTProof.Fields.PlaneWaveWords
-public import HTProof.Fields.IntrinsicWickExistence
 
 /-!
 # The vector field on couplings with plane waves
 
-Layer F, for the proof of D1 for theories with a defect. For the `λ`-brackets see `PlaneWaves.lean`.
-A coupling with plane waves is a finite sum `∑ O_i e^(μ_i·x) r_i` of words `O_i` with momenta `μ_i`
-and coefficients `r_i` in the ideal of the parameters (`WaveSum`). Its value lies in the direct sum
-of the spaces `In_μ`, tensored with the parameters. On the defect the momenta have the components
-along the defect.
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). A coupling with plane waves is a
+finite sum `∑ O_i e^(μ_i·x) r_i` of words `O_i` with momenta `μ_i` and coefficients `r_i` in the
+ideal of the parameters (`WaveSum`). Its value lies in the direct sum of the spaces `In_μ`, tensored
+with the parameters. On the defect the momenta have the components along the defect.
 
-The vector field is the generating function of the `λ`-brackets,
+The vector field is the generating function of the `λ`-brackets (see `PlaneWaves.lean`),
 `∑_n 1/n! ∑ ℓ_n(O_{i_1}, …, O_{i_n})` at the momenta `μ_{i_1}, …, μ_{i_n}`, with the coefficients
 `r_{i_1} ⋯ r_{i_n}`. For the bulk theory this is `WaveSum.eta`. For the defect it is
 `WaveSum.lineEta`: eta of the theory on the defect, plus the sum over the graphs with vertices in

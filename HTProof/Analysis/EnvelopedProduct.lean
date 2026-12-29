@@ -4,11 +4,12 @@ public import HTProof.Analysis.Enveloped
 public import HTProof.Analysis.FormCalculus
 
 /-!
-# Pointwise products of enveloped forms
+# Products of functions and forms with an envelope
 
-Layer A, for U8. Each factor can have its own decay bound.
-The product of the bounds controls derivatives of every order, with
-a different constant at each order. Retain the order of the forms.
+Layer A, for statement U8 of `SPEC.md`, section 3. If the derivatives of `u` are bounded by
+multiples of `g`, and those of `v` by multiples of `h`, then the derivatives of `u v` are bounded by
+multiples of `g h` (`mul`). The same holds for the coefficients of a product of two forms
+(`form_mul`) and of an ordered product of any number of forms (`form_product`).
 -/
 
 @[expose] public section
@@ -21,6 +22,7 @@ open scoped Classical
 variable {E J : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [LinearOrder J] [Fintype J] {g h : E → ℝ}
 
+/-- The product of two functions with the envelopes `g` and `h` has the envelope `g h`. -/
 theorem mul {u v : E → ℂ} (hu : Enveloped g u) (hv : Enveloped h v) :
     Enveloped (fun x => g x * h x) (fun x => u x * v x) := by
   refine ⟨hu.1.mul hv.1,fun n => ?_⟩
@@ -34,6 +36,8 @@ theorem mul {u v : E → ℂ} (hu : Enveloped g u) (hv : Enveloped h v) :
   refine (mul_le_mul hc (hD (n-i) x) (norm_nonneg _) (le_trans (by positivity) hc)).trans ?_
   exact le_of_eq (by ring)
 
+/-- If the coefficients of two forms have the envelopes `g` and `h`, those of their product have the
+envelope `g h`. -/
 theorem form_mul {a b : Form E J} (ha : ∀ I, Enveloped g (Form.coeff I a))
     (hb : ∀ I, Enveloped h (Form.coeff I b)) (K : Finset J) :
     Enveloped (fun x => g x * h x) (Form.coeff K (fun x => a x * b x)) := by
@@ -52,6 +56,8 @@ theorem form_mul {a b : Form E J} (ha : ∀ I, Enveloped g (Form.coeff I a))
   rw [he]
   exact sum _ _ fun I _ => sum _ _ fun L _ => ((ha I).mul (hb L)).const_mul (c I L)
 
+/-- The same for a form `a` times an ordered product of forms `b i`, with the product of all
+envelopes. -/
 theorem form_product {r : ℕ} {a : Form E J} (ha : ∀ I, Enveloped g (Form.coeff I a))
     (u : Fin r → E → ℝ) (b : Fin r → Form E J)
     (hb : ∀ i I, Enveloped (u i) (Form.coeff I (b i))) (K : Finset J) :

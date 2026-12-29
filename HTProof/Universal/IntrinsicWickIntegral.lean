@@ -24,29 +24,14 @@ With the sign `mixedMaster` the regulated anomaly is `(-1)^N` times
 
 with the heat kernel `K_L` on the edge `e` (`Diagram.mixedMaster_integral`). Here `N` is the number
 of position directions and `r_j` the degree of `P_j`. The same formulas for bulk graphs are
-`Wick.regulated_edges` and `Wick.defect_edges`. The integrals over the positions and the times
-may be exchanged because the integrand has a joint Gaussian bound (`density_integrable`). The
-integrals over the positions converge absolutely (`regulated_slab`, `Diagram.face_slab`).
+`Wick.regulated_edges` and `Wick.defect_edges` in `WickMaster.lean`. The integrals over the
+positions and the times may be exchanged because the integrand has a joint Gaussian bound
+(`density_integrable`). The integrals over the positions converge absolutely (`regulated_slab`,
+`Diagram.face_slab`).
 -/
 
 @[expose] public section
 noncomputable section
-
-namespace HTProof.Grassmann
-open MeasureTheory
-open scoped Classical
-
-theorem integrable_linear {J X : Type} [LinearOrder J] [Fintype J] [MeasurableSpace X]
-    {μ : Measure X} (F : Grassmann J →ₗ[ℂ] ℂ) {v : X → Grassmann J}
-    (hv : ∀ I, Integrable (fun x => coeff I (v x)) μ) : Integrable (fun x => F (v x)) μ := by
-  have hx (x : X) : F (v x) = ∑ I, coeff I (v x) * F (monomial I) := by
-    conv_lhs => rw [← monomial.sum_repr (v x)]
-    simp only [map_sum, map_smul, smul_eq_mul]
-    rfl
-  simp_rw [hx]
-  exact integrable_finsetSum _ fun I _ => (hv I).mul_const _
-
-end HTProof.Grassmann
 
 namespace HTProof.Graph.Defect.Intrinsic
 open Grassmann MeasureTheory Set
@@ -244,12 +229,6 @@ theorem face_integral (hL : 0 < L) (hE : E ⊆ G.edgeSet D) (w : JointSpace n D�
   refine Fin.succAboveCases e ?_ (fun i => ?_) j
   · simp [faceKernel, v]
   · rw [Fin.insertNth_apply_succAbove, faceKernel, ite_eq_right (e.succAbove_ne i)]
-
-attribute [local instance] jointBorel jointHaar
-
-local instance jointFinite {p : ℕ} : SFinite (volume : Measure (JointSpace n p h t r s)) :=
-  Measure.prod.instSFinite (μ := (volume : Measure (Positions n h t)))
-    (ν := (volume : Measure (Positions p r s)))
 
 /-- Absolute convergence jointly in the positions and in a compact set of positive times. -/
 theorem density_integrable (hg : G.Connected) (hE : E ⊆ G.edgeSet D) (ha : IsTestData a)

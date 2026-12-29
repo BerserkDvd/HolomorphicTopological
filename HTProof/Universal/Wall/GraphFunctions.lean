@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Universal.Wall.LeafFunctionals
+public import HTProof.Universal.Wall.LinearValues
 
 /-!
 # The functions of graphs with leaves

@@ -1,13 +1,18 @@
 module
 
+public import HTProof.Fields.IntrinsicInherited
 public import HTProof.Fields.IntrinsicJetMerge
 
 /-!
-# The insertion on surviving field jets
+# The outer matching after the contraction of the inner matching
 
-Section 7, D3. Reproduce the contracted amplitude by first acting
-on the jets of the survivors and only then choosing the outer matching.
-The equality includes the actual labels, pairings and owners.
+Layer F, for statement D8 of `SPEC.md`, section 7. Let a matching be composed of an inner matching
+`x` of letters at the vertices in a set `B` and an outer matching `y` of the letters which `x`
+leaves. The fields of the defect are at vertices on the defect (`Confined`). `cut_joined`: the
+contribution of `B` for the graph of the whole matching is the integral of the graph of `y`, for the
+polynomial `first D B x z t hc P` in the derivatives of the letters which `x` leaves. This
+polynomial does not depend on `y`. So the sum over the outer matchings can be taken for a fixed
+inner matching.
 -/
 
 @[expose] public section
@@ -26,6 +31,9 @@ variable {ι κ σ J R : Type} [LinearOrder σ] [Fintype σ] [Fintype J] [Ring R
   {L : ℝ} (hL : 0 < L) (hz : Confined D w z)
 
 include hd hp hdim hL hz in
+/-- **The contribution of the set `B` for the matching composed of `x` and `y`** is the integral of
+the graph of the outer matching `y`, applied to the contraction of the inner matching `x`. The
+labels, the vertices and the defect edges of `y` are those of the letters which `x` leaves. -/
 theorem cut_joined (b : R) (P : Jets (Fin l) (h+r))
     (hx : x.val.val.Nonempty) (ha : active B (graph (joined B x y)))
     (hk : 0 < (unused (joined B x y)).card) :

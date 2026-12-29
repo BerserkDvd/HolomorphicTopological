@@ -16,7 +16,9 @@ function `P(∂) E + P(0) j (½ sign u - ½ erf(u/√L))` of the position of the
 
 The test functions `plateau L j m k` are smooth with compact support, and for `k → ∞` they tend to
 `m + ½ j erf(u/√L)`. Then the function of the letter tends to `P(0) (m + ½ j sign u)`
-(`limitWeight`), which is a step function of the height.
+(`limitWeight`), which is a step function of the height. This file contains only the definitions.
+The statements about the limits are proved in `HeightFunctions.lean` (`plateau_limit`) and in
+`LetterFunctions.lean` (`letterWeight_plateauLimit`).
 -/
 
 @[expose] public section

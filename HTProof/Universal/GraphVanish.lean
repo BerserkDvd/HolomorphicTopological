@@ -442,6 +442,35 @@ def castDir (j : GraphDir n m H T) : GraphDir (n + 1) m H T :=
   | Sum.inl p => GraphDir.pos (Fin.castSucc (ofLex p).1) (ofLex p).2
   | Sum.inr e => GraphDir.time e
 
+/-- The restriction to the configurations with the last vertex at the origin does not change the
+differential of a Schwinger time. -/
+theorem timeVec_castDir (e : Fin m) :
+    LinearMap.funLeft ℂ ℂ castDir (timeVec e : GraphDir (n + 1) m H T → ℂ) =
+      (timeVec e : GraphDir n m H T → ℂ) := by
+  funext j
+  revert j
+  refine Lex.rec ?_
+  intro j
+  cases j <;> simp [timeVec, castDir, GraphDir.time, GraphDir.pos, Pi.single_apply]
+
+/-- The restriction to the configurations with the last vertex at the origin annihilates the
+differentials of the position of this vertex, and does not change those of the others. -/
+theorem posVec_castDir (v : Fin (n + 1)) (a : Fin H ⊕ₗ Fin T) :
+    LinearMap.funLeft ℂ ℂ castDir (posVec v a : GraphDir (n + 1) m H T → ℂ) =
+      Fin.lastCases (motive := fun _ : Fin (n + 1) => GraphDir n m H T → ℂ)
+        0 (fun i => posVec i a) v := by
+  induction v using Fin.lastCases <;> funext j <;> revert j <;> refine Lex.rec ?_ <;>
+    rintro (b | e) <;> simp [posVec, castDir, GraphDir.time, GraphDir.pos, Pi.single_apply]
+  revert b
+  refine Lex.rec ?_
+  rintro ⟨v, j⟩
+  simp
+  split
+  · apply ite_eq_left
+    assumption
+  · apply ite_eq_right
+    assumption
+
 theorem anchor_single (v : Fin n) (w : Space H T) :
     anchor n m H T (Pi.single v w, 0) = (Pi.single (Fin.castSucc v) w, 0) := by
   refine Prod.ext (funext fun u => ?_) rfl

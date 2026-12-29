@@ -3,11 +3,15 @@ module
 public import HTProof.Fields.DefectSelected
 
 /-!
-# Summing over matchings of the isolated inner word
+# The sum over the matchings of the letters in a subset of the vertices
 
-Section 7, D3. The interior matching now depends only on the inner
-vertices. An empty output would isolate the quotient root. The
-connected exterior amplitude therefore suppresses it.
+Layer F, for statement D3 of `SPEC.md` with a defect (section 7). Let `B` be a proper subset of the
+vertices. The term in which the vertices in `B` come together is a sum over the matchings `q` of the
+letters at these vertices (`inner_sum`). The summand `selected` is the amplitude of the contracted
+graphs, evaluated on the output of `q`. The conditions that the graph of `q` is connected and that a
+letter is left over are contained in the output. In particular a matching `q` which leaves no letter
+over does not contribute: there would be no letter at the new vertex, and the contracted graph would
+not be connected (`vacuum`).
 -/
 
 @[expose] public section
@@ -27,6 +31,8 @@ variable {ι σ J R : Type} [LinearOrder σ] [Fintype σ] [Fintype J] [Ring R] [
   {w : Fin l → Fin (n+1)} {B : Finset (Fin (n+1))} {hB : B.card = k+1}
   (q : Matching (sectionOwner w hB))
 
+/-- If the matching `q` leaves no letter over at the vertices in `B`, the amplitude of the
+contracted graphs is zero. -/
 theorem vacuum (ho : 0 < Bᶜ.card) (hf : ¬(unused q).Nonempty)
     (b : R) (P : Jets (Fin (unused (includeMatching q).val).card) (h+r)) :
     amplitude G φ ℏ L (outerMarks D B) b (nextOwner q) (nextLabels q a) P = 0 := by
@@ -34,6 +40,9 @@ theorem vacuum (ho : 0 < Bᶜ.card) (hf : ¬(unused q).Nonempty)
   rintro ⟨i,he⟩
   exact hf ((surviving_include q).mp ⟨_,freeLabel_mem _ i,(collapse_last _ _).mp he⟩)
 
+/-- The contribution of the matching `q` of the letters at the vertices in `B`: the amplitude of the
+contracted graphs on the product of the output of `q` and the derivatives of the other letters, with
+the signs and coefficients of the vertices. -/
 def selected (U : Fin l → MvPolynomial (Fin (h+r)) ℂ) :=
   volumeSign (outerMarks D B) h t r s •
     (exteriorCrossing B u (rootDegree D B h t r s) •
@@ -45,6 +54,8 @@ def selected (U : Fin l → MvPolynomial (Fin (h+r)) ℂ) :=
           (output G (resize hB (innerMarks D B)) hc (a ∘ sectionLabel w B) q
             (tensorJets (U ∘ sectionLabel w B)))))
 
+/-- The term `remaining` of a matching of letters at the vertices in `B` is `selected`, and
+`selected` is zero if the graph of the matching is not connected or has no edge. -/
 theorem remaining_eq (ho : 0 < Bᶜ.card) (hm : Monotone w)
     (U : Fin l → MvPolynomial (Fin (h+r)) ℂ) :
     (if firstActive B (includeMatching q) then
@@ -64,6 +75,8 @@ theorem remaining_eq (ho : 0 < Bᶜ.card) (hm : Monotone w)
       fun he => ha ((active_include q).mpr ⟨he.1,he.2.1⟩)
     simp [output,hz]
 
+/-- **The term of the set `B` is a sum over the matchings of the letters in `B`**, which are taken
+as an independent word. -/
 theorem inner_sum (hw : Monotone w) (hB : B.card = k+1) (ho : 0 < Bᶜ.card)
     (U : Fin l → MvPolynomial (Fin (h+r)) ℂ) :
     survivingBlock (w := w) D B hc φ a (oddPlaces G.odd a) (G.fields.coeff a) u c ℏ

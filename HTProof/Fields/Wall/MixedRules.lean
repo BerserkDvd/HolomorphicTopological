@@ -2,12 +2,9 @@ module
 
 public import HTProof.Fields.IntrinsicVertexFlux
 public import HTProof.Fields.IntrinsicVertexVolume
-public import HTProof.Fields.IntrinsicVolumePermutation
 public import HTProof.Fields.IntrinsicWickTheory
-public import HTProof.Fields.Wall.MatchingOrder
-public import HTProof.Universal.IntrinsicSurface
-public import HTProof.Universal.Wall.FormFaces
 public import HTProof.Universal.Wall.FormRules
+public import HTProof.Universal.Wall.LinearValues
 
 /-!
 # The value and the anomaly of a graph and the order of its edges and vertices
@@ -60,7 +57,7 @@ structure GraphRules (I : GraphNumber h t r s) : Prop where
   vertices : ∀ {n m k : ℕ} {D E : Finset (Fin n)} (π : Equiv.Perm (Fin n)),
     (∀ i, π i ∈ E ↔ i ∈ D) → ∀ {G : Graph n m} {F : Finset (Fin m)}, F ⊆ G.edgeSet D →
       ∀ (q : Fin k → Fin m × Fin (h+r)) {a}, IsTestData a →
-        I E (G.permVertices π) F q (permForm π a) = fieldMove (profile D h t r s) π * I D G F q a
+        I E (G.permVertices π) F q (permForm π a) = fieldMove (width D h t r s) π * I D G F q a
 
 namespace GraphRules
 
@@ -125,7 +122,7 @@ edges. -/
 theorem graphValue_rules (hd : 0 < h+t) : GraphRules (h := h) (t := t) (r := r) (s := s)
     fun D G E q a => wickPhase E h t r s * graphValue D G E q a L where
   word D G E q q' hq a := by
-    simp only [graphValue, positionFibre, positionKernel, zFactor_perm G hq]
+    simp only [graphValue, positionFibre, positionKernel, G.lift.zFactor_perm hq]
   sum hg hD hu hE q _ S c a ha := by
     rw [graphValue_sum _ _ _ S _ (fun i => (ha i).const_smul (c i)) hg (Nat.succ_pos _) hD hE hd
       hc q hL, Finset.mul_sum]

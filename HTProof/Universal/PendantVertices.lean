@@ -1,7 +1,7 @@
 module
 
 public import HTProof.Universal.GraphLoops
-public import HTProof.Universal.IntrinsicEdge
+public import HTProof.Universal.IntrinsicLaman
 
 /-!
 # Tight graphs with bulk vertices which have at most one edge each

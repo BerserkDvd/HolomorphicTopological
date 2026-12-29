@@ -1,13 +1,21 @@
 module
 
 public import HTProof.Universal.DefectCornerPair
+public import HTProof.Universal.GraphLoops
 
 /-!
-# Mixed Stokes for nested surfaces
+# The quadratic identity at a positive scale
 
-Section 7, U7. The signed sum of the inner operators acting on exterior
-upper faces is the surface of the differential. Both edge orderings
-are inherited from the original graph.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). Let `Γ` be a connected graph with
+a vertex on the defect and `a` a test form. The sum of the upper faces of `Γ` at the scale `L` for
+the differential `𝐝 a` is a sum over sets `C` of vertices. In the term of `C` the polynomial of the
+induced graph `Γ[C]` acts on the upper faces of the contracted graph `Γ(C)` (`Diagram.paired`). The
+sum runs over the proper sets `C` for which `Γ[C]` is connected, has an edge, and satisfies
+`τ(Γ[C]) = 0` (`corner_identity`), or over all proper sets, since the others contribute zero
+(`surface_cuts`).
+
+The proof adds up Stokes' theorem on the upper faces of all edges. The quadratic identities of U7
+are obtained from this identity for `L → 0`, in `Fields/DefectJacobiGraph.lean`.
 -/
 
 @[expose] public section
@@ -17,6 +25,8 @@ open Grassmann GraphDir MeasureTheory Filter Topology BoxTrace
 open scoped Classical
 variable {h t r s : ℕ} (d : Diagram h t r s) (hc : 0 < r+s) {L : ℝ}
 
+/-- **The quadratic identity at the scale `L`**: the upper faces of the graph for `𝐝 a` are the sum
+over the sets `C` in `innerCuts` of the terms `paired`. -/
 theorem corner_identity (hL : 0 < L) :
     surface d.D d.G d.q (Form.d (posFrame _ _ _) d.a) L =
       ∑ C ∈ d.innerCuts, d.paired hc C L := by
@@ -41,14 +51,8 @@ theorem corner_identity (hL : 0 < L) :
   rw [← d.pair_sum hc hL C ha]
   rw [← Finset.sum_filter,Finset.filter_mem_eq_inter,Finset.univ_inter]
 
-private theorem edge_count {n m : ℕ} (G : Graph n m) (hg : G.Connected) : n ≤ m+1 := by
-  cases n with
-  | zero => omega
-  | succ n =>
-    have h := Finset.card_le_univ G.tree
-    rw [G.card_tree hg,Fintype.card_fin] at h
-    omega
-
+/-- For a proper set `C` of vertices which is not in `innerCuts` the polynomial `cutOperator` is
+zero. -/
 theorem inactive {C : Finset (Fin d.n)} (hp : C ≠ Finset.univ) (ha : C ∉ d.innerCuts) :
     cutOperator d.D d.G C d.q t hc = 0 := by
   apply dite_eq_right
@@ -56,7 +60,7 @@ theorem inactive {C : Finset (Fin d.n)} (hp : C ≠ Finset.univ) (ha : C ∉ d.i
   refine ha (Finset.mem_filter.mpr ⟨d.mem_cuts.mpr ⟨hp,hg⟩,?_,ht⟩)
   by_contra hn'
   have hz := Finset.card_eq_zero.mpr (Finset.not_nonempty_iff_eq_empty.mp hn')
-  have he := edge_count _ hg
+  have he := Pairing.edge_bound _ hg
   have h1 : C.card = 1 := by have := Finset.card_pos.mpr hn; omega
   rw [d.G.edgeSet_card C] at hz
   rw [tau,Graph.tau,h1,hz] at ht
@@ -64,6 +68,7 @@ theorem inactive {C : Finset (Fin d.n)} (hp : C ≠ Finset.univ) (ha : C ∉ d.i
   have hx := Int.natCast_nonneg (loss d.D C r s)
   linarith
 
+/-- **The quadratic identity as a sum over all proper sets of vertices.** -/
 theorem surface_cuts (hL : 0 < L) :
     surface d.D d.G d.q (Form.d (posFrame _ _ _) d.a) L =
       ∑ C ∈ Finset.univ.erase (Finset.univ : Finset (Fin d.n)), d.paired hc C L := by

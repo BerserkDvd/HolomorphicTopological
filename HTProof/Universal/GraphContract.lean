@@ -1,7 +1,6 @@
 module
 
 public import HTProof.Universal.GraphLaman
-public import HTProof.Universal.GraphTestLift
 
 /-!
 # Induced and contracted graphs on an arbitrary vertex set

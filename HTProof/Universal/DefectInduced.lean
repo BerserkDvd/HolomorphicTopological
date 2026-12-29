@@ -4,11 +4,23 @@ public import HTProof.Universal.DefectLaman
 public import HTProof.Universal.GraphContract
 
 /-!
-# The inner graph of a defect collision
+# The graph induced on a set of vertices with `τ = 0`
 
-Section 7, U8(d). Use exactly the endpoints of the collapsing edges.
-On a point defect a marked isolated vertex costs no dimension, so
-tightness alone would not specify a unique set of vertices.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The vertices in `D` lie on the
+defect. For a set `C` of vertices let `τ(C)` be the number `τ` of the graph induced on `C` (`tau`).
+Let `τ(C) = 0`, and suppose that `τ ≥ 0` for every set of vertices which contains an edge
+(`Sparse`).
+
+* `inner_laman`: the graph induced on `C`, with the vertices `innerMarks D C` on the defect,
+  satisfies the condition `Laman`: the number `τ` is zero for the whole graph and nonnegative for
+  every set of vertices which contains an edge. For a set of its vertices this number is the same as
+  in the original graph (`tau_inner`).
+* `ends_tight`: if `C` contains an edge, the ends of the edges in `C` form a set with the same
+  edges, for which `τ` is zero as well. If the defect is a point, this set can be smaller than `C`.
+* `Laman.connected`: a graph which satisfies `Laman` and in which every vertex is an end of an edge
+  (`Full`) is connected.
+* `bulk_laman`: a graph without vertices on the defect which satisfies `Laman` is a Laman graph in
+  the sense of `SPEC.md`, section 3.1 (`Graph.Laman`).
 -/
 
 @[expose] public section
@@ -17,8 +29,11 @@ namespace HTProof.Graph.Defect
 open scoped Classical
 variable {n m h t r s : ℕ} {D A C : Finset (Fin n)} {G : Graph n m}
 
+/-- The set of the ends of the edges in `S`. -/
 def ends (G : Graph n m) (S : Finset (Fin m)) := S.image G.src ∪ S.image G.tgt
 
+/-- The ends of the edges in `S` lie in `C` if and only if all edges in `S` are edges of the graph
+induced on `C`. -/
 theorem ends_le {S : Finset (Fin m)} : ends G S ⊆ C ↔ S ⊆ G.edgeSet C := by
   constructor
   · intro ha e he
@@ -31,9 +46,12 @@ theorem ends_le {S : Finset (Fin m)} : ends G S ⊆ C ↔ S ⊆ G.edgeSet C := b
     · obtain ⟨e,he,rfl⟩ := Finset.mem_image.mp h
       exact ((G.mem_edgeSet C _).mp (ha he)).2
 
+/-- If `S ⊆ U`, the ends of the edges in `S` are also ends of edges in `U`. -/
 theorem ends_mono {S U : Finset (Fin m)} (hs : S ⊆ U) : ends G S ⊆ ends G U :=
   Finset.union_subset_union (Finset.image_mono _ hs) (Finset.image_mono _ hs)
 
+/-- If vertices are removed from a set such that the edges in it remain the same, its number `τ`
+does not increase. -/
 theorem shrink_tau (ha : A ⊆ C) (he : G.edgeSet A = G.edgeSet C) :
     tau D G A h t r s ≤ tau D G C h t r s := by
   have h₀ := Finset.card_sdiff_add_card_inter A D
@@ -48,6 +66,9 @@ theorem shrink_tau (ha : A ⊆ C) (he : G.edgeSet A = G.edgeSet C) :
   push_cast
   nlinarith
 
+/-- Let the graph satisfy `Sparse`, and let `C` be a set of vertices which contains an edge, with
+`τ(C) = 0`. Then the ends of the edges in `C` form a set with the same edges, for which `τ` is zero
+as well. -/
 theorem ends_tight (hs : Sparse D G h t r s) (ht : tau D G C h t r s = 0)
     (he : (G.edgeSet C).Nonempty) :
     G.edgeSet (ends G (G.edgeSet C)) = G.edgeSet C ∧
@@ -58,9 +79,11 @@ theorem ends_tight (hs : Sparse D G h t r s) (ht : tau D G C h t r s = 0)
   rw [← edgeSet_card,h']
   exact Finset.card_pos.mpr he
 
+/-- The vertices on the defect of the graph induced on `C`. -/
 def innerMarks (D C : Finset (Fin n)) :=
   Finset.univ.filter fun i => (innerVertex C i).val ∈ D
 
+/-- The graph induced on `C` has a vertex on the defect if and only if `C` contains one. -/
 theorem innerMarks_nonempty : (innerMarks D C).Nonempty ↔ (C ∩ D).Nonempty := by
   constructor
   · rintro ⟨i,hi⟩
@@ -69,9 +92,11 @@ theorem innerMarks_nonempty : (innerMarks D C).Nonempty ↔ (C ∩ D).Nonempty :
     obtain ⟨hv,hD⟩ := Finset.mem_inter.mp hv
     exact ⟨(innerVertex C).symm ⟨v,hv⟩,by simp [innerMarks,hD]⟩
 
+/-- A set of vertices of the graph induced on `C`, as a set of vertices of the whole graph. -/
 def liftSet (C : Finset (Fin n)) (U : Finset (Fin C.card)) :=
   U.image fun i => (innerVertex C i).val
 
+/-- The set of all vertices of the graph induced on `C` is `C`. -/
 theorem liftSet_top : liftSet C Finset.univ = C := by
   ext v
   constructor
@@ -81,6 +106,8 @@ theorem liftSet_top : liftSet C Finset.univ = C := by
   · intro hv
     exact Finset.mem_image.mpr ⟨(innerVertex C).symm ⟨v,hv⟩,Finset.mem_univ _,by simp⟩
 
+/-- The number `τ` of a set of vertices of the induced graph is that of the same set in the whole
+graph. -/
 theorem tau_inner (U : Finset (Fin C.card)) :
     tau (innerMarks D C) (G.induced C) U h t r s = tau D G (liftSet C U) h t r s := by
   have hh : liftSet C (U ∩ innerMarks D C) = liftSet C U ∩ D := by
@@ -97,6 +124,7 @@ theorem tau_inner (U : Finset (Fin C.card)) :
   rw [tau,tau,Graph.tau_induced,loss,loss,← hh,hcard]
   rfl
 
+/-- If the graph satisfies `Sparse` and `τ(C) = 0`, the graph induced on `C` satisfies `Laman`. -/
 theorem inner_laman (hs : Sparse D G h t r s) (ht : tau D G C h t r s = 0) :
     Laman (innerMarks D C) (G.induced C) h t r s := by
   constructor
@@ -110,8 +138,11 @@ theorem inner_laman (hs : Sparse D G h t r s) (ht : tau D G C h t r s = 0) :
   exact ⟨Finset.mem_image.mpr ⟨_,he.1,by simp [induced]⟩,
     Finset.mem_image.mpr ⟨_,he.2,by simp [induced]⟩⟩
 
+/-- Every vertex is an end of an edge. -/
 def Full (G : Graph n m) : Prop := ∀ v, ∃ e, G.src e = v ∨ G.tgt e = v
 
+/-- If `C` is the set of the ends of the edges in `C`, every vertex of the induced graph is an end
+of an edge. -/
 theorem inner_full (he : ends G (G.edgeSet C) = C) : Full (G.induced C) := by
   intro i
   have hm : (innerVertex C i).val ∈ ends G (G.edgeSet C) := he.symm ▸ (innerVertex C i).prop
@@ -125,6 +156,7 @@ theorem inner_full (he : ends G (G.edgeSet C) = C) : Full (G.induced C) := by
     refine ⟨j,.inr ((innerVertex C).injective (Subtype.ext ?_))⟩
     simp [induced,hj,h]
 
+/-- A graph which satisfies `Laman` and in which every vertex is an end of an edge is connected. -/
 theorem Laman.connected (hl : Laman D G h t r s) (hf : Full G) : G.Connected := by
   classical
   intro v w
@@ -173,6 +205,8 @@ theorem Laman.connected (hl : Laman D G h t r s) (hf : Full G) : G.Connected := 
   push_cast at h0 h1 h2
   nlinarith
 
+/-- If no vertex lies on the defect and the defect is smaller than the bulk, a graph which satisfies
+`Laman` is a Laman graph in the bulk (`Graph.Laman`). -/
 theorem bulk_laman (hc : 0 < r+s) (hl : Laman ∅ G h t r s) :
     G.Laman (h+r) (t+s) := by
   constructor

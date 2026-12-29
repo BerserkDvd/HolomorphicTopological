@@ -7,7 +7,7 @@ public import HTProof.Fields.Wall.SortedSources
 /-!
 # The letters of a tuple of words with sources in front
 
-Layer F, for statement D13 of `SPEC.md`. Take a tuple `e` of words of the bulk and of the wall. Its
+Layer D, for statement D13 of `SPEC.md`. Take a tuple `e` of words of the bulk and of the wall. Its
 letters are the list `tupleList b y e`, where the letters `e` have the label `none`. In the theory
 with the pair of fields `e` and `f` put `c` sources in front of the tuple (`frontTuple c e`). Then
 

@@ -1,9 +1,23 @@
 module
 
 public import HTProof.Fields.IntrinsicReindexSign
+public import HTProof.Fields.IntrinsicReversal
 
 /-!
-# Wick coefficients under a change of global letter order
+# The Wick factor of a theory with a defect for another order of the letters
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let the letters be listed in another order, given
+by a permutation `π`. Every letter stays at its vertex. An edge is reversed if its two letters
+change their order. The propagators of the bulk and of the defect are assumed to be graded symmetric
+(`Compatible`).
+
+* `colors_reindex`: the defect edges are mapped to the defect edges.
+* `pair_reindex`: if two letters change their order, their pairing is multiplied by `-1` if both
+  letters are odd, and by `(-1)^k`, where `k` is the dimension of the defect for a defect edge and
+  the dimension of the bulk for a bulk edge.
+* `wick_transport`: the Wick factor is multiplied by the signs of the permutations of the odd
+  letters at each vertex, of the edges (`suspendedOrder`) and of the odd letters which are not
+  paired, and by the sign `reversal` of the reversed edges.
 -/
 
 @[expose] public section
@@ -20,6 +34,8 @@ variable (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t) (D : Finset (
   (a : Fin l → ι ⊕ κ) {w w' : Fin l → Fin (n+1)} {π : Equiv.Perm (Fin l)}
   (u : Reindex w w' π) (p : Matching w)
 
+/-- An edge is a defect edge after the permutation of the letters if and only if it is one
+before. -/
 theorem colors_reindex (i : Fin p.val.card) :
     u.edges p i ∈ colors D w' (a ∘ π.symm) (u.move p) ↔ i ∈ colors D w a p := by
   rw [colors,colors,Finset.mem_filter,Finset.mem_filter,u.oriented_edge]
@@ -28,6 +44,8 @@ theorem colors_reindex (i : Fin p.val.card) :
 variable (hG : G.fields.Compatible) (hA : A.fields.Compatible)
 include u hG hA
 
+/-- **The pairing of two letters after a permutation of the letters.** The propagators are graded
+symmetric. -/
 theorem pair_reindex (e : Edge l) (he : (ofLex e).1 < (ofLex e).2) :
     pair G A D w' (a ∘ π.symm) (transportEdge π e) =
       (if π (ofLex e).2 < π (ofLex e).1 then
@@ -54,6 +72,9 @@ theorem pair_reindex (e : Edge l) (he : (ofLex e).1 < (ofLex e).2) :
     cases a (ofLex e).1 <;> cases a (ofLex e).2 <;> simp
     split_ifs <;> first | rfl | symm; apply ite_eq_left; assumption | symm; apply ite_eq_right; assumption
 
+/-- The product of the pairings after a permutation of the letters: it is multiplied by the sign
+`reversal` of the reversed edges and by the signs of the permutations of the odd letters within the
+pairs. -/
 theorem pair_product_reindex :
     ∏ e ∈ (u.move p).val, pair G A D w' (a ∘ π.symm) e =
       reversal (colors D w a p) (Reindex.turned π p) h t r s *
@@ -65,6 +86,7 @@ theorem pair_product_reindex :
   rw [u.edges_apply,pair_reindex G A D a u hG hA _ (p.prop.ordered _ (label_mem p i))]
   simp [Reindex.turned,Graph.Defect.Intrinsic.edgeDegree,colors]
 
+/-- **The Wick factor of a theory with a defect for another order of the letters.** -/
 theorem wick_transport (hd : 0 < h+t) :
     wickFactor (oddPlaces (Sum.elim G.odd A.odd) (a ∘ π.symm))
       (pair G A D w' (a ∘ π.symm)) (u.move p) =

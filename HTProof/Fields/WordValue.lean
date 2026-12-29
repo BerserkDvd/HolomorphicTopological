@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Fields.MatchingTerm
+public import HTProof.Fields.TreeLevel
 
 /-!
 # Brackets of words in dimension two

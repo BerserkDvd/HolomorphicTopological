@@ -1,12 +1,15 @@
 module
 
+public import HTProof.Fields.IntrinsicExpansion
 public import HTProof.Fields.IntrinsicVolumePhase
 
 /-!
-# Independence of the action of the presentation: the statement
+# The mixed terms of the action depend only on the couplings: the statement
 
-Layer F, section 7 of `SPEC.md`. The sum over the graphs with both kinds of vertices depends only on
-the couplings in the bulk and on the defect.
+Layer F, for statement D8 of `SPEC.md`, section 7. The sum over the graphs with both kinds of
+vertices in the effective action is defined for presentations of the couplings by words.
+`MixedVolumeDescends` says that it depends only on the couplings in the bulk and on the defect. The
+proof is in `IntrinsicVolumeDescent.lean`.
 -/
 
 @[expose] public section

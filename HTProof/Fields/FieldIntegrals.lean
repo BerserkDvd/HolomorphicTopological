@@ -1,7 +1,10 @@
 module
 
-public import HTProof.Fields.TestField
 public import HTProof.Fields.EdgeJets
+public import HTProof.Fields.IteratedBracket
+public import HTProof.Fields.JetWord
+public import HTProof.Fields.TestField
+public import HTProof.Universal.IntegralSum
 
 /-!
 # Test integrals with arbitrary edge and field jets

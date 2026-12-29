@@ -1,15 +1,27 @@
 module
 
 public import HTProof.Fields.DefectStencil
-public import HTProof.Fields.IntrinsicCutWeight
+public import HTProof.Universal.IntrinsicMarkedPoly
 public import HTProof.Universal.IntrinsicSurface
 
 /-!
-# The momentum polynomial with both kinds of propagator
+# The momentum polynomial of a graph which is contracted to one vertex
 
-Section 7, F1 and D3. The same inner polynomial works for every
-exterior matching. It depends on the multiset of shift derivatives,
-including on the purely intrinsic locus.
+Layer F, for statement D8 of `SPEC.md`, section 7. If a connected graph is contracted to one vertex,
+it acts on the test form as a polynomial in the momenta of its vertices. `symbol` is this
+polynomial, for given holomorphic derivatives in the shifts of the edges. Let `D` be the set of the
+vertices on the defect. There are three cases.
+
+* If `D` is empty, it is the polynomial `I_Γ` of the bulk theory, times `(-1)^(d (n-1))` for `n`
+  vertices and the dimension `d` of the bulk. It is zero if the graph is not Laman.
+* If there are vertices of both kinds, it is `mixedPoly`, the polynomial of the limit of the
+  boundary terms at small scales.
+* If all vertices are on the defect, it is the polynomial `I_Γ` of the theory on the defect, times
+  `(-1)^(p (n-1))` for the dimension `p` of the defect. It is zero if the graph is not Laman for
+  this dimension, if an edge is not a defect edge, or if a derivative is normal to the defect.
+
+In the last two cases the factor `vertexFactor h = π^(-h)` of the integral over the defect is
+divided out. The polynomial does not depend on the order of the derivatives (`symbol_perm`).
 -/
 
 @[expose] public section
@@ -21,6 +33,10 @@ variable {n m k h t r s : ℕ}
 
 variable (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m)) (hc : 0 < r+s)
 
+/-- **The momentum polynomial of the graph `G`** which is contracted to one vertex. The vertices in
+`D` are on the defect, `E` is the set of the defect edges, and `q` is the list of the holomorphic
+derivatives in the shifts of the edges. The variables are the momenta of the vertices. The
+polynomial is zero if `G` is not connected. -/
 def symbol (t : ℕ) (hc : 0 < r+s) (q : List (Fin m × Fin (h+r))) : Momenta n h r :=
   if hg : G.Connected then
     if hd : D.Nonempty then
@@ -68,6 +84,7 @@ private theorem plane_perm {u v : List (Fin m × Fin (h+r))} (hu : u.Perm v)
   · rename_i hn
     rw [dite_eq_right (fun h₂ => hn (hm hu.symm h₂))]
 
+/-- The polynomial does not depend on the order of the derivatives. -/
 theorem symbol_perm {u v : List (Fin m × Fin (h+r))} (hu : u.Perm v) :
     symbol D G E t hc u = symbol D G E t hc v := by
   unfold symbol

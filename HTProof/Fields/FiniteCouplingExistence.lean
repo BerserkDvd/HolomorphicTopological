@@ -5,10 +5,11 @@ public import HTProof.Fields.FiniteCouplingConsistency
 /-!
 # The existence theorem for couplings on a defect which need not be small
 
-Statement D12 of `SPEC.md`. The bulk is `ℂ^(h+r) × ℝ^(t+s)` and the defect `ℂ^h × ℝ^t`, with
-`h+t > 0` and `r+s > 0`. The bulk coupling `g` is small: its coefficients are in the nilpotent ideal
-of the parameters. The coupling `δ` on the defect is a sum of words with coefficients, and only the
-coefficients of the words with a letter of the fields on the defect have to be small.
+Layer D, for statement D12 of `SPEC.md`, section 7. The bulk is `ℂ^(h+r) × ℝ^(t+s)` and the defect
+`ℂ^h × ℝ^t`, with `h+t > 0` and `r+s > 0`. The bulk coupling `g` is small: its coefficients are in
+the nilpotent ideal of the parameters. The coupling `δ` on the defect is a sum of words with
+coefficients, and only the coefficients of the words with a letter of the fields on the defect have
+to be small.
 
 * `FiniteCoupling.isTheory_iff`, the existence theorem: the two couplings define a perturbative
   theory (`FiniteCoupling.IsTheory`) if and only if they are a zero of the vector field. Every zero

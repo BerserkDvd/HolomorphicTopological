@@ -1,9 +1,17 @@
 module
 
+public import HTProof.Fields.DefectRealize
 public import HTProof.Fields.IntrinsicPlanePull
 
 /-!
-# Tangential and normal jets at arbitrary surviving positions
+# The restriction of the derivatives of test forms to the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The test form of `k` letters is a product of
+functions of their positions, times a product of differentials. Let holomorphic derivatives act on
+the functions, let the positions of the letters at the same vertex coincide, and let the form be
+restricted to the defect. The result is the same for the restricted test field: there the normal
+derivatives belong to the letters on the defect, and only the derivatives along the defect act
+(`restrict_jets`).
 -/
 
 @[expose] public section
@@ -15,6 +23,8 @@ open Graph Graph.Defect Grassmann Operator
 open Graph.Defect.Intrinsic (restrictForm tangentIndex_inj includePlane planeTest)
 variable {ι σ J : Type} [LinearOrder σ] {odd : ι → Bool} {h t r s k n : ℕ}
 
+/-- Derivatives of a product of functions of the positions of `k` letters, when the letter `i` is at
+the vertex `ρ i`. The exponents `d` give the derivatives of each function. -/
 theorem separated_many {H T : ℕ} (ρ : Fin k → Fin n)
     (f : Fin k → Space H T → ℂ) (hs : ∀ i, ContDiff ℝ (⊤ : ℕ∞) (f i))
     (hc : ∀ i, HasCompactSupport (f i)) (A : Grassmann (PosDir k H T)) (d : Fin k × Fin H →₀ ℕ) (z : Fin n → Space H T) :
@@ -48,6 +58,9 @@ theorem separated_many {H T : ℕ} (ρ : Fin k → Fin n)
 variable (φ : TestField odd (h+r) (t+s) σ J) (x : Fin k → ι) (j : Fin k → J)
   (ρ : Fin k → Fin n) (d : Fin k × Fin (h+r) →₀ ℕ)
 
+/-- **The restriction of a test form with derivatives to the defect.** The normal derivatives become
+the labels of the letters on the defect, and the derivatives along the defect act on the restricted
+test field. -/
 theorem restrict_jets (z : Fin n → Space h t) :
     restrictForm n h t r s (partialJet ρ (Finsupp.toMultiset d).toList (φ.separated x j)
         (includePlane n h t r s z)) =

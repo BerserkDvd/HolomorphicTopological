@@ -1,6 +1,8 @@
 module
 
+public import HTProof.Universal.GraphCollisionOrder
 public import HTProof.Universal.GraphCollisionPairing
+public import HTProof.Universal.GraphSplitSymbol
 
 /-!
 # Restoring the original vertex labels in the mixed momentum substitution

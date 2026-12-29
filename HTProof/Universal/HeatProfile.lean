@@ -3,10 +3,14 @@ module
 public import HTProof.Universal.GaugeParametrixSlab
 
 /-!
-# The profile of the heat kernel and its integral over a time interval
+# The propagator as a function of the distance
 
-Layer U, for the propagator of section 1 of `SPEC.md`. Smoothness and integrability of the Gaussian
-profile, and of its integral over the times between two positive scales.
+Layer U, for statement D8 of `SPEC.md`, section 7. Every coefficient of the propagators `p_t` and
+`P_ε^L` of section 1 is a function of `|x|²` times a smooth function `slabMultiplier`, which does
+not depend on the time (`slab_density_eq`, `slab_radial_eq`). For `P_ε^L` the function of `|x|²` is
+the integral `RadialHeat.slab` over the times between `ε` and `L`, and
+`RadialHeat.spatial_slab_derivative` gives its derivatives. The density of the heat kernel is
+integrable (`heatRho_integrable`).
 -/
 
 @[expose] public section
@@ -19,6 +23,7 @@ open scoped Classical
 
 variable {H T : ℕ}
 
+/-- The density of the heat kernel at a positive time is integrable. -/
 theorem heatRho_integrable {t : ℝ} (ht : 0 < t) :
     Integrable (heatRho (H := H) (T := T) t) := by
   by_contra h
@@ -37,6 +42,8 @@ namespace RadialHeat
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {a : E → ℝ} {g : E → ℂ} {x : E}
 
+/-- The derivative of a function `g` times the integral `slab` at `a(y)`. In the term with the
+derivative of `a` the exponent of the time is lowered by one. -/
 theorem spatial_slab_derivative (r ε L : ℝ) (ha : DifferentiableAt ℝ a x)
     (hg : DifferentiableAt ℝ g x) (hε : 0 < ε) (v : E) :
     fderiv ℝ (fun y => g y * (slab r ε L (a y) : ℂ)) x v =
@@ -55,13 +62,18 @@ end RadialHeat
 
 variable {H T : ℕ}
 
+/-- The factor of the coefficient `I` of the propagator which does not depend on the time: the
+coefficient of the form `radialForm` times `π^(-T/2)`. -/
 def slabMultiplier (I : Finset (Dir H T)) (x : Space H T) : ℂ :=
   ((Real.pi ^ (-(T : ℝ)/2) : ℝ) : ℂ) * Grassmann.coeff I (radialForm x)
 
+/-- The function `slabMultiplier` is smooth. -/
 theorem slabMultiplier_smooth (I : Finset (Dir H T)) :
     ContDiff ℝ (⊤ : ℕ∞) (slabMultiplier I) :=
   contDiff_const.mul (radialForm_smooth I)
 
+/-- The coefficients of `p_t` are the functions `slabMultiplier` times a function of `|x|²` and
+`t`. -/
 theorem slab_density_eq (I : Finset (Dir H T)) (t : ℝ) (ht : 0 < t) :
     (fun x : Space H T => Form.coeff I propagatorP (x,t)) =
       fun x => slabMultiplier I x *
@@ -71,6 +83,7 @@ theorem slab_density_eq (I : Finset (Dir H T)) (t : ℝ) (ht : 0 < t) :
   simp only [slabMultiplier,map_smul,smul_eq_mul,Complex.ofReal_mul]
   ring
 
+/-- The coefficients of `P_ε^L` are the functions `slabMultiplier` times a function of `|x|²`. -/
 theorem slab_radial_eq (ε L : ℝ) (hε : 0 < ε) (I : Finset (Dir H T)) :
     Form.coeff I (slabPropagator ε L) =
       fun x => slabMultiplier I x * (RadialHeat.slab (radialPower H T) ε L (Space.esq x) : ℂ) := by
@@ -89,6 +102,7 @@ open Grassmann GraphDir
 
 variable {H T : ℕ}
 
+/-- The coordinate `x̄_i / v` is a smooth function of the position. -/
 theorem smooth_y (i : Fin H) (v : ℝ) :
     ContDiff ℝ (⊤ : ℕ∞) (fun y : Space H T => yCoord i (y,v)) := by
   exact (Complex.conjCLE.contDiff.comp (f := fun y : Space H T => y.1 i)

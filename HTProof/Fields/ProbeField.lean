@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Fields.ModeVolume
 public import HTProof.Fields.ProbeTags
 
 /-!

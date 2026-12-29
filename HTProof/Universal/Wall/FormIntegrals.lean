@@ -1,8 +1,12 @@
 module
 
+public import HTProof.Analysis.UniformPairing
+public import HTProof.Universal.AmplitudeRules
+public import HTProof.Universal.GraphSplitTestMoment
+public import HTProof.Universal.HeatMajorant
+public import HTProof.Universal.SingleVertex
 public import HTProof.Universal.Wall.LocalLimit
 public import HTProof.Universal.Wall.TimeCubes
-public import HTProof.Analysis.UniformPairing
 
 /-!
 # Integrals over positions and times which are linear in the test form

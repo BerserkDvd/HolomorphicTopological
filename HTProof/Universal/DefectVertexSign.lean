@@ -1,14 +1,17 @@
 module
 
 public import HTProof.Analysis.TopBijection
-public import HTProof.Universal.DefectEdgeSymmetry
+public import HTProof.Universal.DefectDirSum
 
 /-!
-# The sign of a permutation of marked vertices
+# The sign of a permutation of the vertices of a graph with a defect
 
-Section 7, U4. A vertex carries one block of retained position
-directions. Two such blocks exchange with the product of their
-widths in the exponent. Time directions are fixed.
+Layer U, for statement U4(a) of `SPEC.md` with a defect (section 7). On the positions with the
+vertices `D` on the defect a vertex in the bulk has `h+r+t+s` differentials, and a vertex on the
+defect only the `h+t` tangential ones (`width`). A permutation `π` of the vertices which maps `D` to
+`E` permutes these blocks of differentials and leaves those of the times unchanged (`changeDir`). So
+it multiplies the top coefficient of a form by `(-1)^N`, where `N` is the sum of the products of the
+widths of two vertices over the pairs whose order is reversed by `π` (`vertexInv`, `top_vertices`).
 -/
 @[expose] public section
 noncomputable section
@@ -18,6 +21,9 @@ open scoped Classical
 variable {n m h t r s k : ℕ} (D E : Finset (Fin n)) (π : Equiv.Perm (Fin n))
   (he : ∀ i, π i ∈ E ↔ i ∈ D)
 
+/-- The bijection between the differentials on the configurations with the vertices `D` on the
+defect and those for `E`: the differentials of the position of `v` go to those of `π v`, and those
+of the times are fixed. -/
 def changeDir (m h t r s : ℕ) (he : ∀ i, π i ∈ E ↔ i ∈ D) :
     Dir D m h t r s ≃ Dir E m h t r s where
   toFun i := ⟨permDirV π.symm i.val,by
@@ -46,9 +52,12 @@ def changeDir (m h t r s : ℕ) (he : ∀ i, π i ∈ E ↔ i ∈ D) :
       rw [π.apply_symm_apply]
     · rfl
 
+/-- The sum of the products `width i * width j` over the pairs of vertices whose order is reversed
+by the permutation `π`. -/
 def vertexInv (h t r s : ℕ) : ℕ :=
   ∑ i, ∑ j, if j < i ∧ π i < π j then width D h t r s i * width D h t r s j else 0
 
+/-- The number of the pairs of differentials whose order is reversed is `vertexInv`. -/
 theorem reversal_count :
     reversals (changeDir D E π m h t r s he) = vertexInv D π h t r s := by
   let p := changeDir D E π m h t r s he
@@ -89,6 +98,8 @@ theorem reversal_count :
     smul_eq_mul,vertex_card,mul_one,mul_zero]
 
 include he in
+/-- **The sign of a permutation of the vertices**: it multiplies the top coefficient of a form by
+`(-1)^N`, with `N = vertexInv D π`. -/
 theorem top_vertices (x : Grassmann (J n m h t r s)) :
     top E m h t r s (relabel (permDirV π) x) =
       (-1 : ℂ)^vertexInv D π h t r s * top D m h t r s x := by

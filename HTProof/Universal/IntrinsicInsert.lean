@@ -1,13 +1,26 @@
 module
 
 public import HTProof.Universal.IntrinsicLog
+public import HTProof.Universal.IntrinsicWords
 
 /-!
-# Differential of the holomorphic insertion
+# The factors of the derivatives in the shifts
 
-Section 7, U1. Extend the restricted derivative multiplier by zero
-when any letter asks for normal momentum on an intrinsic edge.
-This extension has differential in the span of the retained forms.
+Layer U, for statement U1 of `SPEC.md` with a defect (section 7).
+
+A derivative in the shift `z_e^a` of an edge multiplies the integrand by `-y_e^a`. Here
+`y = x̄ / t`, where `x` is the difference of the positions of the ends of the edge and `t` its
+Schwinger time. A word `u` of such derivatives gives the product `Graph.zFactor` of these functions.
+The propagator of a defect edge does not depend on the normal directions. So the function `mult` is
+this product if the word contains no normal derivative of a defect edge (`Good`), and zero
+otherwise.
+
+* `mult_eq`: on the configurations with the vertices in `D` on the defect, `mult` is the product of
+  the factors.
+* `mult_mem`: at positive times the differential of `mult` is a linear combination of the one-forms
+  of the propagators (`spanAt`). So this factor does not change the closedness of the product of the
+  propagators, which is proved in `IntrinsicClosed.lean`.
+* `poly_mult`: `mult` and its first derivatives have polynomial growth in the positions.
 -/
 
 @[expose] public section
@@ -19,11 +32,17 @@ open Grassmann
 variable (E : Finset (Fin m)) {k : ℕ}
 variable (u : Fin k → Fin m × Fin (h+r))
 
+/-- The word `u` contains no derivative in a normal shift of an edge in `E`, that is, of a defect
+edge. -/
 def Good : Prop := ∀ i, (u i).1 ∈ E → (u i).2.val < h
 
+/-- The product of the factors `-y_e^a` of the word `u`, as a function of all positions and times.
+It is zero if the word contains a normal derivative of a defect edge. -/
 def mult (t s : ℕ) (p : X n m h t r s) : ℂ :=
   if Good E u then G.lift.zFactor u p else 0
 
+/-- The function `mult` is differentiable at positive times, and it and its derivative have
+polynomial growth in the positions, uniformly for the times in a compact set of positive times. -/
 theorem poly_mult : Poly1 (posTimes m) (mult G E u t s) := by
   unfold mult
   by_cases hg : Good E u
@@ -32,6 +51,8 @@ theorem poly_mult : Poly1 (posTimes m) (mult G E u t s) := by
   · simp only [hg,↓reduceIte]
     exact Poly1.const _
 
+/-- On the configurations with the vertices in `D` on the defect, `mult` is the product of the
+factors of the word. For a defect edge the factor of a normal derivative is zero there. -/
 theorem mult_eq (he : E ⊆ G.edgeSet D) (z : Points D h t r s m) :
     mult G E u t s (ambient D z) = G.lift.zFactor u (ambient D z) := by
   unfold mult
@@ -49,6 +70,8 @@ theorem mult_eq (he : E ⊆ G.edgeSet D) (z : Points D h t r s m) :
 
 variable {p : X n m h t r s} (hp : ∀ e, 0 < p.2 e)
 include hp in
+/-- If the word contains no normal derivative of a defect edge, the differential of the product of
+its factors at positive times lies in the span of the one-forms of the propagators. -/
 theorem word_mem (hg : Good E u) :
     Form.d (graphFrame n m (h+r) (t+s)) (Form.ofFun (G.lift.zFactor u)) p ∈ spanAt G E p := by
   let F := graphFrame n m (h+r) (t+s)
@@ -74,6 +97,8 @@ theorem word_mem (hg : Good E u) :
       (Submodule.smul_mem _ _ (Submodule.neg_mem _ (has_y G E _ _ (hg 0))))
 
 include hp in
+/-- At positive times the differential of `mult` lies in the span of the one-forms of the
+propagators. -/
 theorem mult_mem :
     Form.d (graphFrame n m (h+r) (t+s)) (Form.ofFun (mult G E u t s)) p ∈ spanAt G E p := by
   unfold mult

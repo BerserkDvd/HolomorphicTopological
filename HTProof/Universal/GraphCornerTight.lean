@@ -19,15 +19,6 @@ open Complex MeasureTheory Grassmann
 
 variable {n m H T k : ℕ} {C : Finset (Fin (n + 1))} {e f : Fin m}
 
-private theorem timeVec_cast (e : Fin m) :
-    LinearMap.funLeft ℂ ℂ castDir (timeVec e : GraphDir (n + 1) m H T → ℂ) =
-      (timeVec e : GraphDir n m H T → ℂ) := by
-  funext j
-  revert j
-  refine Lex.rec ?_
-  intro j
-  cases j <;> simp [timeVec, castDir, GraphDir.time, GraphDir.pos, Pi.single_apply]
-
 theorem Graph.tight_anchoredForm (G : Graph (n + 1) m) (hC : 2 ≤ C.card)
     (hτ : G.tau H T C = 0) (he : e ∈ G.edgeList C) (hf : f ∈ G.edgeList C)
     (lam : Fin n → Fin H → ℂ) (z : Fin m → Fin H → ℂ)
@@ -40,7 +31,7 @@ theorem Graph.tight_anchoredForm (G : Graph (n + 1) m) (hC : 2 ≤ C.card)
   let W' := W.map (LinearMap.funLeft ℂ ℂ (castDir (n := n) (m := m) (H := H) (T := T)))
   have hV : v ∈ W' := by
     refine ⟨_, hrel e he f hf, ?_⟩
-    rw [map_sub, map_smul, map_smul, timeVec_cast, timeVec_cast]
+    rw [map_sub, map_smul, map_smul, timeVec_castDir, timeVec_castDir]
     rfl
   have hcount : (C.card - 1) * (H + T) + (G.edgeList C).length =
       (H + T) * (G.edgeList C).length + 1 := by

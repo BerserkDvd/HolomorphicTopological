@@ -1,14 +1,19 @@
 module
 
-public import HTProof.Universal.DefectMixed
 public import HTProof.Analysis.GrassmannProject
+public import HTProof.Universal.DefectInclusion
 
 /-!
-# Restriction of arbitrary position forms
+# The restriction of a form in the positions to the defect
 
-Section 7, U8. A monomial of bulk differentials restricts to a product
-of tangential and normal forms, including the sign from their order.
-Its scalar coefficient remains a joint function of all positions.
+Layer U, for statement U8 of `SPEC.md` with a defect (section 7). The test form of a graph is a form
+in the positions of all its vertices as points of the bulk. It is restricted to the positions with
+the vertices `D` on the defect (`pullForm`). So the normal differentials of these vertices become
+zero, and the tangential differentials of all vertices and the normal differentials of the vertices
+in the bulk remain. The restriction of a monomial in the differentials is the product of a form in
+the tangential ones and a form in the normal ones (`decompose`).
+
+The coefficients of the test form are functions of all positions and are not split.
 -/
 
 @[expose] public section
@@ -18,15 +23,22 @@ open Grassmann GraphDir
 open scoped Classical
 variable {n : ℕ} (D : Finset (Fin n)) (m h t r s : ℕ)
 
+/-- The restriction of a form in the positions in the bulk to the positions with the vertices `D` on
+the defect, as a form in the remaining differentials of the positions and in those of the times. -/
 def pullForm : Grassmann (PosDir n (h+r) (t+s)) →ₐ[ℂ] Grassmann (Dir D m h t r s) :=
   (ExteriorAlgebra.map (proj D m h t r s)).comp posEmbed
 
+/-- A form in the tangential positions of all vertices, as a form in the remaining differentials. -/
 def tangentTest : Grassmann (PosDir n h t) →ₐ[ℂ] Grassmann (Dir D m h t r s) :=
   (Grassmann.ext (leftDir D m h t r s)).comp posEmbed
 
+/-- A form in the normal positions of the vertices in the bulk, as a form in the remaining
+differentials. -/
 def normalTest : Grassmann (PosDir Dᶜ.card r s) →ₐ[ℂ] Grassmann (Dir D m h t r s) :=
   (Grassmann.ext (rightDir D m h t r s)).comp posEmbed
 
+/-- The restriction of the differential of one coordinate is zero, a tangential differential, or a
+normal differential of a vertex in the bulk. -/
 theorem generator (u : PosDir n (h+r) (t+s)) :
     pullForm D m h t r s (θ u) = 0 ∨
     (∃ i, pullForm D m h t r s (θ u) = tangentTest D m h t r s (θ i)) ∨
@@ -52,6 +64,8 @@ theorem generator (u : PosDir n (h+r) (t+s)) :
     exact congrArg (ExteriorAlgebra.ι ℂ)
       (embed_pos D (fun a => (outerVertex D a).val) (Fin.natAdd h) (Fin.natAdd t) w (toLex j)).symm
 
+/-- The map `tangentTest` commutes with the involution which multiplies a form of degree `k` by
+`(-1)^k`. -/
 theorem involute_tangent (x : Grassmann (PosDir n h t)) :
     involute (tangentTest D m h t r s x) = tangentTest D m h t r s (involute x) := by
   have he : involute.comp (tangentTest D m h t r s) =
@@ -64,6 +78,8 @@ theorem involute_tangent (x : Grassmann (PosDir n h t)) :
     rw [hn i,map_neg,tangentTest,AlgHom.comp_apply,posEmbed_θ,ext_θ (left_inj D),hn]
   exact DFunLike.congr_fun he x
 
+/-- **The restriction of a monomial in the differentials** is the product of a form in the
+tangential differentials and a form in the normal ones. -/
 theorem decompose (M : Finset (PosDir n (h+r) (t+s))) :
     ∃ x y, pullForm D m h t r s (monomial M) =
       tangentTest D m h t r s x * normalTest D m h t r s y := by

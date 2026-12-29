@@ -4,10 +4,11 @@ public import HTProof.Analysis.TopCut
 public import HTProof.Analysis.CoeffHomogeneous
 
 /-!
-# Permuting a top coefficient on a finite ordered type
+# The top coefficient after a permutation of the generators
 
-Layer A, for §7 and U4. Conjugate by the increasing enumeration
-so that the sign formula applies to a restricted set of directions.
+Layer A, for statement U4 of `SPEC.md` with a defect (section 7). If the generators of a Grassmann
+algebra are permuted by `σ`, the coefficient of the product of all generators is multiplied by the
+sign of `σ` (`Grassmann.top_permutation`), for any finite ordered set of generators.
 -/
 
 @[expose] public section
@@ -15,6 +16,7 @@ noncomputable section
 namespace HTProof.Grassmann
 open scoped Classical
 
+/-- A permutation of the generators multiplies the top coefficient by its sign. -/
 theorem top_permutation {J : Type} [Fintype J] [LinearOrder J] (σ : Equiv.Perm J)
     (x : Grassmann J) :
     coeff Finset.univ (relabel (⇑σ) x) =

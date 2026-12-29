@@ -5,10 +5,10 @@ public import HTProof.Fields.FiniteCouplingIndependence
 /-!
 # The action and the vector field for couplings which need not be small
 
-Statement D12 of `SPEC.md`. The effective action (`FiniteCoupling.action`), its anomaly
-(`FiniteCoupling.anomaly`) and the vector field on the coupling of the defect (`FiniteCoupling.eta`)
-are defined here as functions of the couplings. They are the sums over graphs for chosen
-presentations of the couplings, and any other presentations give the same (`action_eq`,
+Layer F, for statement D12 of `SPEC.md`, section 7. The effective action (`FiniteCoupling.action`),
+its anomaly (`FiniteCoupling.anomaly`) and the vector field on the coupling of the defect
+(`FiniteCoupling.eta`) are defined here as functions of the couplings. They are the sums over graphs
+for chosen presentations of the couplings, and any other presentations give the same (`action_eq`,
 `anomaly_eq`, `eta_eq`). The vector field has small coefficients. All three commute with morphisms
 of parameter algebras. For small couplings on the defect they are those of statement D8
 (`action_ofSmall`, `anomaly_ofSmall`, `eta_ofSmall`).

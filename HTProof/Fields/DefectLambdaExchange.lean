@@ -3,10 +3,14 @@ module
 public import HTProof.Fields.DefectLambdaExterior
 
 /-!
-# Graded exchange inside a mixed input
+# The contribution of a matching after a permutation of the letters
 
-Section 7, F1. For a reordering that preserves ownership, the
-pairing factor cancels the edge and free-letter signs.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). Let the letters at the vertices be
+written in another order. The contribution of a matching to a bracket of inputs with momenta changes
+by the Koszul sign for the exchange of letters at the same vertex (`term_move`). The signs for the
+order of the pairs and for the order of the letters which are left over cancel against the change of
+the coefficient of the matching. By this property the bracket can be defined for local operators at
+the vertices, and not only for words.
 -/
 @[expose] public section
 noncomputable section
@@ -23,6 +27,9 @@ variable [Ring R] [Algebra ℂ R] (G : PairingData ι (h+r) (t+s))
 
 variable {w w' : Fin l → Fin (n+1)} {π : Equiv.Perm (Fin l)}
 
+/-- **The contribution of a matching after a permutation `π` of the letters** changes by the Koszul
+sign `withinSign` for the letters at the same vertex. The propagator is graded symmetric, a vertex
+is on the defect, and there are at least two vertices. -/
 theorem term_move (hG : G.fields.Compatible) (hd : D.Nonempty) (hn : 0 < n)
     (u : Reindex w w' π) (p : Matching w) (U : Jets (Fin l) (h+r)) :
     term G D hc μ ℏ b (a ∘ π.symm) (u.move p) (rename (Prod.map π id) U) =

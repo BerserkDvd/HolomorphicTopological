@@ -1,7 +1,6 @@
 module
 
 public import HTProof.Universal.GraphSplitScale
-public import HTProof.Universal.GraphSplitOperators
 public import HTProof.Universal.GraphTestTerms
 
 /-!

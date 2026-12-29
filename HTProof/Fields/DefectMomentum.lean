@@ -7,17 +7,17 @@ public import HTProof.Fields.Cotangent
 /-!
 # Densities on a defect which are linear in the momenta
 
-Layers F and D of `SPEC.md`, section 7. The bulk is `ℂ^(h+r) × ℝ^(t+s)` with a density `F`, the
-defect is `ℂ^h × ℝ^t`, and `d = h+r+t+s`. The defect has fields `Y^α` of any parities and their
-momenta `b_α` (`line`). Consider the densities on the defect
+Layers F and D, for statement D9 of `SPEC.md`, section 7. The bulk is `ℂ^(h+r) × ℝ^(t+s)` with a
+density `F`, the defect is `ℂ^h × ℝ^t`, and `d = h+r+t+s`. The defect has fields `Y^α` of any
+parities and their momenta `b_α` (`line`). Consider the densities on the defect
 
   `E = (-1)^(r+s) ∑_α b_α R^α + U`   (`DefectData.density`),
 
 where `R^α` and `U` are polynomials in the jets of the fields `Y` and of the restrictions of the
-bulk fields, with their normal derivatives, and do not contain the momenta (`DefectData`). The
-total charge `𝒬` (`DefectData.charge`) is the odd derivation which commutes with the derivatives
-along the defect, acts on the restrictions of the bulk fields as the vector field of `F`, and has
-the values `𝒬 Y^α = R^α` and `𝒬 b_α = 0`.
+bulk fields, with their normal derivatives, and do not contain the momenta (`DefectData`). The total
+charge `𝒬` (`DefectData.charge`) is the odd derivation which commutes with the derivatives along the
+defect, acts on the restrictions of the bulk fields as the vector field of `F`, and has the values
+`𝒬 Y^α = R^α` and `𝒬 b_α = 0`.
 
 Suppose that there are two topological directions normal to the defect, or that the fields of the
 bulk are of two types which are paired only with each other, no term of `F` has two fields of the
@@ -59,6 +59,7 @@ normal derivatives (`Sum.inl`), the fields `Y^α` with the parities `o α` (`Sum
 their momenta `b_α` (`Sum.inr (Sum.inr α)`). Only `Y^α` and `b_α` are paired. -/
 abbrev line : PairingData (Label ι (κ ⊕ κ) r) h t := theory G.odd (cotangent h t o) r
 
+/-- The propagator of the fields `Y^α` and their momenta on the defect is graded symmetric. -/
 theorem line_compatible : (line G o).fields.Compatible :=
   Intrinsic.compatible G.odd _ (cotangent_compatible h t o) r
 
@@ -74,14 +75,19 @@ def defectBase (B : Set ι) : Subalgebra ℂ (Alg (line G o).odd h) :=
 
 variable {G o} {B : Set ι}
 
+/-- The jets of the letters `c` of the defect which are restrictions of bulk fields from `B` contain
+no momenta. -/
 theorem defectBase_bulk (c : Jet ι r) (hc : c.1 ∈ B) (p : Fin h → ℕ) :
     jet (line G o).odd (.inl c) p ∈ defectBase G o B :=
   Algebra.subset_adjoin ⟨_, hc, p, rfl⟩
 
+/-- The jets of the fields `Y^α` contain no momenta. -/
 theorem defectBase_field (a : κ) (p : Fin h → ℕ) :
     jet (line G o).odd (.inr (.inl a)) p ∈ defectBase G o B :=
   Algebra.subset_adjoin ⟨_, rfl, p, rfl⟩
 
+/-- The operators without momenta for a set `B` of bulk fields are also operators without momenta
+for every larger set. -/
 theorem defectBase_mono {B' : Set ι} (hB : B ⊆ B') : defectBase G o B ≤ defectBase G o B' := by
   refine Algebra.adjoin_mono ?_
   rintro _ ⟨i, hi, p, rfl⟩
@@ -115,6 +121,7 @@ theorem defectBase_iterD (p : Fin h → ℕ) {x : Alg (line G o).odd h} (hx : x 
     rw [iterD_step]
     exact h1 c ih
 
+/-- The operators without momenta are closed under the parity involution and its powers. -/
 theorem defectBase_twist (k : ℕ) {x : Alg (line G o).odd h} (hx : x ∈ defectBase G o B) :
     twist (line G o).odd k x ∈ defectBase G o B := by
   induction hx using Algebra.adjoin_induction with
@@ -132,7 +139,7 @@ theorem defectBase_twist (k : ℕ) {x : Alg (line G o).odd h} (hx : x ∈ defect
     rw [map_mul]
     exact mul_mem hx hy
 
-/-- The restriction of a polynomial in the jets of the bulk fields from `B`. -/
+/-- The restriction of a polynomial in the jets of the bulk fields from `B` contains no momenta. -/
 theorem restrictOp_mem {x : Alg G.odd (h+r)}
     (hx : x ∈ Algebra.adjoin ℂ {y | ∃ i ∈ B, ∃ p, jet G.odd i p = y}) :
     restrictOp G (cotangent h t o) x ∈ defectBase G o B := by
@@ -151,6 +158,7 @@ theorem restrictOp_mem {x : Alg G.odd (h+r)}
     rw [map_mul]
     exact mul_mem hx hy
 
+/-- The derivative of an operator without momenta with respect to a jet of a momentum is zero. -/
 theorem partialJet_defectBase (a : κ) (p : Fin h → ℕ) {x : Alg (line G o).odd h}
     (hx : x ∈ defectBase G o B) :
     Operator.partialJet (line G o).odd (.inr (.inr a)) p x = 0 := by
@@ -164,8 +172,8 @@ theorem partialJet_defectBase (a : κ) (p : Fin h → ℕ) {x : Alg (line G o).o
   | add x y _ _ hx hy => rw [map_add, hx, hy, add_zero]
   | mul x y _ _ hx hy => rw [partialJet_mul, hx, hy, zero_mul, mul_zero, add_zero]
 
-/-- The variational derivative of `∑ b_α x^α + y` in a momentum, for `x^α` and `y` without
-momenta. -/
+/-- For `x^α` and `y` without momenta the variational derivative of `∑_α b_α x^α + y` in the
+momentum `b_α` is `x^α`. -/
 theorem euler_linear [Fintype κ] {x : κ → Alg (line G o).odd h} {y : Alg (line G o).odd h}
     (hx : ∀ a, x a ∈ defectBase G o B) (hy : y ∈ defectBase G o B) (a : κ) :
     Operator.euler (line G o).odd (.inr (.inr a))
@@ -210,7 +218,7 @@ theorem treeCoupled_density {B : Set (β ⊕ β)} (hB : B ⊆ Set.range Sum.inl)
 
 /-- For a bulk density `∑ b_a Q^a + W` the variation of the field `X^a` is `Q^a`. -/
 theorem fieldVariation_density (a : β) :
-    fieldVariation (cotangent (h+r) (t+s) q) M.density (.inl a) = M.Q a := by
+    (cotangent (h+r) (t+s) q).fieldVariation M.density (.inl a) = M.Q a := by
   rw [fieldVariation, Fintype.sum_sum_type]
   simp only [zero_smul, Finset.sum_const_zero, zero_add, ite_smul, one_smul, Finset.sum_ite_eq',
     Finset.mem_univ, ↓reduceIte]
@@ -221,8 +229,8 @@ charge with `𝒬 X^a = Q^a`. -/
 theorem evolution_density (hc : 0 < r+s)
     (hF : Homogeneous (cotangent (h+r) (t+s) q).odd (h+r+(t+s)) M.density)
     {x : Alg (cotangentOdd (h+r) (t+s) q) (h+r)} (hx : x ∈ baseJets (h+r) (t+s) q) :
-    (cotangent (h+r) (t+s) q).evolution (fieldVariation (cotangent (h+r) (t+s) q) M.density)
-      (fieldVariation_parity (cotangent (h+r) (t+s) q) hc hF) x = M.charge x := by
+    (cotangent (h+r) (t+s) q).evolution ((cotangent (h+r) (t+s) q).fieldVariation M.density)
+      ((cotangent (h+r) (t+s) q).fieldVariation_parity (dim_pos hc) hF) x = M.charge x := by
   induction hx using Algebra.adjoin_induction with
   | mem x hx =>
     obtain ⟨_, ⟨a, rfl⟩, p, rfl⟩ := hx
@@ -260,6 +268,7 @@ def characteristic (F : Alg G.odd (h+r)) : Label ι (κ ⊕ κ) r → Alg (line 
     (Sum.elim D.R fun _ => 0)
 
 include hc hF in
+/-- The characteristics have the other parity than the letters. -/
 theorem characteristic_parity (i : Label ι (κ ⊕ κ) r) : Homogeneous (line G o).odd
     (((line G o).odd i).toNat + 1) (D.characteristic F i) := by
   rcases i with c | a | a
@@ -277,20 +286,23 @@ def charge : Alg (line G o).odd h →ₗ[ℂ] Alg (line G o).odd h :=
 the variation of this field, along the defect and normal to it. -/
 theorem charge_bulk (c : Jet ι r) (p : Fin h → ℕ) : D.charge hc hF (jet _ (.inl c) p) =
     restrictOp G (cotangent h t o)
-      (iterD G.odd (Fin.append p c.2) (fieldVariation G F c.1)) :=
+      (iterD G.odd (Fin.append p c.2) (G.fieldVariation F c.1)) :=
   (evolution_jet _ _ _ _ _).trans (restrictOp_iterD G _ p c.2 _).symm
 
-/-- The charge of the restriction of a bulk field, without derivatives. -/
+/-- The charge of the restriction of a bulk field, without derivatives, is the restriction of the
+variation of this field. -/
 theorem charge_letter (i : ι) : D.charge hc hF (jet _ (.inl (i, 0)) 0) =
-    restrictOp G (cotangent h t o) (fieldVariation G F i) := by
+    restrictOp G (cotangent h t o) (G.fieldVariation F i) := by
   have h0 : (Fin.append 0 0 : Fin (h+r) → ℕ) = 0 := by
     funext a
     induction a using Fin.addCases <;> simp
   rw [charge_bulk, h0, iterD_zero]
 
+/-- The charge of a jet of `Y^α`: the same derivative of `R^α`. -/
 theorem charge_field (a : κ) (p : Fin h → ℕ) :
     D.charge hc hF (jet _ (.inr (.inl a)) p) = iterD _ p (D.R a) := evolution_jet _ _ _ _ _
 
+/-- The charge of a jet of the momentum `b_α` is zero. -/
 theorem charge_momentum (a : κ) (p : Fin h → ℕ) :
     D.charge hc hF (jet _ (.inr (.inr a)) p) = 0 :=
   (evolution_jet _ _ _ _ _).trans (map_zero _)
@@ -299,8 +311,10 @@ theorem charge_momentum (a : κ) (p : Fin h → ℕ) :
 theorem charge_mul (x y : Alg (line G o).odd h) : D.charge hc hF (x * y) =
     D.charge hc hF x * y + twist _ 1 x * D.charge hc hF y := evolution_mul _ _ _ _ _
 
+/-- The charge of a constant is zero. -/
 theorem charge_scalar (z : ℂ) : D.charge hc hF (algebraMap ℂ _ z) = 0 := evolution_scalar _ _ _ _
 
+/-- The charge changes the parity. -/
 theorem charge_homogeneous {k : ℕ} {x : Alg (line G o).odd h}
     (hx : Homogeneous (line G o).odd k x) :
     Homogeneous (line G o).odd (k + 1) (D.charge hc hF x) := derivation_homogeneous _ _ _ _ hx
@@ -312,7 +326,7 @@ theorem charge_iterD (p : Fin h → ℕ) (x : Alg (line G o).odd h) :
 /-- The charge of the restriction of a bulk operator is the restriction of its variation. -/
 theorem charge_restrict (x : Alg G.odd (h+r)) :
     D.charge hc hF (restrictOp G (cotangent h t o) x) = restrictOp G (cotangent h t o)
-      (G.evolution (fieldVariation G F) (fieldVariation_parity G hc hF) x) :=
+      (G.evolution (G.fieldVariation F) (G.fieldVariation_parity (dim_pos hc) hF) x) :=
   evolution_restrict G (cotangent h t o) hc hF (D.characteristic F)
     (D.characteristic_parity hc hF) (fun _ => rfl) x
 
@@ -391,6 +405,8 @@ variable [Fintype κ]
 def density : Alg (line G o).odd h :=
   (-1 : ℂ) ^ (r+s) • ∑ a, jet (line G o).odd (.inr (.inr a)) 0 * D.R a + D.U
 
+/-- The density has the parity of the dimension `h+t` of the defect, if this dimension is
+positive. -/
 theorem density_parity (hd : 0 < h+t) : Homogeneous (line G o).odd (h + t) D.density := by
   refine Homogeneous.add ((Homogeneous.sum _ fun a _ => ?_).smul _) D.parityU
   refine ((homogeneous_jet _ (.inr (.inr a)) 0).mul (D.parityR a)).congr ?_
@@ -404,7 +420,7 @@ theorem density_parity (hd : 0 < h+t) : Homogeneous (line G o).odd (h + t) D.den
   · rw [(Nat.not_odd_iff_even.mp h).neg_one_pow]
     cases o a <;> simp [h]
 
-/-- The variational derivative of the density in a momentum. -/
+/-- The variational derivative of the density in the momentum `b_α` is `(-1)^(r+s) R^α`. -/
 theorem euler_momentum (a : κ) : Operator.euler (line G o).odd (.inr (.inr a)) D.density =
     (-1 : ℂ) ^ (r+s) • D.R a := by
   have h := euler_linear (x := fun a => (-1 : ℂ) ^ (r+s) • D.R a)
@@ -412,7 +428,9 @@ theorem euler_momentum (a : κ) : Operator.euler (line G o).odd (.inr (.inr a)) 
   simp only [mul_smul_comm, ← Finset.smul_sum] at h
   exact h
 
-/-- The classical bracket on the defect of the density with itself. -/
+/-- The classical bracket on the defect of the density with itself is `2 (-1)^(r+s)` times the sum
+over `α` of the class of the product of `R^α` with the variational derivative of the density in
+`Y^α`. -/
 theorem pairedBracket_density (hd : 0 < h+t) :
     (line G o).pairedBracket (Finset.univ.map Function.Embedding.inr) D.density =
       (2 * (-1 : ℂ) ^ (r+s)) • ∑ a, (line G o).localClass
@@ -446,6 +464,7 @@ section Words
 /-- The letter is one of the momenta `b_α` of the defect. -/
 def IsMomentum : Label ι (κ ⊕ κ) r → Prop := Sum.elim (fun _ => False) fun a => a.isRight = true
 
+/-- Two paired letters of the defect are a momentum and a letter which is not a momentum. -/
 theorem line_ends (i j : Label ι (κ ⊕ κ) r) (hp : (line G o).pair i j ≠ 0) :
     IsMomentum i ↔ ¬IsMomentum j := by
   rcases i with i | i <;> rcases j with j | j
@@ -454,6 +473,7 @@ theorem line_ends (i j : Label ι (κ ⊕ κ) r) (hp : (line G o).pair i j ≠ 0
   · exact absurd rfl hp
   · exact cotangent_ends i j hp
 
+/-- The restrictions of the bulk fields and the fields `Y^α` are not momenta. -/
 theorem not_isMomentum {i : Label ι (κ ⊕ κ) r} (hi : i ∈ baseLetters B) : ¬IsMomentum i := by
   rcases i with c | a | a
   · exact fun h => h
@@ -477,6 +497,7 @@ only bulk fields, in particular if they are zero. -/
 def Lowering : Prop := ∃ l : κ → ℕ, ∀ a, D.R a ∈ Algebra.adjoin ℂ
   {y | ∃ i ∈ lowerLetters l a, ∃ p, jet (line G o).odd i p = y}
 
+/-- The characteristics lower a height if all `R^α` are zero. -/
 theorem lowering_zero (h0 : ∀ a, D.R a = 0) : D.Lowering :=
   ⟨fun _ => 0, fun a => by rw [h0 a]; exact zero_mem _⟩
 
@@ -520,6 +541,7 @@ theorem treeKind_lowering (l : κ → ℕ) : (line G o).TreeKind fun n a =>
 
 variable [Fintype κ]
 
+/-- Only the fields `Y^α` and their momenta are paired on the defect. -/
 theorem paired_fields (e f : Label ι (κ ⊕ κ) r) (hp : (line G o).pair e f ≠ 0) :
     e ∈ Finset.univ.map (Function.Embedding.inr : κ ⊕ κ ↪ Label ι (κ ⊕ κ) r) ∧
       f ∈ Finset.univ.map (Function.Embedding.inr : κ ⊕ κ ↪ Label ι (κ ⊕ κ) r) := by
@@ -631,7 +653,8 @@ theorem eta_momentum (ht : 1 ≤ t ∨ D.Lowering) :
   exact D.defectEta_classical P hx hx' hd hc hF hG hm ((line G o).eta_paired paired_fields hd
     (line_compatible G o) (P.withLoop (loopSign (h+t))) (D.density_parity hd) hx hx' hC hw)
 
-/-- The same formula for every defect of positive dimension, if the loop parameter is zero. -/
+/-- **The vector field for the loop parameter zero.** The formula of `eta_momentum` holds for every
+defect of positive dimension. -/
 theorem eta_momentum_limit (h0 : P.hbar = 0) :
     (defectEta (cotangent_compatible h t o) hd hc (G.coupling P hF hx hx')
       ((line G o).coupling P (D.density_parity hd) hx hx')).val = (-1 : ℂ) ^ (h+r+(t+s)) •

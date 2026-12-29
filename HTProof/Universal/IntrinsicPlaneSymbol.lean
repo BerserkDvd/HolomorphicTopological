@@ -4,11 +4,17 @@ public import HTProof.Universal.IntrinsicPlane
 public import HTProof.Universal.GraphIPolynomial
 
 /-!
-# Momentum symbol of a projective mixed graph
+# The plane-wave integral at fixed times is a polynomial in the momenta
 
-Section 7, U6. At zero shifts, each holomorphic derivative word
-contributes a homogeneous polynomial. The variables are tangent
-momenta and the normal momenta of unconfined vertices.
+Layer U, for statement U6 of `SPEC.md` with a defect (section 7). The bulk is `ℂ^(h+r) × ℝ^(t+s)`
+and the defect is `ℂ^h × ℝ^t`.
+
+The momenta of a graph with bulk and defect edges are the tangential momenta of all vertices but the
+last and the normal momenta of the bulk vertices (`Modes`). At zero shifts and fixed times the
+density `faceDensity` on a face is the value of a homogeneous polynomial in the momenta
+(`face_symbol`). Its degree is the number of the derivatives in the shifts plus `h` for each loop of
+the tangential graph and `r` for each loop of the normal graph (`degree`). The integral over the
+Schwinger times is treated in `IntrinsicProjective.lean`.
 -/
 
 @[expose] public section
@@ -22,15 +28,24 @@ variable {b k l p : ℕ} (A : Graph (n+1) (m+1)) (B : Graph (p+1) b)
   (q : Fin k → Fin (m+1) × Fin h) (u : Fin l → Fin b × Fin r)
   (hg : A.Connected) (hb : B.Connected)
 
+/-- The indices of the momenta: a vertex with a tangential holomorphic direction, or a vertex of the
+normal graph with a normal holomorphic direction. The last vertex of each graph is at the origin and
+has no momentum. -/
 abbrev Modes (n p h r : ℕ) := (Fin n × Fin h) ⊕ (Fin p × Fin r)
 
+/-- The values `lam` of the tangential and `mu` of the normal momenta as one function. -/
 def momenta (lam : Fin n → Fin h → ℂ) (mu : Fin p → Fin r → ℂ) : Modes n p h r → ℂ :=
   Sum.elim (Function.uncurry lam) (Function.uncurry mu)
 
+/-- The degree in the momenta for `k` tangential and `l` normal derivatives in the shifts. The
+tangential graph has `n + 1` vertices and `m` edges, and the normal graph has `p + 1` vertices and
+`b` edges. -/
 def degree (n p m b h r k l : ℕ) :=
   (k + h*m - h*n) + (l + r*b - r*p)
 
 include hg hb in
+/-- **The density on a face is a homogeneous polynomial in the momenta**, at zero shifts and fixed
+times, for connected graphs. -/
 theorem face_symbol (e : Fin (m+1)) {x : Times m} (hx : x ∈ timeCube m) :
     ∃ P : MvPolynomial (Modes n p h r) ℂ, P.IsHomogeneous (degree n p (m+1) b h r k l) ∧
       ∀ lam mu, faceDensity A B j lam mu 0 0 q u t s e x =

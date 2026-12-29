@@ -6,9 +6,9 @@ public import HTProof.Fields.PlaneWaveSquare
 /-!
 # D1 and D3 for couplings on a defect which need not be small
 
-Statement D12 of `SPEC.md`. For all couplings on the defect the anomaly of the effective action is
-its variation along the vector field (`FiniteCoupling.anomaly_variation`), and the vector field
-squares to zero (`FiniteCoupling.square_zero`).
+Layer D, for statement D12 of `SPEC.md`, section 7. For all couplings on the defect the anomaly of
+the effective action is its variation along the vector field (`FiniteCoupling.anomaly_variation`),
+and the vector field squares to zero (`FiniteCoupling.square_zero`).
 
 For small couplings these are the statements `wickAnomaly_variation` and `Intrinsic.square_zero`.
 The general case follows from the principle `zero_of_small`. Let `X (g, δ)` be an expression in the
@@ -44,6 +44,7 @@ theorem transport_constants {ν : Type} {H T : ℕ} (F : PairingData ν H T) (g 
   exact congrArg (fun u : R →ₗ[ℂ] V => u.lTensor _ g.val)
     (LinearMap.ext (P.specialize_C f x hx))
 
+/-- A coupling with constant coefficients at `ζ = 1` is the original coupling. -/
 theorem transport_atOne {ν : Type} {H T : ℕ} (F : PairingData ν H T) (g : F.SpaceAt P (H+T)) :
     transport F P.atOne (transport F P.constants g) = g :=
   (transport_constants F g (Deformation.identity P) 1 _).trans
@@ -116,6 +117,7 @@ theorem shift_bulk_natural :
     (congrArg (fun z => _ + G.moveTheta Q z) (bulkEta_natural hG hc f g)))
 
 include hA in
+/-- The shifted coupling on the defect commutes with morphisms of the parameters. -/
 theorem shift_natural : (δ.shift (eta hd hc g δ)).transport f.prolong =
     (δ.transport f).shift (eta hd hc (Quantum.transport G f g) (δ.transport f)) :=
   Subtype.ext ((prolong_shift (theory G.odd A r) f δ.val _).trans

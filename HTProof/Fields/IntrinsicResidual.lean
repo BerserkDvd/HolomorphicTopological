@@ -1,11 +1,20 @@
 module
 
 public import HTProof.Fields.IntrinsicReindexAmplitude
-public import HTProof.Fields.IntrinsicCutSum
-public import HTProof.Fields.DefectResidual
 
 /-!
-# Inserting the surviving field polynomial at the last exterior vertex
+# The sum over the matchings as a function of the last word
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The sum `amplitude` over the matchings at the
+scale `L` depends only on the words at the vertices, and not on the order in which the letters of
+different vertices are listed (`amplitude_reads`). The function `last` is this sum for fixed words
+at the first `n` vertices, as a linear function of the word at the last vertex.
+
+`amplitude_residual`: let `B` be a set of vertices and `q` a matching of letters at the vertices in
+`B` which leaves a letter. Let `P` be a polynomial in the derivatives of the letters which remain at
+`B`. The sum over the matchings of all remaining letters, for the graphs in which `B` is contracted
+to one vertex, is `last` for the words at the vertices outside `B`. The letters which remain at `B`,
+with the polynomial `P`, are then the last word.
 -/
 
 @[expose] public section
@@ -23,12 +32,19 @@ variable {n m h t r s k l : ℕ} {ι κ σ R J : Type}
   (hG : G.fields.Compatible) (hA : A.fields.Compatible) (hd : 0 < h+t)
 open LoopPolynomial
 
+/-- **The sum over the matchings as a function of the last word.** The words `x` are at the first
+`n` vertices and the letters `a` at the last one, and the argument is a polynomial in the
+derivatives of the letters `a`. The coefficient `b` can depend on the number of the odd letters
+among them. -/
 def last : Jets (Fin l) (h+r) →ₗ[ℂ] Response σ R :=
   (amplitude G A φ ℏ L D (b (oddPlaces (Sum.elim G.odd A.odd) a).card) (appendOwner (JetWord.owner x) l)
     (Fin.append (JetWord.labels x) a)).comp (appendPolynomial (tensorJets (jets x)) l)
 
 include hG hA hd
 
+/-- **The sum over the matchings depends only on the words at the vertices.** The letters `a` at the
+vertices `w`, with the derivatives `u`, are the letters of the words `z i` in any order in which the
+letters of each word have their order (`Reads`). -/
 theorem amplitude_reads (z : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (c : R)
     (w : Fin l → Fin (n+1)) (a : Fin l → ι ⊕ κ) (u : Fin l → MvPolynomial (Fin (h+r)) ℂ)
     (hr : ∀ i, Reads w a u i (z i)) :
@@ -41,6 +57,8 @@ theorem amplitude_reads (z : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (c : R)
     (fun i => reads_sort _ _ _ (hr i))
     (fun {_} w' a' u' _ => amplitude G A φ ℏ L D c w' a' (tensorJets u')))
 
+/-- If the letters are those of the words `x` at the first vertices and of the word `y` at the last
+one, the sum over the matchings is the value of `last` at `y`. -/
 theorem amplitude_last (c : R) (y : JetWord (ι ⊕ κ) (h+r)) (w : Fin l → Fin (n+1))
     (a : Fin l → ι ⊕ κ) (u : Fin l → MvPolynomial (Fin (h+r)) ℂ)
     (hr : ∀ i, Reads w a u i (finalWord x y i)) :
@@ -53,6 +71,9 @@ theorem amplitude_last (c : R) (y : JetWord (ι ⊕ κ) (h+r)) (w : Fin l → Fi
 variable {j : ℕ} {B : Finset (Fin (n+1))} {w : Fin l → Fin (n+1)}
   {hi : B.card = j+1}
 
+/-- **A polynomial at the contracted vertex.** The sum over the matchings of the letters which
+remain after a matching `q` of letters at the vertices in `B`, with the polynomial `P` in the
+derivatives of those at `B`, is the value of `last` at `P`. -/
 theorem amplitude_residual (E : Finset (Fin (Bᶜ.card+1))) (c : R) (a : Fin l → ι ⊕ κ)
     (u : Fin l → MvPolynomial (Fin (h+r)) ℂ) (q : Matching (sectionOwner w hi))
     (z : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (hr : ∀ i, Reads w a u i (z i))

@@ -1,15 +1,16 @@
 module
 
-public import HTProof.Fields.PinnedSupport
 public import HTProof.Analysis.FormPullback
+public import HTProof.Fields.IntrinsicWickExistence
+public import HTProof.Fields.PinnedSupport
 
 /-!
 # The vector field at pinned couplings
 
-For D1 in section 7 of `SPEC.md`. A letter is unpaired if its pairing with every letter is zero, and
-a presentation of a coupling is pinned if every word contains an unpaired letter. If the couplings
-`g` and `δ` have pinned presentations, both components of the vector field at `(g, δ)` have pinned
-presentations (`eta_pinned`).
+Layer D, for statement D8 of `SPEC.md`, section 7, in particular for D1. A letter is unpaired if its
+pairing with every letter is zero, and a presentation of a coupling is pinned if every word contains
+an unpaired letter. If the couplings `g` and `δ` have pinned presentations, both components of the
+vector field at `(g, δ)` have pinned presentations (`eta_pinned`).
 
 The proof uses the anomaly at small scales. Let `d = h+r+(t+s)` and `p = h+t` be the dimensions of
 the bulk and of the defect. As `L → 0` the anomaly tends to
@@ -80,6 +81,7 @@ def drop : TestField odd H T σ J where
   parity i j hn := φ.parity i j fun h => hn (by rw [h, ite_self])
 
 variable {U} in
+/-- The components of the letters in `U` are zero. -/
 theorem drop_fn {i : ι} (hi : U i) (j : J) : (φ.drop U).fn i j = 0 := ite_eq_left hi
 
 /-- The test form is zero if a component of one of the letters is zero. -/
@@ -268,6 +270,8 @@ theorem test_drop : test G.odd A (φ.drop (Unpaired G)) (ψ.drop (Unpaired A)) =
     · simp only [test, Sum.elim_inl, restrict, TestField.drop, UnpairedLine, hi, ite_false]
   · rfl
 
+/-- In the graphs with both kinds of vertices the components of an unpaired letter are zero, if this
+holds for the test fields of the bulk and of the defect. -/
 theorem ambient_drop {a : ι ⊕ κ} (ha : Sum.elim (Unpaired G) (Unpaired A) a) (j : J) :
     (ambientTest G A (φ.drop (Unpaired G)) (ψ.drop (Unpaired A))).fn a j = 0 := by
   rcases a with i | i

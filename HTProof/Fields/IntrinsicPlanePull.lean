@@ -1,9 +1,18 @@
 module
 
-public import HTProof.Fields.IntrinsicPlaneCancellation
+public import HTProof.Fields.DefectDifferentials
+public import HTProof.Universal.IntrinsicPureTest
 
 /-!
-# Restrict the exterior differentials before identifying the free vertices
+# The restriction of the differentials of test forms to the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. A test form of `k` letters is a form in the
+positions of the letters. In a graph the position of a letter becomes the position of its vertex
+(`partialPull`). If all vertices are on the defect, the form is restricted to the defect: the
+differentials in the normal directions become zero (`restrictForm`). These two operations commute
+(`restrict_partial`). For the test forms of letters the restriction gives the test forms of the
+restricted test field (`restrict_diffs`), or zero if a differential in a normal direction occurs
+(`restrict_zero`).
 -/
 
 @[expose] public section
@@ -15,6 +24,7 @@ open Graph Graph.Defect Grassmann Operator
 open Graph.Defect.Intrinsic (restrictForm tangentIndex_inj includePlane planeTest)
 variable {ι σ J : Type} [LinearOrder σ] {odd : ι → Bool} {h t r s k n : ℕ}
 
+/-- A differential along the defect is not changed by the restriction. -/
 theorem restrict_tip (v : Fin n) (b : Directions h t) :
     restrictForm n h t r s (θ (tip v h t r s b)) = θ (toLex (v,b)) := by
   change restrictForm _ _ _ _ _ (θ (Graph.Defect.Intrinsic.tangentIndex n h t r s (toLex (v,b)))) = _
@@ -23,6 +33,7 @@ theorem restrict_tip (v : Fin n) (b : Directions h t) :
   funext j
   simp [Pi.single_apply,tangentIndex_inj.eq_iff]
 
+/-- A differential in a normal direction is restricted to zero. -/
 theorem restrict_normal (v : Fin n) (b : Fin r ⊕ Fin s) :
     restrictForm n h t r s (θ (toLex (v,normal h t r s b))) = 0 := by
   rw [restrictForm,θ,relabel_ι]
@@ -31,6 +42,8 @@ theorem restrict_normal (v : Fin n) (b : Fin r ⊕ Fin s) :
   apply Pi.single_eq_of_ne
   exact fun he => complementary _ b (congrArg (fun a => (ofLex a).2) he)
 
+/-- **The restriction to the defect commutes with the identification of positions** of letters at
+the same vertex. -/
 theorem restrict_partial (ρ : Fin k → Fin n) (D : Grassmann (PosDir k (h+r) (t+s))) :
     restrictForm n h t r s (partialPull ρ D) = partialPull ρ (restrictForm k h t r s D) := by
   have he : (restrictForm n h t r s).comp (partialPull ρ) =
@@ -51,6 +64,8 @@ theorem restrict_partial (ρ : Fin k → Fin n) (D : Grassmann (PosDir k (h+r) (
       exact restrict_normal _ _
   exact DFunLike.congr_fun he D
 
+/-- The restriction of a product of differentials along the defect, in the position of the letter
+`i`. -/
 theorem restrict_slot (i : Fin k) (A : Finset (Directions h t)) :
     restrictForm k h t r s (monomial ((A.map (tangent h t r s)).map (slot i _ _))) =
     (monomial (A.map (slot i _ _))) := by
@@ -64,6 +79,8 @@ theorem restrict_slot (i : Fin k) (A : Finset (Directions h t)) :
 
 variable (φ : TestField odd (h+r) (t+s) σ J) (x : Fin k → ι) (j : Fin k → J)
 
+/-- If a component of the test field contains a differential in a normal direction, the product of
+the differentials of the letters is restricted to zero. -/
 theorem restrict_zero (ha : ¬ Tangential h t r s φ x j) :
     restrictForm k h t r s (φ.differentials x j) = 0 := by
   unfold Tangential at ha
@@ -75,6 +92,8 @@ theorem restrict_zero (ha : ¬ Tangential h t r s φ x j) :
   apply map_monomial_zero _ _ (Finset.mem_map_of_mem _ hb)
   exact restrict_normal _ _
 
+/-- If the components of the test field contain only differentials along the defect, the restriction
+of their product is that of the restricted test field. -/
 theorem restrict_diffs (p : Fin k → Fin r → ℕ) (ha : Tangential h t r s φ x j) :
     restrictForm k h t r s (φ.differentials x j) =
       (restrict odd h t r s φ).differentials (jetLabels x p) j := by

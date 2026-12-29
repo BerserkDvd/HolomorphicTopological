@@ -1,9 +1,18 @@
 module
 
-public import HTProof.Fields.IntrinsicCutSum
+public import HTProof.Fields.IntrinsicExteriorValue
+public import HTProof.Fields.IntrinsicTarget
 
 /-!
-# The inner jet map evaluates the normalized mixed collision symbol
+# The contraction of a mixed graph is its term in the vector field
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let `A` be a connected graph with vertices in the
+bulk and on the defect, and `ρ` the vertices of the remaining letters.
+
+* `insert_mixed`: the contraction `insert` of its pairs of letters is the polynomial `outputSymbol`
+  of the vector field, divided by the normalization `vertexFactor h` of the integral over the
+  defect.
+* `mixed_zero`: this polynomial is zero unless `τ = 0` for the graph.
 -/
 
 @[expose] public section
@@ -18,6 +27,8 @@ variable {n m k h t r s : ℕ}
 variable (A : Graph (n+1) m) (ρ : Fin k → Fin (n+1)) (hc : 0 < r+s)
   (P : Jets (Letter m (Fin k)) (h+r)) (D : Finset (Fin (n+1))) (E : Finset (Fin m))
 
+/-- The contraction of the pairs of a connected graph with vertices in the bulk and on the defect,
+in terms of its polynomial in the vector field. -/
 theorem insert_mixed (hg : A.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (he : E ⊆ A.edgeSet D) :
     insert D A E (Function.Embedding.refl _) ρ t hc P =
@@ -37,6 +48,7 @@ theorem insert_mixed (hg : A.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
   rfl
 
 
+/-- The polynomial of a graph in the vector field is zero unless `τ = 0`. -/
 theorem mixed_zero (hg : A.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (he : E ⊆ A.edgeSet D) (hn : Graph.Defect.Intrinsic.tau D A E Finset.univ h t r s ≠ 0)
     (Q : EdgeJets m (Fin k) (h+r)) :

@@ -1,13 +1,10 @@
 module
 
-public import HTProof.Fields.AppendJets
 public import HTProof.Fields.DefectOneEdge
-public import HTProof.Fields.InteractionMaps
+public import HTProof.Fields.LetterSubstitution
 public import HTProof.Fields.MapLetters
-public import HTProof.Fields.OddShift
-public import HTProof.Fields.PlaneWaveBulk
-public import HTProof.Fields.Wall.StepField
 public import HTProof.Fields.PlaneWaveLifts
+public import HTProof.Fields.Wall.StepField
 
 /-!
 # Constant values of the additional letters

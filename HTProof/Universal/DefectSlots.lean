@@ -4,11 +4,22 @@ public import HTProof.Universal.DefectLaman
 public import HTProof.Universal.GraphCollisionDensity
 
 /-!
-# Saturation of the two slot counts
+# Counting the differentials in the form of a tight graph
 
-Section 7, U8(d). The time generators are shared. Together their two
-counts force maximal rank in every tangent and every normal direction
-on a mixed Laman face.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The form of a graph without
+defect edges is a product of one-forms, one for each pair of an edge and a direction (`Slot`). Each
+of them is a combination of the differentials of the positions of the two ends and of the time of
+the edge. So a term of the expanded product is given by the set of the pairs which contribute the
+time differential. A graph with a vertex on the defect has two such products, for the directions
+along the defect and for the normal ones, with the same times. The equation `τ(Γ) = 0` is a count of
+these one-forms (`Balanced`, `balanced`).
+
+* `normal_slots`, `clock_card`, `slot_total`: bounds for the numbers of the differentials of
+  positions, and the number of the time differentials, in a term which is not zero.
+* `saturated`: in a tight graph with `m+1` edges a term which is not zero and has at most `m` time
+  differentials contains the largest possible number of differentials of positions in every
+  direction.
+* `scale_slots`: so the scaling of its numerical factor in the times is known.
 -/
 
 @[expose] public section
@@ -16,9 +27,15 @@ namespace HTProof.Graph.Defect
 open scoped Classical
 variable {n p m h t r s a : ℕ}
 
+/-- The equation between the numbers of one-forms, positions and times which corresponds to
+`τ(Γ) = 0`, for a graph with `n+1` vertices, `p` of them in the bulk, and `m+1` bulk edges: the
+number of the one-forms along the defect and normal to it is the number of the differentials of the
+`n` relative tangential and the `p` normal positions, plus `m`. -/
 def Balanced (n p m h t r s : ℕ) :=
   (m+1)*(h+t) + (m+1)*(r+s) = (h+t)*n + (r+s)*p + m
 
+/-- Let a graph with a vertex on the defect satisfy the counting conditions `Laman`, in particular
+`τ(Γ) = 0`. Then the numbers of its vertices and edges satisfy the equation `Balanced`. -/
 theorem balanced {D : Finset (Fin (n+1))} {G : Graph (n+1) (m+1)}
     (hd : D.Nonempty) (hl : Laman D G h t r s) : Balanced n Dᶜ.card m h t r s := by
   have he := hl.1
@@ -28,6 +45,9 @@ theorem balanced {D : Finset (Fin (n+1))} {G : Graph (n+1) (m+1)}
   push_cast at he
   linarith
 
+/-- In a term which is not zero, at most `p` of the one-forms in a given normal direction `c`
+contribute the differential of a position, where `p` is the number of the vertices in the bulk. Here
+`D` is the set of the pairs which contribute a time differential. -/
 theorem normal_slots (B : Graph (p+1) a) (J : Finset (PosDir p r s)) (U : Finset (Fin a))
     (D : Finset (Slot a r s)) (hd : B.slotConst (testFunctional U J) D ≠ 0)
     (c : Fin r ⊕ Fin s) : (Dᶜ.filter fun i => i.2 = c).card ≤ p := by
@@ -44,6 +64,8 @@ theorem normal_slots (B : Graph (p+1) a) (J : Finset (PosDir p r s)) (U : Finset
   rw [(Finset.mem_filter.mp hi).2,posE]
   exact W.sum_mem fun j _ => W.smul_mem _ (Submodule.subset_span ⟨j,rfl⟩)
 
+/-- If a term contributes to the coefficient of the times of the edges in `K`, the number of its
+time differentials is the number of these edges. -/
 theorem clock_card (G : Graph (n+1) a) (I : Finset (PosDir n h t)) (K : Finset (Fin a))
     (D : Finset (Slot a h t)) (hd : G.slotConst (testFunctional K I) D ≠ 0) :
     D.card = K.card := by
@@ -53,6 +75,9 @@ theorem clock_card (G : Graph (n+1) a) (I : Finset (PosDir n h t)) (K : Finset (
     (fun _ _ => Finset.mem_univ _)]
   simp only [he,Finset.sum_ite_mem,Finset.univ_inter,Finset.sum_const,smul_eq_mul,mul_one]
 
+/-- If in every direction at most `n` one-forms contribute the differential of a position, there are
+at most `(h+t) n + |D|` one-forms. If this is an equality, there are exactly `n` in every
+direction. -/
 theorem slot_total (D : Finset (Slot a h t))
     (hd : ∀ c, (Dᶜ.filter fun i => i.2 = c).card ≤ n) :
     a*(h+t) ≤ (h+t)*n + D.card ∧
@@ -68,6 +93,10 @@ theorem slot_total (D : Finset (Slot a h t))
   rw [hc,← hs]
   omega
 
+/-- **The terms of a tight graph.** Let the numbers of the vertices and of the edges satisfy
+`Balanced`. Let `D`, along the defect, and `F`, normal to it, be two terms which are not zero and
+have at most `m` time differentials together. Then they have exactly `m`, and `n` differentials of
+positions in each direction along the defect and `p` in each normal direction. -/
 theorem saturated {G : Graph (n+1) (m+1)} {B : Graph (p+1) (m+1)}
     {I : Finset (PosDir (n+1) h t)} {J : Finset (PosDir p r s)}
     {K U : Finset (Fin (m+1))} {D : Finset (Slot (m+1) h t)} {F : Finset (Slot (m+1) r s)}
@@ -87,7 +116,8 @@ theorem saturated {G : Graph (n+1) (m+1)} {B : Graph (p+1) (m+1)}
   unfold Balanced at hl
   exact ⟨by omega,ha' (by omega),hb' (by omega)⟩
 
-/-- Version of the slot scaling identity with arbitrary time degree. -/
+/-- The scaling of the factor `slotWeight` of a term under `t ↦ r^2 t`, if the term has `m` time
+differentials and `n` differentials of positions in every direction. -/
 theorem scale_slots {H T : ℕ} (D : Finset (Slot a H T)) (hD : D.card = m)
     (hs : ∀ c, (Dᶜ.filter fun i => i.2 = c).card = n)
     (t : Fin a → ℝ) {r : ℝ} (hr : 0 < r) :

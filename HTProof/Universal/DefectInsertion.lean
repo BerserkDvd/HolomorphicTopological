@@ -4,13 +4,25 @@ public import HTProof.Universal.DefectBulkLimit
 public import HTProof.Universal.DefectCuts
 
 /-!
-# Local differential operators in the finite-scale flux
+# The collision of a set of vertices as a function of the other times
 
-Section 7, U8(d). Each contributing cluster admits an absolutely
-integrable density obtained by applying its own local differential
-operator to the test form. With the exterior clocks bounded away from
-zero the trace formula holds on every proper connected cut. It needs no
-maximality condition there.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `C` be a nonempty set of
+vertices of a graph `Γ`, such that `Γ[C]` is connected and `τ(Γ[C]) = 0`. An edge is in `C` if both
+its ends are, and outside `C` otherwise. Fix positive Schwinger times of the edges outside `C`. The
+flux of the graph in the direction of the time of an edge is the integral over the positions with
+the differential of this time inserted (`flow`). The integral of the flux over the upper faces of
+the cube `(0, a]` of the times of the edges in `C` has a limit for `a → 0`. This limit is the value
+of the function `insertion C` at the times of the edges outside `C` (`insertion_limit`).
+
+* `anomaly_insertions`: the limit of the lower faces in U8(d) at the scale `L` is the term
+  `collision` of the whole graph plus the integrals of `insertion C` over the times of the edges
+  outside `C` in `(0, L]`, summed over the sets `C` in `clusters`. These are the proper sets of
+  vertices which can contribute (`Cluster`). The integrals converge absolutely
+  (`insertion_integrable`).
+* `trace_insertion`: let `C` be any proper set of vertices with connected induced graph (`cuts`),
+  and let the times of the edges outside `C` lie in `(c, L]` with `c > 0`. The integral over these
+  times has a limit for `a → 0` as well, and this limit is the integral of `insertion C`. The sum
+  over all these sets is in `traces_insertions`.
 -/
 
 @[expose] public section
@@ -20,6 +32,10 @@ open MeasureTheory Filter Topology BoxTrace
 open scoped Classical
 variable {h t r s : ℕ} (d : Diagram h t r s) {L c : ℝ} {C : Finset (Fin d.n)}
 
+/-- The contribution of the collision of the vertices in `C`, as a function of the times of the
+edges outside `C`: the factor `relativeFactor` times the limit `localValue` of the graph induced on
+`C`, for a test form as in `fixed_probe`. The function is defined to be zero unless `C` is not
+empty, `τ(Γ[C]) = 0`, and all times are positive. -/
 def insertion (C : Finset (Fin d.n)) : Density (d.G.edgeSet C) := fun τ =>
   if H : tau d.D d.G C h t r s = 0 ∧ C.Nonempty ∧ ∀ i, 0 < τ i then
     d.relativeFactor C * localValue (innerMarks d.D C) (d.G.induced C)
@@ -29,6 +45,8 @@ def insertion (C : Finset (Fin d.n)) : Density (d.G.edgeSet C) := fun τ =>
 variable (hc : 0 < r+s)
 include hc
 
+/-- At fixed positive times `τ` of the edges outside `C`, the integral of the flux over the upper
+faces of the cube of the times of the edges in `C` tends to `insertion C τ`. -/
 theorem insertion_limit (ht : tau d.D d.G C h t r s = 0) (hn : C.Nonempty)
     (hg : (d.G.induced C).Connected) (τ : ↥(d.G.edgeSet C)ᶜ → ℝ) (hτ : ∀ i, 0 < τ i) :
     Tendsto (d.fixed (d.G.edgeSet C) τ) (𝓝[>] 0) (𝓝 (d.insertion C τ)) := by
@@ -37,19 +55,27 @@ theorem insertion_limit (ht : tau d.D d.G C h t r s = 0) (hn : C.Nonempty)
   exact ((probe_limit _ _ _ hh.choose hg hc).const_mul _).congr'
     (eventually_nhdsWithin_of_forall fun a ha => (hh.choose_spec a ha).symm)
 
+/-- For a nonempty set `C` of vertices with `τ(Γ[C]) = 0` and connected induced graph the function
+`insertion C` is the pointwise limit in the sense of `SliceLimit`. -/
 theorem insertion_slices (ht : tau d.D d.G C h t r s = 0) (hn : C.Nonempty)
     (hg : (d.G.induced C).Connected) : d.SliceLimit (d.G.edgeSet C) (d.insertion C) :=
   fun τ hτ => (d.insertion_limit hc ht hn hg τ hτ).congr' (eventually_nhdsWithin_of_forall
     fun _ ha => (d.fixed_eq τ hτ ha).symm)
 
+/-- For `C` in `clusters` the function `insertion C` is the pointwise limit in the sense of
+`SliceLimit`. -/
 theorem cluster_slices (ha : d.Cluster C) : d.SliceLimit (d.G.edgeSet C) (d.insertion C) := by
   obtain ⟨e,he⟩ := ha.edges
   exact d.insertion_slices hc ha.tight ⟨_,((d.G.mem_edgeSet C e).mp he).1⟩ (d.cluster_inner ha).1
 
+/-- For `C` in `clusters` the function `insertion C` is integrable over the cube `(0, L]` of the
+times of the edges outside `C`. -/
 theorem insertion_integrable (hL : 0 < L) (ha : d.Cluster C) :
     IntegrableOn (d.insertion C) (BoxTrace.cube _ L) :=
   d.slice_integrable hc (d.mem_blocks.mp (d.block_of_cluster ha)).2 hL (d.cluster_slices hc ha)
 
+/-- **The limit of the lower faces at the scale `L`** is the term of the whole graph plus the sum
+over the sets `C` in `clusters` of the integrals of `insertion C`. -/
 theorem anomaly_insertions (hL : 0 < L) :
     d.anomaly L = d.collision +
       ∑ C ∈ d.clusters, ∫ τ in BoxTrace.cube _ L, d.insertion C τ := by
@@ -57,6 +83,9 @@ theorem anomaly_insertions (hL : 0 < L) :
   exact (d.cluster_slices hc (d.mem_clusters.mp h) τ hτ).congr'
     (eventually_nhdsWithin_of_forall fun _ ha => d.fixed_eq τ hτ ha)
 
+/-- Let `C` be a proper set of vertices with connected induced graph, and let the times of the edges
+outside `C` lie in `(c, L]`. The limit for small times of the edges in `C` is the integral of
+`insertion C` over these times. -/
 theorem trace_insertion (hc' : 0 < c) (hl : c < L) (ha : C ∈ d.cuts) :
     d.traceAt (d.G.edgeSet C) L c = ∫ τ in window (d.G.edgeSet C) c L, d.insertion C τ := by
   let S := d.G.edgeSet C
@@ -97,10 +126,15 @@ theorem trace_insertion (hc' : 0 < c) (hl : c < L) (ha : C ∈ d.cuts) :
   refine setIntegral_congr_fun (measurableSet_region _ _) fun τ hτ => ?_
   exact d.fixed_eq τ (fun i => hc'.trans (hτ i (Set.mem_univ _)).1) h
 
+/-- For every proper set `C` of vertices with connected induced graph take the limit for small times
+of the edges in `C`, with the times of the other edges in `(c, L]`. The sum of these limits is the
+sum of the integrals of `insertion C`. -/
 theorem traces_insertions (hc' : 0 < c) (hl : c < L) :
     d.traces L c = ∑ C ∈ d.cuts, ∫ τ in window (d.G.edgeSet C) c L, d.insertion C τ :=
   Finset.sum_congr rfl fun _ ha => d.trace_insertion hc hc' hl ha
 
+/-- For `C` in `clusters` the term `residue` is the integral of `insertion C` over all times in
+`(0, L]` of the edges outside `C`. -/
 theorem residue_insertion (hL : 0 < L) (ha : d.Cluster C) :
     d.residue (d.G.edgeSet C) L = ∫ τ in BoxTrace.cube _ L, d.insertion C τ := by
   let S := d.G.edgeSet C

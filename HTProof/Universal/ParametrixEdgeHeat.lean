@@ -4,11 +4,12 @@ public import HTProof.Universal.LongPropagator
 public import HTProof.Universal.EdgeForms
 
 /-!
-# The pullback of a propagator to an edge, and the heat kernel
+# The propagator of an edge as a pullback
 
-The pullback of the one-edge propagator is the spatial long-edge
-kernel already used in the heat graph factorization. The ordered
-exterior factors and their Schwinger-time signs agree.
+Layer U, for statement D8 of `SPEC.md`, section 7. Let `p_t` be the coefficient of `dt` in the mixed
+propagator on `ℂ^H × ℝ^T`. Its pullback along the difference of the positions of the two ends of an
+edge is the coefficient `Graph.longKernel` of `dt` in the propagator of this edge, with the same
+signs (`Graph.parametrixPull_heat`).
 -/
 
 @[expose] public section
@@ -23,6 +24,7 @@ namespace Grassmann
 
 variable {I J M : Type}
 
+/-- A map of Grassmann algebras commutes with `timeCoeff`. -/
 theorem map_timeCoeff (F : Grassmann J →ₐ[ℂ] Grassmann M)
     (V : I → Grassmann J) (c : I → ℂ) (l : List I) :
     F (timeCoeff V c l) = timeCoeff (F ∘ V) c l := by
@@ -31,6 +33,7 @@ theorem map_timeCoeff (F : Grassmann J →ₐ[ℂ] Grassmann M)
   | cons i l ih =>
     simp only [timeCoeff,map_sub,map_smul,map_mul,map_list_prod,List.map_map,Function.comp_apply,ih]
 
+/-- Numerical factors can be taken out of an ordered product. -/
 theorem prod_scaled_slots (V : I → Grassmann M) (s : I → ℂ) (l : List I) :
     (l.map fun i => s i • V i).prod = (l.map s).prod • (l.map V).prod := by
   induction l with
@@ -38,6 +41,8 @@ theorem prod_scaled_slots (V : I → Grassmann M) (s : I → ℂ) (l : List I) :
   | cons i l ih =>
     simp only [List.map_cons,List.prod_cons,ih,smul_mul_smul_comm]
 
+/-- If the elements `V i` and their coefficients `c i` are multiplied by the same numbers `s i`, the
+element `timeCoeff` is multiplied by the product of these numbers. -/
 theorem timeCoeff_scale_slots (V : I → Grassmann M) (c s : I → ℂ) (l : List I) :
     timeCoeff (fun i => s i • V i) (fun i => s i * c i) l =
       (l.map s).prod • timeCoeff V c l := by
@@ -55,6 +60,8 @@ namespace Graph
 
 variable {n m H T : ℕ} (G : Graph n m)
 
+/-- The pullback of the differential of a direction is the difference of the differentials at the
+two ends of the edge. -/
 theorem parametrixPull_radialGen (e : Fin m) (i : Fin H ⊕ Fin T) :
     G.parametrixPull e (θ (radialGen i)) =
       ∑ v : Fin n, (G.lift.incidence e v : ℂ) • θ (toLex (v,toLex i) : PosDir n H T) := by
@@ -62,10 +69,13 @@ theorem parametrixPull_radialGen (e : Fin m) (i : Fin H ⊕ Fin T) :
     parametrixVector]
   cases i <;> simp [radialGen,Dir.bar,Dir.real,map_sum,θ] <;> rfl
 
+/-- The forms `edgeSpace` are the pullbacks of the differentials times a power of the time. -/
 theorem edgeSpace_parametrixPull (e : Fin m) (t : ℝ) (i : Fin H ⊕ Fin T) :
     G.edgeSpace e t i = slotScale (e,i) (fun _ => t) • G.parametrixPull e (θ (radialGen i)) := by
   rw [edgeSpace,parametrixPull_radialGen]
 
+/-- The coefficient `edgeTime t x i` is the function `radialLinear x i` divided by `t`, times the
+factor `slotScale` of the direction `i` at the time `t`. -/
 theorem edgeTime_radial (t : ℝ) (x : Space H T) (e : Fin m) (i : Fin H ⊕ Fin T) :
     edgeTime t x i = slotScale (e,i) (fun _ => t) * ((t : ℂ)⁻¹ * radialLinear x i) := by
   cases i with
@@ -76,6 +86,7 @@ theorem edgeTime_radial (t : ℝ) (x : Space H T) (e : Fin m) (i : Fin H ⊕ Fin
     simp only [edgeTime,slotScale,radialLinear,sCoord,div_eq_mul_inv,Complex.ofReal_mul,Complex.ofReal_inv]
     ring
 
+/-- **The pullback of `p_t` along an edge is `longKernel`.** -/
 theorem parametrixPull_heat (e : Fin m) (t : ℝ) (ht : 0 < t) (x : Space H T) :
     G.parametrixPull e (propagatorP (x,t)) = G.longKernel e t x := by
   rw [propagatorP_radial x ht,longKernel]

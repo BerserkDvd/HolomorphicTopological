@@ -6,9 +6,10 @@ public import HTProof.Analysis.PermSign
 /-!
 # Homogeneous elements of a Grassmann algebra
 
-Layer A. An element of a Grassmann algebra has the parity `p` if only products of generators with a
-number of factors `≡ p` modulo two occur in it (`Grassmann.HasParity`). These are the rules for sums,
-products, algebra maps and contractions, and the Koszul sign for two homogeneous elements.
+Layer A of `SPEC.md`: no graph and no field appears here. An element of a Grassmann algebra has the
+parity `p` if only products of generators with a number of factors `≡ p` modulo two occur in it
+(`Grassmann.HasParity`). These are the rules for sums, products, algebra maps and contractions, and
+the Koszul sign for two homogeneous elements.
 -/
 
 @[expose] public section

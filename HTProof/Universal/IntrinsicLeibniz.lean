@@ -2,7 +2,23 @@ module
 
 public import HTProof.Universal.IntrinsicPosition
 
-/-! # U4(b). The derivative at a vertex, with intrinsic edges and an arbitrary test form. -/
+/-!
+# The derivative at a vertex of a test form times the propagators
+
+Layer U, for statement U4(b) of `SPEC.md` with a defect (section 7).
+
+At fixed Schwinger times `edgeTest` is a function of the positions of all vertices: the value of a
+linear functional on the test form times the one-forms of the edges, multiplied by the Gaussians of
+the edges and by the factors of the derivatives in the shifts. A defect edge has only the one-forms
+along the defect. Its Gaussian is that of a bulk edge, in all directions. If both ends lie on the
+defect, this is the Gaussian of the propagator of the defect, up to a constant.
+
+The derivative of this function in a holomorphic coordinate of the position of a vertex has two
+parts (`edgeTest_deriv`). One is the same function for the derivative of the test form. The other is
+the sum over the edges at the vertex, with the sign of their direction, of the functions with one
+more derivative in the shift of the edge. Integrated over the positions, this gives statement U4(b)
+for test forms.
+-/
 
 @[expose] public section
 noncomputable section
@@ -14,9 +30,13 @@ variable {n m h t r s : ℕ} (G : Graph n m) (E : Finset (Fin m)) (τ : Times m)
 variable (L : Module.Dual ℂ (Grassmann (GraphDir n m (h+r) (t+s))))
   (q : List (Fin m × Fin (h+r))) (a : TestForm n (h+r) (t+s))
 
+/-- At fixed times `τ` the function of the positions `x` given by the value of the linear functional
+`L` on the test form `a` times the one-forms of the edges, multiplied by the Gaussians of the edges,
+in all directions of the bulk, and by the factors of the derivatives `q` in the shifts. -/
 def edgeTest (x : Fin n → Space (h+r) (t+s)) :=
   G.edgeWeight τ q x * L (posEmbed (a x) * (blocks G E h t r s).prod (x,τ))
 
+/-- The function `edgeTest` as a sum over the coefficients of the test form. -/
 theorem edgeTest_sum (x : Fin n → Space (h+r) (t+s)) :
     edgeTest G E τ L q a x = ∑ I, Form.coeff I a x * testedEdges G E τ q (withPosition L I) x := by
   rw [edgeTest]
@@ -29,6 +49,10 @@ variable {a} (ha : IsTestData a) (v : Fin n) (j : Fin (h+r)) (x : Fin n → Spac
   (ht : ∀ e, 0 < τ e)
 
 include ha ht in
+/-- **The derivative in the position of the vertex `v`**, in the holomorphic direction `j`. It is
+the function for the derivative of the test form, plus the sum over the edges at `v` of the
+functions with a further derivative in the shift of the edge. The sign is `1` for an edge which
+starts at `v` and `-1` for an edge which ends at `v`. -/
 theorem edgeTest_deriv :
     DifferentiableAt ℝ (edgeTest G E τ L q a) x ∧
     wirt v j (edgeTest G E τ L q a) x =

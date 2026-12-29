@@ -1,18 +1,19 @@
 module
 
 public import HTProof.Defect.Theory
-public import HTProof.Fields.Wall.Difference
+public import HTProof.Fields.Wall.JumpingTerms
 public import HTProof.Fields.Wall.OneScale
 
 /-!
 # An interface between two couplings of the same bulk fields: the main theorems
 
-Statement D13 of `SPEC.md`. The bulk is `X = ℂ^h × ℝ^(t+1)`, and the interface `Y = ℂ^h × ℝ^t`,
-`h+t > 0`, is where the last real coordinate `u` is zero. The free fields are defined on all of `X`.
-The coupling of the bulk depends on the position: it is `g₀` for `u < 0` and `g₁` for `u > 0`. Both
-have coefficients in the nilpotent ideal of the parameters, so the jump is perturbative. The
-coupling `δ` on the interface is as in `Defect/Theory.lean`. An example is `GaugeInterface.lean` in
-the folder `Examples`: a gauge theory with chiral matter on the interface, at which the level jumps.
+Layer D, for statement D13 of `SPEC.md`, section 7. The bulk is `X = ℂ^h × ℝ^(t+1)`, and the
+interface `Y = ℂ^h × ℝ^t`, `h+t > 0`, is where the last real coordinate `u` is zero. The free fields
+are defined on all of `X`. The coupling of the bulk depends on the position: it is `g₀` for `u < 0`
+and `g₁` for `u > 0`. Both have coefficients in the nilpotent ideal of the parameters, so the jump
+is perturbative. The coupling `δ` on the interface is as in `Defect/Theory.lean`. An example is
+`GaugeInterface.lean` in the folder `Examples`: a gauge theory with chiral matter on the interface,
+at which the level jumps.
 
 * `solution_iff`, `solution_iff_theory`: the three couplings define a theory if and only if
 
@@ -32,14 +33,25 @@ the folder `Examples`: a gauge theory with chiral matter on the interface, at wh
   interface if and only if its restriction to `Y` is `(-1)^(h+t+1)` times this anomaly. Examples are
   the jump of the level of a Chern–Simons theory at an interface with chiral matter, and the
   factorization of the difference of two superpotentials.
+* `solution_jump_iff`: the criterion for densities. Let the density `F` of the bulk be linear in the
+  momenta and define a theory, and let `O₀` and `O₁` be densities without momenta. The couplings
+  `F ⊗ x + O₀ ⊗ k` for `u < 0`, `F ⊗ x + O₁ ⊗ k` for `u > 0` and `δ`, without momenta of the bulk,
+  are a solution if and only if `[𝒬 O₀] ⊗ x k = [𝒬 O₁] ⊗ x k = 0` and
+  `(-1)^(h+t) [(O₁ - O₀)|_Y] ⊗ k + η_Y(F ⊗ x, δ) = 0`.
 
 The jump enters through Stokes' theorem. The step functions of `u` are not differentiated, and the
 boundary terms at `u = 0` of the total derivatives in the bulk are the contributions of the jump.
 
 Only the coupling is different on the two sides. The free fields are the same, and the propagators
 cross the interface. Theories with different fields on the two sides and boundary conditions are not
-covered here, and neither are interfaces at which the fields of the bulk jump, or couplings which
-depend on the position in another way.
+covered here, and neither are interfaces at which the fields of the bulk jump. For couplings which
+depend on the position in another way see `Defect/Background.lean`.
+
+**Sources.** That an interaction of the bulk gives an anomaly at a boundary which is linear in it is
+explained by Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Generalizations to Boundaries and Beyond").
+For webs in two dimensions the analogue of the three equations is in Gaiotto–Moore–Witten
+(arXiv:1506.04087, section 6.1). For anomaly inflow see Green–Harvey–Moore (hep-th/9605033, section
+1), and for the jump of a level the sources in `Examples/GaugeInterface.lean`.
 -/
 
 @[expose] public section
@@ -51,7 +63,7 @@ open HTProof.Pairing.Defect (dim_pos Presentation)
 open HTProof.Pairing.Defect.Intrinsic
 open scoped TensorProduct Classical
 
-/-- Solving an equation with a sign. -/
+/-- The equation `x = (-1)^(n+1) y` is equivalent to `(-1)^n x + y = 0`. -/
 private theorem eq_sign_smul_iff {M : Type} [AddCommGroup M] [Module ℂ M] {n : ℕ} {x y : M} :
     x = (-1 : ℂ)^(n+1) • y ↔ (-1 : ℂ)^n • x + y = 0 := by
   have h3 : (-1 : ℂ)^n * (-1 : ℂ)^n = 1 := by rw [← mul_pow, neg_mul_neg, one_mul, one_pow]
@@ -130,11 +142,14 @@ theorem offShell : OffShell G A hd hG P g₀ g₁ δ where
 /-- **An interface needs three equations**: one for the bulk on each side, and one on the
 interface. -/
 structure Solution : Prop where
+  /-- The coupling for `u < 0` is a zero of eta. -/
   below : G.eta (dim_pos one_pos) hG (Bulk.signed (h+0) (t+1) P) g₀ = 0
+  /-- The coupling for `u > 0` is a zero of eta. -/
   above : G.eta (dim_pos one_pos) hG (Bulk.signed (h+0) (t+1) P) g₁ = 0
+  /-- The vector field on the coupling of the interface is zero. -/
   interface : interfaceEta G A hd P g₀ g₁ δ = 0
 
-/-- Construct a solution from the vector field. -/
+/-- Three couplings which satisfy the three equations are a solution. -/
 theorem solve (e₀ : G.eta (dim_pos one_pos) hG (Bulk.signed (h+0) (t+1) P) g₀ = 0)
     (e₁ : G.eta (dim_pos one_pos) hG (Bulk.signed (h+0) (t+1) P) g₁ = 0)
     (e₂ : interfaceEta G A hd P g₀ g₁ δ = 0) : Solution G A hd hG P g₀ g₁ δ := ⟨e₀, e₁, e₂⟩
@@ -180,7 +195,7 @@ end Solution
 section Inflow
 
 variable {G A P g₀ g₁ δ} {U : Set ι} (hU : ∀ i ∈ U, ∀ j ∈ U, G.pair i j = 0)
-  (hδ : Wall.LettersFrom U δ) (h₀ : g₀.val ∈ smallSpan G P (Wall.wordsNear U (h+0)))
+  (hδ : LettersFrom U δ) (h₀ : g₀.val ∈ smallSpan G P (Wall.wordsNear U (h+0)))
   (h₁ : g₁.val - g₀.val ∈ smallSpan G P (Wall.wordsFrom U (h+0)))
 
 include hG hU hδ h₀ h₁
@@ -210,6 +225,42 @@ theorem solution_iff_inflow : Solution G A hd hG P g₀ g₁ δ ↔
     exact ⟨a, b, Subtype.ext (h2.trans (eq_sign_smul_iff.mp c))⟩
 
 end Inflow
+
+section Jump
+
+open HTProof.Pairing.Defect.Intrinsic.Wall (jumpCoupling)
+
+variable {κ' : Type} [Fintype κ'] {q : κ' → Bool} (D : MomentumData (h+0) (t+1) q)
+  (hF : (cotangent (h+0) (t+1) q).Consistent D.density)
+  {O₀ O₁ : Alg (cotangentOdd (h+0) (t+1) q) (h+0)}
+  (hO₀ : O₀ ∈ baseJets (h+0) (t+1) q) (hO₁ : O₁ ∈ baseJets (h+0) (t+1) q)
+  (p₀ : Homogeneous (cotangentOdd (h+0) (t+1) q) (h+0+(t+1)) O₀)
+  (p₁ : Homogeneous (cotangentOdd (h+0) (t+1) q) (h+0+(t+1)) O₁) {P} {x k : R}
+  (hx : x ∈ P.ideal) (hx' : P.parity x = x) (hk : k ∈ P.ideal) (hk' : P.parity k = k)
+
+include hF hO₀ hO₁ in
+/-- **An interface at which a term of the bulk without momenta jumps.** Let the density `F` be
+linear in the momenta and define a theory, with the BRST charge `𝒬`. Let `O₀` and `O₁` be densities
+without momenta, and let `x` and `k` be small even parameters, for example two independent ones. The
+coupling of the bulk is `F ⊗ x + O₀ ⊗ k` for `u < 0` and `F ⊗ x + O₁ ⊗ k` for `u > 0`. Let the
+coupling `δ` on the interface contain no momenta of the bulk. These couplings are a solution if and
+only if `[𝒬 O₀] ⊗ x k = 0`, `[𝒬 O₁] ⊗ x k = 0` and
+`(-1)^(h+t) [(O₁ - O₀)|_Y] ⊗ k + η_Y(F ⊗ x, δ) = 0`. -/
+theorem solution_jump_iff {δ : FiniteCoupling (cotangent (h+0) (t+1) q) A P}
+    (hδ : LettersFrom (Set.range Sum.inl) δ) :
+    Solution (cotangent (h+0) (t+1) q) A hd (cotangent_compatible _ _ _) P
+      (jumpCoupling D hx hx' hk hk' p₀) (jumpCoupling D hx hx' hk hk' p₁) δ ↔
+    (cotangent (h+0) (t+1) q).localClass (D.charge O₀) ⊗ₜ[ℂ] (x * k) = 0 ∧
+    (cotangent (h+0) (t+1) q).localClass (D.charge O₁) ⊗ₜ[ℂ] (x * k) = 0 ∧
+    (-1 : ℂ)^(h+t) • (defectTheory (cotangent (h+0) (t+1) q) A).localClass
+      (restrictOp _ A (O₁ - O₀)) ⊗ₜ[ℂ] k +
+        (defectEta (cotangent (h+0) (t+1) q) A hd one_pos P
+          ((cotangent (h+0) (t+1) q).coupling P hF.homogeneous hx hx') δ).val = 0 :=
+  (solution_iff_theory _ A hd _ hA P _ _ δ).trans
+    (Wall.isTheory_jump_iff D hO₀ hO₁ p₀ p₁ hx hx' hk hk' hA hd (D.closed_of_consistent hF).1
+      (D.closed_of_consistent hF).2 hδ)
+
+end Jump
 
 end HTProof.Defect.Interface
 end

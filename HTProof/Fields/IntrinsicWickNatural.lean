@@ -1,17 +1,19 @@
 module
 
-public import HTProof.Fields.DefectNatural
-public import HTProof.Fields.WordFamilySums
 public import HTProof.Fields.ConnectedNatural
+public import HTProof.Fields.DefectNatural
+public import HTProof.Fields.IntrinsicWickExistence
+public import HTProof.Fields.WordFamilySums
 
 /-!
 # The effective action and the vector field under a change of parameters
 
-For D1 in section 7 of `SPEC.md`. A morphism `f` of parameter algebras from `P` to `Q`
-(`Quantum.Change`) is a homomorphism of algebras which commutes with the parities, maps `ħ` to `ħ`
-and maps the ideal of `P` into the ideal of `Q`. It maps the couplings over `P` to couplings over
-`Q` (`Quantum.transport`). For a bulk theory with a linear defect, with the signs of Wick's theorem
-as in `IntrinsicWickExistence.lean`, this file proves that
+Layer D, for statement D8 of `SPEC.md`, section 7 (its part D1, that the vector field squares to
+zero). A morphism `f` of parameter algebras from `P` to `Q` (`Quantum.Change`) is a homomorphism of
+algebras which commutes with the parities, maps `ħ` to `ħ` and maps the ideal of `P` into the ideal
+of `Q`. It maps the couplings over `P` to couplings over `Q` (`Quantum.transport`). For a bulk
+theory with a linear defect, with the signs of Wick's theorem as in `IntrinsicWickExistence.lean`,
+this file proves that
 
 * the effective action of the transported couplings at a scale `L > 0` is the image of the effective
   action (`coupledAction_natural`);
@@ -22,7 +24,7 @@ No equation on the couplings is assumed, and no sign or factor enters.
 
 The proof compares the sums over graphs. Let a coupling be presented by words in the letters with
 coefficients in the parameter algebra. The transported coupling is presented by the same words with
-the images of the coefficients (`Presentation.transport`). In the term of a pairing the parameter
+the images of the coefficients (`Presentation.transport`). In the term of a matching the parameter
 algebra occurs only in one factor. It is `ħ^b`, where `b` is the number of loops, times the product
 of the coefficients in the order of the vertices, with the sign for moving them to the right of the
 words. The morphism maps this factor to the one of the transported couplings. The integral, the sign
@@ -101,6 +103,7 @@ section Mixed
 
 variable {k n m : ℕ} (I : Diagram h t r s → ℂ)
 
+/-- The term of a graph depends on the parameter algebra only through its coefficient. -/
 theorem edgeWord_natural (u : R →ₐ[ℂ] S) {odd : ι → Bool} (φ : TestField odd (h+r) (t+s) σ J)
     (D : Finset (Fin (n+1))) (hd : D.Nonempty) (hu : Dᶜ.Nonempty) (a : Fin k → ι)
     (w : Fin k → Fin (n+1)) (b : R) (B : Graph (n+1) m) (hg : B.Connected) (hk : 0 < k)
@@ -112,7 +115,7 @@ theorem edgeWord_natural (u : R →ₐ[ℂ] S) {odd : ι → Bool} (φ : TestFie
   | zero => simp [edgeWord]
   | succ m => simp [edgeWord, Series.eval]
 
-/-- The term of a pairing depends on the parameter algebra only through its coefficient. -/
+/-- The term of a matching depends on the parameter algebra only through its coefficient. -/
 theorem term_natural (u : R →ₐ[ℂ] S) (D : Finset (Fin (n+1))) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (φ : TestField (Sum.elim G.odd A.odd) (h+r) (t+s) σ J) (χ : Orientation) (a : R)
     (x : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (v : Fin (n+1) → ℕ) (c : Fin (n+1) → R)
@@ -151,6 +154,8 @@ theorem map_coeff (u : R → S) (e : Fin n → b.Index ⊕ y.Index) :
     u ∘ Sum.elim b.coeff y.coeff ∘ e = Sum.elim (b.map u).coeff (y.map u).coeff ∘ e :=
   congrArg (· ∘ e) (Sum.comp_elim u b.coeff y.coeff)
 
+/-- The term of a tuple of words commutes with homomorphisms of the coefficients, for every function
+`I` on the graphs. -/
 theorem mixedTuple_map (χ : Orientation) (I : Diagram h t r s → ℂ)
     (e : Fin (n+1) → b.Index ⊕ y.Index) :
     u.toLinearMap.lTensor _ (Series.eval I (mixedTuple φ ψ ℏ b y χ e)) =
@@ -159,6 +164,8 @@ theorem mixedTuple_map (χ : Orientation) (I : Diagram h t r s → ℂ)
     map_zero, term_natural, map_coeff]
   rfl
 
+/-- The contribution of a tuple of words to the vector field commutes with homomorphisms of the
+coefficients. -/
 theorem etaTuple_map (χ : Orientation) (hc : 0 < r+s) (e : Fin (n+1) → b.Index ⊕ y.Index) :
     u.toLinearMap.lTensor _ (etaTuple (G := G) (A := A) ℏ b y χ hc e) =
       etaTuple (G := G) (A := A) (u ℏ) (b.map u) (y.map u) χ hc e := by
@@ -188,6 +195,7 @@ theorem action_map (N : ℕ) (L : ℝ) : u.toLinearMap.lTensor _ (action φ ψ �
   rw [action, map_add, pureSum_map]
   exact congrArg _ (mixedSum_map φ ψ ℏ b y u _ _ N)
 
+/-- **The anomaly commutes with homomorphisms of the coefficients.** -/
 theorem anomaly_map (N : ℕ) (L : ℝ) : u.toLinearMap.lTensor _ (anomaly φ ψ ℏ b y N L) =
     anomaly φ ψ (u ℏ) (b.map u) (y.map u) N L := by
   rw [anomaly, map_add, pureSum_map]

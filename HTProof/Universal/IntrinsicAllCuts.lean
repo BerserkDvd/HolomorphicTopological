@@ -4,12 +4,21 @@ public import HTProof.Universal.IntrinsicClockAction
 public import HTProof.Universal.IntrinsicConnected
 
 /-!
-# Two-species U8(d) with the exterior cutoff removed
+# The limit of the lower faces for a graph with bulk edges and defect edges
 
-Section 7. Each proper connected cut gives its local differential
-operator applied to the contracted graph with inherited species. We may
-sum over every proper vertex subset. No hierarchy of residual scales
-remains.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `d` be a connected graph
+with vertices in the bulk and on the defect, with defect edges and with a test form (`Diagram`). The
+defect has positive dimension and is smaller than the bulk. The anomaly at the scale `L`, the limit
+of the integral over the lower faces for `ε → 0`, is by `anomaly_allCuts` the sum of
+
+* the contribution `collision` of the whole graph, and
+* for each proper subset `B` of the vertices the operator `cutOperator` of `B`, applied to the
+  integral of the contracted graph `G(B)` over the times in `(0,L]` (`allCuts`, `contracted`).
+
+The operator of `B` is zero unless `G[B]` is connected and `τ(G[B]) = 0`. The defect edges of `G(B)`
+are those of `G` outside `G[B]`. In the proof the flux near the face of `G[B]` is integrated over
+the other times in `(c,L]`, and then `c` tends to zero (`trace_contribution`). The statements in the
+namespace `Series` are for finite sums of graphs with coefficients in a vector space.
 -/
 
 @[expose] public section
@@ -21,6 +30,8 @@ variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (E : Finset (F
 
 open MeasureTheory BoxTrace Filter Topology
 
+/-- The sum over the proper subsets `B` of the vertices of the operator `cutOperator` of `B` applied
+to the integral of the contracted graph `G(B)` at the scale `L`. -/
 def allCuts (G : Graph n m) (E : Finset (Fin m)) (had : E ⊆ G.edgeSet D) (h t r s : ℕ) (hc : 0 < r+s) {k : ℕ}
     (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s)) (L : ℝ) :=
   ∑ B ∈ Finset.univ.erase (Finset.univ : Finset (Fin n)),
@@ -29,10 +40,13 @@ def allCuts (G : Graph n m) (E : Finset (Fin m)) (had : E ⊆ G.edgeSet D) (h t 
 namespace Diagram
 variable (d : Diagram h t r s) (hp₀ : 0 < h+t) (hc : 0 < r+s) {B : Finset (Fin d.n)} {L : ℝ}
 
+/-- The term of the set `B` of vertices in the sum `allCuts`. -/
 def contribution (hc : 0 < r+s) (B : Finset (Fin d.n)) (L : ℝ) :=
   contracted d.D d.G d.E B d.q d.a L (cutOperator d.D d.G d.E B d.q t d.allowed hc)
 
 include hp₀ in
+/-- Let `G[B]` be connected. The limit `traceAt` of the flux near the face of `G[B]`, with the other
+times in `(c,L]`, tends for `c → 0` to the term `contribution` of `B`. -/
 theorem trace_contribution (hL : 0 < L) (hb : B ∈ d.connectedCuts) :
     Tendsto (d.traceAt (d.G.edgeSet B) L) (𝓝[>] 0) (𝓝 (d.contribution hc B L)) := by
   let P := cutOperator d.D d.G d.E B d.q t d.allowed hc
@@ -51,6 +65,7 @@ theorem trace_contribution (hL : 0 < L) (hb : B ∈ d.connectedCuts) :
   exact (d.positive_insertion B hp₀ hc hb τ (fun i => h.1.trans (hτ i (Set.mem_univ i)).1)).symm
 
 include hp₀ in
+/-- The contribution `proper` of the proper subgraphs to the anomaly is the sum `allCuts`. -/
 theorem proper_allCuts (hL : 0 < L) :
     d.proper L = allCuts d.D d.G d.E d.allowed h t r s hc d.q d.a L := by
   have he := tendsto_finsetSum d.connectedCuts fun B hb => d.trace_contribution hp₀ hc hL hb
@@ -61,6 +76,8 @@ theorem proper_allCuts (hL : 0 < L) :
   rw [contribution,cutOperator,dite_eq_right (fun h => hg h.2.2),map_zero]
 
 include hp₀ in
+/-- **U8(d) for a graph with bulk edges and defect edges**: the anomaly at the scale `L` is the
+contribution of the whole graph plus the sum over the proper subsets of the vertices. -/
 theorem anomaly_allCuts (hL : 0 < L) :
     d.anomaly L = d.collision + allCuts d.D d.G d.E d.allowed h t r s hc d.q d.a L := by
   rw [d.anomaly_eq hp₀ hc hL,d.proper_allCuts hp₀ hc hL]
@@ -70,13 +87,17 @@ end Diagram
 namespace Series
 variable {M : Type} [AddCommGroup M] [Module ℂ M] (x : Series h t r s M)
 
+/-- The sum `allCuts` for a finite sum of graphs with coefficients in a vector space. -/
 def contractions (hc : 0 < r+s) (L : ℝ) :=
   eval (fun d => allCuts d.D d.G d.E d.allowed h t r s hc d.q d.a L) x
 
+/-- For a finite sum of graphs the contribution of the proper subgraphs to the anomaly is the sum
+`contractions`. -/
 theorem proper_allCuts (hp₀ : 0 < h+t) (hc : 0 < r+s) {L : ℝ} (hL : 0 < L) :
     x.proper L = x.contractions hc L := by
   simp only [proper,contractions,Diagram.proper_allCuts _ hp₀ hc hL]
 
+/-- **U8(d) for a finite sum of graphs** with bulk edges and defect edges. -/
 theorem anomaly_allCuts (hp₀ : 0 < h+t) (hc : 0 < r+s) {L : ℝ} (hL : 0 < L) :
     x.anomaly L = x.collision + x.contractions hc L := by
   rw [x.anomaly_eq hp₀ hc hL,x.proper_allCuts hp₀ hc hL]

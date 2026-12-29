@@ -1,8 +1,9 @@
 module
 
-public import HTProof.Universal.Wall.GraphFunctions
 public import HTProof.Analysis.ListRemovals
+public import HTProof.Fields.MatchingFirstLetter
 public import HTProof.Fields.Wall.MatchingSums
+public import HTProof.Universal.Wall.GraphFunctions
 
 /-!
 # The first letter is a source

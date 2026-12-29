@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Fields.CoefficientWords
 public import HTProof.Fields.OutputParity
 
 /-!

@@ -4,7 +4,15 @@ public import HTProof.Fields.IntrinsicPermutationDescent
 public import HTProof.Universal.IntrinsicVolumeVertex
 
 /-!
-# Orientation of the positive-scale mixed volume under edge permutations
+# The amplitude of a graph under a permutation of the edges
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The amplitude `graphValue` of a graph with bulk
+and defect vertices at the scale `L` is the integral of its integrand `source` over the positions
+and then over the times in `(0, L]`. If the edges are renumbered by `e`, together with the
+derivatives in their shifts, it changes by the sign `suspendedOrder` and by the signs `wickPhase` of
+the two graphs (`volume_move`). So the amplitude times the sign `sign` of the graph changes by the
+sign `suspendedOrder` (`oriented_volume`). For the boundary terms the same is proved in
+`IntrinsicPermutationDescent.lean`.
 -/
 
 @[expose] public section
@@ -26,6 +34,7 @@ include he ha
 
 omit ha in
 include hp in
+/-- The coefficient of all differentials in the integrand after a renumbering of the edges. -/
 theorem top_move :
     (suspendedOrder E e h t r s * wickPhase J' h t r s) *
       (top D m h t r s (Graph.Defect.Intrinsic.source (B.permEdges e.symm) J' q a p)) =
@@ -41,6 +50,7 @@ theorem top_move :
   simp only [permSign,show e.symm = e⁻¹ from rfl,Equiv.Perm.sign_inv,pow_one]
   ring
 
+/-- The integral over the positions at fixed times after a renumbering of the edges. -/
 theorem fibre_move {τ : Times m} (ht : ∀ j, 0 < τ j) :
     (suspendedOrder E e h t r s * wickPhase J' h t r s) *
       Graph.Defect.Intrinsic.positionFibre D (B.permEdges e.symm) J' q a τ =
@@ -57,6 +67,7 @@ theorem fibre_move {τ : Times m} (ht : ∀ j, 0 < τ j) :
   rw [position_top _ _ _ hj ht,position_top _ _ _ ha (τ := τ ∘ e) (fun i => ht (e i))]
   exact top_move D B E J' e he (ambient D (x,τ)) ht q a
 
+/-- **The amplitude at the scale `L` after a renumbering of the edges.** -/
 theorem volume_move (L : ℝ) :
     (suspendedOrder E e h t r s * wickPhase J' h t r s) *
       Graph.Defect.Intrinsic.graphValue D (B.permEdges e.symm) J' q a L =
@@ -86,6 +97,9 @@ theorem volume_move (L : ℝ) :
   rw [he]
   exact fibre_move D B E J' e heq q a ha (fun i => (ht i (Set.mem_univ _)).1)
 
+/-- **The amplitude with the sign of the graph** after a renumbering `e` of the edges. It changes by
+the sign `suspendedOrder`. The set `J'` contains the defect edges after the renumbering, and `face`
+is `0` or `1` in the applications. -/
 theorem oriented_volume (L : ℝ) (face : ℕ) :
     (suspendedOrder E e h t r s * sign D J' face h t r s) *
       Graph.Defect.Intrinsic.graphValue D (B.permEdges e.symm) J' (Prod.map e id ∘ q) a L =

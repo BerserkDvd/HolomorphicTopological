@@ -250,6 +250,15 @@ theorem monomial_eq_prod_θ (I : Finset J) {k : ℕ} (h : I.card = k) :
   refine congrArg List.prod (congrArg List.ofFn (funext fun i => ?_))
   simp only [Function.comp_apply, Pi.basisFun_apply, θ]
 
+/-- The monomial of all generators `θ_0, …, θ_(N-1)` is their product in this order. -/
+theorem monomial_univ_fin (N : ℕ) :
+    monomial (Finset.univ : Finset (Fin N)) = ((List.finRange N).map θ).prod := by
+  have h : (Finset.univ : Finset (Fin N)).card = N := by simp
+  have e : (id : Fin N → Fin N) = (Finset.univ : Finset (Fin N)).orderEmbOfFin h :=
+    Finset.orderEmbOfFin_unique h (fun _ => Finset.mem_univ _) strictMono_id
+  rw [monomial_eq_prod_θ _ h, ← e, List.ofFn_eq_map]
+  rfl
+
 /-- **Moving a generator to the front.** The generator `θ_e` times the monomial of all the
 other generators is `(-1)^e` times the monomial of all the generators. -/
 theorem θ_mul_monomial_erase {N : ℕ} (e : Fin (N + 1)) :

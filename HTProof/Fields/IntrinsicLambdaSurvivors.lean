@@ -1,12 +1,18 @@
 module
 
+public import HTProof.Fields.IntrinsicLambdaChoice
 public import HTProof.Fields.IntrinsicLambdaFree
+public import HTProof.Fields.IntrinsicLambdaTotal
 
 /-!
-# Equivariance of the surviving jet variables at arbitrary momentum
+# A permutation of the letters which remain in a mixed graph
 
-The edge polynomial is unchanged by a permutation of the free indices.
-Renaming those variables therefore commutes with the momentum substitution.
+Layer F, for statement D8 of `SPEC.md`, section 7. A mixed graph is a connected graph with vertices
+in the bulk and on the defect. The contraction of its pairs with external momenta commutes with
+permutations of the remaining letters (`reduce_free`, `act_free`).
+
+`exterior` is the class of the local operator on the defect which results from this contraction.
+`exterior_free`: it is multiplied by the Koszul sign if the remaining letters are permuted.
 -/
 
 @[expose] public section
@@ -25,6 +31,7 @@ variable (odd : ι → Bool) (A : PairingData κ h t) (D : Finset (Fin (n+1)))
   (G : Graph (n+1) m) (E : Finset (Fin m)) (hg : G.Connected) (had : E ⊆ G.edgeSet D)
 
 
+/-- The contraction of the edges commutes with a permutation `τ` of the remaining letters. -/
 theorem reduce_free (τ : Equiv.Perm (Fin k)) (t : ℕ) (Q : EdgeJets m (Fin k) (h+r)) :
     reduce D G E hc hg hd hu had (Defect.Momentum.source (ρ ∘ τ.symm) μ) t
         (freeMove τ m (h+r) Q) =
@@ -50,6 +57,8 @@ theorem reduce_free (τ : Equiv.Perm (Fin k)) (t : ℕ) (Q : EdgeJets m (Fin k) 
       simp [wordJet,← List.prod_ofFn]
     rw [eq,hq,hq P,reduce_word,reduce_word,map_mul,← AlgHom.comp_apply,he]
 
+/-- The contraction of the pairs of letters commutes with a permutation `τ` of the remaining
+letters. -/
 theorem act_free (τ : Equiv.Perm (Fin k)) (t : ℕ) (U : Jets (Letter m (Fin k)) (h+r)) :
     act D G E hc hg hd hu had (ρ ∘ τ.symm) μ t
         (rename (Prod.map (moveSlots (Equiv.refl _) τ) id) U) =
@@ -57,9 +66,13 @@ theorem act_free (τ : Equiv.Perm (Fin k)) (t : ℕ) (U : Jets (Letter m (Fin k)
   rw [act,act,LinearMap.comp_apply,LinearMap.comp_apply,AlgHom.toLinearMap_apply,
     AlgHom.toLinearMap_apply,freeMove_differences,reduce_free]
 
+/-- The contraction of the pairs of the mixed graph `G` at the momenta `μ`, as the class of a local
+operator on the defect. The remaining letters have the labels `a` and the vertices `ρ`. -/
 def exterior :=
   (toClass odd A a hk μ).comp (act D G E hc hg hd hu had ρ μ t)
 
+/-- **A bijection `τ` of the remaining letters**, which preserves their labels and vertices,
+multiplies the class by its Koszul sign. -/
 theorem exterior_free (τ : Fin k ≃ Fin k') (b : Fin k' → ι ⊕ κ)
     (ρ' : Fin k' → Fin (n+1)) (hk' : 0 < k')
     (hb : ∀ i, b (τ i) = a i) (hr : ∀ i, ρ' (τ i) = ρ i)

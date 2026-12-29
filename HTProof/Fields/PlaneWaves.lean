@@ -7,10 +7,10 @@ public import Mathlib.Algebra.MonoidAlgebra.Module
 /-!
 # Background letters and plane waves
 
-Layer F, for the proof of D1 for theories with a defect. The `λ`-brackets are the
-brackets of inputs with momenta. A background letter is an even letter which is not
-paired. If a background field is a multiple of the plane wave `exp(λ·x)`, then its jet `∂^p u` is
-`λ^p u`. So an operator with background letters becomes a sum of operators times plane waves.
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). The `λ`-brackets are the brackets
+of inputs with momenta. A background letter is an even letter which is not paired. If a background
+field is a multiple of the plane wave `exp(λ·x)`, then its jet `∂^p u` is `λ^p u`. So an operator
+with background letters becomes a sum of operators times plane waves.
 
 `Waves` is the algebra of finite sums `∑ x_ν e^(ν·x)` with operators `x_ν`. A total derivative acts
 on `x_ν e^(ν·x)` as `(∂ + ν) x_ν` (`waveD`). Hence the space `WaveIn` of interactions of this form

@@ -33,11 +33,6 @@ def activeBlock (ho : Bᶜ.card = k+1) (hi : B.card = j+1) : Response σ R :=
         (h ^ loops B.card p.val.val.card * collect (degree G.odd ∘ x) t r B))
       (labels y ∘ freeLabel p.val) (G.activePolynomial y p)
 
-private theorem sum_ordered {N : ℕ} (hB : B.card = N) :
-    ∑ i, (t ∘ B.orderEmbOfFin hB) i = ∑ i ∈ B, t i := by
-  rw [← Finset.sum_coe_sort B]
-  exact Fintype.sum_equiv (B.orderIsoOfFin hB).toEquiv _ _ fun _ => rfl
-
 theorem activeBlock_eq (ho : Bᶜ.card = k+1) (hi : B.card = j+1) :
     G.activeBlock φ h x t r L B ho hi =
       ∑ p, G.markedMatching φ h L (x ∘ Bᶜ.orderEmbOfFin ho) (t ∘ Bᶜ.orderEmbOfFin ho)
@@ -45,7 +40,7 @@ theorem activeBlock_eq (ho : Bᶜ.card = k+1) (hi : B.card = j+1) :
         (r ∘ B.orderEmbOfFin hi) p := by
   rw [activeBlock,Finset.smul_sum]
   refine Finset.sum_congr rfl fun p _ => ?_
-  rw [markedMatching,sum_ordered,sum_ordered,matchWeight,← Function.comp_assoc,
+  rw [markedMatching,sum_restrict,sum_restrict,matchWeight,← Function.comp_assoc,
     collect_restrict,← Function.comp_assoc,collect_restrict,
     show loops B.card p.val.val.card = loops (j+1) p.val.val.card by rw [hi]]
   rfl

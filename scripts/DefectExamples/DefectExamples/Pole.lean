@@ -44,14 +44,14 @@ variable {n α β V : Type} [Fintype n] [DecidableEq n] [Nonempty n] [Fintype α
   (b : Module.Basis α ℂ (Matrix n n ℂ)) (e : Module.Basis β ℂ V)
   {W : Alg (cotangentOdd (1+r) (0+s) (GaugeTheory.parity α β)) (1+r)}
   (hW : W ∈ baseJets (1+r) (0+s) (GaugeTheory.parity α β))
-  (hF : (SourcedLevel.bulk α β r s).Consistent (GaugeTheory.density b e W)) (hc : 0 < r+s)
+  (hF : (ChiralSurface.bulk α β r s).Consistent (GaugeTheory.density b e W)) (hc : 0 < r+s)
   (N₀ N₁ : ℕ) (m : ℂ)
 
 /-- The couplings of the bulk and on the surface are a solution. The density of the bulk without the
 Chern–Simons term with the level `m` is `½ b[c, c] + b[c, X] + W`. -/
 abbrev IsLevelSolution {R : Type} [Ring R] [Algebra ℂ R] (P : Parameters R) {x : R}
     (hx : x ∈ P.ideal) (hx' : P.parity x = x) : Prop :=
-  Defect.Solution (sourced Unit (SourcedLevel.bulk α β r s)) (cotangent 1 0 (flavorParity n N₀ N₁))
+  Defect.Solution (sourced Unit (ChiralSurface.bulk α β r s)) (cotangent 1 0 (flavorParity n N₀ N₁))
     one_pos hc (SourcedLevel.compatible α β r s) P
     (SourcedLevel.bulkCoupling b e hW hF (isLevel_matrixForm m 0) hx hx')
     (SourcedLevel.defectCoupling β r s b (flavors n N₀ N₁) (flavors_even N₀ N₁) hx hx'
@@ -75,7 +75,7 @@ abbrev noMatter (n : Type) [Fintype n] [DecidableEq n] :
 
 /-- **The bulk without its Chern–Simons terms**, `½ b[c, c]` on `ℂ²`, is a theory. -/
 theorem bulk_consistent :
-    (SourcedLevel.bulk α Empty 1 0).Consistent (GaugeTheory.density b (noMatter n) 0) :=
+    (ChiralSurface.bulk α Empty 1 0).Consistent (GaugeTheory.density b (noMatter n) 0) :=
   SourcedLevel.consistent_matter b (noMatter n) (K₀ := matrixForm 1 0) (isLevel_matrixForm 1 0)
     (ChernSimons.matrixForm_nondegenerate one_ne_zero (by simp)) fun y => by
       rw [show LieModule.toEnd ℂ (Matrix n n ℂ) _ y = 0 from
@@ -89,8 +89,8 @@ variable [Nonempty n] (N₀ N₁ : ℕ) (a m : ℂ) {R : Type} [Ring R] [Algebra
 the term `½ m tr(c ∂_w c) ⊗ x` whose coefficient is the field `e`, and the terms with the second
 pair of fields, as in `SourcedLevel.density`. With the source below `e` stands for `-ħ x / z`. So
 the level is `a k - m ħ x² / z`. -/
-abbrev poleBulk := (intoSourced Unit (SourcedLevel.bulk α Empty 1 0)).space
-    ((SourcedLevel.bulk α Empty 1 0).coupling P
+abbrev poleBulk := (intoSourced Unit (ChiralSurface.bulk α Empty 1 0)).space
+    ((ChiralSurface.bulk α Empty 1 0).coupling P
       (GaugeTheory.chernSimons_even b (matrixForm a 0) 0) hk hk') +
   SourcedLevel.bulkCoupling b (noMatter n) (zero_mem _) (bulk_consistent b) (isLevel_matrixForm m 0)
     hx hx'
@@ -102,7 +102,7 @@ abbrev poleSurface := SourcedLevel.defectCoupling Empty 1 0 b (flavors n N₀ N�
 
 /-- These couplings are a solution. -/
 abbrev IsPoleSolution : Prop :=
-  Defect.Solution (sourced Unit (SourcedLevel.bulk α Empty 1 0))
+  Defect.Solution (sourced Unit (ChiralSurface.bulk α Empty 1 0))
     (cotangent 1 0 (flavorParity n N₀ N₁)) one_pos one_pos (SourcedLevel.compatible α Empty 1 0) P
       (poleBulk b a m P hx hx' hk hk') (poleSurface b N₀ N₁ P hx hx')
 

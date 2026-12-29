@@ -191,6 +191,47 @@ theorem partialJet_base (a : κ) (p : Fin H → ℕ) {x : Alg (cotangentOdd H T 
   | add x y _ _ hx hy => rw [map_add, hx, hy, add_zero]
   | mul x y _ _ hx hy => rw [partialJet_mul, hx, hy, zero_mul, mul_zero, add_zero]
 
+/-- The derivatives of an operator without momenta contain no momenta. -/
+theorem iterD_base (p : Fin H → ℕ) {x : Alg (cotangentOdd H T o) H} (hx : x ∈ baseJets H T o) :
+    iterD _ p x ∈ baseJets H T o := by
+  induction p using orders_induction with
+  | zero => rwa [iterD_zero]
+  | step p a ih =>
+    rw [iterD_step]
+    generalize iterD _ p x = x at ih
+    induction ih using Algebra.adjoin_induction with
+    | mem x hx =>
+      obtain ⟨_, ⟨c, rfl⟩, q, rfl⟩ := hx
+      rw [step]
+      exact baseJets_jet _ _
+    | algebraMap z =>
+      rw [derivative_scalar]
+      exact zero_mem _
+    | add x y _ _ hx hy =>
+      rw [map_add]
+      exact add_mem hx hy
+    | mul x y hx' hy' hx hy =>
+      rw [Derivatives.leibniz]
+      exact add_mem (mul_mem hx hy') (mul_mem hx' hy)
+
+/-- The variational derivatives in the momenta of an operator without momenta are zero. -/
+theorem euler_base {O : Alg (cotangentOdd H T o) H} (hO : O ∈ baseJets H T o) (a : κ) :
+    euler (cotangentOdd H T o) (.inr a) O = 0 := by
+  rw [euler_partial _ _ _ fun p _ => partialJet_base a p hO]
+  exact partialJet_base a 0 hO
+
+/-- The variational derivative in a momentum of the product of a momentum and an operator without
+momenta. -/
+theorem euler_momentum_mul {x : Alg (cotangentOdd H T o) H} (hx : x ∈ baseJets H T o)
+    (c a : κ) : euler (cotangentOdd H T o) (.inr a) (jet _ (.inr c) 0 * x) =
+      if c = a then x else 0 := by
+  have h (p : Fin H → ℕ) : partialJet (cotangentOdd H T o) (.inr a) p
+      (jet (cotangentOdd H T o) (.inr c) 0 * x) = if c = a ∧ 0 = p then x else 0 := by
+    rw [partialJet_mul, partialJet_base a p hx, mul_zero, add_zero, partialJet_jet]
+    simp only [Sum.inr.injEq, ite_mul, one_mul, zero_mul]
+  rw [euler_partial _ _ _ fun p h0 => (h p).trans (ite_eq_right fun h' => h0 h'.2.symm), h]
+  simp only [and_true]
+
 /-- The data of a density `∑ b_a Q^a + W`: the characteristics `Q^a` of an odd evolutionary vector
 field on the fields `X` and an operator `W` in the fields `X`. -/
 structure MomentumData (H T : ℕ) (o : κ → Bool) where
@@ -202,6 +243,19 @@ structure MomentumData (H T : ℕ) (o : κ → Bool) where
   parityW : Homogeneous (cotangentOdd H T o) (H + T) W
 
 namespace MomentumData
+
+/-- The classical bracket of two densities without momenta vanishes. -/
+theorem bracket_base [Fintype κ] {O O' : Alg (cotangentOdd H T o) H} (hO : O ∈ baseJets H T o)
+    (hO' : O' ∈ baseJets H T o) : (cotangent H T o).classicalBracket O O' = 0 := by
+  rw [PairingData.classicalBracket_apply]
+  refine Finset.sum_eq_zero fun e _ => Finset.sum_eq_zero fun f _ => ?_
+  rcases e with a | a <;> rcases f with c | c
+  · exact zero_smul _ _
+  · rw [show euler (cotangent H T o).odd (.inr c) O' = 0 from euler_base hO' c, mul_zero, map_zero,
+      smul_zero]
+  · rw [show euler (cotangent H T o).odd (.inr a) O = 0 from euler_base hO a, zero_mul, map_zero,
+      smul_zero]
+  · exact zero_smul _ _
 
 variable (D : MomentumData H T o)
 
@@ -229,6 +283,40 @@ theorem charge_scalar (z : ℂ) : D.charge (algebraMap ℂ _ z) = 0 := derivatio
 theorem charge_iterD (p : Fin H → ℕ) (x : Alg (cotangentOdd H T o) H) :
     D.charge (iterD _ p x) = iterD _ p (D.charge x) :=
   (cotangent H T o).evolution_iterD _ _ p x
+
+/-- The charge of an operator without momenta contains no momenta. -/
+theorem charge_base {x : Alg (cotangentOdd H T o) H} (hx : x ∈ baseJets H T o) :
+    D.charge x ∈ baseJets H T o := by
+  have h1 {x : Alg (cotangentOdd H T o) H} (hx : x ∈ baseJets H T o) :
+      twist _ 1 x ∈ baseJets H T o := by
+    induction hx using Algebra.adjoin_induction with
+    | mem x hx =>
+      obtain ⟨_, ⟨c, rfl⟩, q, rfl⟩ := hx
+      rw [twist_homogeneous 1 (homogeneous_jet _ _ _)]
+      exact Subalgebra.smul_mem _ (baseJets_jet _ _) _
+    | algebraMap z =>
+      rw [AlgHom.commutes]
+      exact Subalgebra.algebraMap_mem _ _
+    | add x y _ _ hx hy =>
+      rw [map_add]
+      exact add_mem hx hy
+    | mul x y _ _ hx hy =>
+      rw [map_mul]
+      exact mul_mem hx hy
+  induction hx using Algebra.adjoin_induction with
+  | mem x hx =>
+    obtain ⟨_, ⟨c, rfl⟩, q, rfl⟩ := hx
+    rw [charge_jet]
+    exact iterD_base _ (D.baseQ c)
+  | algebraMap z =>
+    rw [charge_scalar]
+    exact zero_mem _
+  | add x y _ _ hx hy =>
+    rw [map_add]
+    exact add_mem hx hy
+  | mul x y hx' hy' hx hy =>
+    rw [charge_mul]
+    exact add_mem (mul_mem hx hy') (mul_mem (h1 hx') hy)
 
 variable [Fintype κ]
 

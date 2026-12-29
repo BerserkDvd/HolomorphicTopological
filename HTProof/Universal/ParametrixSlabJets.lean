@@ -3,12 +3,12 @@ module
 public import HTProof.Universal.ParametrixHeatJets
 
 /-!
-# All-order jet differentiation under positive slab integration
+# Derivatives of the propagator under the integral over the time
 
-The numerator of each holomorphic shift is antiholomorphic. Every
-derivative raises the inverse power of Schwinger time by one. Thus
-arbitrary jet words commute with integrating a positive-time slab;
-the resulting integrands are exactly the existing heat jet edges.
+Layer U, for statement D8 of `SPEC.md`, section 7. For `0 < ε` the propagator `P_ε^L` is the
+integral of `p_t` over the times `ε ≤ t ≤ L`. Its holomorphic derivatives along a word are the
+integrals of those of `p_t` (`holWord_slab_integral`). The pullback of the derivatives along an edge
+is the integral of `Graph.longKernel` with the factor `heatWordFactor` (`Graph.jetPull_slab_coeff`).
 -/
 
 @[expose] public section
@@ -21,21 +21,25 @@ open scoped Classical
 
 variable {H T : ℕ}
 
+/-- The product of the functions `-x̄_a` over the letters `a` of the word `q`. -/
 def wordNumerator (q : List (Fin H)) (x : Space H T) : ℂ :=
   (q.map fun a => -spaceCxbar a x).prod
 
+/-- The function `wordNumerator` is smooth. -/
 theorem wordNumerator_smooth (q : List (Fin H)) :
     ContDiff ℝ (⊤ : ℕ∞) (wordNumerator (T := T) q) := by
   induction q with
   | nil => exact contDiff_const
   | cons a q ih => exact (spaceCxbar a).contDiff.neg.mul ih
 
+/-- The holomorphic derivatives of the function `wordNumerator` are zero. -/
 theorem holDir_wordNumerator (a : Fin H) (q : List (Fin H)) (x : Space H T) :
     holDir a (wordNumerator q) x = 0 := by
   have he : wordNumerator q = heatWordFactor (T := T) q 1 := by
     funext y; simp [wordNumerator,heatWordFactor,yCoord,spaceCxbar_apply]
   rw [he,holDir_heatWordFactor]
 
+/-- The holomorphic derivative of a function `g` times the integral `RadialHeat.slab` at `|y|²`. -/
 theorem holDir_radialSlab (a : Fin H) (r ε L : ℝ) (g : Space H T → ℂ)
     (hg : ContDiff ℝ (⊤ : ℕ∞) g) (x : Space H T) (hε : 0 < ε) :
     holDir a (fun y => g y * (RadialHeat.slab r ε L (Space.esq y) : ℂ)) x =
@@ -56,6 +60,8 @@ theorem holDir_radialSlab (a : Fin H) (r ε L : ℝ) (g : Space H T → ℂ)
   rw [spaceCxbar_apply,← he]
   ring
 
+/-- The holomorphic derivatives of `P_ε^L` along a word: every letter `a` gives a factor `-x̄_a` and
+lowers the exponent of the time by one. -/
 theorem holWord_slab_radial (q : List (Fin H)) (ε L : ℝ) (hε : 0 < ε)
     (I : Finset (Dir H T)) :
     holWord q (Form.coeff I (slabPropagator ε L)) =
@@ -81,6 +87,7 @@ theorem holWord_slab_radial (q : List (Fin H)) (ε L : ℝ) (hε : 0 < ε)
     rw [sub_sub]
     ring
 
+/-- The function `heatWordFactor` is `wordNumerator` times a power of `1/t`. -/
 theorem heatWordFactor_numerator (q : List (Fin H)) (t : ℝ) (x : Space H T) :
     heatWordFactor q t x = wordNumerator q x * ((t : ℂ)⁻¹)^q.length := by
   induction q with
@@ -92,6 +99,8 @@ theorem heatWordFactor_numerator (q : List (Fin H)) (t : ℝ) (x : Space H T) :
       spaceCxbar_apply,div_eq_mul_inv]
     ring
 
+/-- At a positive time the holomorphic derivatives along the word `q` of the coefficient `I` of
+`p_t` are the product of `wordNumerator`, `slabMultiplier` and a function of `|x|²` and `t`. -/
 theorem holWord_heat_radial (q : List (Fin H)) (I : Finset (Dir H T))
     (x : Space H T) {t : ℝ} (ht : 0 < t) :
     holWord q (fun y => Form.coeff I propagatorP (y,t)) x =
@@ -104,6 +113,8 @@ theorem holWord_heat_radial (q : List (Fin H)) (I : Finset (Dir H T))
   simp only [div_eq_mul_inv,inv_pow]
   ring
 
+/-- **The holomorphic derivatives of `P_ε^L`** along a word are the integrals over the time of those
+of `p_t`. -/
 theorem holWord_slab_integral (q : List (Fin H)) (ε L : ℝ) (hε : 0 < ε)
     (I : Finset (Dir H T)) (x : Space H T) :
     holWord q (Form.coeff I (slabPropagator ε L)) x =
@@ -114,6 +125,8 @@ theorem holWord_slab_integral (q : List (Fin H)) (ε L : ℝ) (hε : 0 < ε)
     integral_const_mul,integral_complex_ofReal]
   rfl
 
+/-- The holomorphic derivatives of `p_t` along a word are integrable over the times between `ε > 0`
+and `L`. -/
 theorem holWord_heat_integrable (q : List (Fin H)) (ε L : ℝ) (hε : 0 < ε)
     (I : Finset (Dir H T)) (x : Space H T) :
     IntegrableOn (fun t => holWord q (fun y => Form.coeff I propagatorP (y,t)) x) (Icc ε L) := by
@@ -126,6 +139,8 @@ namespace Graph
 
 variable {n m : ℕ} (G : Graph n m)
 
+/-- **The pullback along an edge of the derivatives of `P_ε^L`** has the coefficients of
+`longKernel`, with the factor `heatWordFactor`, integrated over the time. -/
 theorem jetPull_slab_coeff (e : Fin m) (q : List (Fin H)) (ε L : ℝ) (hε : 0 < ε)
     (I : Finset (PosDir n H T)) (x : Space H T) :
     Form.coeff I (G.jetPull e q (slabPropagator ε L)) x =

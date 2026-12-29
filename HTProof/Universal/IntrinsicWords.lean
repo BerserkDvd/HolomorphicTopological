@@ -1,13 +1,25 @@
 module
 
-public import HTProof.Universal.IntrinsicMixed
+public import HTProof.Universal.DefectCoordinates
+public import HTProof.Universal.IntrinsicRank
 
 /-!
-# Holomorphic words on colored edges
+# The factors of the derivatives in the shifts on the defect
 
-Section 7, U8. An intrinsic edge has zero normal momentum. A normal
-derivative on a bulk edge incident to a defect vertex survives and
-is evaluated on the corresponding edge of the contracted graph.
+Layer U, for statement U8 of `SPEC.md` with a defect (section 7).
+
+A derivative in the shift `z_e^a` of an edge multiplies the integrand by `-y_e^a`, where
+`y = x̄ / t` for the difference `x` of the positions of its ends and its Schwinger time `t`. The
+file computes these factors on the configurations with the vertices in `D` on the defect.
+
+* `shift_zero`: for an edge between two vertices on the defect the factor of a normal derivative is
+  zero.
+* `shift_right`: for a bulk edge the factor of a normal derivative is that of the corresponding edge
+  of the graph `G.contract D` at the normal positions, with the defect at the origin. One end of the
+  edge may be on the defect.
+* `split_word`: the product of the factors of a word is identically zero, or it is the product of
+  the factors of a word of tangential derivatives on all edges and of a word of normal derivatives
+  on the bulk edges.
 -/
 
 @[expose] public section
@@ -17,6 +29,8 @@ open scoped Classical
 variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m)
 variable {k : ℕ}
 
+/-- The function `y` of a bulk edge in a normal direction is that of the corresponding edge of the
+contracted graph, at the normal positions of the bulk vertices. -/
 theorem shift_right (i : Fin (G.edgeSet D)ᶜ.card) (a : Fin r) (z : Points D h t r s m) :
     yCoord (Fin.natAdd h a) (G.lift.anchoredEdgeMap (clocks D G i) (ambient D z)) =
       yCoord a ((G.contract D).anchoredEdgeMap i (z.1.2,z.2 ∘ clocks D G)) := by
@@ -29,6 +43,8 @@ theorem shift_right (i : Fin (G.edgeSet D)ᶜ.card) (a : Fin r) (z : Points D h 
   simp only [contract,hh]
   rfl
 
+/-- The function `y` of an edge between two vertices on the defect is zero in the normal
+directions. -/
 theorem shift_zero {e : Fin m} (he : e ∈ G.edgeSet D) (a : Fin r) (z : Points D h t r s m) :
     yCoord (Fin.natAdd h a) (G.lift.anchoredEdgeMap e (ambient D z)) = 0 := by
   obtain ⟨ha,hb⟩ := (G.mem_edgeSet D e).mp he
@@ -36,6 +52,9 @@ theorem shift_zero {e : Fin m} (he : e ∈ G.edgeSet D) (a : Fin r) (z : Points 
   simp only [Prod.fst_sub,Pi.sub_apply,(on_ambient D z _ ha).1,(on_ambient D z _ hb).1,
     sub_zero,map_zero,zero_div]
 
+/-- **The factors of a word of derivatives in the shifts.** On the configurations with the vertices
+in `D` on the defect their product is identically zero, or it is the product for a word `q` of
+tangential derivatives on all edges and a word `w` of normal derivatives on the bulk edges. -/
 theorem split_word (u : Fin k → Fin m × Fin (h+r)) :
     (∀ z : Points D h t r s m, G.lift.zFactor u (ambient D z) = 0) ∨
     ∃ (b c : ℕ) (q : Fin b → Fin m × Fin h) (w : Fin c → Fin (G.edgeSet D)ᶜ.card × Fin r),

@@ -7,12 +7,13 @@ public import Mathlib.Algebra.Polynomial.BigOperators
 /-!
 # Products of sums over a list, sorted by the number of the second summands
 
-Layer A. Let `a x` and `b x` be elements of a commutative ring for the members `x` of a list `N`.
-The polynomial `listPolynomial a b N` is the product of the `a x + b x X`. So its coefficient of
-`X^c` is the sum of the products with `c` factors `b x`, and the sum of the coefficients is the
-product of the `a x + b x` (`listPolynomial_sum`). Its derivative gives a recursion for the
-coefficients: `c+1` times the coefficient of `X^(c+1)` is a sum over the member of the list which
-gives one of the factors `b x` (`listPolynomial_succ`).
+Layer A of `SPEC.md`: no graph and no field appears here. Let `a x` and `b x` be elements of a
+commutative ring for the members `x` of a list `N`. The polynomial `listPolynomial a b N` is the
+product of the `a x + b x X`. So its coefficient of `X^c` is the sum of the products with `c`
+factors `b x`, and the sum of the coefficients is the product of the `a x + b x`
+(`listPolynomial_sum`). Its derivative gives a recursion for the coefficients: `c+1` times the
+coefficient of `X^(c+1)` is a sum over the member of the list which gives one of the factors `b x`
+(`listPolynomial_succ`).
 -/
 
 @[expose] public section

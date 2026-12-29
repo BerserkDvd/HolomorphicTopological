@@ -27,9 +27,14 @@ Conversely the master equation at a single scale implies `η(g) = 0`
 Earlier results, in Costello's formalism: Costello, arXiv:0706.1533, Theorem 15.2.1, for
 Chern–Simons theories with `H = 0` and `T ≥ 2`; Wang–Williams, arXiv:2407.08667v3, Theorem 3.27, for
 `T ≥ 2`; Li, arXiv:1612.01292, Theorem 3.15, for `(H,T) = (1,0)`; Grady–Li–Li, arXiv:1507.01812,
-Theorem 3.10, for `(0,1)`. That the consistent deformations are in general the zeros of eta is
-stated by Budzik–Gaiotto–Kulp–Williams–Wu–Yu, arXiv:2306.01039, appendix "Maurer–Cartan Equations
-and Quantum Field Theories", and by Gaiotto–Kulp–Wu, arXiv:2403.13049, section "Brackets and QFTs".
+Theorem 3.10, for `(0,1)`. In general the failure of the master equation is there, up to a sign, the
+derivative of the effective action along a local functional, the obstruction (Costello, Proposition
+12.0.3, for compact manifolds). It comes from Laman graphs: Wang, arXiv:2401.08113, Remark 12, for
+`T = 0`, Wang–Williams, Propositions 3.20 to 3.22, and, with the sum over all graphs, Li–Wang,
+arXiv:2612.36741, Proposition 3.20, for BCOV theory on `ℂ^H`. That the consistent deformations are in
+general the zeros of eta is stated by Budzik–Gaiotto–Kulp–Williams–Wu–Yu, arXiv:2306.01039, appendix
+"Maurer–Cartan Equations and Quantum Field Theories", and by Gaiotto–Kulp–Wu, arXiv:2403.13049,
+section "Brackets and QFTs".
 -/
 
 @[expose] public section

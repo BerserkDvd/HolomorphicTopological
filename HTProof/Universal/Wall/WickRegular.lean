@@ -100,8 +100,8 @@ theorem face_regular {G : Graph n (m+1)} {E : Finset (Fin (m+1))}
   -- the signs are moved to the other side
   have h2 {N i : ℕ} {c y y' : ℂ} (hy : c * y = (-1) ^ N * ((-1) ^ i * y')) :
       y' = (-1) ^ i * (-1) ^ N * c * y := by
-    linear_combination -(-1 : ℂ) ^ i * (-1) ^ N * hy - y' * ((-1 : ℂ) ^ i * (-1) ^ i *
-      sign_square N + sign_square i)
+    have hs (j : ℕ) : (-1 : ℂ) ^ j * (-1) ^ j = 1 := pow_mul_pow_eq_one j (by simp)
+    linear_combination -(-1 : ℂ) ^ i * (-1) ^ N * hy - y' * ((-1 : ℂ) ^ i * (-1) ^ i * hs N + hs i)
   rcases D.eq_empty_or_nonempty with rfl | hd
   · obtain rfl : E = ∅ := Finset.eq_empty_of_forall_notMem fun e he =>
       Finset.notMem_empty _ ((G.mem_edgeSet ∅ e).mp (hE he)).1

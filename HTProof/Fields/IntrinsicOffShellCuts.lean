@@ -4,7 +4,24 @@ public import HTProof.Fields.IntrinsicOddSum
 public import HTProof.Fields.IntrinsicCutBalance
 
 /-!
-# Off-shell proper cuts give the two final-slot variations and autonomous spectators
+# The Ward identity for the sums over graphs with a defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7: statement D3 for presentations of the two
+couplings and the signs `faceOrientation`. The couplings are arbitrary. This is meant by off shell
+in the names: the two equations need not hold. The mixed graphs are those with vertices in the bulk
+and on the defect.
+
+* `rectangle_off_shell`: the sum `rectangle` over the contracted graphs is the sum `properValue`
+  over the mixed graphs in which one vertex carries the vector field, plus the sum `planeSpectators`
+  over the graphs with the mixed part of the vector field at one vertex and words on the defect at
+  all others.
+* `anomaly_slots`: the anomaly is the sum of the variation of the action of the bulk along eta, of
+  the variation of the action of the theory on the defect along `defectMC`, and of `properValue` at
+  eta and `defectMC`. So it is the variation of the whole action along the vector field, that is,
+  the sum over all graphs in which one vertex carries the vector field. The slots in the name are
+  these vertices.
+
+The theorem with the signs of `SPEC.md` is `wickAnomaly_variation` in `IntrinsicWickExistence.lean`.
 -/
 
 @[expose] public section
@@ -28,6 +45,8 @@ variable (ht : 0 < h+t) (hL : 0 < L) (hG : G.fields.Compatible) (hA : A.fields.C
 
 
 include hL in
+/-- The sum over the contracted graphs for arbitrary couplings: the vector field is inserted at one
+vertex of the mixed graphs, and its mixed part at one vertex of the graphs on the defect. -/
 theorem rectangle_off_shell :
     rectangle φ ψ B Y hc L =
       properValue φ ψ B Y hc L ht hL (G.eta (by omega) hG P g).val
@@ -50,6 +69,10 @@ theorem rectangle_off_shell :
       LinearMap.zero_apply,add_zero,add_zero]
 
 include hL in
+/-- **The Ward identity.** For arbitrary couplings the anomaly at the scale `L` is the variation of
+the action along the vector field, which is eta in the bulk and `defectMC` on the defect. The three
+terms are the variations of the sums over the graphs with bulk vertices only, with defect vertices
+only, and with both. -/
 theorem anomaly_slots :
     anomaly φ ψ B Y (faceOrientation h t r s) hG hA ht hc L =
       G.actionVariation φ P g hG (by omega) (G.eta (by omega) hG P g) L +

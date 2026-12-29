@@ -4,7 +4,15 @@ public import HTProof.Fields.IntrinsicCutTuples
 public import HTProof.Fields.IntrinsicSelectedWard
 
 /-!
-# Regrouping each proper cut without permuting its parameters
+# The contribution of a set of vertices in terms of the words outside and in the set
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let the words at all vertices be chosen by `e`,
+and let `C` be a proper subset of the vertices.
+
+* `contribution_eq`: the term `selectedBlock` of `C` in the anomaly is `contribution` for the
+  restrictions of `e` to the complement of `C` and to `C`.
+* `selected_small`: this term is zero if `C` has fewer than two elements, because then no pair of
+  letters is in `C`.
 -/
 
 @[expose] public section
@@ -24,6 +32,7 @@ variable {R : Type} [Ring R] [Algebra ℂ R] [Fintype σ] [Fintype J]
 
 open Koszul JetWord Graph LoopPolynomial
 
+/-- **The term of the set `C`** is the contribution of the words outside `C` and in `C`. -/
 theorem contribution_eq (C : Finset (Fin (n+1))) (e : Fin (n+1) → B.Index ⊕ Y.Index)
     (hi : C.card = k+1) (ho : 0 < Cᶜ.card) (hG : G.fields.Compatible) (hA : A.fields.Compatible)
     (hd : 0 < h+t) (hL : 0 < L) :
@@ -37,7 +46,7 @@ theorem contribution_eq (C : Finset (Fin (n+1))) (e : Fin (n+1) → B.Index ⊕ 
       Oriented.degree_restrict C e hi,exteriorCrossing]
     have hs {j : ℕ} (T : Finset (Fin (n+1))) (ht : T.card = j) :
         ∑ i, charges B Y (e ∘ T.orderEmbOfFin ht) i = ∑ i ∈ T, parities B Y e i :=
-      Oriented.sum_restrict T (parities B Y e) ht
+      Koszul.sum_restrict (parities B Y e) T ht
     have ht {j : ℕ} (T : Finset (Fin (n+1))) (ht : T.card = j) :
         product B Y (e ∘ T.orderEmbOfFin ht) =
           collect (degree (Sum.elim G.odd A.odd) ∘ words B Y e)
@@ -53,6 +62,7 @@ theorem contribution_eq (C : Finset (Fin (n+1))) (e : Fin (n+1) → B.Index ⊕ 
     simp only [input,words,Function.comp_assoc]
   · rfl
 
+/-- The term of a set with fewer than two vertices is zero. -/
 theorem selected_small (C : Finset (Fin (n+1))) (e : Fin (n+1) → B.Index ⊕ Y.Index)
     (hs : C.card < 2) : selectedBlock φ ψ B Y hc L C e = 0 := by
   rw [selectedBlock]

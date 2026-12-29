@@ -6,7 +6,8 @@ public import HTProof.Analysis.TwoOneForms
 # The Berezin integral over the first generators
 
 Layer A of `SPEC.md`: no graph and no field appears here. It is used for statement D13, for a graph
-with a leaf, whose vertex has the first differentials of all.
+with a leaf: the differentials of the position of the leaf are the first ones in the order of the
+generators.
 
 The coefficient of a form at a monomial which starts with the generators of a list `l` is a
 coefficient of the Berezin integral over `l` (`coeff_block`). If the generators in `l` do not occur

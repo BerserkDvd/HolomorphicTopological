@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Examples.Superpotential
+public import HTProof.Fields.LetterSubstitution
 public import HTProof.Fields.MapLetters
 public import Mathlib.Algebra.Lie.InvariantForm
 

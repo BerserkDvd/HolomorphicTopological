@@ -8,10 +8,10 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
 /-!
 # Linear maps on polynomials which are given on the monomials
 
-Layer A. `onMonomials F` is the linear map on polynomials with complex coefficients with the value
-`F d` on the monomial with the exponents `d`. For a product of polynomials in different variables it
-can be computed one factor after the other (`onMonomials_mul`). The variables of a monomial can be
-listed (`monomialWord`).
+Layer A of `SPEC.md`: no graph and no field appears here. `onMonomials F` is the linear map on
+polynomials with complex coefficients with the value `F d` on the monomial with the exponents `d`.
+For a product of polynomials in different variables it can be computed one factor after the other
+(`onMonomials_mul`). The variables of a monomial can be listed (`monomialWord`).
 -/
 
 @[expose] public section

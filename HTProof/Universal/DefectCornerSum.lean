@@ -1,12 +1,19 @@
 module
 
 public import HTProof.Universal.DefectCornerVanish
+public import HTProof.Universal.DefectCuts
 
 /-!
-# The mixed corner formula on connected cuts
+# Stokes' theorem on an upper face as a sum over subgraphs
 
-Section 7, U7. The frozen clock must be exterior. Integrability on the
-quotient permits summation over all connected tight cuts at once.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). For a `Corner`, let `boundary` be
+the flux through the upper faces of the cube `(0, L]^(m+1)` minus the integral of the divergence,
+for the fluxes on the face `{t_ω = L}`. It is equal to the contributions of the lower faces.
+
+The sets of vertices which contribute are taken from `active`: the proper sets `C` for which `Γ[C]`
+is connected, has an edge but not the edge `ω`, and satisfies `τ(Γ[C]) = 0`. Suppose that for each
+of them the limit at fixed times of the other edges is known and is integrable. Then `boundary` is
+the sum of the integrals of these limits (`boundary_eq`).
 -/
 
 @[expose] public section
@@ -18,17 +25,24 @@ open Function
 variable {h t r s : ℕ} (d : Corner h t r s) (hc : 0 < r+s)
   {x y : Times (d.m+1)} {S : Finset (Fin (d.m+1))} {e : Fin (d.m+1)}
 
+/-- The proper sets `C` of vertices with connected `Γ[C]`, such that `Γ[C]` has an edge, `ω` is not
+an edge of `Γ[C]`, and `τ(Γ[C]) = 0`. -/
 def active := d.cuts.filter fun C => d.ω ∉ d.G.edgeSet C ∧
   (d.G.edgeSet C).Nonempty ∧ tau d.D d.G C h t r s = 0
 
+/-- A set `C` of vertices belongs to `active` if and only if it belongs to `cuts`, `ω` is not an
+edge of `Γ[C]`, `Γ[C]` has an edge, and `τ(Γ[C]) = 0`. -/
 theorem mem_active {C : Finset (Fin d.n)} :
     C ∈ d.active ↔ C ∈ d.cuts ∧ d.ω ∉ d.G.edgeSet C ∧
       (d.G.edgeSet C).Nonempty ∧ tau d.D d.G C h t r s = 0 := Finset.mem_filter
 
+/-- Every vertex of a set in `active` is an end of an edge of its induced graph. -/
 theorem support {C : Finset (Fin d.n)} (ha : C ∈ d.active) :
     ends d.G (d.G.edgeSet C) = C :=
   ends_of_connected (d.mem_cuts.mp (d.mem_active.mp ha).1).2 (d.mem_active.mp ha).2.2.1
 
+/-- A maximal tight set of edges without `ω` is the set of edges of `Γ[C]` for a set `C` in
+`active`. -/
 theorem active_of_maximal (hi : d.ω ∉ S) (hm : d.Maximal S) :
     S ∈ d.active.image d.G.edgeSet := by
   have hn : S ≠ Finset.univ := fun h => hi (h ▸ Finset.mem_univ _)
@@ -36,10 +50,15 @@ theorem active_of_maximal (hi : d.ω ∉ S) (hm : d.Maximal S) :
   exact Finset.mem_image.mpr ⟨_,d.mem_active.mpr ⟨d.cuts_include (d.mem_clusters.mpr ha),
     by rw [he]; exact hi,ha.edges,ha.tight⟩,he⟩
 
+/-- The flux through the upper faces of the cube `(0, L]^(m+1)` minus the integral of the
+divergence, for the fluxes on the face `{t_ω = L}`. -/
 def boundary := defect d.faces d.divergence 0 (fun _ => d.L)
 
 include hc
 
+/-- **The boundary term as a sum over subgraphs**: it is the sum over the sets `C` in `active` of
+the integrals of the limits `f C` over the times of the edges outside `Γ[C]`. The time of `ω` is one
+of these times, as a variable which is not used. -/
 theorem boundary_eq
     (f : ∀ C : Finset (Fin d.n), Density (d.G.edgeSet C))
     (hf : ∀ C ∈ d.active, IntegrableOn (f C) (BoxTrace.cube _ d.L))

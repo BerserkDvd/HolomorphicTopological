@@ -6,14 +6,14 @@ public import HTProof.Fields.DeformationFlow
 /-!
 # The HT existence theorem for a bulk theory with a linear defect
 
-Statement D8 of `SPEC.md`, section 7. The bulk is `ℂ^(h+r) × ℝ^(t+s)` and the defect `ℂ^h × ℝ^t`,
-with `h+t > 0` and `r+s > 0`. The bulk has a free HT theory, and the defect has one for its own
-fields. The couplings are interactions with coefficients in the parameters. The bulk coupling `g` is
-a polynomial in the bulk fields and their holomorphic derivatives, modulo total derivatives and
-constants. The coupling `δ` on the defect is a polynomial in the fields of the defect and in the
-restrictions of the bulk fields, with their normal derivatives, modulo total derivatives along the
-defect and constants. All sums have the signs of Wick's theorem
-(`HTProof/Universal/IntrinsicWickAmplitude.lean`).
+Layer D, for statement D8 of `SPEC.md`, section 7. The bulk is `ℂ^(h+r) × ℝ^(t+s)` and the defect
+`ℂ^h × ℝ^t`, with `h+t > 0` and `r+s > 0`. The bulk has a free HT theory, and the defect has one for
+its own fields. The couplings are interactions with coefficients in the parameters. The bulk
+coupling `g` is a polynomial in the bulk fields and their holomorphic derivatives, modulo total
+derivatives and constants. The coupling `δ` on the defect is a polynomial in the fields of the
+defect and in the restrictions of the bulk fields, with their normal derivatives, modulo total
+derivatives along the defect and constants. All sums have the signs of Wick's theorem
+(`IntrinsicWickAmplitude.lean`).
 
 The vector field has two components. `bulkEta g` is eta of the bulk theory. `defectEta g δ` is eta
 of the theory on the defect, with the loop parameter multiplied by `loopSign p`, plus `(-1)^p` times
@@ -43,9 +43,10 @@ the operators `Q`, `ħΔ` and `½{ , }` applied to the action is not proved, as 
 (`WickAction.lean`). The vector field squares to zero: this is `square_zero` in
 `PlaneWaveSquare.lean`.
 
-The proof writes the sums as combinations of the sums with other signs for which the cuts of the
-graphs match, in two rescaled theories (`IntrinsicWickTheory.lean`), and uses the theorems about
-these.
+The proof writes the sums as combinations of sums with other signs, in two rescaled theories
+(`IntrinsicWickTheory.lean`). These signs are chosen such that those of a graph `Γ`, of the graph
+`Γ[C]` on a set `C` of vertices and of the contracted graph `Γ(C)` are compatible
+(`IntrinsicVolumePhase.lean`). This is used in the proof of the Ward identity.
 -/
 
 @[expose] public section
@@ -70,6 +71,8 @@ variable {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
   {L : ℝ} (hL : 0 < L)
 
 include hc hL in
+/-- The part of the action of a rescaled theory with vertices on the defect does not depend on the
+presentations. -/
 theorem lineSum_independent (c : ℂ) :
     lineSum φ ψ B Y hA hd c L = lineSum φ ψ B' Y' hA hd c L :=
   congrArg (_ + ·) (mixedVolumeDescends (G := bulkAt G c) (A := defectAt A c) (couplingAt c g)
@@ -86,7 +89,8 @@ end Descent
 
 section Variation
 
-/-- The factors of the bulk coupling and of the bulk pairing together. -/
+/-- The product of the factors of the bulk coupling and of the bulk pairing is the factor of the
+pairing of the defect fields, times `(-1)^(r+s)`. -/
 theorem factor_product (h t r s : ℕ) (c : ℂ) :
     bulkFactor h t r s c * couplingFactor h t r s c = (-1) ^ (r+s) * defectFactor h t c := by
   have hs : Even (h+r+(t+s)) ↔ (Even (h+t) ↔ Even (r+s)) := by
@@ -114,6 +118,8 @@ variable {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
   (hG : G.fields.Compatible) (hA : A.fields.Compatible) (hd : 0 < h+t) (hc : 0 < r+s)
   {L : ℝ} (hL : 0 < L)
 
+/-- The contribution of the graphs with bulk and defect vertices to the variation of the action is
+linear in the direction. -/
 theorem properValue_smul (a : ℂ) (x : In G.odd (h+r) ⊗[ℂ] R) (d : Local G.odd A r ⊗[ℂ] R) :
     Volume.properValue φ ψ B Y hc L hd hL (a • x) (a • d) =
       a • Volume.properValue φ ψ B Y hc L hd hL x d := by
@@ -125,7 +131,7 @@ theorem properValue_smul (a : ℂ) (x : In G.odd (h+r) ⊗[ℂ] R) (d : Local G.
   rw [Finset.smul_sum]
   exact Finset.sum_congr rfl fun e _ => by rw [map_smul, map_smul, smul_add]
 
-/-- The rescaled shift of the bulk coupling. -/
+/-- The shift of the rescaled bulk coupling along the rescaled direction is the rescaled shift. -/
 theorem couplingAt_shift (c : ℂ) (z : G.SpaceAt P (h+r+(t+s)+1)) :
     (bulkAt G c).shiftCoupling P (couplingAt c g) (couplingFactor h t r s c • z) =
       couplingAt c (G.shiftCoupling P g z) := by
@@ -139,7 +145,8 @@ variable (Z : Presentation G P (h+r+(t+s)+1) (bulkEta hG (dim_pos hc) g))
   (W : Presentation (theory G.odd A r) P (h+t+1) (defectEtaOf B Y hA hd hc))
 
 include hc hL in
-/-- The anomaly of a rescaled theory as the variation of its action. -/
+/-- The part `lineAnomaly` of the anomaly of a rescaled theory is, up to a factor, the variation of
+the part `lineSum` of its action along the vector field. -/
 theorem lineAnomaly_variation (hZ : ∀ i, Z.coeff i ∈ P.ideal ^ 2)
     (hW : ∀ i, W.coeff i ∈ P.ideal ^ 2) {c : ℂ} (h2 : c = I ∨ c = -I) :
     lineAnomaly φ ψ B Y hA hd c L =
@@ -237,15 +244,20 @@ def defectEta (g : G.SpaceAt P (h+r+(t+s))) (δ : Coupling G.odd A P r) :
 variable {g : G.SpaceAt P (h+r+(t+s))} {δ : Coupling G.odd A P r}
   (B : Presentation G P (h+r+(t+s)) g) (Y : Presentation (theory G.odd A r) P (h+t) δ)
 
-/-- It can be computed from any presentation of the two couplings. -/
+/-- The vector field on the coupling of the defect can be computed from any presentations of the two
+couplings. -/
 theorem defectEta_eq : defectEta hA hd hc g δ = defectEtaOf B Y hA hd hc :=
   defectEta_independent _ _ hA hd hc B Y
 
 omit hA hd hc in
+/-- The coefficients of the first component of the vector field are in the square of the ideal of
+the parameters. -/
 theorem bulkEta_quadratic (hd' : 0 < h+r+(t+s)) (g : G.SpaceAt P (h+r+(t+s))) :
     (bulkEta hG hd' g).val ∈ couplings P.parity G.odd (h+r) (P.ideal ^ 2) (h+r+(t+s)+1) :=
   G.eta_quadratic hd' hG (P.withLoop (loopSign (h+r+(t+s)))) g
 
+/-- The coefficients of the second component of the vector field are in the square of the ideal of
+the parameters. -/
 theorem defectEtaOf_quadratic : (defectEtaOf B Y hA hd hc).val ∈
     couplings P.parity (theory G.odd A r).odd h (P.ideal ^ 2) (h+t+1) :=
   Submodule.add_mem _ ((theory G.odd A r).eta_quadratic hd (compatible G.odd A hA r)
@@ -263,6 +275,7 @@ def coupledAction (g : G.SpaceAt P (h+r+(t+s))) (δ : Coupling G.odd A P r) (L :
 variable {L : ℝ} (hL : 0 < L)
 
 include hL in
+/-- The effective action can be computed from any presentation of the two couplings. -/
 theorem coupledAction_eq :
     coupledAction hG hA hd hc φ ψ g δ L = wickAction φ ψ B Y hG hA hd hc L :=
   wickAction_independent φ ψ _ B _ Y hG hA hd hc hL

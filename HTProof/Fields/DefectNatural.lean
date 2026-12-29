@@ -4,10 +4,15 @@ public import HTProof.Fields.EtaNatural
 public import HTProof.Fields.DefectCollisionClasses
 
 /-!
-# Change of parameters for the mixed Maurer–Cartan operator
+# The vector field on the defect commutes with changes of the parameters
 
-Section 7, D1. The two ideals may have different nilpotence bounds.
-Extend both sums by zero before comparing the ordered coefficients.
+Layer D, for the statements D1 and D8 of `SPEC.md` with a defect (section 7), for a defect without
+fields of its own. Let `φ` be a homomorphism of the algebras of parameters, which maps the ideal
+`P.ideal` into the ideal `Q.ideal`, commutes with the parities, and maps the loop parameter of `P`
+to the one of `Q`. It maps couplings over `P` to couplings over `Q`. The component `defectMC` of the
+vector field on the defect (`DefectCollisionClasses.lean`) commutes with this map
+(`defectMC_natural`). The exponents with which the two ideals are nilpotent can be different, so the
+two sums are first taken up to a common bound (`eta_bound`).
 -/
 
 @[expose] public section
@@ -20,6 +25,8 @@ variable {ι R S : Type} [Ring R] [Algebra ℂ R] [Ring S] [Algebra ℂ S]
   (φ : R →ₐ[ℂ] S) (hi : ∀ x ∈ P.ideal, φ x ∈ Q.ideal)
   (ht : ∀ x, Q.parity (φ x) = φ (P.parity x))
 
+/-- The presentation of the image of a coupling under the homomorphism `φ` of the parameters: the
+same words, with the images of their coefficients. -/
 def Presentation.map {A : PairingData ι H T} {x : A.SpaceAt P d}
     (X : Presentation A P d x) :
     Presentation A Q d (A.mapCoupling P Q φ hi ht x) where
@@ -40,6 +47,7 @@ variable {G : PairingData ι (h+r) (t+s)} {g : G.SpaceAt P (h+r+(t+s))}
   (Y : Presentation (labels G.odd h t r) P (h+t) δ)
   (hG : G.fields.Compatible) (hc : 0 < r+s)
 
+/-- The sum over the words for the vector field can be taken up to every larger bound. -/
 theorem eta_bound {b : ℕ} (hb : P.bound ≤ b) :
     eta B Y hc = ∑ k ∈ Finset.range (b-2), (Nat.factorial (k+2) : ℂ)⁻¹ •
       ∑ e : Fin (k+2) → B.Index ⊕ Y.Index, faceSign (marked e) h t r s • etaTuple hc B Y e := by
@@ -64,6 +72,8 @@ theorem eta_bound {b : ℕ} (hb : P.bound ≤ b) :
     · rfl
   · rfl
 
+/-- The contribution of a tuple of words to the vector field commutes with the homomorphism `φ` of
+the parameters. -/
 theorem etaTuple_map (hh : φ P.hbar = Q.hbar) (e : Fin (n+1) → B.Index ⊕ Y.Index) :
     φ.toLinearMap.lTensor _ (etaTuple hc B Y e) =
       etaTuple hc (B.map φ hi ht) (Y.map φ hi ht) e := by
@@ -88,6 +98,8 @@ theorem etaTuple_map (hh : φ P.hbar = Q.hbar) (e : Fin (n+1) → B.Index ⊕ Y.
   · erw [dite_eq_right hd,dite_eq_right hd,map_zero]
 
 include hG in
+/-- **The component of the vector field on the defect commutes with homomorphisms of the
+parameters.** -/
 theorem defectMC_natural (hh : φ P.hbar = Q.hbar) (g : G.SpaceAt P (h+r+(t+s)))
     (δ : Coupling G.odd P h t r) :
     (labels G.odd h t r).mapCoupling P Q φ hi ht (defectMC P g δ hc) =

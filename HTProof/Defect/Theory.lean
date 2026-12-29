@@ -7,9 +7,10 @@ public import HTProof.Fields.FiniteCouplingOrdered
 /-!
 # A bulk theory with one defect: the main theorems
 
-Statements D1 to D4 and D8, D12 of `SPEC.md`, for the sums over graphs with the signs of Wick's
-theorem. The bulk is `X = ℂ^(h+r) × ℝ^(t+s)` and the defect is `Y = ℂ^h × ℝ^t`, with `h+t > 0` and
-`r+s > 0`. For a point, `h = t = 0`, see `Defect/Point.lean`.
+Layer D, for statements D8 and D12 of `SPEC.md`, section 7, that is, for statements D1 to D4 for a
+theory with a defect. The sums over graphs have the signs of Wick's theorem. The bulk is
+`X = ℂ^(h+r) × ℝ^(t+s)` and the defect is `Y = ℂ^h × ℝ^t`, with `h+t > 0` and `r+s > 0`. For a
+point, `h = t = 0`, see `Defect/Point.lean`.
 
 * `G` is the free theory in the bulk. Its fields are defined on all of `X`. `A` is the free theory
   on the defect. Its index type is empty if the defect has no fields of its own.
@@ -40,6 +41,14 @@ the tight graphs. The regulated sums are sums of Feynman integrals with the prop
 defined as a sum over graphs. That it is `QW + ħΔW + ½{W,W}` for the effective action `W` is not
 proved. Constants are dropped in the couplings and in the vector field. So for `(h,t) = (0,1)` a
 BRST charge on the line whose square is a nonzero constant is accepted.
+
+**Sources.** The couplings of a theory with a defect and the vector field `(η, η_Y)` are due to
+Gaiotto–Kulp–Wu (arXiv:2403.13049, sections "Further Structures and Defect Brackets" and "Defect
+Integrals"). For topological theories sums over graphs with vertices in the bulk and on a boundary
+line, a knot or a submanifold, and their convergence, are older: Kontsevich (q-alg/9709040, section
+6), Altschuler–Freidel (q-alg/9603010), Cattaneo–Rossi (math-ph/0210037). For Chern–Simons theory
+with fermions on a line see Costello–Francis–Gwilliam (arXiv:2602.12412). More is in the section
+"Sources" of the README.
 -/
 
 @[expose] public section
@@ -141,10 +150,12 @@ theorem offShell : OffShell G A hd hc hG P g δ where
 /-- **A theory with a defect needs two equations.** The first one is that of the bulk alone. All
 analytic and algebraic consequences below are derived from them. -/
 structure Solution : Prop where
+  /-- The coupling of the bulk is a zero of eta. -/
   bulk : G.eta (dim_pos hc) hG (Bulk.signed (h+r) (t+s) P) g = 0
+  /-- The vector field on the coupling of the defect is zero. -/
   defect : defectEta G A hd hc P g δ = 0
 
-/-- Construct a solution from the vector field. -/
+/-- A pair of couplings which satisfies both equations is a solution. -/
 theorem solve (h₁ : G.eta (dim_pos hc) hG (Bulk.signed (h+r) (t+s) P) g = 0)
     (h₂ : defectEta G A hd hc P g δ = 0) : Solution G A hd hc hG P g δ := ⟨h₁, h₂⟩
 

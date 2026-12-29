@@ -1,14 +1,27 @@
 module
 
+public import HTProof.Universal.DefectBulkLimit
+public import HTProof.Universal.IntrinsicPolynomial
 public import HTProof.Universal.IntrinsicPureFlow
 
 /-!
-# The three types of induced collision
+# The limit of the faces for all connected graphs
 
-Section 7, U8(d). An unmarked graph has the ordinary bulk limit, a
-partly marked graph has the mixed limit, and a wholly marked graph
-uses the intrinsic theory on the restricted probe. Normal derivatives
-on a wholly intrinsic graph give zero.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The bulk is `ℂ^(h+r) × ℝ^(t+s)`
+and the defect is `ℂ^h × ℝ^t`. The dimension and the codimension of the defect are positive.
+
+For every connected graph and every test form the integral `probeFlux` over the upper faces of the
+cube `(0, L]` of the Schwinger times converges to `localValue` for `L → 0` (`probe_limit`). The
+graph may lie in the bulk, on the defect, or have vertices of both kinds. The proof has four cases:
+
+* If there are no defect edges, the integral is that of `DefectInducedLimit.lean`, where all edges
+  are bulk edges (`probe_empty`).
+* If there are vertices on the defect and in the bulk, the limit exists by `local_marked`.
+* If all vertices and edges are on the defect and the derivatives in the shifts are tangential, the
+  limit is the contribution `Graph.wholeTerm` of the graph in `ℂ^h × ℝ^t` with the restricted test
+  form (`pure_limit`).
+* If all vertices are on the defect and there is a bulk edge or a normal derivative, the integral is
+  zero (`probe_zero`).
 -/
 
 @[expose] public section
@@ -20,6 +33,8 @@ variable {n m h t r s k l : ℕ} {D : Finset (Fin n)}
   {G : Graph n m} {E : Finset (Fin m)} (u : Fin k → Fin m × Fin (h+r))
   (a : Probe n h t r s)
 
+/-- Without defect edges the integral over the upper faces is that for a graph all of whose edges
+are bulk edges. -/
 theorem probe_empty {L : ℝ} (hL : 0 < L) :
     probeFlux D G ∅ u a L = Defect.probeFlux D G u a L := by
   cases m with
@@ -38,6 +53,8 @@ theorem probe_empty {L : ℝ} (hL : 0 < L) :
       simp only [traceForm,Defect.traceForm,no_intrinsic]
     exact congrArg (fun z => (L : ℂ)^m * ((-1 : ℂ)^((h+t)*n + (r+s)*Dᶜ.card) * z)) he
 
+/-- If at all positions and positive times the product of the propagators or that of the factors of
+the derivatives is zero, the integral over the upper faces is zero. -/
 theorem probe_zero (had : E ⊆ G.edgeSet D)
     (hz : ∀ z : Points D h t r s m, (∀ i, 0 < z.2 i) →
       G.lift.zFactor u (ambient D z) = 0 ∨ product D G E h t r s 0 (ambient D z) = 0)
@@ -61,6 +78,9 @@ theorem probe_zero (had : E ⊆ G.edgeSet D)
     change (L : ℂ)^m * (_ * flow D G E u a.a e τ) = 0
     rw [he,mul_zero,mul_zero]
 
+/-- Let all vertices and edges be on the defect, and let the factors of the derivatives be those of
+a word `w` of tangential derivatives. Then the integral over the upper faces converges to the
+contribution of the whole graph in `ℂ^h × ℝ^t`, with the restricted test form. -/
 theorem pure_limit {G : Graph (n+1) (m+1)} {D : Finset (Fin (n+1))}
     (u : Fin k → Fin (m+1) × Fin (h+r)) (w : Fin l → Fin (m+1) × Fin h)
     (a : Probe (n+1) h t r s) (hg : G.Connected) (ht : 0 < h+t)
@@ -84,6 +104,8 @@ theorem pure_limit {G : Graph (n+1) (m+1)} {D : Finset (Fin (n+1))}
   dsimp only
   rw [pure_flow a u w hd hu e _ hp,upperDensity,Complex.real_smul,Complex.ofReal_pow]
 
+/-- **The limit of the faces exists for every connected graph**: for `L → 0` the integral over the
+upper faces converges to `localValue`. -/
 theorem probe_limit (hg : G.Connected) (had : E ⊆ G.edgeSet D) (ht : 0 < h+t) (hc : 0 < r+s) :
     Tendsto (probeFlux D G E u a) (𝓝[>] 0) (𝓝 (localValue D G E u a)) := by
   suffices ∃ c, Tendsto (probeFlux D G E u a) (𝓝[>] 0) (𝓝 c) by

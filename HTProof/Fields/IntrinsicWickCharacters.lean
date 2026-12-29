@@ -7,11 +7,13 @@ public import HTProof.Universal.IntrinsicWickOrder
 /-!
 # The signs of Wick's theorem as combinations of characters
 
-Section 7 of `SPEC.md`. The signs used in the proof of existence, `volumeOrientation` and
-`faceOrientation`, are not the signs `mixedOrder` and `mixedMaster` of Wick's theorem. They differ
-by combinations of characters `u^b α^x β^y` of the numbers of bulk vertices, bulk edges and defect
-edges (`mixedOrder_characters`, `mixedMaster_characters`). Each character belongs to a theory with
-rescaled couplings and pairings.
+Layer F, for statement D8 of `SPEC.md`, section 7. The signs used in the proof of existence,
+`volumeOrientation` and `faceOrientation`, are not the signs `mixedOrder` and `mixedMaster` of
+Wick's theorem. For a graph with `b` bulk vertices, `x` bulk edges, `y` defect edges and at least
+one defect vertex, the sign of Wick's theorem is the sign of the proof times a linear combination of
+two characters `u^b α^x β^y` (`mixedOrder_characters`, `mixedMaster_characters`). Each character
+belongs to a theory with rescaled couplings and pairings (`IntrinsicScaled.lean`). The numbers `u`,
+`α` and `β` are `couplingFactor`, `bulkFactor` and `defectFactor`.
 -/
 
 @[expose] public section
@@ -38,20 +40,24 @@ def bulkFactor (κ : ℂ) : ℂ :=
 /-- The factor of the pairing of the defect fields in the rescaled theory. -/
 def defectFactor (κ : ℂ) : ℂ := if Even (h+t) then κ else 1
 
+/-- The sign `(-1)^(k(k-1)/2)` as a combination of the characters `i^k` and `(-i)^k`. -/
 theorem choose_characters (k : ℕ) :
     (1 - I) / 2 * I ^ k + (1 + I) / 2 * (-I) ^ k = (-1) ^ k.choose 2 := by
   rw [wick_characters, Nat.choose_two_right]
 
+/-- The sign `(-1)^(k(k+1)/2)` as a combination of the characters `i^k` and `(-i)^k`. -/
 theorem choose_succ_characters (k : ℕ) :
     (1 + I) / 2 * I ^ k + (1 - I) / 2 * (-I) ^ k = (-1) ^ (k + 1).choose 2 := by
   rw [master_characters, Nat.choose_two_right, Nat.add_sub_cancel, mul_comm]
 
 variable {D} (B : Graph n m)
 
+/-- For a graph with a defect vertex `reducedBulk` is the number of the bulk vertices. -/
 theorem reducedBulk_mixed (hD : D.Nonempty) : reducedBulk D = Dᶜ.card := by
   rw [reducedBulk, ite_eq_left hD, add_zero]
 
-/-- The signs of the proof of existence, in the four cases of the parities of the dimensions. -/
+/-- The signs of the proof of existence for a graph with a defect vertex, in the four cases of the
+parities of the dimensions. -/
 theorem sign_cases (hD : D.Nonempty) (face : ℕ) : sign D F face h t r s = wickPhase F h t r s *
     if Even (h+r+(t+s)) then
       if Even (h+t) then 1 else

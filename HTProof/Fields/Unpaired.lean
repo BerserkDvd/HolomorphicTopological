@@ -5,8 +5,10 @@ public import HTProof.Fields.OperatorBracket
 /-!
 # Unpaired letters
 
-F2. Either orientation of an edge through an unpaired letter gives zero.
-This test uses only the pairing on the fields.
+Layer F, for statements F2 (section 4) and D8 (section 7) of `SPEC.md`. A letter is unpaired if its
+pairing with every letter is zero, in both orders (`Unpaired`). A pair with such a letter has the
+pairing zero (`Unpaired.coeff_eq_zero`). So the pairs of a matching which contributes contain no
+unpaired letters.
 -/
 
 @[expose] public section

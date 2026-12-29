@@ -1,6 +1,6 @@
 module
 
-public import HTProof.Fields.QuadraticJets
+public import HTProof.Fields.NestedJets
 
 /-!
 # Splitting an arbitrary input jet

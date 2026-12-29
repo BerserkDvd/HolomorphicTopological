@@ -3,10 +3,16 @@ module
 public import HTProof.Universal.DefectSurfaceMove
 
 /-!
-# Edge orientations on upper faces
+# The integral over the upper faces after a change of the edges
 
-Section 7, U8(d). Relabel both the inserted differential
-and the other time coordinates in the graph form.
+Layer U, for statements U4(a) and U8(d) of `SPEC.md` with a defect (section 7). Let `surface` be the
+integral of a graph with vertices on a defect over the upper faces of the cube of its times, and let
+`d = h+r+t+s` be the dimension of the bulk.
+
+* `surface_permEdges`: a permutation `σ` of the edges multiplies it by `sgn(σ)^(d+1)`. The edges of
+  the derivatives in the shifts are renumbered.
+* `surface_orient`: reversing the edges in a set `S` multiplies it by `(-1)^(d |S|)` and by `-1` for
+  each derivative in the shift of an edge in `S`.
 -/
 @[expose] public section
 noncomputable section
@@ -18,6 +24,8 @@ variable {n m h t r s k : ℕ}
 variable (D : Finset (Fin n)) (G : Graph n m)
   (a : TestForm n (h+r) (t+s)) (q : Fin k → Fin m × Fin (h+r))
 
+/-- The flux after a permutation `σ` of the edges: its component `e` is the component `σ e` of the
+original flux, with the sign `sgn(σ)^(d+1)`. -/
 theorem flow_permEdges (σ : Equiv.Perm (Fin m)) (e : Fin m) {τ : Times m} (ht : ∀ i, 0 < τ i) :
     flow D (G.permEdges σ) q a e τ =
       (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ℂ) ^ (h+r+(t+s)+1) *
@@ -36,6 +44,8 @@ theorem flow_permEdges (σ : Equiv.Perm (Fin m)) (e : Fin m) {τ : Times m} (ht 
   simp only [relabel_permDir_posEmbed,permTimes_apply,smul_eq_mul,Function.comp_def,pow_succ]
   ring
 
+/-- **A permutation `σ` of the edges** multiplies the integral over the upper faces by
+`sgn(σ)^(d+1)`, with `d = h+r+t+s`. -/
 theorem surface_permEdges (L : ℝ) (σ : Equiv.Perm (Fin m)) :
     surface D (G.permEdges σ) q a L =
       (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ℂ) ^ (h+r+(t+s)+1) *
@@ -48,6 +58,8 @@ theorem surface_permEdges (L : ℝ) (σ : Equiv.Perm (Fin m)) :
     rw [flow_permEdges D G a q σ e ht,mul_left_comm]
   · rw [mul_zero]
 
+/-- **Reversing the edges in `S`** multiplies the integral over the upper faces by `(-1)^(d |S|)`,
+with `d = h+r+t+s`, and by `-1` for each derivative in the shift of an edge in `S`. -/
 theorem surface_orient (L : ℝ) (S : Finset (Fin m)) :
     surface D (G.orient S) q a L =
       (Graph.orientation S (h+r+(t+s)) * reflectWord S q) * surface D G q a L := by

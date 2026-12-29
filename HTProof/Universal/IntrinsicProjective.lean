@@ -1,13 +1,24 @@
 module
 
+public import HTProof.Universal.IntrinsicPlaneRank
 public import HTProof.Universal.IntrinsicPlaneSymbol
+public import HTProof.Universal.IntrinsicTest
 
 /-!
-# Integrated plane-wave symbols
+# The plane-wave integral is a polynomial in the momenta
 
-Section 7, U6. Absolute convergence for every momentum allows
-integration in the fixed homogeneous polynomial space. There is
-no additional rank hypothesis on the surviving mixed graphs.
+Layer U, for statement U6 of `SPEC.md` with a defect (section 7).
+
+At zero shifts the plane-wave integral `planeWeight` of a graph with bulk and defect edges is the
+value of a homogeneous polynomial in the tangential and the normal momenta, of the degree `degree`.
+The theorem `polynomial` proves this if the tangential and the normal graph are connected, the
+normal graph has an edge, and the inequality `Rank` holds. At fixed times the integrand is such a
+polynomial, and it can be integrated over the Schwinger times because the integrals converge
+absolutely for all momenta.
+
+For a connected graph with vertices on the defect and in the bulk, and for a positive codimension of
+the defect, the inequality `Rank` need not be assumed (`projective`): it holds if the product of the
+propagators is not identically zero.
 -/
 
 @[expose] public section
@@ -22,6 +33,8 @@ variable {b k l p : ℕ} (A : Graph (n+1) (m+1)) (B : Graph (p+1) b)
   (hg : A.Connected) (hb : B.Connected)
 
 include hg hb in
+/-- **The plane-wave integral is a homogeneous polynomial in the momenta**, at zero shifts, for
+connected graphs which satisfy the inequality `Rank`, if the normal graph has an edge. -/
 theorem polynomial (hp : 0 < b) (hr : Rank A B j (h+t) (r+s)) :
     ∃ P : MvPolynomial (Modes n p h r) ℂ, P.IsHomogeneous (degree n p (m+1) b h r k l) ∧
       ∀ lam mu, planeWeight A B j lam mu 0 0 q u t s =
@@ -59,6 +72,9 @@ theorem polynomial (hp : 0 < b) (hr : Rank A B j (h+t) (r+s)) :
   rw [planeWeight,map_sum]
   exact Finset.sum_congr rfl fun e _ => hv e lam mu
 
+/-- At zero shifts the plane-wave integral of a connected graph with vertices on the defect and in
+the bulk is a homogeneous polynomial in the momenta, if the codimension of the defect is positive
+and the product of the propagators is not identically zero. -/
 theorem projective {D : Finset (Fin (n+1))} {A : Graph (n+1) (m+1)}
     {E : Finset (Fin (m+1))} (had : E ⊆ A.edgeSet D) (hc : 0 < r+s)
     (ha : A.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)

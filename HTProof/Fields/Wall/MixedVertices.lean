@@ -1,14 +1,16 @@
 module
 
 public import HTProof.Fields.IntrinsicTarget
-public import HTProof.Fields.WordFamilySums
+public import HTProof.Fields.Wall.MatchingOrder
 public import HTProof.Fields.Wall.MixedRules
 public import HTProof.Fields.Wall.WallSums
+public import HTProof.Fields.WordFamilySums
+public import HTProof.Universal.Wall.FormFaces
 
 /-!
 # The action and the anomaly do not depend on the order of the vertices
 
-Layer F, for statement D13 of `SPEC.md`. In the sums of statement D12 a tuple of words of the bulk
+Layer D, for statement D13 of `SPEC.md`. In the sums of statement D12 a tuple of words of the bulk
 and of the defect contributes the sum over the matchings of its letters. This does not change if the
 tuple is permuted, for the value with the signs of Wick's theorem and for the anomaly
 (`Quantity.mixedTuple_perm`). First the vertices are permuted while the letters stay in their order
@@ -102,7 +104,7 @@ theorem GraphRules.edgeRule : (diagramFunction χ f D).EdgeRule h t r s D := by
 
 theorem GraphRules.vertexRule {E : Finset (Fin (n+1))} {π : Equiv.Perm (Fin (n+1))}
     (he : ∀ i, π i ∈ E ↔ i ∈ D) : (diagramFunction χ f E).VertexRule (diagramFunction χ f D) π
-      (fieldMove (profile D h t r s) π) := by
+      (fieldMove (width D h t r s) π) := by
   intro m u v F q b hb
   cases m with
   | zero => simp [diagramFunction]

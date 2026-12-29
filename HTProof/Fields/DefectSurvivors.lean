@@ -3,11 +3,17 @@ module
 public import HTProof.Fields.DefectTransport
 
 /-!
-# Evaluation on the surviving letters
+# The contraction of a subset of the vertices for a pair of matchings
 
-Section 7, F1. For a joined matching, the interior operator can be
-applied to the first matching before the exterior pairs are chosen.
-All slots of the second matching retain their original order.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). Let `B` be a proper subset of the
+vertices. A matching for which the induced graph on `B` is connected consists of a matching `x` of
+letters at the vertices in `B` and of a matching `y` of the letters which are left over
+(`DefectJoined.lean`). The contraction for the matching `x` alone is `first`. It gives a polynomial
+in the derivatives of the letters which are left over, for all `y` at once.
+
+The main result is `cut_joined`: the term in which the vertices in `B` come together, for the joined
+matching of `x` and `y`, is the value of the graph of `y` on the polynomial `first`, with the sign
+`Graph.Defect.insertionOrientation`.
 -/
 
 @[expose] public section
@@ -22,6 +28,8 @@ variable {ι σ J R : Type} [LinearOrder σ] [Fintype σ] [Fintype J] [Ring R] [
   {odd : ι → Bool} (φ : TestField odd (h+r) (t+s) σ J) (a : Fin k → ι)
   (ρ : Fin k → Fin (n+1)) (D : Finset (Fin (n+1))) (A : Graph (n+1) m) (L : Λ)
 
+/-- The integral of a graph does not change if the numbers `m` of the edges and `k` of the letters
+are replaced by equal numbers `m'` and `k'`. -/
 theorem exterior_cast {m' k' : ℕ} (b : Fin k' → ι) (τ : Fin k' → Fin (n+1))
     (F : Graph (n+1) m') (e : m = m') (f : k = k')
     (hs : ∀ i, F.src (Fin.cast e i) = A.src i)
@@ -51,6 +59,9 @@ variable (hd : D.Nonempty) (B : Finset (Fin (n+1))) (hc : 0 < r+s)
   (hn : B.Nonempty) (hp : B ≠ Finset.univ) {L : Λ} (hL : 0 < L)
 
 include hn hp hL in
+/-- The term in which the vertices in `B` come together, for a polynomial `Q` in which the letters
+at the ends of the edges in `B` are listed first. These edges are contracted by `insert`, and then
+the contracted graph is evaluated. -/
 theorem cut_merge (b : R) (hg : A.Connected) (hi : (A.induced B).Connected)
     (hm : 0 < m) (hk : 0 < k) (Q : Jets (Both A B (Fin k)) (h+r)) :
     Series.eval (Oriented.atCut B hc L)
@@ -73,11 +84,16 @@ theorem cut_merge (b : R) (hg : A.Connected) (hi : (A.induced B).Connected)
 
 variable {l : ℕ} {w : Fin l → Fin (n+1)} (x : Inside w B) (y : Next B x.val)
 
+/-- **The contraction for the matching `x` of letters at the vertices in `B`**: a polynomial in the
+derivatives of all letters is mapped to one in the derivatives of the letters which are left
+over. -/
 def first (t : ℕ) (hc : 0 < r+s) (P : Jets (Fin l) (h+r)) :=
   insert (innerMarks D B) (insideGraph B x) (B.orderEmbOfFin rfl).toEmbedding
     (freeOwner x.val) t hc (arrange x.val P)
 
 include hp hL in
+/-- **The term in which the vertices in `B` come together for the matching joined from `x` and
+`y`**: the graph of `y` is evaluated on the contraction for `x`. -/
 theorem cut_joined (b : R) (z : Fin l → ι) (P : Jets (Fin l) (h+r))
     (hx : x.val.val.Nonempty) (ha : active B (graph (joined B x y)))
     (hk : 0 < (unused (joined B x y)).card) :

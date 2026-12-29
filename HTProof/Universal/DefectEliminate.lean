@@ -1,14 +1,25 @@
 module
 
-public import HTProof.Universal.DefectMove
+public import HTProof.Analysis.BoxSlices
 public import HTProof.Universal.DefectCritical
+public import HTProof.Universal.DefectMove
 
 /-!
-# Only maximal tight clusters can contribute to a defect anomaly
+# Only maximal tight subgraphs contribute to the anomaly
 
-Section 7, U8(d). Strict rank gives decay up to the first exterior
-time. If rank is saturated but the prefix is smaller than a tight
-cluster, move the mark to an exterior edge of that cluster.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let the times of a proper
+nonempty set `S` of edges tend to zero together, with fixed ratios, while the other times are fixed.
+The integral over the corresponding part of the lower faces tends to zero, unless `S` is the set of
+all edges of `Γ[C]` for a set `C` of vertices with `τ(Γ[C]) = 0`, and `S` is maximal with this
+property (`Diagram.Maximal`, `Diagram.inner_zero`). Such a set is called a *maximal tight set* of
+edges. The reasons are the following. If `S` is not contained in such a `Γ[C]`, the inequality for
+the ranks of the edges is strict (`strict_prefix`), and the integrand is small. If `S` is a proper
+part of the edges of such a `Γ[C]`, the differential `dt_e` of the face can be moved to an edge of
+`Γ[C]` outside `S` (`DefectMove.lean`).
+
+So the anomaly at the scale `L` is its limit for small scales plus the contributions of the proper
+maximal sets, `Diagram.blocks` (`Diagram.anomaly_of_maximal`). For a tight graph there are no such
+sets, and the anomaly does not depend on the scale (`Diagram.anomaly_tight`).
 -/
 
 @[expose] public section
@@ -18,6 +29,9 @@ open MeasureTheory Filter Topology BoxTrace
 open scoped Classical
 variable {n m h t r s : ℕ} {D : Finset (Fin n)} {G : Graph n (m+1)}
 
+/-- Let the restricted product of the propagators not vanish identically. The inequality for the
+ranks of the first `N` edges in the order `σ` is strict, if these edges do not all belong to `Γ[C]`
+for a set `C` of vertices with `τ(Γ[C]) = 0`. -/
 theorem strict_prefix (hv : Survives D G h t r s) (hc : 0 < r+s)
     (ho : Off D G) (σ : Equiv.Perm (Fin (m+1))) (N : ℕ) (hn : N ≤ m+1)
     (S : Finset (Fin (m+1))) (hs : S.Nonempty) (hp : ∀ i, σ i ∈ S ↔ i.val < N)
@@ -38,17 +52,25 @@ namespace Diagram
 variable (d : Diagram h t r s) (hc : 0 < r+s)
   {S : Finset (Fin (d.m+1))} {e : Fin (d.m+1)} {L : ℝ} {x y : Times (d.m+1)}
 
-/-- Maximality is by edge inclusion. -/
+/-- The set `S` is not empty, it is the set of the edges of `Γ[C]` for a set `C` of vertices with
+`τ(Γ[C]) = 0`, and it is not a proper part of another such set of edges. Moreover the restricted
+product of the propagators is not identically zero. -/
 def Maximal (S : Finset (Fin (d.m+1))) : Prop :=
   Survives d.D d.G h t r s ∧ S.Nonempty ∧ Covered d.D d.G h t r s S ∧
   ∀ C, tau d.D d.G C h t r s = 0 → S ⊆ (d.G.edgeList C).toFinset →
     (d.G.edgeList C).toFinset ⊆ S
 
+/-- A maximal set of edges is the set of edges of `Γ[C]` for a set `C` of vertices with
+`τ(Γ[C]) = 0`. -/
 theorem induced (hs : d.Maximal S) :
     ∃ C, tau d.D d.G C h t r s = 0 ∧ S = (d.G.edgeList C).toFinset := by
   obtain ⟨C,ht,he⟩ := hs.2.2.1
   exact ⟨C,ht,he.antisymm (hs.2.2.2 C ht he)⟩
 
+/-- Let `S` be a set of edges which is not maximal, and `e` an edge in `S`. Let the restricted
+product of the propagators not vanish identically. Then there is an edge `f` with the same absolute
+value of the flux times the product of the other times, such that `f` is not in `S`, or `f = e` and
+the edges in `S` do not all belong to one `Γ[C]` with `τ(Γ[C]) = 0`. -/
 private theorem choose_mark (hv : Survives d.D d.G h t r s)
     (he : e ∈ S) (hx : ¬d.Maximal S) :
     ∃ f, ((f = e ∧ ¬Covered d.D d.G h t r s S) ∨ f ∉ S) ∧
@@ -65,6 +87,7 @@ private theorem choose_mark (hv : Survives d.D d.G h t r s)
       (List.mem_toFinset.mp (hs he)) hp⟩
   · exact ⟨e,.inl ⟨rfl,hcov⟩,fun _ _ => rfl⟩
 
+/-- The flux is zero if the restricted product of the propagators is identically zero. -/
 theorem vector_zero (hv : ¬Survives d.D d.G h t r s) (e : Fin (d.m+1))
     {u : Times (d.m+1)} (hu : ∀ i, 0 < u i) : d.vector e u = 0 := by
   have hz (z : JointSpace d.n d.Dᶜ.card h t r s) :
@@ -75,6 +98,9 @@ theorem vector_zero (hv : ¬Survives d.D d.G h t r s) (e : Fin (d.m+1))
 
 include hc
 
+/-- Let the times of a nonempty proper set of edges, the set `zeros x`, tend to zero with fixed
+ratios. The integrand on the lower face, multiplied by the Jacobian, tends to zero if this set is
+not maximal. -/
 theorem ray_zero (hL : 0 < L) (hv : Valid L x y)
     (he : e ∈ zeros x) (hproper : zeros x ≠ Finset.univ) (hx : ¬d.Maximal (zeros x))
     {u : Times d.m} (hu : u ∈ ratios x y e) :
@@ -127,6 +153,8 @@ theorem ray_zero (hL : 0 < L) (hv : Valid L x y)
   rw [norm_ray_prod _ _ _ ha.1,d.faces_eq e ha.1 (fun i => (hv' i (Set.mem_univ _)).1)]
   simpa only [z,v,prod_erase_insertNth,Fin.insertNth_apply_same] using h
 
+/-- **The integrals over the lower faces tend to zero** when the times of a proper set of edges tend
+to zero together which is not maximal. -/
 theorem inner_zero (hL : 0 < L) (hv : Valid L x y)
     (hproper : zeros x ≠ Finset.univ) (hx : ¬d.Maximal (zeros x)) :
     Tendsto (inner d.faces x y) (𝓝[>] 0) (𝓝 0) := by
@@ -134,11 +162,16 @@ theorem inner_zero (hL : 0 < L) (hv : Valid L x y)
     (fun _ he _ hu => d.ray_zero hc hL hv he hproper hx hu)
 
 omit hc in
+/-- The proper sets of edges which are maximal. -/
 def blocks := (Finset.univ.erase Finset.univ).filter d.Maximal
 
 omit hc in
+/-- A set of edges is in `blocks` if and only if it is proper and maximal. -/
 theorem mem_blocks : S ∈ d.blocks ↔ S ≠ Finset.univ ∧ d.Maximal S := by simp [blocks]
 
+/-- **The anomaly as a sum over the maximal sets of edges.** If for every `S` in `blocks` the
+integrals over the lower faces tend to an integral of an integrable function `f S`, then the anomaly
+is `collision` plus the sum of the integrals of these functions. -/
 theorem anomaly_of_maximal (hL : 0 < L)
     (f : ∀ S : Finset (Fin (d.m+1)), Density S)
     (hf : ∀ S ∈ d.blocks, IntegrableOn (f S) (BoxTrace.cube _ L))
@@ -169,9 +202,12 @@ theorem anomaly_of_maximal (hL : 0 < L)
   have hne := (Finset.mem_erase.mp hS).1
   by_cases h : d.Maximal S <;> simp [g,mem_blocks,h,hne]
 
+/-- If there are no proper maximal sets of edges, the anomaly is equal to its limit for small
+scales. -/
 theorem anomaly_no_blocks (hL : 0 < L) (hb : d.blocks = ∅) : d.anomaly L = d.collision := by
   simpa [hb] using d.anomaly_of_maximal hc hL (fun _ => 0) (by simp [hb]) (by simp [hb])
 
+/-- **The anomaly of a tight graph does not depend on the scale.** -/
 theorem anomaly_tight (hL : 0 < L) (ht : d.Tight) : d.anomaly L = d.collision := by
   apply d.anomaly_no_blocks hc hL
   refine Finset.eq_empty_of_forall_notMem fun S hS => ?_

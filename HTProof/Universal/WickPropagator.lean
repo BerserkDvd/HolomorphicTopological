@@ -10,10 +10,25 @@ Layer U of `SPEC.md`, section 1. No graph and no field appears here. The mixed p
 `𝒫 = K_t + dt ∧ p_t` depends on the holomorphic coordinates `x^a` only through the factor
 `exp(-x·y)` with `y = x̄/t`. So the holomorphic derivative `∂/∂x^a` multiplies its coefficients by
 `-y^a`, also under an integral over the time `t`. `Wick.mapCoeff_holWord` proves this for a word of
-derivatives. It gives the derivatives of the propagator `P_ε^L = ∫_ε^L p_t dt` and of `K_c`.
+derivatives. It gives the derivatives of the propagator `P_ε^L = ∫_ε^L p_t dt` (`slabPropagator`)
+and of `K_c`.
 -/
 
 @[expose] public section
+
+namespace HTProof
+
+open MeasureTheory Set
+
+variable {H T : ℕ}
+
+/-- **The propagator** `P_ε^L = ∫_ε^L p_t dt` of `SPEC.md`, section 1, between the scales `ε` and
+`L`: a form on spacetime, given by its coefficient functions. In the files on Wick's theorem it has
+the name `Wick.propagatorInt`. -/
+noncomputable def slabPropagator (ε L : ℝ) : Form (Space H T) (Dir H T) :=
+  Form.ofCoeff fun I x => ∫ t in Icc ε L, Form.coeff I propagatorP (x, t)
+
+end HTProof
 
 namespace HTProof.Wick
 
@@ -21,10 +36,9 @@ open Complex MeasureTheory Set
 
 variable {H T : ℕ}
 
-/-- **The propagator** `P_ε^L = ∫_ε^L p_t dt` of `SPEC.md`, section 1: a form on spacetime, given by
-its coefficient functions. -/
-noncomputable def propagatorInt (ε L : ℝ) : Form (Space H T) (Dir H T) :=
-  Form.ofCoeff fun I x => ∫ t in Icc ε L, Form.coeff I propagatorP (x, t)
+/-- **The propagator** `P_ε^L = ∫_ε^L p_t dt` of `SPEC.md`, section 1: another name of
+`slabPropagator`, for the files on Wick's theorem. -/
+noncomputable abbrev propagatorInt (ε L : ℝ) : Form (Space H T) (Dir H T) := slabPropagator ε L
 
 /-- The holomorphic derivative `∂/∂x^a = (∂/∂Re x^a - i ∂/∂Im x^a) / 2` of a function on
 spacetime. -/

@@ -1,15 +1,16 @@
 module
 
-public import HTProof.Fields.EtaNilpotent
+public import HTProof.Fields.OddParameters
 
 /-!
-# Square-zero directions in a parameter algebra
+# Perturbations of first order
 
-Layer D, D5. In the ideal J all products of two directions vanish.
-The relation w = u + r (v - x), where u and v have common reduction
-x modulo J and r is central, is therefore preserved by products.
-This allows one proof of additivity and scalar multiplication for
-the linear part of eta, including even scalars in the parameter algebra.
+Layer F, for statement D5 of `SPEC.md`: the algebra of the parameters. An ideal `J` of the
+parameters with `J² = 0` which is stable under the parity (`Infinitesimals`) describes perturbations
+of first order. For a central element `r` consider the relation `w = u + r (v - x)` between elements
+with `u - x` and `v - x` in `J` (`Infinitesimals.Affine`). It is compatible with products
+(`Affine.mul`, `Affine.prod`). So a map which is a sum of products of the coefficients is linear at
+first order, also over even parameters.
 -/
 
 @[expose] public section
@@ -22,12 +23,22 @@ open scoped Classical
 
 variable {R : Type} [Ring R] [Algebra ℂ R] {P : Parameters R}
 
-/-- An ideal of first-order perturbations. -/
+/-- **An ideal of perturbations of first order**: it is contained in the ideal of the parameters and
+stable under the parity, and all products of two of its elements are zero. -/
 structure Infinitesimals (P : Parameters R) where
+  /-- The ideal. -/
   ideal : Ideal R
+  /-- It is contained in the ideal of the parameters. -/
   le : ideal ≤ P.ideal
+  /-- It is stable under the parity. -/
   stable : ∀ x ∈ ideal, P.parity x ∈ ideal
+  /-- The product of two of its elements is zero. -/
   square : ∀ x ∈ ideal, ∀ y ∈ ideal, x*y = 0
+
+/-- The interactions of total parity `d` with coefficients in `J`. -/
+abbrev Operator.PairingData.Direction {ι : Type} {H T : ℕ} (G : PairingData ι H T)
+    (J : Infinitesimals P) (d : ℕ) :=
+  ↥(couplings P.parity G.odd H J.ideal d)
 
 namespace Infinitesimals
 
@@ -36,6 +47,7 @@ variable (J : Infinitesimals P) (r : R)
 theorem mul_right {x : R} (hx : x ∈ J.ideal) (y : R) : x*y ∈ J.ideal :=
   OddExtension.right_mem _ _ P.invol P.graded J.stable x y hx
 
+/-- The relation `w = u + r (v - x)`, where `u` and `v` are equal to `x` up to first order. -/
 structure Affine (x u v w : R) : Prop where
   left : u - x ∈ J.ideal
   right : v - x ∈ J.ideal

@@ -1,13 +1,19 @@
 module
 
-public import HTProof.Universal.IntrinsicPolynomial
-public import HTProof.Universal.DefectBulkLimit
+public import HTProof.Analysis.GrassmannProject
+public import HTProof.Analysis.TopWedge
+public import HTProof.Universal.DefectInclusion
 
 /-!
-# Orientation on a wholly intrinsic cluster
+# The order of the differentials if all vertices are on the defect
 
-Section 7, U8(d). When every vertex is marked, the surviving ambient
-generators are precisely the tangent generators in their original order.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+The map `leftDir` includes the differentials of the tangential positions of all vertices and of the
+Schwinger times into the differentials on the configurations with the vertices in `D` on the defect.
+It preserves the order (`left_mono`). If all vertices are on the defect, it is a bijection
+(`left_onto`). So the coefficient of all differentials does not change under this inclusion, and
+there is no sign (`left_top`).
 -/
 
 @[expose] public section
@@ -17,6 +23,8 @@ open scoped Classical
 open Grassmann GraphDir
 variable {n m h t r s : ℕ} {D : Finset (Fin n)}
 
+/-- The inclusion of the differentials of the tangential positions and of the times preserves the
+order. -/
 theorem left_mono : StrictMono (leftDir D m h t r s) := by
   intro a b hab
   rcases GraphDir.cases a with ⟨i,c,rfl⟩|⟨i,rfl⟩ <;>
@@ -37,6 +45,8 @@ theorem left_mono : StrictMono (leftDir D m h t r s) := by
   · exact False.elim (not_lt.mpr (le_of_lt (Sum.Lex.sep _ _)) hab)
   · exact Sum.Lex.inr (show i < j by simpa [GraphDir.time] using hab)
 
+/-- If all vertices are on the defect, there are no other differentials than those of the tangential
+positions and of the times. -/
 theorem left_onto (hd : D = Finset.univ) : Function.Surjective (leftDir D m h t r s) := by
   rintro ⟨j,hj⟩
   rcases GraphDir.cases j with ⟨v,i,rfl⟩|⟨e,rfl⟩
@@ -45,6 +55,8 @@ theorem left_onto (hd : D = Finset.univ) : Function.Surjective (leftDir D m h t 
     · exact (hj v (hd.symm ▸ Finset.mem_univ _) b rfl).elim
   · exact ⟨GraphDir.time e,Subtype.ext rfl⟩
 
+/-- If all vertices are on the defect, the coefficient of all differentials of a form in the
+tangential positions and the times is the same before and after the inclusion. -/
 theorem left_top (hd : D = Finset.univ) (a : Grassmann (GraphDir n m h t)) :
     coeff Finset.univ (ExteriorAlgebra.map (tangentForms D m h t r s) a) =
       coeff Finset.univ a := by

@@ -4,10 +4,14 @@ public import HTProof.Fields.DefectLambdaFree
 public import HTProof.Fields.DefectLambdaSource
 
 /-!
-# Reordering edges in a mixed lambda bracket
+# The output of a graph after a change of the order and the directions of its edges
 
-Section 7, F1. Changing the order and orientations of the
-edges preserves the collision class with the propagator signs.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). The graph has a vertex on the
+defect, and all its edges carry the propagator of the bulk of dimension `d`. A permutation of the
+edges and a reversal of the edges in a set `S` change its momentum polynomial by the signs of the
+propagators, modulo the total momenta along the defect (`edge_relation`). The same holds for the
+contraction of the edges with inputs of momenta `μ v`, modulo the ideal shifted by the momentum of
+the output (`transport`).
 -/
 @[expose] public section
 noncomputable section
@@ -22,6 +26,8 @@ variable (D : Finset (Fin (n+1))) (A : Graph (n+1) m) (hc : 0 < r+s)
   (σ : Equiv.Perm (Fin m)) (S : Finset (Fin m))
 
 include hd hg hm in
+/-- If the edges are permuted by `σ` and those in `S` are reversed, the momentum polynomial changes
+by the signs of the propagators, modulo the total momenta along the defect. -/
 theorem edge_relation (t : ℕ) (q : List (Fin m × Fin (h+r))) :
     reflectWord S q.get • Marked.symbol D ((A.orient S).permEdges σ.symm) t hc
         (List.ofFn (Prod.map σ id ∘ q.get)) -
@@ -48,6 +54,9 @@ theorem edge_relation (t : ℕ) (q : List (Fin m × Fin (h+r))) :
 
 variable (ρ : Fin k → Fin (n+1)) (μ : Fin (n+1) → Lambda.Mom (h+r))
 include hd hg hm in
+/-- **If the edges are permuted by `σ` and those in `S` are reversed, the contraction of the edges
+changes by the signs of the propagators**, for inputs with the momenta `μ v` and modulo the total
+momenta shifted by the momentum of the output. -/
 theorem transport (t : ℕ) (U : EdgeJets m (Fin k) (h+r)) :
     Marked.reduce D ((A.orient S).permEdges σ.symm) (source ρ μ) t hc
         (transportEdges σ S k (h+r) U) -

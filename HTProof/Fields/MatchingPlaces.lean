@@ -6,9 +6,10 @@ public import HTProof.Fields.ReindexWick
 /-!
 # A product over the letters of a matching
 
-Layer F. For a matching of the letters every letter is the first or the second letter of a pair, or
-it remains (`places_first`, `places_second`, `places_free`). So a product over all letters is a
-product over the pairs times a product over the remaining letters (`prod_letters`).
+Layer F, for statements D8 and D22 of `SPEC.md`. For a matching of the letters every letter is the
+first or the second letter of a pair, or it remains (`places_first`, `places_second`,
+`places_free`). So a product over all letters is a product over the pairs times a product over the
+remaining letters (`prod_letters`).
 -/
 
 @[expose] public section

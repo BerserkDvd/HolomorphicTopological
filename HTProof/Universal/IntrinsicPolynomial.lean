@@ -4,11 +4,29 @@ public import HTProof.Universal.IntrinsicTop
 public import HTProof.Universal.DefectPolynomial
 
 /-!
-# One momentum polynomial for each mixed collision
+# The contribution of the whole graph as a polynomial in the momenta
 
-Section 7, U8(d). The limit of the flux on the shrinking cube is the
-action of a single polynomial on every probe. This is the whole graph
-coefficient, prior to insertion into a quotient graph.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+Let `probeFlux` be the integral of a graph with the test form `a` over all positions and over the
+upper faces of the cube `(0, L]` of the Schwinger times, as a function of `L`, and `localValue` its
+limit for `L → 0`. This is the contribution of the whole graph to the limit of the lower faces. Let
+the graph be connected, with vertices on the defect and in the bulk, and let the codimension of the
+defect be positive.
+
+* `local_marked`: the limit exists. It is a finite linear combination of integrals over the defect
+  of holomorphic derivatives of the coefficients of the test form, with all vertices at the same
+  point (`jetSpan`).
+* `local_scalar`: the limit depends only on the scalar part `Probe.scalar` of the test form. This is
+  the coefficient of the volume form of the defect, after the differentials of the positions of all
+  vertices are identified.
+* `mixedPoly`, `local_polynomial`: there is a polynomial in the momenta of the vertices whose action
+  on every test form is the limit. It is zero unless the graph is tight (`poly_zero`), and it
+  contains no normal momentum of a vertex on the defect (`poly_allowed`).
+
+The polynomial is chosen by the existence theorem `exists_polynomial`. Its action is computed by a
+convergent integral in `IntrinsicWeight.lean`. The contributions of proper subgraphs are treated in
+`IntrinsicAllCuts.lean`.
 -/
 
 @[expose] public section
@@ -20,6 +38,8 @@ variable {n m k h t r s : ℕ}
 namespace Diagram
 variable (d : Diagram h t r s)
 
+/-- The integral over the upper faces of the cube `(0, a]`, written with the ratios of the times, is
+the sum over the edges of the integrals over the faces. -/
 theorem radial_upper {a : ℝ} (ha : 0 < a) :
     rimFlux d.vector a = ∑ e, ∫ x in cube d.m a, d.upperDensity a e x := by
   rw [rimFlux]
@@ -34,6 +54,8 @@ theorem radial_upper {a : ℝ} (ha : 0 < a) :
     Complex.real_smul,Complex.ofReal_pow]
   rfl
 
+/-- The integral over the upper faces of the cube converges, for the scale to zero, to the
+contribution `collision` of the whole graph. -/
 theorem radial_limit (hc : 0 < r+s) :
     Tendsto (rimFlux d.vector) (𝓝[>] 0) (𝓝 d.collision) := by
   have ht := (d.collapse hc).add
@@ -48,21 +70,31 @@ section Local
 variable (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m))
   (u : Fin k → Fin m × Fin (h+r))
 
+/-- The integral of the graph with the test form `a` over all positions and over the upper faces of
+the cube of the times, as a function of the scale. The sign is `(-1)^N` for the number `N` of the
+position directions. -/
 def probeFlux (a : Probe n h t r s) :=
   rimFlux (fun i ν => (-1 : ℂ)^((h+t)*n + (r+s)*Dᶜ.card) * flow D G E u a.a i ν)
 
+/-- **The contribution of the whole graph** to the limit of the boundary terms, as a function of the
+test form: the limit of `probeFlux` for the scale to zero. -/
 def localValue (a : Probe n h t r s) :=
   limUnder (𝓝[>] (0 : ℝ)) (probeFlux D G E u a)
 
 namespace Diagram
 variable (d : Diagram h t r s)
 
+/-- For a diagram `localValue` is the contribution `collision` of the whole graph, with the test
+form `a` in place of its own. -/
 theorem localValue_eq (hc : 0 < r+s) (a : Probe d.n h t r s) :
     localValue d.D d.G d.E d.q a = (d.retest a).collision :=
   ((d.retest a).radial_limit hc).limUnder_eq
 
 end Diagram
 
+/-- For a connected graph with vertices on the defect and in the bulk the limit `localValue` exists
+for every test form. It is a finite linear combination of integrals over the defect of holomorphic
+derivatives of the coefficients of the test form, with all vertices at the same point. -/
 theorem local_marked (hg : G.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (had : E ⊆ G.edgeSet D) (hc : 0 < r+s) :
     localValue D G E u (h := h) (t := t) (r := r) (s := s) ∈ jetSpan D h t r s ∧
@@ -89,6 +121,8 @@ end Local
 variable {D : Finset (Fin n)} {G : Graph n m} {E : Finset (Fin m)} {v : Fin n}
 variable (u : Fin k → Fin m × Fin (h+r))
 
+/-- If `τ(Γ) = 0` and the vertex `v` is on the defect, the flux through the face of an edge does not
+change if the test form is replaced by its scalar part times the volume along the defect at `v`. -/
 theorem flow_scalar (had : E ⊆ G.edgeSet D) (hv : v ∈ D) (ht : tau D G E Finset.univ h t r s = 0)
     (a : Probe n h t r s) (e : Fin m) {τ : Times m} (hp : ∀ i, 0 < τ i) :
     flow D G E u a.a e τ = flow D G E u (a.scalarize v).a e τ := by
@@ -99,6 +133,8 @@ theorem flow_scalar (had : E ⊆ G.edgeSet D) (hv : v ∈ D) (ht : tau D G E Fin
     trace_scalar (p := ambient D (z,τ)) hv ht e hp (a.a _)]
   simp only [Probe.scalarize,Probe.scalar,map_smul,smul_eq_mul]
 
+/-- The limit `localValue` does not change if the test form is replaced by its scalar part times the
+volume along the defect at a vertex `v` on the defect. -/
 theorem local_scalar (hg : G.Connected) (hv : v ∈ D) (hu : Dᶜ.Nonempty)
     (had : E ⊆ G.edgeSet D) (hc : 0 < r+s)
     (a : Probe n h t r s) :
@@ -126,6 +162,9 @@ theorem local_scalar (hg : G.Connected) (hv : v ∈ D) (hu : Dᶜ.Nonempty)
 variable (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m))
   (u : Fin k → Fin m × Fin (h+r))
 
+/-- **The contribution of the whole graph is given by a polynomial in the momenta**, the same for
+all test forms. It contains no normal momentum of a vertex on the defect, and it is zero if the
+graph is not tight. -/
 theorem exists_polynomial (hg : G.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (had : E ⊆ G.edgeSet D) (hc : 0 < r+s) :
     ∃ P ∈ allowedSpan D h r, (¬ Laman D G E h t r s → P = 0) ∧
@@ -144,6 +183,9 @@ theorem exists_polynomial (hg : G.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonemp
       let d : Diagram h t r s := ⟨n,m,k,D,hd,hu,G,hg,E,had,_,a.test,u⟩
       exact (d.localValue_eq hc a).trans ((d.retest a).collision_zero hc ht)
 
+/-- A polynomial in the momenta of the vertices whose action on the test forms is the contribution
+of the whole graph. It is chosen by `exists_polynomial`. Only its action is determined, since total
+derivatives along the defect have the integral zero. -/
 def mixedPoly (t : ℕ) (hg : G.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (had : E ⊆ G.edgeSet D) (hc : 0 < r+s) :
     Momenta n h r :=
@@ -152,18 +194,23 @@ def mixedPoly (t : ℕ) (hg : G.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty
 variable (hg : G.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (had : E ⊆ G.edgeSet D) (hc : 0 < r+s)
 
+/-- The polynomial `mixedPoly` contains no normal momentum of a vertex on the defect. -/
 theorem poly_allowed :
     mixedPoly D G E u t hg hd hu had hc ∈ allowedSpan D h r :=
   (exists_polynomial D G E u (t := t) hg hd hu had hc).choose_spec.1
 
+/-- The polynomial `mixedPoly` is zero if the graph is not tight. -/
 theorem poly_zero (ht : ¬ Laman D G E h t r s) :
     mixedPoly D G E u t hg hd hu had hc = 0 :=
   (exists_polynomial D G E u (t := t) hg hd hu had hc).choose_spec.2.1 ht
 
+/-- **The contribution of the whole graph is the action of `mixedPoly`** on the test form. -/
 theorem local_polynomial (a : Probe n h t r s) :
     localValue D G E u a = action a (mixedPoly D G E u t hg hd hu had hc) :=
   (exists_polynomial D G E u (t := t) hg hd hu had hc).choose_spec.2.2 a
 
+/-- The contribution of the whole graph of a diagram is the action of `mixedPoly` on its test
+form. -/
 theorem Diagram.collision_polynomial (d : Diagram h t r s) (hc : 0 < r+s) :
     d.collision = action (⟨d.a,d.test⟩ : Probe d.n h t r s)
       (mixedPoly d.D d.G d.E d.q t d.connected d.marked d.unmarked d.allowed hc) := by

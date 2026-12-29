@@ -3,11 +3,19 @@ module
 public import HTProof.Universal.DefectCutOperator
 
 /-!
-# Integrating the exterior clocks
+# The value of a contracted graph at a scale
 
-Section 7, U8(d). Positive-time substitution extends to the full
-exterior cube for every proper cut. Each operator word integrates
-against its own contracted graph density.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). `graphValue` is the integral of
+a graph with vertices on the defect, first over the positions and then over the times in `(0, L]`.
+For a connected graph with an edge and a vertex on the defect the integral over the times converges
+absolutely (`positionFibre_integrable`).
+
+Let `C` be a proper nonempty set of vertices of such a graph `Γ`. `contracted` is the linear
+functional on the polynomials in the derivatives in the positions of the vertices and in the shifts
+of the edges outside `Γ[C]`, whose value at a word of derivatives is the value of the contracted
+graph `Γ(C)` with these derivatives (`contracted_word`). It is the integral over the times of the
+action of the polynomial at fixed times, and this integral converges absolutely
+(`contracted_integral`).
 -/
 
 @[expose] public section
@@ -21,18 +29,26 @@ open MeasureTheory BoxTrace MvPolynomial Filter Topology
 variable {k : ℕ} (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
   {L : ℝ}
 
+/-- The integral of the graph, first over the positions and then over the times in `(0, L]`. -/
 def graphValue (L : ℝ) := ∫ t' in cube m L, positionFibre D G u a t'
 
+/-- The value at the scale `L` of the contracted graph `Γ(C)`, for a word `w` of derivatives in the
+positions of the vertices of `Γ` and in the shifts of the edges outside `Γ[C]`. -/
 def outerValue (L : ℝ) (w : List (G.InsertionVar C (h+r))) :=
   graphValue (outerMarks D C) (G.contract C)
     (G.outerWord C u ++ w.filterMap Sum.getRight?).get
     (partialJet (collapse C) (w.filterMap Sum.getLeft?) a) L
 
+/-- The linear functional on the polynomials in the derivatives in the positions of the vertices of
+`Γ` and in the shifts of the edges outside `Γ[C]`, which sends a monomial to the value of the
+contracted graph at the scale `L` with these derivatives. -/
 def contracted (L : ℝ) :
     Module.Dual ℂ (MvPolynomial (G.InsertionVar C (h+r)) ℂ) :=
   (basisMonomials _ ℂ).constr ℂ fun d =>
     outerValue D G C u a L (Finsupp.toMultiset d).toList
 
+/-- **The integral over the times converges absolutely**, after the integration over the
+positions. -/
 theorem positionFibre_integrable (hm : 0 < m) (hg : G.Connected) (hd : D.Nonempty)
     (hc : 0 < r+s) (ha : IsTestData a) (hL : 0 < L) :
     IntegrableOn (positionFibre D G u a) (cube m L) := by
@@ -40,6 +56,8 @@ theorem positionFibre_integrable (hm : 0 < m) (hg : G.Connected) (hd : D.Nonempt
   | zero => omega
   | succ m => exact (test_converges u hg hd hc ha).absolute hL
 
+/-- **The integral over the times of the action at fixed times** converges absolutely and is the
+functional `contracted`. -/
 theorem contracted_integral (hg : G.Connected) (hd : D.Nonempty) (hc : 0 < r+s)
     (hp : C ≠ Finset.univ) (ha : IsTestData a) (hL : 0 < L)
     (P : MvPolynomial (G.InsertionVar C (h+r)) ℂ) (hn : C.Nonempty ∨ P = 0) :
@@ -66,6 +84,8 @@ theorem contracted_integral (hg : G.Connected) (hd : D.Nonempty) (hc : 0 < r+s)
     simp only [map_add]
     exact ⟨hP.1.add hQ.1,by rw [integral_add hP.1 hQ.1,hP.2,hQ.2]⟩
 
+/-- At the product of the derivatives in the word `w` the functional `contracted` is the value
+`outerValue` of the contracted graph with these derivatives. -/
 theorem contracted_word (hg : G.Connected) (hd : D.Nonempty) (hc : 0 < r+s)
     (hn : C.Nonempty) (hp : C ≠ Finset.univ) (ha : IsTestData a) (hL : 0 < L)
     (w : List (G.InsertionVar C (h+r))) :
@@ -74,27 +94,13 @@ theorem contracted_word (hg : G.Connected) (hd : D.Nonempty) (hc : 0 < r+s)
   simp_rw [fibre_word D G C u a ha]
   rfl
 
+/-- The integral over a box of times does not change if the times are numbered in another way. Here
+the times are between `c` and `L`. -/
 theorem index_window {p : ℕ} {I : Type} [Fintype I] (σ : Fin p ≃ I)
     (c L : ℝ) (g : (Fin p → ℝ) → ℂ) :
     (∫ u in region (fun _ : I => c) (fun _ => L), g (u ∘ σ)) =
-      ∫ t' in Set.Icc (fun _ => c) (fun _ => L), g t' := by
-  let φ := MeasurableEquiv.piCongrLeft (fun _ : Fin p => ℝ) σ.symm
-  have hφ (u : I → ℝ) : φ u = u ∘ σ := by
-    funext j
-    have h := Equiv.piCongrLeft_apply_apply (fun _ : Fin p => ℝ) σ.symm u (σ j)
-    rw [σ.symm_apply_apply] at h
-    exact h
-  let B := region (fun _ : Fin p => c) (fun _ => L)
-  have he : φ ⁻¹' B = region (fun _ => c) (fun _ => L) := by
-    ext u
-    simp only [Set.mem_preimage,hφ,B,region,Set.mem_pi,Set.mem_univ,true_implies,Function.comp_apply]
-    exact (σ.surjective.forall (p := fun i => u i ∈ Set.Ioc c L)).symm
-  have hm : MeasurePreserving φ volume volume :=
-    volume_measurePreserving_piCongrLeft (fun _ : Fin p => ℝ) σ.symm
-  have h := hm.setIntegral_preimage_emb φ.measurableEmbedding g B
-  rw [he] at h
-  rw [← integral_region_eq]
-  simpa only [Function.comp_def,hφ,B] using h
+      ∫ t' in Set.Icc (fun _ => c) (fun _ => L), g t' :=
+  (BoxTrace.region_reindex σ c L g).2.trans (integral_region_eq _ _ _)
 
 end HTProof.Graph.Defect
 end

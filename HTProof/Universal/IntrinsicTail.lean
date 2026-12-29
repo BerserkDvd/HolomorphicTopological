@@ -3,12 +3,22 @@ module
 public import HTProof.Universal.IntrinsicMove
 
 /-!
-# Concentration of a marked mixed face
+# Faces on which the time of a linked edge stays positive
 
-Section 7, U8(d). On a tight cluster one can move the mark to any
-edge whose time stays above a fixed positive threshold. The ordinary
-integrable majorant then gains a positive power of the cutoff. The
-estimate also works along chains of intersecting tight edge sets.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The codimension of the defect
+is positive.
+
+The flux `vector` through the face of an edge `e` is the integral over the positions of the
+component of the form of the graph without `dt_e`, with a sign. Two edges `e` and `f` are called
+linked (`Linked`) if the fluxes through their faces are proportional to their Schwinger times at all
+positive times. This is so for two edges between vertices in a set `C` with `τ(Γ[C]) = 0`
+(`tight_link`), and the relation is transitive (`link_trans`).
+
+On the lower face `t_e = ε` let the time of an edge linked to `e` be at least a number `c > 0`. Then
+the flux through the face is at most a constant times `ε^δ ∏ t_i^(-1+δ)` with `δ = 1/(2(m+1))`,
+where the product is over the other times (`linked_bound`). The product is integrable, and so this
+part of the lower face tends to zero with the cutoff `ε`. The theorem on the limit is in
+`IntrinsicConcentration.lean`. The bound without a linked edge is `vector_bound`.
 -/
 
 @[expose] public section
@@ -19,15 +29,19 @@ open MeasureTheory Filter Topology
 namespace Diagram
 variable {h t r s : ℕ} (d : Diagram h t r s) {L c : ℝ}
 
+/-- The fluxes through the faces of the edges `e` and `f` are proportional to the times of these
+edges, at all positive times. -/
 def Linked (e f : Fin (d.m+1)) : Prop :=
   ∀ u : Times (d.m+1), (∀ i, 0 < u i) → (u f : ℂ) * d.vector e u = (u e : ℂ) * d.vector f u
 
+/-- The relation `Linked` is transitive. -/
 theorem link_trans {e f g : Fin (d.m+1)} (hef : d.Linked e f) (hfg : d.Linked f g) :
     d.Linked e g := by
   intro u hu
   apply mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr (hu f).ne')
   rw [mul_left_comm,hef u hu,mul_left_comm (u g : ℂ),hfg u hu,mul_left_comm]
 
+/-- Two edges between vertices in a set `C` with `τ(Γ[C]) = 0` are linked. -/
 theorem tight_link {C : Finset (Fin d.n)} (ht : tau d.D d.G d.E C h t r s = 0)
     {e f : Fin (d.m+1)} (he : e ∈ d.G.edgeList C) (hf : f ∈ d.G.edgeList C) :
     d.Linked e f := fun _ hp => d.tight_vector ht he hf hp
@@ -35,6 +49,8 @@ theorem tight_link {C : Finset (Fin d.n)} (ht : tau d.D d.G d.E C h t r s = 0)
 variable (hc : 0 < r+s)
 include hc
 
+/-- For times in `(0, L]` the fluxes through all faces are bounded by a constant times the product
+of the powers of the times with the exponent `-1 + 1/(2(m+1))`. -/
 theorem vector_bound (hL : 0 < L) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ e, ∀ u ∈ cube (d.m+1) L,
       ‖d.vector e u‖ ≤ C * ∏ i, u i ^ exponent d.m := by
@@ -52,6 +68,9 @@ theorem vector_bound (hL : 0 < L) :
   exact mul_le_mul_of_nonneg_right (hi e (Finset.mem_univ _))
     (Finset.prod_nonneg fun j _ => Real.rpow_nonneg (hu j (Set.mem_univ _)).1.le _)
 
+/-- **The bound on a face with a linked edge.** If on the face `t_e = ε` the time of an edge linked
+to `e` is at least `c > 0`, then the flux is bounded by a positive power of `ε` times an integrable
+product of powers of the other times. -/
 theorem linked_bound (hL : 0 < L) (hp : 0 < c) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ e, ∀ ε : ℝ, 0 < ε → ε ≤ L → ∀ x ∈ cube d.m L,
       let u := Fin.insertNth (α := fun _ => ℝ) e ε x

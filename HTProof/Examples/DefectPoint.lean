@@ -56,7 +56,6 @@ theorem Operator.PairingData.localClass_odd {ι : Type} {T k : ℕ} (G : Pairing
 namespace Defect.Oriented
 
 open Operator.PairingData
-open Intrinsic (fieldVariation fieldVariation_parity)
 
 variable {ι : Type} {h t r s : ℕ}
 
@@ -115,7 +114,8 @@ variable [Fintype ι] {G : PairingData ι (h+r) (t+s)} {F : Alg G.odd (h+r)} (hc
 
 /-- The charge of the restriction of a bulk operator is the restriction of its variation. -/
 theorem bulkCharge_restrict (x : Alg G.odd (h+r)) : bulkCharge G hc hF (restrictOp G x) =
-    restrictOp G (G.evolution (fieldVariation G F) (fieldVariation_parity G hc hF) x) := by
+    restrictOp G (G.evolution (G.fieldVariation F)
+      (G.fieldVariation_parity (dim_pos hc) hF) x) := by
   rw [← dropFields_restrictOp, ← dropFields_charge, Intrinsic.bulkCharge_restrict,
     dropFields_restrictOp]
 
@@ -181,7 +181,7 @@ theorem consistent_point [Fintype ι] {G : PairingData ι (0+r) (t+s)} {F O : Al
     (hF : Homogeneous G.odd (0+r+(t+s)) F) (hO : Homogeneous G.odd (0+t) O)
     (hm : 2 ≤ s ∨ ∃ b, Charged G F (restrictOp G O) b) :
     Consistent G F (restrictOp G O) ↔ G.Consistent F ∧
-      G.evolution (fieldVariation G F) (fieldVariation_parity G hc hF) O = 0 := by
+      G.evolution (G.fieldVariation F) (G.fieldVariation_parity (dim_pos hc) hF) O = 0 := by
   have hE : Homogeneous (labels G.odd 0 t r).odd (0 + t) (restrictOp G O) := by
     rw [Homogeneous, reflect_restrictOp, hO, map_smul]
   have h1 : Homogeneous (labels G.odd 0 t r).odd (0 + t + 1)

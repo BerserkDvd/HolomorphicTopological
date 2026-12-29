@@ -4,7 +4,15 @@ public import HTProof.Fields.IntrinsicReversal
 public import HTProof.Fields.IntrinsicVolumeExchange
 
 /-!
-# Transport of the exterior amplitude with reversed edges
+# The amplitude with its sign for edges with other numbers and directions
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let the edges in a set `S` be reversed, let all
+edges be renumbered by `e`, and let the letters which are not paired be renumbered by `τ`. The
+amplitude of a graph at the scale `L`, as a function of the derivatives of all letters and times the
+sign of the graph, changes by three signs (`reindex_exterior`). They are the sign `suspendedOrder`
+of `e`, the sign `reversal` of the reversed edges, and the sign of the permutation of the odd
+letters by `τ`. For edges which keep their directions this is `exterior_move` in
+`IntrinsicVolumeExchange.lean`.
 -/
 
 @[expose] public section
@@ -19,6 +27,8 @@ variable (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m))
   (ρ : Fin k → Fin n) (a : TestForm k (h+r) (t+s)) (L : ℝ)
   (S : Finset (Fin m))
 
+/-- The amplitude with the sign of the graph for one test form, after the reversal of the edges in
+`S` and a renumbering `e` of all edges. -/
 theorem edgeValue_reindex (ha : IsTestData a) (F : Finset (Fin m)) (e : Equiv.Perm (Fin m))
     (he : ∀ i, e i ∈ F ↔ i ∈ E) (had : E ⊆ G.edgeSet D) (U : EdgeJets m (Fin k) (h+r)) :
     (suspendedOrder E e h t r s * sign D F 0 h t r s) *
@@ -51,6 +61,8 @@ variable {ι σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
   (heq : ∀ i, e i ∈ K ↔ i ∈ E)
 include hk had hs ht heq
 
+/-- The amplitude with the sign of the graph for test fields, after the reversal of the edges in `S`
+and a renumbering of all edges. -/
 theorem reindex_edges (U : Jets (Letter m (Fin k)) (h+r)) :
     (suspendedOrder E e h t r s * sign D K 0 h t r s) •
       exteriorValue φ a ρ D F K L
@@ -75,6 +87,9 @@ theorem reindex_edges (U : Jets (Letter m (Fin k)) (h+r)) :
   rw [smul_smul,smul_smul,smul_smul,mul_assoc (reversal _ _ _ _ _ _),edgeValue_reindex _ _ _ _ _ _ S
     (φ.separated_regular a hk j) _ _ heq had]
 
+/-- **The amplitude with the sign of the graph after the reversal of the edges in `S` and a
+renumbering of the edges and of the remaining letters.** `F` is the graph which results, and `K` is
+the set of its defect edges. -/
 theorem reindex_exterior
     (τ : Fin k ≃ Fin k') (b : Fin k' → ι) (ρ₂ : Fin k' → Fin (n+1))
     (hb : ∀ i, b (τ i) = a i) (hr : ∀ i, ρ₂ (τ i) = ρ i)

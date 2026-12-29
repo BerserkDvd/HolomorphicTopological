@@ -1,11 +1,21 @@
 module
 
-public import HTProof.Fields.IntrinsicVolumeCut
 public import HTProof.Fields.DefectSelected
-public import HTProof.Fields.IntrinsicColourTransport
+public import HTProof.Fields.IntrinsicJetMerge
 
 /-!
-# Restriction of a two-species jet contraction to its selected inputs
+# The inner matchings as matchings of a shorter list of letters
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let `B` be a set of `k+1` vertices. The letters
+at these vertices form a shorter list, numbered again from zero (`sectionLabel`, `sectionOwner`). A
+matching `q` of this list is the same as an inner matching `includeMatching q` for `B`, that is, a
+matching of the whole list which joins only letters at the vertices in `B`.
+
+* `innerColors` is the set of the defect edges of `q`. They are the defect edges of
+  `includeMatching q` (`color_eq`).
+* `first_together`: for a product of a polynomial `P` in the derivatives of the letters at `B` and a
+  polynomial `Q` in the derivatives of the other letters, the contraction of the inner matching acts
+  only on `P`.
 -/
 
 @[expose] public section
@@ -15,6 +25,8 @@ open scoped Classical
 set_option maxHeartbeats 750000
 open MvPolynomial Graph Graph.Defect TensorProduct Marked Operator JetWord Koszul
 variable {n m k h t r s : ℕ}
+/-- A contraction for letters in a longer list and a larger set of vertices. The letters outside the
+image of `f` are at other vertices and do not take part. -/
 theorem insert_extend {ι κ : Type} [Fintype ι] [Fintype κ] {N m' : ℕ}
     (D : Finset (Fin N)) (A : Graph k m) (F : Graph N m') (E : Finset (Fin m))
     (K : Finset (Fin m')) (u : Fin N ↪ Fin n)
@@ -42,6 +54,8 @@ variable (D : Finset (Fin (n+1))) (hc : 0 < r+s) {ι κ : Type} (a : Fin l → �
 theorem mem_resize {N : ℕ} (e : n = N) (S : Finset (Fin n)) (i : Fin N) :
     i ∈ resize e S ↔ Fin.cast e.symm i ∈ S := by subst N; rfl
 
+/-- Both vertices of a pair of letters at `B` are on the defect in the new numbering if and only if
+this is true in the original numbering. -/
 theorem selected_internal (e : Edge (sectionSet w B).card) :
     internal (sectionOwner w hB) (resize hB (innerMarks D B)) e ↔
       internal w D (embedEdge (sectionLabel w B) e) := by
@@ -51,9 +65,12 @@ theorem selected_internal (e : Edge (sectionSet w B).card) :
   rw [section_owner,section_owner]
   rfl
 
+/-- The defect edges of a matching `q` of the letters at the vertices in `B`. -/
 def innerColors :=
   colors (resize hB (innerMarks D B)) (sectionOwner w hB) (a ∘ sectionLabel w B) q
 
+/-- An edge of `q` is a defect edge if and only if the same edge of the inner matching
+`includeMatching q` is one. -/
 theorem color_eq (i) :
     Fin.cast (include_card q).symm i ∈ colors D w a (includeMatching q).val ↔
       i ∈ innerColors q D a := by
@@ -62,6 +79,8 @@ theorem color_eq (i) :
   simp only [Finset.mem_univ,true_and,intrinsicEdge,selected_internal]
   rfl
 
+/-- **The contraction of the inner matching `q` acts only on the letters at the vertices in `B`.**
+The polynomial `Q` in the derivatives of the other letters is a factor of the result. -/
 theorem first_together (P : Jets (Fin (sectionSet w B).card) (h+r))
     (Q : Jets (Fin (sectionSet w Bᶜ).card) (h+r)) :
     first D B (includeMatching q) a t hc (together w B P Q) =

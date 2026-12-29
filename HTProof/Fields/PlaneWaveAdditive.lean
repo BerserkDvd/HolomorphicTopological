@@ -6,13 +6,13 @@ public import HTProof.Fields.PlaneWaveBodies
 /-!
 # Perturbations which do not interact
 
-Layer F, for the `λ`-brackets of `SPEC.md`. Let `A`, `U` and `V` be couplings with plane waves. Let
-the coefficients of `U` lie in a left ideal `J` of the parameters and those of `V` in a left ideal
-`J'` (`WaveSum.CoeffIn`), such that `x y = 0` and `y x = 0` for all `x` in `J` and `y` in `J'`.
-Then the vector field satisfies `η(A + U + V) + η(A) = η(A + U) + η(A + V)`. This is
-proved for a theory without a defect (`WaveSum.eta_additive`) and for the vector field on a defect
-(`WaveSum.lineEta_additive`), where each of `A`, `U`, `V` consists of a coupling in the bulk and a
-coupling on the defect. If `J² = 0`, one can take `J' = J`. Then the identity says that
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). Let `A`, `U` and `V` be couplings
+with plane waves. Let the coefficients of `U` lie in a left ideal `J` of the parameters and those of
+`V` in a left ideal `J'` (`WaveSum.CoeffIn`), such that `x y = 0` and `y x = 0` for all `x` in `J`
+and `y` in `J'`. Then the vector field satisfies `η(A + U + V) + η(A) = η(A + U) + η(A + V)`. This
+is proved for a theory without a defect (`WaveSum.eta_additive`) and for the vector field on a
+defect (`WaveSum.lineEta_additive`), where each of `A`, `U`, `V` consists of a coupling in the bulk
+and a coupling on the defect. If `J² = 0`, one can take `J' = J`. Then the identity says that
 `η(A + U) - η(A)` is additive in the perturbation `U`.
 
 The proof. The vector field is a sum over tuples of words. The term of a tuple contains the product

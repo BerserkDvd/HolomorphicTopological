@@ -5,12 +5,12 @@ public import HTProof.Fields.IntrinsicWickExistence
 /-!
 # The derivative of the action in an odd direction
 
-For D1 in section 7 of `SPEC.md`. Let `(g, δ)` be the couplings of a theory with a defect and let
-`(z, w)` be a pair of directions, with the parity opposite to that of the couplings. For a new odd
-parameter `θ` the couplings `(g + θz, δ + θw)` have an effective action at the scale `L`.
-`oddVariation` is the coefficient of `θ` in this action, with `θ` on the right. For the values
-`z = bulkEta g` and `w = defectEta g δ` of the vector field it is minus the anomaly
-(`wickAnomaly_variation`).
+Layer D, for statement D8 of `SPEC.md`, section 7: a step for statement D1 with a defect. Let
+`(g, δ)` be the couplings of a theory with a defect and let `(z, w)` be a pair of directions, with
+the parity opposite to that of the couplings. For a new odd parameter `θ` the couplings
+`(g + θz, δ + θw)` have an effective action at the scale `L`. `oddVariation` is the coefficient of
+`θ` in this action, with `θ` on the right. For the values `z = bulkEta g` and `w = defectEta g δ` of
+the vector field it is minus the anomaly (`wickAnomaly_variation`).
 
 Two properties are proved for directions with coefficients in the square of the ideal, such as the
 values of the vector field:
@@ -95,6 +95,7 @@ theorem wickOddVariation_eq (L : ℝ) :
   rw [wickOddVariation, wickAction_split, map_add, map_smul, map_smul, h, h, smul_add,
     smul_comm _ ((1 - I) / 2), smul_comm _ ((1 + I) / 2)]
 
+/-- The derivative of the action of a theory without a defect is additive in the direction. -/
 theorem wickOddVariation_add (hL : 0 < L) : F.wickOddVariation φ P f hF hH (z+z') L =
     F.wickOddVariation φ P f hF hH z L + F.wickOddVariation φ P f hF hH z' L := by
   have h (κ : ℂ) : (F.scale κ).actionVariation φ P f (F.scale_compatible κ hF) hH (z+z') L =
@@ -104,6 +105,8 @@ theorem wickOddVariation_add (hL : 0 < L) : F.wickOddVariation φ P f hF hH (z+z
   rw [wickOddVariation_eq, wickOddVariation_eq, wickOddVariation_eq, h, h, ← smul_add,
     smul_add ((1 - I) / 2), smul_add ((1 + I) / 2), add_add_add_comm]
 
+/-- The leading part of the derivative of the action of a theory without a defect is the integral of
+the direction, up to the sign for moving `θ` to the right. -/
 theorem wickOddVariation_mod (hL : 0 < L) {m : ℕ} (hm : 0 < m) (p : Module.Dual ℂ R)
     (hp : ∀ x ∈ P.ideal^(m+1), p x = 0) (hz : Defect.Oriented.OrderAt P m z.val) :
     parameterCoeff p (F.wickOddVariation φ P f hF hH z L) =
@@ -198,6 +201,8 @@ theorem lineSum_variation (hG : G.fields.Compatible) {z : G.SpaceAt P (h+r+(t+s)
   rw [lineSum, map_add]
   exact congrArg₂ (· + ·) h1 h4
 
+/-- The sum over the mixed graphs with one marked vertex is additive in the interactions at this
+vertex. -/
 theorem Volume.properValue_add {L : ℝ} (hL : 0 < L) (a a' : In G.odd (h+r) ⊗[ℂ] R)
     (d d' : Local G.odd A r ⊗[ℂ] R) :
     Volume.properValue φ ψ B Y hc L hd hL (a+a') (d+d') =
@@ -208,6 +213,8 @@ theorem Volume.properValue_add {L : ℝ} (hL : 0 < L) (a a' : In G.odd (h+r) ⊗
   rw [← smul_add, ← Finset.sum_add_distrib]
   exact congrArg (_ • ·) (Finset.sum_congr rfl fun e _ => add_add_add_comm _ _ _ _)
 
+/-- The sum over the graphs with a marked vertex and a vertex on the defect is additive in the
+direction. -/
 theorem lineVariation_add (z z' : G.SpaceAt P (h+r+(t+s)+1))
     (w w' : (theory G.odd A r).SpaceAt P (h+t+1)) {L : ℝ} (hL : 0 < L) :
     lineVariation φ ψ B Y hA hd hc c (z+z') (w+w') hL =

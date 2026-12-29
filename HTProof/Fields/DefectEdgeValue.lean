@@ -4,10 +4,19 @@ public import HTProof.Fields.DefectContractions
 public import HTProof.Fields.InsertionAction
 
 /-!
-# The marked amplitude on edge and letter variables
+# Graph integrals as functions of the derivatives in the shifts and of the letters
 
-Section 7, F1. Resolve a derivative before identifying vertices.
-The shift variables remain independent of the test derivatives.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). Take a graph with the vertices `D`
+on the defect, and letters at its vertices. Its integral is a linear function `edgeValue` of a
+polynomial in the derivatives in the shifts of the edges and in the derivatives of the letters. The
+scale `L` is a real number, for the integral over the times up to `L`, or of the type
+`Graph.Defect.Upper`, for the upper faces (class `Graph.Defect.Weights`).
+
+* `edgeValue_positions`: a derivative in the position of a vertex is the sum of the derivatives of
+  the letters at this vertex.
+* `contracted_resolve`: the integral of a contracted graph, on which a polynomial in the derivatives
+  of the positions and of the shifts acts, is the value of `edgeValue` for the contracted graph,
+  with this substitution.
 -/
 
 @[expose] public section
@@ -21,15 +30,21 @@ variable {n m k h t r s : ℕ}
 variable (D : Finset (Fin n)) (G : Graph n m) (ρ : Fin k → Fin n)
   (a : TestForm k (h+r) (t+s)) (L : Λ)
 
+/-- **The integral of the graph `G`** with the letters of the test form `a`, as a linear function of
+a polynomial in the derivatives in the shifts of the edges and of the letters. The letter `i` is at
+the vertex `ρ i`, and the vertices in `D` are on the defect. -/
 def edgeValue : Module.Dual ℂ (EdgeJets m (Fin k) (h+r)) :=
   (basisMonomials _ ℂ).constr ℂ fun p =>
     graphIntegral D G (shiftWord p).get (partialJet ρ (freeWord p) a) L
 
+/-- The value of `edgeValue` on a monomial is a graph integral. -/
 theorem edgeValue_monomial (p : Powers m k (h+r)) :
     edgeValue D G ρ a L (monomial p 1) =
       graphIntegral D G (shiftWord p).get (partialJet ρ (freeWord p) a) L :=
   Module.Basis.constr_basis (basisMonomials _ ℂ) ℂ _ p
 
+/-- The value of `edgeValue` on the monomial with the derivatives `q` in the shifts and `l` of the
+letters is the graph integral with these derivatives. The lists `q` and `l` can be in any order. -/
 theorem edgeValue_symbol (ha : IsTestData a)
     (q : List (Fin m × Fin (h+r))) (l : List (Fin k × Fin (h+r))) :
     edgeValue D G ρ a L (edgeSymbol q l) = graphIntegral D G q.get (partialJet ρ l a) L := by
@@ -41,6 +56,8 @@ variable {N : ℕ} (v : Fin k → Fin N) (π : Fin N → Fin n) {a : TestForm k 
   (ha : IsTestData a) (hL : 0 < L)
 
 include hg hm hd hc ha hL in
+/-- Derivatives `w` in the positions of the vertices act as the sums of the derivatives of the
+letters at these vertices, also before some of the vertices are identified by `π`. -/
 theorem edgeValue_positions (q : List (Fin m × Fin (h+r))) (l : List (Fin k × Fin (h+r)))
     (w : List (Fin N × Fin (h+r))) :
     edgeValue D G (π ∘ v) a L (edgeSymbol q l * (w.map (positionVar v m)).prod) =
@@ -60,6 +77,8 @@ theorem edgeValue_positions (q : List (Fin m × Fin (h+r))) (l : List (Fin k × 
       ring
     rw [← ih,he,mul_assoc]
 
+/-- The substitution for a word of derivatives in the positions and in the shifts is the product of
+the two substitutions. -/
 theorem resolve_word (w : List ((Fin N × Fin (h+r)) ⊕ (Fin m × Fin (h+r)))) :
     aeval (Sum.elim (positionVar v m) (shiftVar k)) (variablesOf w) =
       ((w.filterMap Sum.getLeft?).map (positionVar v m)).prod *
@@ -71,6 +90,9 @@ theorem resolve_word (w : List ((Fin N × Fin (h+r)) ⊕ (Fin m × Fin (h+r)))) 
     cases i <;> simp [List.filterMap_cons,Sum.getLeft?,Sum.getRight?] <;> ring
 
 include hg hm hd hc ha hL in
+/-- Let `w` be a word of derivatives in the positions of the vertices and in the shifts of the
+edges. The value of `edgeValue` on a product with the substitution of `resolve_word` for `w` is the
+graph integral with these derivatives. -/
 theorem edgeValue_resolve (q : List (Fin m × Fin (h+r))) (l : List (Fin k × Fin (h+r)))
     (w : List ((Fin N × Fin (h+r)) ⊕ (Fin m × Fin (h+r)))) :
     edgeValue D G (π ∘ v) a L (edgeSymbol q l *
@@ -84,6 +106,10 @@ theorem edgeValue_resolve (q : List (Fin m × Fin (h+r))) (l : List (Fin k × Fi
 
 variable {L : Λ}
 
+/-- **The integral of the contracted graph**, on which the polynomial `P` in the derivatives in the
+positions and in the shifts acts, is a value of `edgeValue` for the contracted graph. In `P` the
+derivative in the position of a vertex is replaced by the sum of the derivatives of the letters at
+this vertex. -/
 theorem contracted_resolve (C : Finset (Fin n)) (hg : G.Connected) (hd : D.Nonempty)
     (hc : 0 < r+s) (hn : C.Nonempty) (hp : C ≠ Finset.univ) (ha : IsTestData a)
     (hL : 0 < L) (q : List (Fin m × Fin (h+r))) (l : List (Fin k × Fin (h+r)))

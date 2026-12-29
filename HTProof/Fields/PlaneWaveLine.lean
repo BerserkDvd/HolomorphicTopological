@@ -1,16 +1,17 @@
 module
 
-public import HTProof.Fields.PlaneWaveMixed
+public import HTProof.Fields.IntrinsicWickExistence
 public import HTProof.Fields.PlaneWaveBodies
+public import HTProof.Fields.PlaneWaveMixed
 
 /-!
 # Couplings of a defect with background letters as couplings with plane waves
 
-Layer F, for the proof of D1 for theories with a defect. Take a bulk theory with a linear defect and
-add background letters to the bulk. Their restrictions to the defect, with the normal derivatives,
-are background letters of the theory on the defect. If the background fields are plane waves, a
-restricted letter with normal derivatives is a number times the plane wave with the momentum along
-the defect (`lineAmplitude`, `lineMomentum`).
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). Take a bulk theory with a linear
+defect and add background letters to the bulk. Their restrictions to the defect, with the normal
+derivatives, are background letters of the theory on the defect. If the background fields are plane
+waves, a restricted letter with normal derivatives is a number times the plane wave with the
+momentum along the defect (`lineAmplitude`, `lineMomentum`).
 
 Couplings of the bulk and of the defect with background letters become couplings with plane waves
 (`Bodies`), and the vector field on the coupling of the defect becomes the vector field with plane

@@ -3,7 +3,25 @@ module
 public import HTProof.Universal.DefectRelative
 public import HTProof.Universal.IntrinsicVanish
 
-/-! # U8(d). Saturation of the relative directions by a tight two-colour cluster. -/
+/-!
+# Products with the differentials of a tight subgraph
+
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+Let `τ(Γ[S]) = 0`, and let `e` be an edge between vertices in `S`. The form `dt_e` times the product
+of the propagators contains the one-forms of all edges between vertices in `S`. By counting there
+are at least as many of them, with `dt_e`, as independent differentials of the relative positions of
+the vertices in `S` and of the Schwinger times of these edges. So the product with a further
+differential of this kind is zero (`relative_wedge`).
+
+* `internal_time`: the product with the differential of the time of an edge between vertices in `S`
+  is zero.
+* `relative_pos`: the products with the differentials of the same coordinate of two vertices in `S`
+  are equal. So the differentials of a test form at these vertices can be identified.
+
+The set `S` can be a proper subset of the vertices, and it can contain vertices on the defect or
+not.
+-/
 
 @[expose] public section
 noncomputable section
@@ -16,6 +34,9 @@ variable {n m h t r s : ℕ} {D S : Finset (Fin n)} {G : Graph n m} {E : Finset 
   (z : Fin m → Fin (h+r) → ℂ)
 include hp ht he
 
+/-- **The product with a relative differential is zero.** If `τ(Γ[S]) = 0`, then `dt_e` times the
+product of the propagators is annihilated by every linear combination `a` of the differentials of
+the relative positions in `S` and of the times of the edges between vertices in `S`. -/
 theorem relative_wedge (a : J n m h t r s → ℂ)
     (ha : ∀ v, a ∈ G.subspace S v) :
     ExteriorAlgebra.ι ℂ (proj D m h t r s a) *
@@ -62,11 +83,15 @@ theorem relative_wedge (a : J n m h t r s → ℂ)
   simp only [List.map_cons,List.prod_cons] at hz
   rw [hz,smul_zero]
 
+/-- If `τ(Γ[S]) = 0`, then `dt_j` times `dt_e` times the product of the propagators is zero for two
+edges `j` and `e` between vertices in `S`. -/
 theorem internal_time {j : Fin m} (hj : j ∈ G.edgeList S) :
     ExteriorAlgebra.ι ℂ (proj D m h t r s (timeVec j)) *
       (ExteriorAlgebra.ι ℂ (proj D m h t r s (timeVec e)) * product D G E h t r s z q) = 0 :=
   relative_wedge hp ht he z _ fun v => G.timeVec_mem S v hj
 
+/-- If `τ(Γ[S]) = 0`, the differentials of the same coordinate of two vertices `i` and `j` in `S`
+have the same product with `dt_e` times the product of the propagators. -/
 theorem relative_pos {i j : Fin n} (hi : i ∈ S) (hj : j ∈ S)
     (a : Fin (h+r) ⊕ₗ Fin (t+s)) :
     pullForm D m h t r s (θ (toLex (i,a))) *

@@ -3,11 +3,21 @@ module
 public import HTProof.Universal.IntrinsicFormula
 
 /-!
-# Localization of the ordered face coefficient
+# The boundary terms of a tight graph at fixed ratios of the times
 
-Section 7, U8(d). The time count required by saturation follows
-from the top exterior coefficient. Split the derivative word and
-pull the result back to arbitrary joint test forms.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+Let `Γ` be a tight graph with `m + 1` edges, that is, a connected graph with a vertex on the defect
+and the counting conditions `Laman`. Let `K` contain all time differentials but one. The integral
+over the positions of the component of `dt_K`, at the Schwinger times `L u` and multiplied by the
+Jacobian `L^m` of the face, has a limit for `L → 0` at every `u` with positive entries
+(`component_localizes`). The limit is a finite sum of integrals over the defect of holomorphic
+derivatives of the coefficients of the test form, at the points where all vertices coincide. The
+factors depend on `u` but not on the test form. This property is called `Localizes`.
+
+The steps of the proof are `paired_localizes` for the product of a tangential and a normal form,
+`mixed_localizes` for a product of monomials in the tangential and in the normal differentials of
+the test form, and `pulled_localizes` for a monomial in all differentials.
 -/
 
 @[expose] public section
@@ -22,6 +32,9 @@ variable {n m h t r s k l : ℕ} {D : Finset (Fin n)} {G : Graph n (m+1)}
   (q : Fin k → Fin (m+1) × Fin h) (w : Fin l → Fin (G.edgeSet D)ᶜ.card × Fin r)
 
 include hg hd hl hk hf hen in
+/-- The limit at fixed ratios of the times for the product of the tangential form of the graph and
+the normal form of its bulk edges, with monomials `I` and `J` in the differentials of the test
+form. -/
 theorem paired_localizes (I : Finset (PosDir n h t)) (J : Finset (PosDir Dᶜ.card r s)) :
     Localizes D (fun b => paired D G (clocks D G) (G.contract D) I J q w (f b) K) := by
   cases n with
@@ -45,6 +58,8 @@ theorem paired_localizes (I : Finset (PosDir n h t)) (J : Finset (PosDir Dᶜ.ca
 include hg hd hl hk
 
 include hf hen in
+/-- The limit at fixed ratios of the times for the propagators of the graph in their order, with a
+product of monomials in the tangential and in the normal differentials. -/
 theorem mixed_localizes (I : Finset (PosDir n h t)) (J : Finset (PosDir Dᶜ.card r s)) :
     Localizes D (fun b => mixed D G q w (f b) K
       (leftTest D (m+1) r s I * rightTest D (m+1) h t J)) := by
@@ -58,6 +73,8 @@ theorem mixed_localizes (I : Finset (PosDir n h t)) (J : Finset (PosDir Dᶜ.car
   simp only [map_mul,mul_assoc,normal_test]
   ring
 
+/-- The limit at fixed ratios of the times for a coefficient of a test form and its monomial `M` in
+the differentials of the positions. -/
 theorem pulled_localizes (M : Finset (PosDir n (h+r) (t+s))) :
     Localizes D (fun b => mixed D G q w (restrictCoeff D h t r s M b) K
       (pullForm D (m+1) h t r s (monomial M))) := by
@@ -81,6 +98,11 @@ theorem pulled_localizes (M : Finset (PosDir n (h+r) (t+s))) :
   rfl
 
 omit hl in
+/-- **The boundary terms of a tight graph are local at fixed ratios of the times.** Let `K` contain
+all time differentials but one. The integral over the positions of the component of `dt_K`, at the
+times `L u` and multiplied by `L^m`, converges for `L → 0`. The limit is a finite sum of integrals
+over the defect of derivatives of the coefficients of the test form, with factors which do not
+depend on the test form. -/
 theorem component_localizes {E : Finset (Fin (m+1))} (ht : Laman D G E h t r s)
     (u : Fin k → Fin (m+1) × Fin (h+r)) :
     Localizes D (fun b : Probe n h t r s => density D G E h t r s u b.a K) := by

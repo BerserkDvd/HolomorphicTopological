@@ -12,13 +12,14 @@ arXiv:1612.01292, Theorem 3.11) for $`(H,T)=(1,0)`$, Wang (arXiv:2401.08113) for
 $`T\ge2`$ Wang and Williams construct from every solution of the classical master equation a quantum field theory and its
 factorization algebra (Theorem 3.27). This is stronger than the existence below.
 
-For $`(0,1)`$ and $`(1,0)`$ the quantum master equation is equivalent to a Maurer–Cartan equation (Grady–Li–Li,
-arXiv:1507.01812, Theorem 3.10; Li, arXiv:1612.01292, Theorem 3.15). That the consistent deformations are in general the
+In Costello's formalism the failure of the quantum master equation is, up to a sign, the derivative of the effective action along a local functional, the
+obstruction, and the equation holds if and only if the obstruction vanishes (arXiv:0706.1533, Proposition 12.0.3, for compact manifolds). For $`(0,1)`$ and $`(1,0)`$ the quantum master equation is equivalent to
+a Maurer–Cartan equation (Grady–Li–Li, arXiv:1507.01812, Theorem 3.10; Li, arXiv:1612.01292, Theorem 3.15). Wang (arXiv:2401.08113, Remark 12) for $`T=0`$ and Wang and Williams (Propositions 3.20 to 3.22) for all $`(H,T)`$
+describe the failure of the master equation, graph by graph, as insertions of local terms which come from Laman graphs. For BCOV theory on $`\mathbb C^H`$ Li and Wang (arXiv:2612.36741,
+Proposition 3.20) prove the identity for functionals and for the sum over all graphs. That the consistent deformations are in general the
 zeros of $`\eta`$ is stated by Budzik, Gaiotto, Kulp, Williams, Wu and Yu (arXiv:2306.01039, appendix "Maurer–Cartan Equations
-and Quantum Field Theories") and by Gaiotto, Kulp and Wu (arXiv:2403.13049, section "Brackets and QFTs"). For all $`(H,T)`$ Wang
-and Williams describe the failure of the master equation, graph by graph, as insertions of local terms which come from Laman
-graphs (Propositions 3.20 to 3.22). The theorem below holds for all $`(H,T)`$, also for $`T\le1`$, where there can be anomalies.
-It is about sums over graphs and is checked by Lean.
+and Quantum Field Theories") and by Gaiotto, Kulp and Wu (arXiv:2403.13049, section "Brackets and QFTs"). The theorem below is about sums over graphs, for all $`(H,T)`$, also for $`T\le1`$,
+where there can be anomalies, and is checked by Lean.
 
 ## Statement
 

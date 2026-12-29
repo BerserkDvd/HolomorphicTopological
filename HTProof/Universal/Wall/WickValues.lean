@@ -1,8 +1,7 @@
 module
 
+public import HTProof.Universal.IntrinsicWickAmplitude
 public import HTProof.Universal.Wall.FormIntegrals
-public import HTProof.Universal.IntrinsicFibre
-public import HTProof.Universal.IntrinsicWickIntegral
 
 /-!
 # The value and the anomaly of a graph in the order of Wick's theorem
@@ -33,17 +32,12 @@ namespace HTProof.Graph.Defect.Intrinsic
 open Grassmann MeasureTheory
 open scoped Classical
 
-theorem sign_square (j : ℕ) : (-1 : ℂ) ^ j * (-1) ^ j = 1 := by
-  rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
-
 /-! ### The integrals over the positions for test data -/
 
 section Fibre
 
 variable {n m k h t r s : ℕ} {D : Finset (Fin n)} {G : Graph n m} {E : Finset (Fin m)}
   {u : Fin k → Fin m × Fin (h+r)} {a : TestForm n (h+r) (t+s)}
-
-attribute [local instance] jointBorel jointHaar
 
 /-- Every linear functional of the form of a connected graph is integrable over the positions. -/
 theorem functional_integrable (hg : G.Connected) (hE : E ⊆ G.edgeSet D) (ha : IsTestData a)
@@ -86,8 +80,9 @@ theorem wickDensity_integrable (hg : G.Connected) (hE : E ⊆ G.edgeSet D) (ha :
     generalize coeff (output D h t r s ∅) _ = c' at h1 ⊢
     generalize totalWidth D h t r s = N at h1
     generalize ∑ j ∈ Finset.Iio e, reduced (edgeDegree E h t r s) j = i at h1 ⊢
+    have h2 (j : ℕ) : (-1 : ℂ) ^ j * (-1) ^ j = 1 := pow_mul_pow_eq_one j (by simp)
     linear_combination (-1 : ℂ) ^ N * (-1) ^ i * h1 + (c' * (-1) ^ i * (-1) ^ i -
-      mixedMaster D E h t r s * (-1) ^ i * c) * sign_square N + c' * sign_square i
+      mixedMaster D E h t r s * (-1) ^ i * c) * h2 N + c' * h2 i
 
 end Fibre
 

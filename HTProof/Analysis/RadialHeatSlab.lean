@@ -3,12 +3,13 @@ module
 public import HTProof.Analysis.RadialHeatIntegral
 
 /-!
-# Positive-time Schwinger slabs
+# Integrals of `t^r e^(-a/t)` over the times between two positive scales
 
-Layer A. With a strictly positive lower time cutoff, radial heat integrals
-are smooth in the radius on the entire real line. In particular
-differentiation is valid on the spatial diagonal before removing the
-cutoff.
+Layer A, for statement D8 of `SPEC.md`, section 7. If the lower limit `ε` of the times is positive,
+the integral `∫_ε^L t^r e^(-a/t) dt` (`slab`) is a smooth function of all real `a` (`slab_smooth`),
+and its derivative is minus the integral for the exponent `r - 1` (`slab_deriv`). In particular this
+holds at `a = 0`, that is, where two positions coincide. The case `ε = 0` is in
+`RadialHeatIntegral.lean`.
 -/
 
 @[expose] public section
@@ -18,6 +19,7 @@ namespace HTProof.RadialHeat
 
 open Filter Topology MeasureTheory Set
 
+/-- The function `t^r e^(-a/t)` is integrable over `[ε, L]` for `ε > 0` and every real `a`. -/
 theorem slab_integrable (r a : ℝ) {ε L : ℝ} (hε : 0 < ε) :
     IntegrableOn (density r a) (Icc ε L) := by
   apply ContinuousOn.integrableOn_Icc
@@ -31,9 +33,11 @@ theorem slab_integrable (r a : ℝ) {ε L : ℝ} (hε : 0 < ε) :
   filter_upwards [lt_mem_nhds hp] with u hu
   exact (density_pos hu).symm
 
+/-- The integral `∫_ε^L t^r e^(-a/t) dt` as a function of `a`. -/
 def slab (r ε L a : ℝ) : ℝ :=
   ∫ t in Icc ε L, density r a t
 
+/-- The derivative of the integral in `a` is minus the integral for the exponent `r - 1`. -/
 theorem slab_deriv (r ε L a : ℝ) (hε : 0 < ε) :
     HasDerivAt (slab r ε L) (-slab (r-1) ε L a) a := by
   let μ := volume.restrict (Icc ε L)
@@ -52,6 +56,7 @@ theorem slab_deriv (r ε L a : ℝ) (hε : 0 < ε) :
     hB (hμ.mono fun t ht b _ => density_deriv r b (hε.trans_le ht.1))
   simpa only [slab,μ,integral_neg] using! hh.2
 
+/-- **The integral over the times between two positive scales is a smooth function of `a`.** -/
 theorem slab_smooth (r ε L : ℝ) (hε : 0 < ε) :
     ContDiff ℝ (⊤ : ℕ∞) (slab r ε L) := by
   apply contDiff_infty.mpr

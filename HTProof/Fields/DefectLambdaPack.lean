@@ -4,10 +4,15 @@ public import HTProof.Fields.DefectLambdaIdeal
 public import HTProof.Fields.DefectLambdaTerms
 
 /-!
-# Packing commutes with shifted tangential differentiation
+# Total momenta along the defect act as total derivatives of operators
 
-Section 7, F1. After packing normal indices as labels,
-the graph ideal maps into the shifted operator relations.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). The map `packOp` takes a
+polynomial in the momenta of bulk fields to a local operator on the defect. The normal momenta
+become part of the letters. A factor which is a total momentum along the defect becomes a total
+derivative of the operator (`pack_total`). So the ideal of the total momenta, shifted by the
+momentum `ν`, is mapped into the sum of the images of the derivatives `∂ + ν` (`pack_mem`). Two
+polynomials which differ by an element of this ideal give the same interaction with the momentum
+`ν`.
 -/
 @[expose] public section
 noncomputable section
@@ -19,6 +24,8 @@ variable {ι R : Type} {n m k h t r s l : ℕ}
 variable (odd : ι → Bool) (a : Fin l → ι) (hl : 0 < l)
   (d : Fin l × Fin (h+r) →₀ ℕ)
 
+/-- The operator `packOp` of a monomial: its normal part gives the letters, and its part along the
+defect the derivatives. -/
 theorem pack_one (t : ℕ) :
     packOp odd h t r a hl (monomial d 1) =
       remove (jetOdd odd r) h (((Defect.labels odd h t r).fields.letters
@@ -31,6 +38,8 @@ theorem pack_one (t : ℕ) :
   rw [he,← tensor_separate]
   rfl
 
+/-- A factor which is the momentum of the letter `i` in the direction `j` along the defect becomes a
+derivative of this letter in the operator `packOp` of a monomial. -/
 theorem pack_X (t : ℕ) (i : Fin l) (j : Fin h) :
     packOp odd h t r a hl (X (i,Fin.castAdd r j) * monomial d 1) =
       remove (jetOdd odd r) h (((Defect.labels odd h t r).fields.letters
@@ -48,6 +57,8 @@ theorem pack_X (t : ℕ) (i : Fin l) (j : Fin h) :
     simp [tangentIndex,e,Finsupp.single_apply]
   erw [MvPolynomial.X,MvPolynomial.X,monomial_mul_monomial,monomial_mul_monomial,one_mul,pack_one,he,ht]
 
+/-- A factor which is a total momentum along the defect becomes a total derivative of the operator
+`packOp`. -/
 theorem pack_total (t : ℕ) (P : Jets (Fin l) (h+r)) (j : Fin h) :
     packOp odd h t r a hl (total (Fin.castAdd r j) * P) =
       partialOp (jetOdd odd r) j (packOp odd h t r a hl P) := by
@@ -60,6 +71,8 @@ theorem pack_total (t : ℕ) (P : Jets (Fin l) (h+r)) (j : Fin h) :
     erw [← map_sum,← map_sum,← Finset.sum_mul,← remove_derivative,← Letters.realize_total]
     rfl
 
+/-- **The ideal of the total momenta, shifted by the momentum `ν`, is mapped to the total
+derivatives** of operators with the momentum `ν`. -/
 theorem pack_mem (t : ℕ) (ν : Lambda.Mom h) {P : Jets (Fin l) (h+r)}
     (hp : P ∈ ideal l r ν) :
     packOp odd h t r a hl P ∈ Lambda.opTotals (jetOdd odd r) ν := by

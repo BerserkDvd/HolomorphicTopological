@@ -3,10 +3,20 @@ module
 public import HTProof.Analysis.UniformTests
 
 /-!
-# Applying a bounded family of kernels to one variable of a joint test
+# Families of kernels which are bounded on smooth functions
 
-Layer A, for U8. Absolute values of the kernels need only be integrable
-individually. All uniform bounds are on their action after integration.
+Layer A, for statement U8 of `SPEC.md` with a defect (section 7). Let `K_j` be integrable functions
+on `X`. The family is a `UniformKernel` if the integrals `∫ f_i K_j` are bounded for every family
+`f_i` of smooth functions with uniformly bounded derivatives. The integrals of the absolute values
+`|K_j|` need not be bounded.
+
+Such kernels are applied to one variable of a function `F(x, y)`:
+`applyTo μ w F x = ∫ F(x, y) w(y)`. Let `g` be a function with values in `(0, 1]`, and let `F` be
+smooth with all derivatives bounded by multiples of `g(x)`. For an integrable function `w` the
+result is smooth in `x` (`UniformKernel.smooth`), and it can be differentiated under the integral
+(`UniformKernel.derivative`). If the derivatives of the functions `a_i(x, y)` are bounded by
+multiples of `g(x)`, uniformly in `i`, the same is true for the functions `∫ a_i(x, y) K_j(y)`,
+uniformly in `i` and `j` (`UniformKernel.integrate`).
 -/
 
 @[expose] public section
@@ -19,7 +29,9 @@ variable {E X ι κ : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ E] {μ : Measure X}
   {K : κ → X → ℂ} {g : E → ℝ}
 
-/-- Boundedness on bounded sets of smooth tests. -/
+/-- **A family of integrable kernels which is bounded on smooth functions**: for every family of
+smooth functions `f i` with uniformly bounded derivatives the integrals `∫ f_i K_j` have one
+bound. -/
 def UniformKernel (μ : Measure X) (K : κ → X → ℂ) : Prop :=
   (∀ j, Integrable (K j) μ) ∧
   ∀ {α : Type} (f : α → X → ℂ), UniformTests 1 f →
@@ -27,11 +39,15 @@ def UniformKernel (μ : Measure X) (K : κ → X → ℂ) : Prop :=
 
 namespace UniformKernel
 
+/-- The integral `∫ F(x, y) w(y) dμ(y)` as a function of `x`. -/
 def applyTo (μ : Measure X) (w : X → ℂ) (F : E × X → ℂ) (x : E) : ℂ :=
   ∫ y, F (x,y) * w y ∂μ
 
 variable {w : X → ℂ} {F : E × X → ℂ}
 
+/-- The integral `∫ F(x, y) w(y) dμ(y)` can be differentiated in `x` under the integral, if `w` is
+integrable, all derivatives of `F` are bounded by multiples of `g(x)`, and `g` has values in
+`(0, 1]`. -/
 theorem derivative (hw : Integrable w μ) (hg : ∀ x, g x ∈ Set.Ioc (0 : ℝ) 1)
     (hf : Enveloped (fun p => g p.1) F) (x : E) :
     DifferentiableAt ℝ (applyTo μ w F) x ∧
@@ -75,6 +91,8 @@ theorem derivative (hw : Integrable w μ) (hg : ∀ x, g x ∈ Set.Ioc (0 : ℝ)
   rw [h.fderiv,ContinuousLinearMap.integral_apply hD]
   exact integral_congr_ae (.of_forall fun y => mul_comm (w y) _)
 
+/-- The integral `∫ F(x, y) w(y) dμ(y)` is a smooth function of `x`, if `w` is integrable, all
+derivatives of `F` are bounded by multiples of `g(x)`, and `g` has values in `(0, 1]`. -/
 theorem smooth (hw : Integrable w μ) (hg : ∀ x, g x ∈ Set.Ioc (0 : ℝ) 1)
     (hf : Enveloped (fun p => g p.1) F) :
     ContDiff ℝ (⊤ : ℕ∞) (applyTo μ w F) := by
@@ -91,6 +109,8 @@ theorem smooth (hw : Integrable w μ) (hg : ∀ x, g x ∈ Set.Ioc (0 : ℝ) 1)
     exact ih (hf.fderiv_apply (v,0))
 
 omit [BorelSpace X] [FiniteDimensional ℝ E] in
+/-- The integrals `∫ a_i(x, y) K_j(y) dμ(y)` are bounded by a multiple of `g(x)`, uniformly in `i`
+and `j`, if the functions `a_i(x, y)` and their derivatives have such a bound, uniformly in `i`. -/
 theorem value (hK : UniformKernel μ K) (hg : ∀ x, 0 < g x)
     {a : ι → E × X → ℂ} (ha : UniformTests (fun p => g p.1) a) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ i j x, ‖applyTo μ (K j) (a i) x‖ ≤ C * g x := by
@@ -102,8 +122,10 @@ theorem value (hK : UniformKernel μ K) (hg : ∀ x, 0 < g x)
   rw [mul_comm C]
   exact he
 
-/-- Uniform bounds pass through the integral without assuming a
-uniform L¹ bound for the kernels. -/
+/-- **Uniform bounds are preserved by the integration with a bounded family of kernels.** If the
+derivatives of the functions `a_i(x, y)` are bounded by multiples of `g(x)`, uniformly in `i`, the
+same is true for the functions `∫ a_i(x, y) K_j(y) dμ(y)`, uniformly in `i` and `j`. No uniform
+bound for the integrals of `|K_j|` is assumed. -/
 theorem integrate (hK : UniformKernel μ K) (hg : ∀ x, g x ∈ Set.Ioc (0 : ℝ) 1)
     {a : ι → E × X → ℂ} (ha : UniformTests (fun p => g p.1) a) :
     UniformTests g (fun z : ι × κ => applyTo μ (K z.2) (a z.1)) := by

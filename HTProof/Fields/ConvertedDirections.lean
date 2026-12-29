@@ -1,7 +1,7 @@
 module
 
 public import HTProof.Fields.AddedPotential
-public import HTProof.Fields.LetterSubstitution
+public import HTProof.Fields.FieldVariation
 
 /-!
 # Two topological directions as a holomorphic direction
@@ -9,13 +9,12 @@ public import HTProof.Fields.LetterSubstitution
 Layers F and D, for statement D22 of `SPEC.md`. A theory on `ℂ^H × ℝ^T` with `T ≥ 2` can be written
 as a theory on `ℂ^(H+1) × ℝ^(T-2)`: two topological directions become the real and the imaginary
 part of a holomorphic coordinate `z`. This is needed for a defect whose plane contains the two
-directions, if there are fields on the defect which are holomorphic in `z`. The construction is from
-Gaiotto–Kulp–Wu, arXiv:2403.13049, section "Mismatching Twists and a Non-Renormalization Theorem".
+directions, if there are fields on the defect which are holomorphic in `z`.
 
 **The converted theory.** The old theory has fields `φ^i` with the pairing `⟨φ^i, φ^j⟩` and a
 density `F`. The BRST variation is `𝒬 φ^j = ∑_i ⟨φ^i, φ^j⟩ E_i F`, where `E_i` is the variational
-derivative (`PairingData.fieldCharge`). The converted theory (`PairingData.converted`) has a field
-`X^j` with a momentum `b_j` for each field `φ^j`, and the density
+derivative (`PairingData.fieldVariation`). The converted theory (`PairingData.converted`) has a
+field `X^j` with a momentum `b_j` for each field `φ^j`, and the density
 
   `F_κ = ∑_j b_j 𝒬 X^j + (κ/2) ∑_(i,j) ω_(ij) X^i ∂_z X^j`.
 
@@ -60,20 +59,25 @@ embedding `oldDirection h r`, and `z` is the last direction along the defect
 
 **Two general facts** are used.
 
-* If `F` solves the classical master equation, then `𝒬 E_i F = 0` for all `i`, and so `𝒬² = 0` on
-  the fields (`PairingData.charge_euler`, `PairingData.fieldCharge_square`).
+* If `F` solves the classical master equation, then `𝒬² = 0` on the fields
+  (`PairingData.fieldVariation_square` in `FieldVariation.lean`).
 * A density `O` without momenta can be added to a theory which is linear in its momenta if and only
   if `𝒬 O` is a total derivative, up to a constant (`AddedPotential.lean`).
+
+**Sources.** That a theory can be seen in this way is stated for all topological-holomorphic
+theories by Gwilliam–Rabinovich–Williams (arXiv:2107.06734, section 2.1 and Remark 4). Earlier
+examples are in Costello (arXiv:1111.4234v3, section 12.4, and arXiv:1303.2632, section 5.1), Li
+(arXiv:1612.01292, section 3.7), Gwilliam–Williams (arXiv:1910.05230, section 1.1) and
+Elliott–Williams (arXiv:2008.02302, Lemma 3.6). For holomorphic boundary conditions see
+Costello–Gaiotto (arXiv:1804.06460, section 2) and Brunner–Lavdas–Saberi (arXiv:2110.15257,
+section 3). Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Mismatching Twists and a Non-Renormalization
+Theorem") propose it for such defects. Results on existence are listed in `ConvertedLoops.lean`.
 
 **The proofs.** On the operators in the fields `X` the charge of the converted theory is the old
 BRST operator (`PairingData.converted_charge_apply`). The matrix `ω` is such that the charge of the
 kinetic term is `∑_k ∂_z X^k E_k F`, up to total derivatives, and this is the total derivative
 `∂_z F` (`PairingData.kineticTerm_closed`). In a graph with a loop every vertex has a momentum, so a
-density without momenta does not occur in the terms with loops (`PairingData.finiteEta_loops`). For
-`𝒬 E_i F = 0` let `ε^i` be additional letters without pairings, and let `δ` be the vector field
-`φ^i ↦ ε^i`. The comparison of `δ 𝒬 F` with `𝒬 δ F` shows that `∑_i ± ε^i 𝒬 E_i F` is a total
-derivative (`PairingData.sum_variation_euler`), and its variational derivatives in the `ε^i` are
-`± 𝒬 E_i F`.
+density without momenta does not occur in the terms with loops (`PairingData.finiteEta_loops`).
 -/
 
 @[expose] public section
@@ -84,436 +88,7 @@ namespace HTProof.Pairing.Operator
 open Koszul TensorProduct
 open scoped Classical
 
-/-! ### Operators in the new directions -/
-
-section Operators
-
-variable {ι : Type} {H T H' : ℕ} (odd : ι → Bool) (u : Fin H ↪ Fin H') (T' : ℕ)
-
-/-- The orders `p` of the derivatives in the old directions, as orders in the new directions. The
-old direction `a` becomes `u a`. -/
-def newOrder (p : Fin H → ℕ) : Fin H' → ℕ := Function.extend u p 0
-
-theorem newOrder_apply (p : Fin H → ℕ) (a : Fin H) : newOrder u p (u a) = p a :=
-  u.injective.extend_apply _ _ _
-
-theorem newOrder_other (p : Fin H → ℕ) {c : Fin H'} (hc : c ∉ Set.range u) :
-    newOrder u p c = 0 := Function.extend_apply' _ _ _ hc
-
-theorem newOrder_zero : newOrder u 0 = 0 := by
-  funext c
-  by_cases hc : c ∈ Set.range u
-  · obtain ⟨a, rfl⟩ := hc
-    exact newOrder_apply u 0 a
-  · exact newOrder_other u 0 hc
-
-theorem newOrder_step (p : Fin H → ℕ) (a : Fin H) :
-    newOrder u (p + Pi.single a 1) = newOrder u p + Pi.single (u a) 1 := by
-  funext c
-  by_cases hc : c ∈ Set.range u
-  · obtain ⟨b, rfl⟩ := hc
-    simp [newOrder_apply, Pi.single_apply]
-  · have h : c ≠ u a := fun h => hc ⟨a, h.symm⟩
-    simp [newOrder_other u _ hc, h]
-
-theorem newOrder_sum (p : Fin H → ℕ) : ∑ c, newOrder u p c = ∑ a, p a :=
-  (Fintype.sum_of_injective u u.injective p _ (fun _ hc => newOrder_other u p hc)
-    fun a => (newOrder_apply u p a).symm).symm
-
-/-- **The operators in the fields `φ^i` as operators in the fields `X^i`** on a space with other
-directions. The old holomorphic direction `a` becomes `u a`. -/
-def intoConverted : Alg odd H →ₐ[ℂ] Alg (cotangentOdd H' T' odd) H' :=
-  Operator.lift odd (fun i p => jet _ (.inl i) (newOrder u p)) fun i j _ _ =>
-    commute (cotangentOdd H' T' odd) (.inl i) (.inl j) _ _
-
-theorem intoConverted_jet (i : ι) (p : Fin H → ℕ) : intoConverted odd u T' (jet odd i p) =
-    jet (cotangentOdd H' T' odd) (.inl i) (newOrder u p) := lift_jet _ _ _ i p
-
-/-- The derivative in the direction `a` becomes the derivative in the direction `u a`. -/
-theorem intoConverted_derivative (a : Fin H) (x : Alg odd H) :
-    intoConverted odd u T' ((derivatives odd H).D a x) =
-      (derivatives _ H').D (u a) (intoConverted odd u T' x) := by
-  induction x using Operator.induction with
-  | c z => rw [derivative_scalar, map_zero, AlgHom.commutes, derivative_scalar]
-  | j i p => rw [step, intoConverted_jet, intoConverted_jet, step, newOrder_step]
-  | mul x y hx hy =>
-    rw [Derivatives.leibniz, map_add, map_mul, map_mul, map_mul, hx, hy, Derivatives.leibniz]
-  | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
-
-theorem intoConverted_iterD (p : Fin H → ℕ) (x : Alg odd H) :
-    intoConverted odd u T' (iterD odd p x) = iterD _ (newOrder u p) (intoConverted odd u T' x) := by
-  induction p using orders_induction with
-  | zero => rw [newOrder_zero, iterD_zero, iterD_zero]
-  | step p a ih => rw [iterD_step, intoConverted_derivative, ih, newOrder_step, iterD_step]
-
-theorem reflect_intoConverted (x : Alg odd H) : reflectFields _ H' (intoConverted odd u T' x) =
-    intoConverted odd u T' (reflectFields odd H x) := by
-  induction x using Operator.induction with
-  | c z => rw [AlgHom.commutes, AlgHom.commutes, AlgHom.commutes, AlgHom.commutes]
-  | j i p =>
-    rw [intoConverted_jet, reflect_jet, reflect_jet, map_smul, intoConverted_jet]
-    rfl
-  | mul x y hx hy => rw [map_mul, map_mul, map_mul, map_mul, hx, hy]
-  | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
-
-variable {odd} in
-/-- The images have the same parity. -/
-theorem Homogeneous.intoConverted {k : ℕ} {x : Alg odd H} (hx : Homogeneous odd k x) :
-    Homogeneous (cotangentOdd H' T' odd) k (intoConverted odd u T' x) := by
-  rw [Homogeneous, reflect_intoConverted, hx, map_smul]
-
-/-- The images contain no momenta. -/
-theorem intoConverted_base (x : Alg odd H) : intoConverted odd u T' x ∈ baseJets H' T' odd := by
-  induction x using Operator.induction with
-  | c z =>
-    rw [AlgHom.commutes]
-    exact Subalgebra.algebraMap_mem _ z
-  | j i p =>
-    rw [intoConverted_jet]
-    exact baseJets_jet i _
-  | mul x y hx hy =>
-    rw [map_mul]
-    exact mul_mem hx hy
-  | add x y hx hy =>
-    rw [map_add]
-    exact add_mem hx hy
-
-/-- Different operators have different images. A left inverse puts the momenta to zero and forgets
-the derivatives in the additional directions. -/
-theorem intoConverted_injective : Function.Injective (intoConverted (H := H) odd u T') := by
-  let f (i : ι ⊕ ι) (q : Fin H' → ℕ) : Alg odd H := Sum.elim (fun i => jet odd i (q ∘ u)) 0 i
-  let r : Alg (cotangentOdd H' T' odd) H' →ₐ[ℂ] Alg odd H :=
-    Operator.lift _ f fun i j p q => by
-      rcases i with i | i
-      · rcases j with j | j
-        · exact commute odd i j _ _
-        · exact (mul_zero _).trans (by rw [show f (.inr j) q = 0 from rfl, zero_mul, smul_zero])
-      · exact (zero_mul _).trans (by rw [show f (.inr i) p = 0 from rfl, mul_zero, smul_zero])
-  refine Function.LeftInverse.injective (g := r) fun x => ?_
-  induction x using Operator.induction with
-  | c z => rw [AlgHom.commutes, AlgHom.commutes]
-  | j i p =>
-    rw [intoConverted_jet, show r (jet _ (.inl i) _) = _ from lift_jet _ _ _ _ _]
-    exact congrArg (jet odd i) (funext (newOrder_apply u p))
-  | mul x y hx hy => rw [map_mul, map_mul, hx, hy]
-  | add x y hx hy => rw [map_add, map_add, hx, hy]
-
-theorem intoConverted_product {n : ℕ} (a : Fin n → ι) (p : Fin n → Fin H → ℕ) :
-    intoConverted odd u T' (product odd a p) =
-      product (cotangentOdd H' T' odd) (Sum.inl ∘ a) (newOrder u ∘ p) := by
-  rw [product, map_orderedProduct]
-  simp only [intoConverted_jet]
-  rfl
-
-/-- The variational derivatives of the images are the images of the variational derivatives. -/
-theorem euler_intoConverted (i : ι) (x : Alg odd H) :
-    euler (cotangentOdd H' T' odd) (.inl i) (intoConverted odd u T' x) =
-      intoConverted odd u T' (euler odd i x) := by
-  induction mem_wordSpan odd x using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨n, a, p, -, rfl⟩ := hx
-    rw [intoConverted_product]
-    cases n with
-    | zero =>
-      have h1 {ν : Type} (o : ν → Bool) {K : ℕ} (a : Fin 0 → ν) (p : Fin 0 → Fin K → ℕ) :
-        product o a p = algebraMap ℂ _ 1 := (map_one _).symm
-      rw [h1, h1, euler_scalar, euler_scalar, map_zero]
-    | succ n =>
-      rw [euler_word, euler_word, map_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      simp only [Function.comp_apply, Sum.inl.injEq, newOrder_sum]
-      split_ifs
-      · rw [map_smul, intoConverted_iterD, intoConverted_product]
-        rfl
-      · exact (map_zero _).symm
-  | zero => simp only [map_zero]
-  | add x y _ _ hx hy => simp only [map_add, hx, hy]
-  | smul c x _ hx => simp only [map_smul, hx]
-
-variable {odd}
-
-/-- The variational derivative in a momentum of the product of a momentum and an operator without
-momenta. -/
-theorem euler_momentum_mul {x : Alg (cotangentOdd H T odd) H} (hx : x ∈ baseJets H T odd)
-    (c a : ι) : euler (cotangentOdd H T odd) (.inr a) (jet _ (.inr c) 0 * x) =
-      if c = a then x else 0 := by
-  have h (p : Fin H → ℕ) : partialJet (cotangentOdd H T odd) (.inr a) p
-      (jet (cotangentOdd H T odd) (.inr c) 0 * x) = if c = a ∧ 0 = p then x else 0 := by
-    rw [partialJet_mul, partialJet_base a p hx, mul_zero, add_zero, partialJet_jet]
-    simp only [Sum.inr.injEq, ite_mul, one_mul, zero_mul]
-  rw [euler_partial _ _ _ fun p h0 => (h p).trans (ite_eq_right fun h' => h0 h'.2.symm), h]
-  simp only [and_true]
-
-end Operators
-
 namespace PairingData
-
-/-! ### Evolutionary vector fields -/
-
-section Evolution
-
-variable {ν : Type} {H T k : ℕ} (C : PairingData ν H T) {V Q : ν → Alg C.odd H}
-
-/-- An evolutionary vector field acts on the interactions. -/
-theorem evolution_class (hV : ∀ i, Homogeneous C.odd ((C.odd i).toNat + k) (V i)) {x : Alg C.odd H}
-    (hx : C.localClass x = 0) : C.localClass (C.evolution V hV x) = 0 :=
-  C.localClass_detect (C.localClass ∘ₗ C.evolution V hV) (fun a y => by
-    rw [LinearMap.comp_apply, ← iterD_single, C.evolution_iterD, iterD_single,
-      C.localClass_derivative]) (by
-    rw [LinearMap.comp_apply, ← map_one (algebraMap ℂ (Alg C.odd H)), C.evolution_scalar,
-      map_zero]) hx
-
-/-- A total derivative is an evolutionary vector field. Its characteristics are the derivatives of
-the fields. -/
-theorem evolution_total (z : Fin H)
-    (hV : ∀ i, Homogeneous C.odd ((C.odd i).toNat + 0) ((derivatives _ H).D z (jet C.odd i 0)))
-    (x : Alg C.odd H) : C.evolution (fun i => (derivatives _ H).D z (jet C.odd i 0)) hV x =
-      (derivatives _ H).D z x := by
-  induction x using Operator.induction with
-  | c z => rw [evolution_scalar, derivative_scalar]
-  | j i p => rw [evolution_jet, step, step, iterD_jet, zero_add, add_comm]
-  | mul x y hx hy => rw [evolution_mul, hx, hy, twist_zero, Derivatives.leibniz]
-  | add x y hx hy => rw [map_add, map_add, hx, hy]
-
-/-- **The commutator** of an even and an odd evolutionary vector field is the evolutionary vector
-field whose characteristics are its values on the fields. -/
-theorem evolution_commutator (hV : ∀ i, Homogeneous C.odd ((C.odd i).toNat + 0) (V i))
-    (hQ : ∀ i, Homogeneous C.odd ((C.odd i).toNat + 1) (Q i))
-    (hW : ∀ i, Homogeneous C.odd ((C.odd i).toNat + 1)
-      (C.evolution V hV (Q i) - C.evolution Q hQ (V i))) (x : Alg C.odd H) :
-    C.evolution V hV (C.evolution Q hQ x) - C.evolution Q hQ (C.evolution V hV x) =
-      C.evolution (fun i => C.evolution V hV (Q i) - C.evolution Q hQ (V i)) hW x := by
-  induction x using Operator.induction with
-  | c z => simp only [evolution_scalar, map_zero, sub_zero]
-  | j i p => simp only [evolution_jet, evolution_iterD, map_sub]
-  | mul x y hx hy =>
-    have h1 : C.evolution V hV (twist _ 1 x) = twist _ 1 (C.evolution V hV x) := by
-      rw [twist_odd _ odd_one, twist_odd _ odd_one]
-      exact ((reflect_derivation _ _ _ _ x).trans (by rw [pow_zero, one_smul]; rfl)).symm
-    simp only [evolution_mul, map_add, twist_zero, h1, ← hx, ← hy]
-    noncomm_ring
-  | add x y hx hy =>
-    rw [map_add, map_add, map_add, map_add, map_add, ← hx, ← hy]
-    abel
-
-end Evolution
-
-/-! ### The BRST variation generated by a density -/
-
-section Charge
-
-variable {ι : Type} {H T : ℕ} (G : PairingData ι H T)
-
-/-- The sign from the exchange of the variational derivatives of a density in two paired fields. -/
-theorem pair_exchange (hd : 0 < H + T) (hG : G.fields.Compatible) (i j : ι) : G.pair i j *
-    (-1) ^ ((H + T + (G.odd i).toNat) * (H + T + (G.odd j).toNat)) = G.pair j i := by
-  have hc : G.pair j i = (-1 : ℂ) ^ (H + T) * exchange G.odd i j * G.pair i j := hG i j
-  by_cases h0 : G.pair i j = 0
-  · rw [hc, h0, zero_mul, mul_zero]
-  have hp := G.parity i j h0
-  obtain ⟨d, hd'⟩ : ∃ d, H + T = d + 1 := ⟨H + T - 1, by omega⟩
-  rw [hd', Nat.add_sub_cancel] at hp
-  have h1 : (d + 1 + (G.odd i).toNat) * (d + 1 + (G.odd j).toNat) = d * (d + 1) + (d + 1) +
-      ((G.odd i).toNat + (G.odd j).toNat) * (d + 1) + (G.odd i).toNat * (G.odd j).toNat := by ring
-  rw [hc, exchange_eq, hd', h1, pow_add, pow_add, pow_add, pow_mul _ (_ + _), hp, ← pow_mul,
-    (Nat.even_mul_succ_self d).neg_one_pow]
-  ring
-
-variable [Fintype ι]
-
-/-- **The BRST variation** `𝒬 φ^j = ∑_i ⟨φ^i, φ^j⟩ E_i F` of the field `φ^j`, generated by the
-density `F`. Here `E_i` is the variational derivative. For the bulk `ℂ^(h+r) × ℝ^(t+s)` of a defect
-this is `Defect.Intrinsic.fieldVariation`, by definition. -/
-def fieldCharge (F : Alg G.odd H) (j : ι) : Alg G.odd H := ∑ i, G.pair i j • euler G.odd i F
-
-theorem fieldCharge_parity (hd : 0 < H + T) {F : Alg G.odd H} (hF : Homogeneous G.odd (H + T) F)
-    (j : ι) : Homogeneous G.odd ((G.odd j).toNat + 1) (G.fieldCharge F j) := by
-  refine Homogeneous.sum _ fun i _ => ?_
-  by_cases h0 : G.pair i j = 0
-  · rw [h0, zero_smul]
-    exact Homogeneous.zero
-  · refine ((hF.euler i).congr ?_).smul _
-    have hp := G.parity i j h0
-    obtain ⟨d, hd⟩ : ∃ d, H + T = d + 1 := ⟨H + T - 1, by omega⟩
-    rw [hd, Nat.add_sub_cancel] at hp
-    rw [hd, pow_add, pow_succ, ← hp]
-    cases G.odd i <;> cases G.odd j <;> norm_num
-
-/-- The sum `∑ 𝒬 φ^j E_j F` is `𝒬 F` up to total derivatives, and its class is the classical bracket
-of `F` with itself. -/
-theorem localClass_fieldCharge (F : Alg G.odd H) :
-    G.localClass (∑ j, G.fieldCharge F j * euler G.odd j F) = G.selfBracket F := by
-  simp only [fieldCharge, Finset.sum_mul, smul_mul_assoc, map_sum, map_smul]
-  exact Finset.sum_comm
-
-section Variation
-
-variable (hd : 0 < H + T) (hG : G.fields.Compatible) {F : Alg G.odd H}
-  (hF : Homogeneous G.odd (H + T) F) (h : G.selfBracket F = 0) {V : ι → Alg G.odd H}
-  (hV : ∀ i, Homogeneous G.odd ((G.odd i).toNat + 0) (V i))
-
-include hd hG hF h
-
-/-- Let `F` solve the classical master equation, and let `δ` be an even evolutionary vector field.
-Then `∑ δ(𝒬 φ^i) E_i F` is a total derivative, up to a constant. For this is one half of the
-variation of `∑ 𝒬 φ^i E_i F`, because the pairing is symmetric. -/
-theorem sum_variation_charge :
-    ∑ i, G.localClass (G.evolution V hV (G.fieldCharge F i) * euler G.odd i F) = 0 := by
-  let E (i : ι) := euler G.odd i F
-  have h1 (k i : ι) : G.pair k i • G.localClass (E k * G.evolution V hV (E i)) =
-      G.pair i k • G.localClass (G.evolution V hV (E i) * E k) := by
-    have h2 : Homogeneous G.odd (H + T + (G.odd i).toNat + 0) (G.evolution V hV (E i)) :=
-      derivation_homogeneous G.odd 0 _ (fun i p => (hV i).iterD p) (hF.euler i)
-    rw [homogeneous_commute (hF.euler k) h2, map_smul, smul_smul, add_zero, G.pair_exchange hd hG]
-  have h2 : ∑ i, G.localClass (G.fieldCharge F i * G.evolution V hV (E i)) =
-      ∑ i, G.localClass (G.evolution V hV (G.fieldCharge F i) * E i) := by
-    simp only [fieldCharge, map_sum, map_smul, Finset.sum_mul, smul_mul_assoc]
-    rw [Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => h1 k i, Finset.sum_comm]
-  have h3 := G.evolution_class hV ((G.localClass_fieldCharge F).trans h)
-  simp only [map_sum, evolution_mul, twist_zero, map_add, Finset.sum_add_distrib] at h3
-  rw [h2, ← two_smul ℂ] at h3
-  exact (smul_eq_zero.mp h3).resolve_left two_ne_zero
-
-include hV in
-/-- Let `F` solve the classical master equation. For operators `V^i` with the parities of the fields
-`∑ ± V^i 𝒬 E_i F` is a total derivative, up to a constant. The proof compares the two orders of the
-charge and of the vector field `δ φ^i = V^i` on `F`. -/
-theorem sum_variation_euler : ∑ i, (-1 : ℂ) ^ (G.odd i).toNat • G.localClass (V i *
-    G.evolution (G.fieldCharge F) (G.fieldCharge_parity hd hF) (euler G.odd i F)) = 0 := by
-  let hQ := G.fieldCharge_parity hd hF
-  have hW (i : ι) : Homogeneous G.odd ((G.odd i).toNat + 1)
-      (G.evolution V hV (G.fieldCharge F i) - G.evolution (G.fieldCharge F) hQ (V i)) := by
-    have h1 : Homogeneous G.odd ((G.odd i).toNat + 1 + 0) (G.evolution V hV (G.fieldCharge F i)) :=
-      derivation_homogeneous G.odd 0 _ (fun i p => (hV i).iterD p) (hQ i)
-    have h2 : Homogeneous G.odd ((G.odd i).toNat + 0 + 1)
-        (G.evolution (G.fieldCharge F) hQ (V i)) :=
-      derivation_homogeneous G.odd 1 _ (fun i p => (hQ i).iterD p) (hV i)
-    rw [sub_eq_add_neg, ← neg_one_smul ℂ]
-    exact h1.add (h2.smul _)
-  -- the charge of `δ F`, which is `∑ V^i E_i F` up to a total derivative
-  have h1 : G.localClass (G.evolution V hV F - ∑ i, V i * euler G.odd i F) = 0 := by
-    rw [map_sub, G.localClass_vary, map_sum, sub_self]
-  have h2 := G.evolution_class hQ h1
-  have h3 (i : ι) : twist G.odd 1 (V i) = (-1 : ℂ) ^ (G.odd i).toNat • V i := by
-    rw [twist_homogeneous 1 (hV i), one_mul, add_zero]
-  simp only [map_sub, map_sum, evolution_mul, map_add, h3, smul_mul_assoc, map_smul,
-    Finset.sum_add_distrib] at h2
-  -- the variation of `𝒬 F`
-  have h4 : G.localClass (G.evolution V hV (G.evolution (G.fieldCharge F) hQ F)) = 0 := by
-    refine G.evolution_class hV ((G.localClass_vary _ hQ F).trans ?_)
-    rw [← map_sum, G.localClass_fieldCharge, h]
-  -- the commutator
-  have h5 := congrArg G.localClass (G.evolution_commutator hV hQ hW F)
-  rw [G.localClass_vary _ hW, map_sub, h4] at h5
-  simp only [sub_mul, map_sub, Finset.sum_sub_distrib, G.sum_variation_charge hd hG hF h hV] at h5
-  rw [zero_sub, zero_sub, neg_inj] at h5
-  rwa [h5, sub_add_cancel_left, neg_eq_zero] at h2
-
-end Variation
-
-/-- An odd vector field on the fields `X^j` and the momenta. If its values on the fields `X^j` are
-the images of `Q^j`, it maps the image of an operator to the image of its variation under
-`φ^j ↦ Q^j`. -/
-theorem derivation_intoConverted {ι : Type} {H T H' T' : ℕ} (G : PairingData ι H T)
-    (u : Fin H ↪ Fin H') {Q : ι → Alg G.odd H}
-    (hQ : ∀ j, Homogeneous G.odd ((G.odd j).toNat + 1) (Q j))
-    {V : ι ⊕ ι → Alg (cotangentOdd H' T' G.odd) H'}
-    (hV : ∀ i p, Homogeneous (cotangentOdd H' T' G.odd)
-      ((cotangentOdd H' T' G.odd i).toNat + 1) (iterD _ p (V i)))
-    (h : ∀ j, V (.inl j) = intoConverted G.odd u T' (Q j)) (x : Alg G.odd H) :
-    derivation (cotangentOdd H' T' G.odd) 1 (fun i p => iterD _ p (V i)) hV
-      (intoConverted G.odd u T' x) = intoConverted G.odd u T' (G.evolution Q hQ x) := by
-  induction x using Operator.induction with
-  | c z => rw [AlgHom.commutes, derivation_scalar, evolution_scalar, map_zero]
-  | j i p => rw [intoConverted_jet, derivation_jet, h, evolution_jet, intoConverted_iterD]
-  | mul x y hx hy =>
-    rw [map_mul, derivation_mul, hx, hy, evolution_mul, map_add, map_mul, map_mul,
-      twist_odd _ odd_one, twist_odd _ odd_one, reflect_intoConverted]
-  | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
-
-/-- **The variational derivatives of a solution of the classical master equation are BRST closed.**
-The proof adds a letter `ε^i` for each field `φ^i`, of the same parity and without pairings, and
-applies `sum_variation_euler` to `δ φ^i = ε^i`. -/
-theorem charge_euler (hd : 0 < H + T) (hG : G.fields.Compatible) {F : Alg G.odd H}
-    (hF : Homogeneous G.odd (H + T) F) (h : G.selfBracket F = 0) (i : ι) :
-    G.evolution (G.fieldCharge F) (G.fieldCharge_parity hd hF) (euler G.odd i F) = 0 := by
-  let o := cotangentOdd H (H + 1) G.odd
-  let C : PairingData (ι ⊕ ι) H T := {
-    odd := o
-    pair := fun i j => match i, j with
-      | .inl i, .inl j => G.pair i j
-      | _, _ => 0
-    parity := fun i j => by
-      rcases i with i | i <;> rcases j with j | j
-      · exact G.parity i j
-      all_goals exact fun h => absurd rfl h }
-  let I := intoConverted G.odd (Function.Embedding.refl (Fin H)) (H + 1)
-  have hC : C.fields.Compatible := by
-    intro i j
-    rcases i with i | i <;> rcases j with j | j
-    · exact hG i j
-    all_goals exact (mul_zero _).symm
-  have hI {x : Alg G.odd H} (hx : G.localClass x = 0) : C.localClass (I x) = 0 :=
-    map_class (G := G) (G' := C) I (fun a x => intoConverted_derivative _ _ _ a x) hx
-  have hE (e : ι) : euler o (.inl e) (I F) = I (euler G.odd e F) := euler_intoConverted _ _ _ e F
-  have hF' : Homogeneous o (H + T) (I F) := hF.intoConverted _ _
-  have h2 (j : ι) : C.fieldCharge (I F) (.inl j) = I (G.fieldCharge F j) := by
-    rw [fieldCharge, Fintype.sum_sum_type]
-    change ∑ i, G.pair i j • euler o (.inl i) (I F) + ∑ i : ι, (0 : ℂ) • _ = _
-    simp only [hE, zero_smul, Finset.sum_const_zero, add_zero, fieldCharge, map_sum, map_smul]
-  -- the classical master equation with the additional letters
-  have hs : C.selfBracket (I F) = 0 := by
-    rw [← C.localClass_fieldCharge, Fintype.sum_sum_type]
-    refine (congrArg _ ?_).trans (hI ((G.localClass_fieldCharge F).trans h))
-    rw [map_sum]
-    refine (congrArg₂ (· + ·) (Finset.sum_congr rfl fun j _ => ?_)
-      (Finset.sum_eq_zero fun a _ => ?_)).trans (add_zero _)
-    · rw [h2, map_mul]
-      exact congrArg _ (hE j)
-    · exact (congrArg _ (euler_base (intoConverted_base _ _ _ F) a)).trans (mul_zero _)
-  -- the variation of the fields by the additional letters
-  let V : ι ⊕ ι → Alg o H := Sum.elim (fun i => jet o (.inr i) 0) fun _ => 0
-  have hV (i : ι ⊕ ι) : Homogeneous o ((o i).toNat + 0) (V i) := by
-    rcases i with i | i
-    · have h1 : o (.inr i) = o (.inl i) := by
-        change (G.odd i ^^ decide (Odd (H + (H + 1) - 1))) = G.odd i
-        rw [decide_eq_false (Nat.not_odd_iff_even.mpr ⟨H, by omega⟩), Bool.xor_false]
-      rw [← h1]
-      exact homogeneous_jet o (.inr i) 0
-    · exact Homogeneous.zero
-  let y (i : ι) := G.evolution (G.fieldCharge F) (G.fieldCharge_parity hd hF) (euler G.odd i F)
-  have h3 (e : ι) : C.evolution (C.fieldCharge (I F)) (C.fieldCharge_parity hd hF')
-      (euler o (.inl e) (I F)) = I (y e) := by
-    rw [hE]
-    exact G.derivation_intoConverted _ _ _ h2 _
-  have h4 : C.localClass (∑ i, (-1 : ℂ) ^ (G.odd i).toNat • (jet o (.inr i) 0 * I (y i))) = 0 := by
-    refine (map_sum _ _ _).trans ((Finset.sum_congr rfl fun j _ => ?_).trans
-      ((add_zero _).symm.trans ((congrArg (_ + ·) (Finset.sum_eq_zero fun a _ => ?_).symm).trans
-        ((Fintype.sum_sum_type _).symm.trans (C.sum_variation_euler hd hC hF' hs hV)))))
-    · rw [map_smul, ← h3]
-      rfl
-    · exact (congrArg _ ((congrArg C.localClass (zero_mul _)).trans (map_zero _))).trans
-        (smul_zero _)
-  -- the variational derivative in `ε^i`
-  have h5 (j : ι) : euler o (.inr i) ((-1 : ℂ) ^ (G.odd j).toNat • (jet o (.inr j) 0 * I (y j))) =
-      if j = i then (-1 : ℂ) ^ (G.odd j).toNat • I (y j) else 0 := by
-    rw [map_smul, euler_momentum_mul (intoConverted_base _ _ _ _), smul_ite, smul_zero]
-  have h6 := (Finset.sum_congr rfl fun j _ => h5 j).symm.trans
-    ((map_sum _ _ _).symm.trans (C.euler_class (.inr i) h4))
-  rw [Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ i)] at h6
-  exact (map_eq_zero_iff I (intoConverted_injective _ _ _)).mp
-    ((smul_eq_zero.mp h6).resolve_left (pow_ne_zero _ (by norm_num)))
-
-/-- **The BRST operator squares to zero on the fields** if `F` solves the classical master
-equation. -/
-theorem fieldCharge_square (hd : 0 < H + T) (hG : G.fields.Compatible) {F : Alg G.odd H}
-    (hF : Homogeneous G.odd (H + T) F) (h : G.selfBracket F = 0) (j : ι) :
-    G.evolution (G.fieldCharge F) (G.fieldCharge_parity hd hF) (G.fieldCharge F j) = 0 := by
-  conv_lhs => rw [show G.fieldCharge F j = ∑ i, G.pair i j • euler G.odd i F from rfl]
-  rw [map_sum]
-  exact Finset.sum_eq_zero fun i _ => by rw [map_smul, G.charge_euler hd hG hF h, smul_zero]
-
-end Charge
 
 /-! ### The kinetic term of the new direction -/
 
@@ -665,11 +240,11 @@ every field `φ^j` there are the field `X^j` and its momentum `b_j`, and the den
 `∑_j b_j 𝒬 X^j + (κ/2) ∑ ω_(ij) X^i ∂_z X^j`. -/
 def converted (hd : H' + T' + 1 = H + T) {F : Alg G.odd H} (hF : Homogeneous G.odd (H + T) F)
     (κ : ℂ) : MomentumData H' T' G.odd where
-  Q j := intoConverted G.odd u T' (G.fieldCharge F j)
+  Q j := intoConverted G.odd u T' (G.fieldVariation F j)
   W := κ • kineticTerm K z T'
   baseQ _ := intoConverted_base _ u T' _
   baseW := Subalgebra.smul_mem _ (kineticTerm_base K z) _
-  parityQ j := (G.fieldCharge_parity (by omega) hF j).intoConverted u T'
+  parityQ j := (G.fieldVariation_parity (by omega) hF j).intoConverted u T'
   parityW := (kineticTerm_parity K z hd).smul _
 
 variable (hd : H' + T' + 1 = H + T) {F : Alg G.odd H} (hF : Homogeneous G.odd (H + T) F)
@@ -717,24 +292,25 @@ theorem localClass_dzPart : (cotangent H' T' G.odd).localClass
   have h3 (k : ι) : euler C.odd (.inl k) (intoConverted G.odd u T' F) =
       intoConverted G.odd u T' (euler G.odd k F) := euler_intoConverted _ u T' k F
   have h4 : (converted K u z hd hF 0).density = ∑ a, jet C.odd (.inr a) 0 *
-      intoConverted G.odd u T' (G.fieldCharge F a) :=
+      intoConverted G.odd u T' (G.fieldVariation F a) :=
     (congrArg (_ + ·) (zero_smul _ _)).trans (add_zero _)
   rw [C.localClass_vary, Fintype.sum_sum_type, h4]
   simp only [h2, h3, mul_zero, map_zero, Finset.sum_const_zero, add_zero, dzPart, Sum.elim_inl,
-    fieldCharge, map_sum, map_smul, Finset.sum_mul, Finset.mul_sum, smul_mul_assoc, mul_smul_comm]
+    fieldVariation, map_sum, map_smul, Finset.sum_mul, Finset.mul_sum, smul_mul_assoc,
+    mul_smul_comm]
   exact Finset.sum_comm
 
 /-- The charge of the converted theory on the image of an operator is the image of its BRST
 variation. -/
 theorem converted_charge_apply (κ : ℂ) (x : Alg G.odd H) :
     (converted K u z hd hF κ).charge (intoConverted G.odd u T' x) = intoConverted G.odd u T'
-      (G.evolution (G.fieldCharge F) (G.fieldCharge_parity (by omega) hF) x) :=
+      (G.evolution (G.fieldVariation F) (G.fieldVariation_parity (by omega) hF) x) :=
   G.derivation_intoConverted u _ _ (fun _ => rfl) x
 
 /-- `𝒬² = 0` on the fields of the converted theory, if this holds in the old theory. It holds there
-if `F` solves the classical master equation (`fieldCharge_square`). -/
-theorem converted_charge (hQ : ∀ j, G.evolution (G.fieldCharge F)
-    (G.fieldCharge_parity (by omega) hF) (G.fieldCharge F j) = 0) (κ : ℂ) (j : ι) :
+if `F` solves the classical master equation (`fieldVariation_square`). -/
+theorem converted_charge (hQ : ∀ j, G.evolution (G.fieldVariation F)
+    (G.fieldVariation_parity (by omega) hF) (G.fieldVariation F j) = 0) (κ : ℂ) (j : ι) :
     (converted K u z hd hF κ).charge ((converted K u z hd hF κ).Q j) = 0 :=
   (converted_charge_apply K u z hd hF κ _).trans ((congrArg _ (hQ j)).trans (map_zero _))
 

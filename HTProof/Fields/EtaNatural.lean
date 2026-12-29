@@ -1,12 +1,15 @@
 module
 
-public import HTProof.Fields.EtaField
+public import HTProof.Fields.PresentedCoupling
 
 /-!
-# Naturality in the parameter algebra
+# The vector field and changes of the parameters
 
-Layer D, statement D1. Map both coupling spaces by scalar extension
-and compare the vector fields. The nilpotence bounds can differ.
+Layer D, for statement D1 of `SPEC.md`, section 5. Let `φ` be a homomorphism from an algebra of
+parameters `P` to another one `Q`, which is compatible with the ideals, the parities and the loop
+parameters. It maps couplings over `P` to couplings over `Q` (`mapCoupling` in
+`PresentedCoupling.lean`), and `η(φ g) = φ η(g)` (`eta_natural`). The two ideals can have different
+powers which are zero.
 -/
 
 @[expose] public section
@@ -23,22 +26,7 @@ variable {ι R S β : Type} [Ring R] [Algebra ℂ R] [Ring S] [Algebra ℂ S]
   (hi : ∀ x ∈ P.ideal, φ x ∈ Q.ideal)
   (ht : ∀ x, Q.parity (φ x) = φ (P.parity x))
 
-theorem present_map [Fintype β] (X : β → JetWord ι H) (c : β → R) :
-    φ.toLinearMap.lTensor _ (G.present X c) = G.present X (φ ∘ c) := by
-  simp only [present,map_sum,LinearMap.lTensor_tmul]
-  rfl
-
-def mapCoupling (hi : ∀ x ∈ P.ideal, φ x ∈ Q.ideal)
-    (ht : ∀ x, Q.parity (φ x) = φ (P.parity x)) (g : G.SpaceAt P d) : G.SpaceAt Q d :=
-  ⟨φ.toLinearMap.lTensor _ g.val,by
-    obtain ⟨β,_,X,v,c,hp,hc,hv,he⟩ :=
-      G.coupling_presentation P.parity P.ideal d P.invol P.stable g.prop
-    rw [← he,present_map]
-    refine G.presented_mem Q.parity Q.ideal d ⟨β,inferInstance,X,v,φ ∘ c,hp,
-      fun i => hi _ (hc i),?_,rfl⟩
-    intro i
-    rw [Function.comp_apply,ht,hv,map_smul]⟩
-
+/-- **The vector field commutes with changes of the parameters.** -/
 theorem eta_natural (hh : φ P.hbar = Q.hbar) (g : G.SpaceAt P (H+T)) :
     G.mapCoupling P Q φ hi ht (G.eta hd hG P g) =
       G.eta hd hG Q (G.mapCoupling P Q φ hi ht g) := by

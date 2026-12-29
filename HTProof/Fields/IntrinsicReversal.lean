@@ -3,7 +3,14 @@ module
 public import HTProof.Fields.IntrinsicVolumePermutation
 
 /-!
-# Reversals of both species of propagators in the ambient kernel
+# The amplitude of a graph after the reversal of some edges
+
+Layer F, for statement D8 of `SPEC.md`, section 7. If an edge is reversed, its form is multiplied by
+`(-1)^k` with the degree `k` of the form, the dimension of the defect for a defect edge and the
+dimension of the bulk for a bulk edge. Every holomorphic derivative in the shift of the edge gives
+another factor `-1` (`reflectWord`). This is proved for the integrand of a graph (`source_reverse`)
+and for the amplitude at the scale `L` (`volume_reverse`), when the edges in a set `S` are reversed.
+The sign for the forms is `reversal E S`.
 -/
 
 @[expose] public section
@@ -16,9 +23,13 @@ variable {n m k h t r s : ℕ}
   (D : Finset (Fin n)) (B : Graph n m) (E S : Finset (Fin m)) (p : X n m h t r s)
   (q : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
 
+/-- The sign for the reversal of the edges in `S`: the product over these edges of `(-1)^k`, where
+`k` is the dimension of the defect for an edge in the set `E` of the defect edges and the dimension
+of the bulk for the other edges. -/
 def reversal (h t r s : ℕ) : ℂ :=
   ∏ i, if i ∈ S then (-1 : ℂ)^(Graph.Defect.Intrinsic.edgeDegree E h t r s i) else 1
 
+/-- The sign is `1` or `-1`. -/
 theorem reversal_sq :
     reversal E S h t r s * reversal E S h t r s = 1 := by
   rw [reversal, ← Finset.prod_mul_distrib]
@@ -27,6 +38,7 @@ theorem reversal_sq :
   · rw [← mul_pow]; simp
   · simp
 
+/-- The defect edges still join vertices on the defect if the edges in `S` are reversed. -/
 theorem reversal_allowed (ha : E ⊆ B.edgeSet D) : E ⊆ (B.orient S).edgeSet D := by
   intro i hi
   have h := (Graph.mem_edgeSet B D i).mp (ha hi)
@@ -41,6 +53,7 @@ private theorem forms_neg {H T : ℕ} (φ : X n m h t r s →L[ℝ] SpaceTime H 
   funext x
   simp only [Pi.mul_apply,Pi.pow_apply,Pi.neg_apply,Pi.one_apply,Form.ofFun,map_pow,map_neg,map_one]
 
+/-- The product of the forms of all edges after the reversal of the edges in `S`. -/
 theorem blocks_reverse :
     (blocks (B.orient S) E h t r s).prod p =
       reversal E S h t r s • (blocks B E h t r s).prod p := by
@@ -66,6 +79,7 @@ private theorem lift_reverse : (B.orient S).lift = B.lift.orient S := by
   unfold Graph.lift orient
   congr 1 <;> funext i <;> simp [apply_ite Fin.castSucc]
 
+/-- The scalar factor of the integrand does not change if edges are reversed. -/
 theorem weight_reverse :
     Graph.Defect.Intrinsic.weight (B.orient S) E p = Graph.Defect.Intrinsic.weight B E p := by
   rw [Graph.Defect.Intrinsic.weight,Graph.Defect.Intrinsic.weight,
@@ -77,6 +91,7 @@ theorem weight_reverse :
   · simpa using weightAt_negSpace (0 : Fin (h+r) → ℂ) (B.lift.anchoredEdgeMap i p)
   · rfl
 
+/-- **The integrand of a graph after the reversal of the edges in `S`.** -/
 theorem source_reverse :
     Graph.Defect.Intrinsic.source (B.orient S) E q a p =
       (reversal E S h t r s * reflectWord S q) • Graph.Defect.Intrinsic.source B E q a p := by
@@ -90,6 +105,7 @@ theorem source_reverse :
   rw [← mul_smul_comm,smul_comm]
   simp only [smul_smul,mul_assoc]
 
+/-- **The amplitude at the scale `L` after the reversal of the edges in `S`.** -/
 theorem volume_reverse (ha : E ⊆ B.edgeSet D) (L : ℝ) :
     Graph.Defect.Intrinsic.graphValue D (B.orient S) E q a L =
       (reversal E S h t r s * reflectWord S q) *

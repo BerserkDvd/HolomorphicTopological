@@ -1,12 +1,18 @@
 module
 
 public import HTProof.Universal.DefectCornerIntegral
+public import HTProof.Universal.DefectCornerSum
 
 /-!
-# Cancellation of all upper pairs
+# The sum over all upper faces
 
-Section 7, U7. Swapping the marked times preserves the domain and negates
-the current. Only the surface evaluated on the differential remains.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). For every edge `i` of a graph take
+the face `{t_i = L}` (`markTime`) and its boundary term, `Corner.boundary`. This contains integrals
+over the faces of codimension two where also `t_j = L` for another edge `j` (`doubleUpper`). They
+cancel in the sum over `i`, because the flux with `dt_i dt_j` is antisymmetric in the two edges
+(`double_swap`, `double_zero`). There remains the integral for the differential `𝐝 a` of the test
+form over the upper faces of the graph, `surface`, multiplied by `-L` (`boundary_sum`). The factor
+`L` comes from the time which is not used (`DefectCornerIntegral.lean`).
 -/
 
 @[expose] public section
@@ -17,11 +23,15 @@ open scoped Classical
 open Function
 variable {h t r s : ℕ} (d : Diagram h t r s) {L : ℝ} (hL : 0 < L)
 
+/-- The graph `d` together with the face `{t_i = L}`. -/
 def markTime (hL : 0 < L) (i : Fin (d.m+1)) : Corner h t r s := ⟨d,i,L,hL⟩
 
+/-- The integral of the flux over the part of the cube where the times of `i` and `j` are `L`. The
+time of `i` is kept as a variable which is not used. -/
 def doubleUpper (hL : 0 < L) (i j : Fin (d.m+1)) :=
   ∫ u in Set.Icc (fun _ : Fin d.m => (0 : ℝ)) (fun _ => L), (d.markTime hL i).faces j L u
 
+/-- **The integral `doubleUpper` changes its sign** when `i` and `j` are exchanged. -/
 theorem double_swap (i j : Fin (d.m+1)) :
     d.doubleUpper hL i j = -d.doubleUpper hL j i := by
   obtain ⟨τ,hτ⟩ := exists_face_perm (Equiv.swap j i) j
@@ -70,6 +80,7 @@ theorem double_swap (i j : Fin (d.m+1)) :
   simp only [Corner.faces,Corner.frozen,Corner.vector,Corner.freeze,markTime,comp_apply,he]
   rw [Second.flow_swap,mul_neg]
 
+/-- The sum of the integrals `doubleUpper` over all pairs of edges is zero. -/
 theorem double_zero : ∑ i, ∑ j, d.doubleUpper hL i j = 0 := by
   have h : (∑ i, ∑ j, d.doubleUpper hL i j) = -∑ i, ∑ j, d.doubleUpper hL i j := by
     conv_rhs => rw [Finset.sum_comm]
@@ -78,6 +89,8 @@ theorem double_zero : ∑ i, ∑ j, d.doubleUpper hL i j = 0 := by
   exact (mul_eq_zero.mp (show (2 : ℂ) * (∑ i, ∑ j, d.doubleUpper hL i j) = 0 by
     rw [two_mul]; exact eq_neg_iff_add_eq_zero.mp h)).resolve_left two_ne_zero
 
+/-- **The sum of the boundary terms over all upper faces** is `-L` times the sum `surface` of the
+integrals over the upper faces for the differential of the test form. -/
 theorem boundary_sum :
     (∑ i, (d.markTime hL i).boundary) =
       -((L : ℂ) * surface d.D d.G d.q (Form.d (posFrame _ _ _) d.a) L) := by

@@ -1,12 +1,25 @@
 module
 
+public import HTProof.Analysis.GrassmannIdentify
+public import HTProof.Universal.DefectRelative
 public import HTProof.Universal.DefectSecondCurrent
+public import HTProof.Universal.GraphPartialJet
 
 /-!
-# The mixed trace with an exterior mark
+# The integrand of a graph with the differentials of two Schwinger times
 
-Section 7, U7. Partial diagonal pullback and movement of the inner
-mark hold before taking the final coefficient.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). The differentials of the Schwinger
+times of two edges are inserted into the integrand of a graph `Γ`, that of a marked edge `ω` and
+that of an edge `e`. The statements are those of `DefectFacePull.lean` and `DefectMove.lean` with
+the additional differential of the time of `ω`. Let `S` be a set of vertices with `τ(Γ[S]) = 0`, and
+let `e` be an edge in `S`, that is, with both ends in `S`.
+
+* `trace_partial`: the value of the integrand with a constant test form does not change if the
+  differentials of the positions of vertices in `S` are identified.
+* `tight_trace`: if `f` is an edge in `S` as well, `t_f` times the value for the edges `ω` and `e`
+  is `t_e` times the value for `ω` and `f`.
+* `field_trace`: the component of the current with two time differentials is this value for the test
+  form at the given positions, times the factors of the derivatives and a power of `π`.
 -/
 
 @[expose] public section
@@ -19,6 +32,9 @@ variable {n m k h t r s : ℕ} {D : Finset (Fin n)} {G : Graph n m}
 
 variable (ω : Fin m)
 
+/-- The value of the integrand with the differentials of the times of `ω` and `e`, as a linear
+function of the constant test form: the top coefficient of the product with the restricted
+propagators. -/
 def traceForm (D : Finset (Fin n)) (G : Graph n m) (e : Fin m) (p : X n m h t r s) :
     Grassmann (PosDir n (h+r) (t+s)) →ₗ[ℂ] ℂ :=
   coeff Finset.univ ∘ₗ
@@ -26,6 +42,8 @@ def traceForm (D : Finset (Fin n)) (G : Graph n m) (e : Fin m) (p : X n m h t r 
     LinearMap.mulLeft ℂ (ExteriorAlgebra.ι ℂ (proj D m h t r s (timeVec e))) ∘ₗ
     LinearMap.mulRight ℂ (product D G h t r s 0 p) ∘ₗ (pullForm D m h t r s).toLinearMap
 
+/-- For an edge `e` in a set `S` of vertices with `τ(Γ[S]) = 0` the value `traceForm` does not
+change if the differentials of the positions of vertices in `S` are identified by the map `ρ`. -/
 theorem trace_partial {p : X n m h t r s} (hp : ∀ i, 0 < p.2 i)
     (ht : tau D G S h t r s = 0) (he : e ∈ G.edgeList S)
     (ρ : Fin n → Fin n) (hρ : ∀ i, ρ i = i ∨ i ∈ S ∧ ρ i ∈ S)
@@ -56,6 +74,9 @@ theorem trace_partial {p : X n m h t r s} (hp : ∀ i, 0 < p.2 i)
   change A (θ j) * (T * P) = A (θ (R j)) * (T * P) at hz
   rw [hz]
 
+/-- The component `Second.field` of the current with the differentials of the times of `ω` and `e`
+is the value `traceForm` for the test form at the positions `z`, times the factors of the
+derivatives and the power of `π` in the volume of the positions. -/
 theorem field_trace (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
     (z : Points D h t r s m) (hp : ∀ i, 0 < z.2 i) :
     field ω D G u a (time e) z =
@@ -66,6 +87,9 @@ theorem field_trace (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+
     AlgHom.toLinearMap_apply,map_mul,projected _ _ _ _ _ he,mul_smul_comm,map_smul,smul_eq_mul,
     traceForm,LinearMap.mulRight_apply,θ,ExteriorAlgebra.map_apply_ι,timeVec]
 
+/-- For two edges `e` and `f` in a set `S` of vertices with `τ(Γ[S]) = 0`, `t_f` times the value for
+`ω` and `e` is `t_e` times the value for `ω` and `f`. This holds at positive times and all positions
+with the vertices in `D` on the defect. -/
 theorem tight_trace {f : Fin m} {q : X n m h t r s} (hq : On D q) (hp : ∀ i, 0 < q.2 i)
     (ht : tau D G S h t r s = 0) (he : e ∈ G.edgeList S) (hf : f ∈ G.edgeList S)
     (a : Grassmann (PosDir n (h+r) (t+s))) :

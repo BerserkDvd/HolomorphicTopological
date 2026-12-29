@@ -1,16 +1,17 @@
 module
 
+public import HTProof.Fields.DefectActionDescent
+public import HTProof.Fields.DefectOddInput
 public import HTProof.Fields.PlaneWaveBulk
 public import HTProof.Fields.PlaneWaveSums
-public import HTProof.Fields.DefectActionDescent
 
 /-!
 # Couplings with background letters as couplings with plane waves
 
-Layer F, for the proof of D1 for theories with a defect. Let `F` be the theory `G` with additional
-background letters. If the background fields are plane waves, a coupling of `F` becomes a finite sum
-of words of `G` times plane waves: each word is replaced by its body, the word without its
-background letters, with the sum of their momenta and a number as weight (`Bodies`). Words with
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). Let `F` be the theory `G` with
+additional background letters. If the background fields are plane waves, a coupling of `F` becomes a
+finite sum of words of `G` times plane waves: each word is replaced by its body, the word without
+its background letters, with the sum of their momenta and a number as weight (`Bodies`). Words with
 background letters only do not contribute.
 
 The value of this sum is the plane-wave value of the coupling (`Bodies.value_eq`), and the vector

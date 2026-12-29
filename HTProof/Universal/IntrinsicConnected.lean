@@ -1,13 +1,23 @@
 module
 
-public import HTProof.Universal.IntrinsicSlice
+public import HTProof.Universal.IntrinsicInsertion
+public import HTProof.Analysis.BoxSliceLimit
 
 /-!
-# Local insertions on all proper connected cuts
+# The anomaly as a sum over all connected proper subgraphs
 
-Section 7, U8(d). Nonmaximal cuts give the zero insertion at every
-positive exterior configuration. Thus each term can be integrated
-with no residual cutoff and the index set only tests connectedness.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `C` be a proper subset of
+the vertices of a graph with defect edges, with a connected induced graph `G[C]`. The contribution
+of `C` to the anomaly is given by a function of the positive times of the edges outside `G[C]`
+(`insertion`). Such sets are called cuts in the names of this file.
+
+* `insertion_zero`: this function is zero if `C` is not one of the sets `Cluster`.
+* `cut_integrable`: it is integrable over the times in `(0,L]` for all these `C`.
+* `anomaly_localCuts`: so the anomaly at the scale `L` is the contribution of the whole graph plus
+  the sum of these integrals over all `C` (`localCuts`). The index set of the sum does not depend on
+  the exponents `τ`.
+
+The defect has positive dimension and is smaller than the bulk.
 -/
 
 @[expose] public section
@@ -21,11 +31,15 @@ namespace Diagram
 variable (d : Diagram h t r s) (hd : 0 < h+t) (hc : 0 < r+s)
   {C : Finset (Fin d.n)} {S : Finset (Fin (d.m+1))} {L : ℝ}
 
+/-- The sum over the proper subsets `C` of the vertices with a connected induced graph of the
+integrals of `insertion C` over the times in `(0,L]` of the edges outside `G[C]`. -/
 def localCuts (L : ℝ) :=
   ∑ C ∈ d.connectedCuts, ∫ τ in BoxTrace.cube _ L, d.insertion C τ
 
 include hd hc
 
+/-- If a proper subset `S` of the edges is not `Maximal`, the flux near the face of `S` tends to
+zero at all positive times of the other edges. -/
 theorem slice_nonmaximal (hp : S ≠ Finset.univ) (hn : ¬d.Maximal S) :
     d.SliceLimit S 0 := by
   intro τ hτ
@@ -58,6 +72,8 @@ theorem slice_nonmaximal (hp : S ≠ Finset.univ) (hn : ¬d.Maximal S) :
     simp only [x,y,i.prop,↓reduceDIte]
     exact ⟨half_lt_self (hτ i),hl i⟩
 
+/-- If `G[C]` is connected and `C` is not one of the sets `Cluster`, the function `insertion C` is
+zero. -/
 theorem insertion_zero (ha : C ∈ d.connectedCuts) (hn : ¬d.Cluster C) : d.insertion C = 0 := by
   funext τ
   by_cases h : tau d.D d.G d.E C h t r s = 0 ∧ C.Nonempty ∧ ∀ i, 0 < τ i
@@ -69,6 +85,8 @@ theorem insertion_zero (ha : C ∈ d.connectedCuts) (hn : ¬d.Cluster C) : d.ins
       (d.slice_nonmaximal hd hc hp hx τ h.2.2)
   exact dite_eq_right h
 
+/-- The function `insertion C` is integrable over the times in `(0,L]`, for every proper subset `C`
+with a connected induced graph. -/
 theorem cut_integrable (hL : 0 < L) (ha : C ∈ d.connectedCuts) :
     IntegrableOn (d.insertion C) (BoxTrace.cube _ L) := by
   by_cases hn : d.Cluster C
@@ -76,6 +94,7 @@ theorem cut_integrable (hL : 0 < L) (ha : C ∈ d.connectedCuts) :
   rw [d.insertion_zero hd hc ha hn]
   exact integrableOn_zero
 
+/-- The contribution of the proper subgraphs to the anomaly is the sum `localCuts`. -/
 theorem proper_localCuts (hL : 0 < L) : d.proper L = d.localCuts L := by
   refine (Finset.sum_congr rfl (s₂ := d.clusters)
     (g := fun C => ∫ τ in BoxTrace.cube _ L, d.insertion C τ)
@@ -84,6 +103,7 @@ theorem proper_localCuts (hL : 0 < L) : d.proper L = d.localCuts L := by
   rw [d.insertion_zero hd hc ha (mt d.mem_clusters.mpr hn)]
   simp
 
+/-- **The anomaly as a sum over connected proper subgraphs**, for one graph. -/
 theorem anomaly_localCuts (hL : 0 < L) :
     d.anomaly L = d.collision + d.localCuts L := by
   rw [d.anomaly_eq hd hc hL,d.proper_localCuts hd hc hL]
@@ -93,8 +113,10 @@ end Diagram
 namespace Series
 variable {M : Type} [AddCommGroup M] [Module ℂ M] (x : Series h t r s M)
 
+/-- The sum `localCuts` for a finite sum of graphs with coefficients in a vector space. -/
 def localCuts (L : ℝ) := eval (fun d => d.localCuts L) x
 
+/-- **The anomaly as a sum over connected proper subgraphs**, for a finite sum of graphs. -/
 theorem anomaly_localCuts (hd : 0 < h+t) (hc : 0 < r+s) {L : ℝ} (hL : 0 < L) :
     x.anomaly L = x.collision + x.localCuts L := by
   have he (f : Diagram h t r s → ℂ) : eval f x = ∑ d ∈ x.support, f d • x d := rfl

@@ -4,11 +4,19 @@ public import HTProof.Universal.DefectExteriorTest
 public import HTProof.Universal.IntrinsicSeparate
 
 /-!
-# Smooth Gaussian decay of the mixed exterior test
+# Gaussian bounds for the exterior test form, with defect edges
 
-Section 7, U8(d). At fixed positive exterior clocks the kernel acting
-on the inner pulse is smooth, with all derivatives bounded by one
-Gaussian in the observed position and the exterior differences.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `C` be a set of vertices of
+a graph `G` with defect edges, and fix positive times. The test form times the propagators outside
+`G[C]` is called the exterior test form. It is a linear functional on the forms of the induced graph
+(`externalTest`), and its value at a fixed form `y` is a smooth function of the positions. All
+derivatives of this function are bounded by multiples of `exp (-c * energy)`, that is, by a Gaussian
+in the position of one vertex `v` and in the relative positions of the ends of the edges outside
+`G[C]` (`external_bound`). The vertex `v` and the constant `c > 0` do not depend on `y`.
+
+For the proof the product of the propagators outside `G[C]` is written as a Gaussian factor times a
+product of one-forms (`outside_vectors`). The coefficients of this product and all their derivatives
+are bounded by multiples of `exp (c * energy)`, for every `c > 0` (`vectors_slow`).
 -/
 
 @[expose] public section
@@ -19,11 +27,16 @@ open scoped Classical
 variable {n m k h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m)) (C : Finset (Fin n))
   (u : Fin k → Fin m × Fin (h+r)) {τ : Times m} (v : Fin n)
 
+/-- The product of the one-forms of the propagators of the edges in the list `l`, at the positions
+`x` and the times `τ`, restricted to the configurations with the vertices `D` on the defect. -/
 def exteriorVectors (h t r s : ℕ) (τ : Times m) (l : List (Fin m)) (x : Positions n (h+r) (t+s)) :=
   (l.map fun e => ((vectors D G E (x,τ) e).map (ExteriorAlgebra.ι ℂ)).prod).prod
 
+/-- The product of the constants `adjust` over the edges outside `G[C]`. -/
 def correction (t s : ℕ) := ((spectatorsList G C).map (adjust E t s)).prod
 
+/-- The product of the propagators outside `G[C]` is the product of their Gaussian factors, with a
+constant, times the product of their one-forms. -/
 theorem outside_vectors (x : Positions n (h+r) (t+s)) :
     outside D G E C (x,τ) =
       (correction G E C t s * weights G τ (spectatorsList G C) x) •
@@ -50,6 +63,8 @@ private theorem along_energy {e : Fin m} (he : e ∉ G.edgeSet C) (ht : ∀ e, 0
     (norm_fst_le _),fun i => (norm_le_pi_norm (delta G (h+r) (t+s) e x).2 (Fin.castAdd s i)).trans
     (norm_snd_le _)⟩
 
+/-- All derivatives of the coefficients of the product of the one-forms are bounded by multiples of
+`exp (c * energy)`, for every `c > 0`. -/
 theorem vectors_slow (ht : ∀ e, 0 < τ e) :
     SlowForm (energy G C v) (exteriorVectors D G E h t r s τ (spectatorsList G C)) := by
   unfold exteriorVectors
@@ -66,6 +81,7 @@ theorem vectors_slow (ht : ∀ e, 0 < τ e) :
 variable (y : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s))
   (a : TestForm n (h+r) (t+s))
 
+/-- The value of the exterior test form at `y` as a sum over the coefficients of the test form. -/
 theorem expand_external (x : Positions n (h+r) (t+s)) :
     externalTest D G E C u (a x) (x,τ) y =
       ∑ I, Form.coeff I a x * weights G τ (spectatorsList G C) x *
@@ -78,6 +94,9 @@ theorem expand_external (x : Positions n (h+r) (t+s)) :
     smul_mul_assoc,mul_smul_comm,Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
+/-- **Gaussian bounds for the exterior test form.** At fixed positive times there are a vertex `v`
+and a constant `c > 0`, the same for all forms `y` of the induced graph, such that all derivatives
+are bounded by multiples of `exp (-c * energy)`. -/
 theorem external_bound (ha : IsTestData a) (ht : ∀ e, 0 < τ e) :
     ∃ (v : Fin n) (c : ℝ), 0 < c ∧
       ∀ y : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s),

@@ -1,13 +1,26 @@
 module
 
+public import HTProof.Universal.DefectLocalKernel
+public import HTProof.Universal.IntrinsicLocalization
 public import HTProof.Universal.IntrinsicSlots
 
 /-!
-# Fixed-ratio limit with both propagator types
+# The integral over the positions for small times at fixed ratios
 
-Section 7, U8(d). The face Jacobian cancels the time weights
-when the slots are saturated. Response matrices then evaluate
-the limiting Gaussian moments on the defect diagonal.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+Let `G` be a graph in the tangential directions with `m + 1` edges, and `B` a graph in the normal
+directions whose edges are some of those of `G`, the bulk edges. The integral `joint` of
+`IntrinsicJoint.lean` contains their propagators and a function `f` of all positions. Let both
+graphs be connected. Suppose that the numbers of vertices and edges satisfy the equation `Balanced`,
+which for a graph with a defect means `τ(Γ) = 0`, and that at most `m` time differentials occur.
+Then the integral at the Schwinger times `L u`, multiplied by the Jacobian `L^m` of a face,
+converges for `L → 0` (`joint_limit`).
+
+The limit `jointSymbol` is a finite sum. The one-form of an edge in one direction contributes a
+differential of the positions or a `dt`, and the sum is over the sets of the pairs of an edge and a
+direction which contribute a `dt` (`joint_slots`). In each term with a nonzero constant the powers
+of `L` cancel, and the remaining integrals converge by `IntrinsicLocalization.lean`.
 -/
 
 @[expose] public section
@@ -20,6 +33,11 @@ variable (G : Graph (n+1) (m+1)) (B : Graph (p+1) b) (j : Fin b ↪ Fin (m+1))
   (I : Finset (PosDir (n+1) h t)) (J : Finset (PosDir p r s))
   (K : Finset (Fin (m+1))) (U : Finset (Fin b)) (q : Fin k → Fin (m+1) × Fin h) (w : Fin l → Fin b × Fin r)
 
+/-- The limit of the rescaled integral at the times `u`. The sum is over the sets `D` and `F` of
+pairs of an edge and a direction whose one-forms contribute a `dt`, in the tangential and in the
+normal directions. A term is the product of their numerical factors, of the integral `jointJet` over
+the defect of derivatives of `f`, and of Gaussian moments in the topological directions. The
+matrices `C` and `E` are those of `Graph.IsResponse` for the two graphs. -/
 def jointSymbol (f : JointSpace (n+1) p h t r s → ℂ) (u : Times (m+1))
     (C : Fin (m+1) → Fin n → ℂ) (E : Fin b → Fin p → ℂ) :=
   ∑ D, ∑ F, (slotFactor G.lift I K k D u * slotFactor B J U l F (u ∘ j)) *
@@ -32,6 +50,8 @@ variable {G B} {v : Fin (n+1)} {f : JointSpace (n+1) p h t r s → ℂ}
 
 include hg hb hu hf
 
+/-- The integral `joint` as a finite sum of the integrals `moment`, over the sets of the one-forms
+which contribute a `dt`. -/
 theorem joint_slots :
     joint G.lift B j I J K U q w f u =
       ∑ D, ∑ F, (slotFactor G.lift I K k D u * slotFactor B J U l F (u ∘ j)) *
@@ -57,6 +77,7 @@ variable {C : Fin (m+1) → Fin n → ℂ} {E : Fin b → Fin p → ℂ}
   (hG : G.IsResponse u C) (hB : B.IsResponse (u ∘ j) E)
 include hl hk hG hB
 
+/-- The limit of `joint_limit`, if the scale `L` is written as `a²`. -/
 theorem joint_limit_sq :
     Tendsto (fun a : ℝ => (a ^ 2) ^ m • joint G.lift B j I J K U q w f (a ^ 2 • u))
       (𝓝[>] 0) (𝓝 (jointSymbol G B j I J K U q w f u C E)) := by
@@ -87,6 +108,9 @@ theorem joint_limit_sq :
     ← hcard,pow_add]
   field_simp
 
+/-- **The limit at fixed ratios of the times.** Let the two graphs be connected, let `Balanced`
+hold, and let at most `m` time differentials occur. Then the integral over the positions at the
+times `L u`, multiplied by `L^m`, converges to `jointSymbol` for `L → 0`. -/
 theorem joint_limit :
     Tendsto (fun L : ℝ => L ^ m • joint G.lift B j I J K U q w f (L • u))
       (𝓝[>] 0) (𝓝 (jointSymbol G B j I J K U q w f u C E)) := by

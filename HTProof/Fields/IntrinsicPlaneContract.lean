@@ -1,9 +1,21 @@
 module
 
+public import HTProof.Fields.IntrinsicMixedContract
 public import HTProof.Fields.IntrinsicPlaneClass
 
 /-!
-# An all-defect inner cluster inserts the autonomous defect bracket
+# The insertion of the bracket of the theory on the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. In a term of the anomaly an inner graph is
+contracted to one vertex, the last vertex of the outer graph. Let the inner vertices carry words `y`
+on the defect with coefficients `v`, and let the other vertices of the outer graph carry the words
+`x`. Then the sum over the matchings of the letters of `y` (`contracted`) is the insertion of the
+bracket of the words `y` in the theory on the defect at the last vertex (`plane_contract`).
+
+In `contracted` the sign for moving the coefficients of the words `x` past the interaction at the
+last vertex is the same for all matchings. It is also the sign in the insertion, because the parity
+of the letters which a matching leaves is determined by the parities of the coefficients `v`
+(`output_cross`).
 -/
 
 @[expose] public section
@@ -24,8 +36,10 @@ variable (ht : 0 < h+t) (hc : 0 < r+s) (hL : 0 < L) (hn : 0 < n) (hd : D.Nonempt
 variable (d : ℕ) (c : R) (y : Fin (k+1) → JetWord (Label ι κ r) h)
   (u : Fin (k+1) → ℕ) (v : Fin (k+1) → R)
 
+/-- **The inner graphs with all vertices on the defect insert the bracket of the theory on the
+defect.** The words `y` have, together with their coefficients, the parity `h+t`. -/
 theorem plane_contract
-    (hp : Profile (degree (theory G.odd A r).odd ∘ y) u (profile Finset.univ h t r s)) :
+    (hp : Profile (degree (theory G.odd A r).odd ∘ y) u (width Finset.univ h t r s)) :
     LoopPolynomial.carry (defectMap G A φ ℏ L D x (Marked.crossed d c) ht hc hL hn hd)
       ((theory G.odd A r).wordBracket ht y u v ℏ) =
     contracted G A φ ℏ L D x hc d c Finset.univ (defectWord ∘ y) u v := by
@@ -46,7 +60,7 @@ theorem plane_contract
   by_cases hz : output G A Finset.univ hc a q Q = 0
   · rw [hz,map_zero,smul_zero,smul_zero]
   · have hu : Profile (count (oddPlaces (Sum.elim G.odd A.odd) a) (JetWord.owner y)) u
-        (profile Finset.univ h t r s) := by
+        (width Finset.univ h t r s) := by
       unfold a
       rw [Transfer.plane_odd,count_owner]
       exact hp

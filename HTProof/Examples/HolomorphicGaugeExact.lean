@@ -31,6 +31,9 @@ where `ε = -1` if `4` divides `H` and `ε = 1` if not. In eta it stands with `�
 (`holomorphicGauge_eta`). With the sign `χ` of `SPEC.md` one has `(-1)^(H+1)` in place of `ε`. (This
 is a computation by hand.)
 
+For `W = 0` the second condition is the vanishing of the anomaly in Proposition 3.9 of Williams
+(arXiv:2404.16128). For the other sources see `HolomorphicGauge.lean`.
+
 **Parities.** In this density the ghosts `c` are odd, and all matter fields `X` are even, that is,
 bosonic. A loop of even fields has the sign opposite to that of a loop of ghosts
 (`HolomorphicGauge.loop_value`), and this gives the difference of the two traces. Fermionic matter

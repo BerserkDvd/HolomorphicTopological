@@ -5,7 +5,7 @@ public import HTProof.Fields.Wall.Uniqueness
 /-!
 # The values of the vector field of the theory with the additional letters
 
-Layer F, for statement D13 of `SPEC.md`. Let `X` be couplings of the theory with the additional
+Layer D, for statement D13 of `SPEC.md`. Let `X` be couplings of the theory with the additional
 letters `e` and `f`. The vector field of statement D12 at `X` is an interaction with letters `e`,
 and has values for `e = z` and `∂e = 0` (`StepCoupling.bulkEtaAt`, `StepCoupling.wallEtaAt`).
 

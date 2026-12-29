@@ -2,7 +2,6 @@ module
 
 public import HTProof.Fields.FiniteCouplingBound
 public import HTProof.Fields.Wall.Sums
-public import HTProof.Universal.Wall.Quantities
 
 /-!
 # Sums over graphs as sums over tuples of words

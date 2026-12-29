@@ -1,14 +1,25 @@
 module
 
-public import HTProof.Analysis.SplitLinear
+public import HTProof.Analysis.MovingGaussian
 public import HTProof.Universal.DefectExteriorTest
+public import HTProof.Universal.DefectSmear
 
 /-!
-# Detecting spectator positions by exterior differences
+# Integrals over the positions of the spectators
 
-Section 7, U8(d). If the inner positions move together, all inner
-differences are already zero. Connectivity recovers all positions
-from the remaining differences and one position anywhere in the graph.
+Layer U, for section 7 of `SPEC.md`, U8(d). Let `C` be a set of vertices of a connected graph. The
+other vertices are the spectators. A function of all positions *decays outside `C`*
+(`DecaysOutside`) if all its derivatives are bounded by multiples of a Gaussian in the position of
+one vertex and the differences along the edges which do not lie in `C`.
+
+If the vertices in `C` have the same position, the differences along the edges in `C` are zero. The
+graph is connected, so the other differences and the position of one vertex, anywhere in the graph,
+determine all positions (`observed_zero`). Therefore the integral over the positions of the
+spectators (`overSpectators`) and over common translations of the vertices in `C` converges
+absolutely, and it is a smooth function with bounded derivatives (`DecaysOutside.average`).
+
+This applies to the exterior test of `DefectSmear.lean`, which is made from the propagators of the
+edges outside `C` and a test form (`exteriorScalar_decays`).
 -/
 
 @[expose] public section
@@ -18,16 +29,12 @@ open MeasureTheory SplitPositions
 open scoped Classical
 variable {n m h t r s k : ℕ} (D : Finset (Fin n)) (G : Graph n m) (C : Finset (Fin n))
 
-def place (h t r s : ℕ) :
-    (Inside D C h t r s × Spectators D C h t r s) →L[ℝ] Positions n (h+r) (t+s) :=
-  (merge D h t r s).comp (rejoin _ (takeVertex_inj C) _ (takeFree_inj D C))
-
-theorem place_apply (z : Inside D C h t r s × Spectators D C h t r s) :
-    place D C h t r s z = merge D h t r s (combine D C h t r s z) := rfl
-
+/-- All vertices in `C` have the same position. -/
 def parallel (x : Inside D C h t r s) :=
   ∀ i j, merge (innerMarks D C) h t r s x i = merge (innerMarks D C) h t r s x j
 
+/-- If the vertices in `C` have the same position, and the position of the vertex `v` and the
+differences along the edges outside `C` are zero, then all positions are zero. -/
 theorem observed_zero (hg : G.Connected) (v : Fin n)
     (z : Inside D C h t r s × Spectators D C h t r s)
     (hp : parallel D C z.1)
@@ -55,29 +62,35 @@ theorem observed_zero (hg : G.Connected) (v : Fin n)
   exact (map_zero (rejoin (A := Space h t) (B := Space r s) _ (takeVertex_inj C) _
     (takeFree_inj D C))).symm
 
+/-- All derivatives of `F` are bounded by multiples of a Gaussian in the position of one vertex and
+the differences along the edges which do not lie in `C`. -/
+def DecaysOutside {H T : ℕ} (F : Positions n H T → ℂ) : Prop :=
+  ∃ (v : Fin n) (c : ℝ), 0 < c ∧ Enveloped (fun x => Real.exp (-c * energy G C v x)) F
+
+variable {G C} in
+/-- A multiple of a function which decays outside `C` does so too. -/
+theorem DecaysOutside.const_smul {H T : ℕ} {F : Positions n H T → ℂ} (hF : DecaysOutside G C F)
+    (c : ℂ) : DecaysOutside G C (c • F) := by
+  obtain ⟨v,k,hk,hb⟩ := hF
+  exact ⟨v,k,hk,hb.const_mul c⟩
+
+section Decay
+
 variable {E W : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
   [MeasurableSpace W] [BorelSpace W]
-  (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
-  (y : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s))
-  (τ : ↥(G.edgeSet C)ᶜ → ℝ)
+  {G C} {F : Positions n (h+r) (t+s) → ℂ} (hF : DecaysOutside G C F) (hg : G.Connected)
+  (μ : Measure W) [μ.IsAddHaarMeasure]
 
-def specimen (z : Inside D C h t r s × Spectators D C h t r s) :=
-  externalTest D G C u (a (place D C h t r s z))
-    (place D C h t r s z,frozen (G.edgeSet C) τ) y
-
-theorem observed (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e)
-    (μ : Measure W) [μ.IsAddHaarMeasure]
+include hF hg in
+/-- Let the positions be linear functions of two variables, such that the second one moves the
+vertices in `C` together and determines all positions if the first one is zero. Then `F` has an
+envelope which is integrable over the second variable. -/
+theorem DecaysOutside.envelope
     (A : E × W →L[ℝ] (Inside D C h t r s × Spectators D C h t r s))
     (hi : Function.Injective (fun w => A (0,w))) (hp : ∀ w, parallel D C (A (0,w)).1) :
-    ∃ g, FibreEnvelope μ g ∧ Enveloped g (specimen D G C u a y τ ∘ A) := by
-  have hf : ∀ e, 0 < frozen (G.edgeSet C) τ e := by
-    intro e
-    unfold frozen
-    split
-    · exact ht _
-    · exact one_pos
-  obtain ⟨v,c,hc,hb⟩ := external_bound D G C u a ha hf
+    ∃ g, FibreEnvelope μ g ∧ Enveloped g ((F ∘ place D C h t r s) ∘ A) := by
+  obtain ⟨v,c,hc,hb⟩ := hF
   let L := (place D C h t r s).comp A
   let U := (view G C v (h+r) (t+s)).comp L
   have hu : Function.Injective (fun w => U (0,w)) := by
@@ -89,37 +102,11 @@ theorem observed (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e)
     apply sub_eq_zero.mp
     apply hi
     exact hh.trans (map_zero A).symm
-  exact ⟨_,FibreEnvelope.linear μ U hc hu,(hb y).comp_linear L⟩
+  exact ⟨_,FibreEnvelope.linear μ U hc hu,hb.comp_linear L⟩
 
-local instance spectatorsBorel : @BorelSpace (Spectators D C h t r s) _
-    (MeasureSpace.toMeasurableSpace) := Prod.borelSpace
+variable (C) (ρ : W →L[ℝ] Inside D C h t r s)
 
-private theorem rest_haar {k : ℕ} (i : Fin k → Fin n) :
-    (volume : Measure (Rest i → Space h t)).IsAddHaarMeasure :=
-  Measure.pi.isAddHaarMeasure (fun _ : Rest i => (volume : Measure (Space h t)))
-
-private theorem prod_haar {A B : Type} [NormedAddCommGroup A] [NormedAddCommGroup B]
-    [MeasurableSpace A] [MeasurableSpace B] [BorelSpace A] [BorelSpace B]
-    [SecondCountableTopology A] [SecondCountableTopology B]
-    [SigmaCompactSpace A] [SigmaCompactSpace B]
-    (ma : Measure A) (mb : Measure B)
-    (_ha : ma.IsAddHaarMeasure) (_hb : mb.IsAddHaarMeasure) :
-    (ma.prod mb).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure ma mb
-
-local instance spectatorsHaar :
-    (volume : Measure (Spectators D C h t r s)).IsAddHaarMeasure :=
-  prod_haar _ _ (rest_haar (takeVertex C)) (rest_haar (takeFree D C))
-
-theorem smear_test (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e) :
-    Enveloped 1 (smear D G C u a y τ) := by
-  obtain ⟨g,hg',hf⟩ := observed D G C u a y τ hg ha ht
-    (volume : Measure (Spectators D C h t r s))
-    (ContinuousLinearMap.id ℝ _) (fun _ _ he => congrArg Prod.snd he)
-    (fun _ i j => by change merge _ _ _ _ _ 0 i = merge _ _ _ _ _ 0 j; rw [map_zero]; rfl)
-  exact hg'.enveloped hf
-
-variable (μ : Measure W) [μ.IsAddHaarMeasure] (ρ : W →L[ℝ] Inside D C h t r s)
-
+/-- The positions of the vertices in `C`, translated by `ρ w`, and those of the spectators. -/
 def shifted :
     Inside D C h t r s × (W × Spectators D C h t r s) →L[ℝ]
       (Inside D C h t r s × Spectators D C h t r s) :=
@@ -129,38 +116,49 @@ def shifted :
     map_smul' := by intro c x; simp [smul_add] }
 
 omit [MeasurableSpace W] [BorelSpace W] in
+/-- The translation and the positions of the spectators are determined by all positions. -/
 theorem shifted_inj (hr : Function.Injective ρ) :
     Function.Injective (fun z => shifted D C ρ (0,z)) := by
   rintro ⟨w,a⟩ ⟨v,b⟩ he
   change ((0 + ρ w,a) : Inside D C h t r s × Spectators D C h t r s) = (0 + ρ v,b) at he
   simpa [hr.eq_iff] using he
 
-private theorem finite_prod {A B : Type} [MeasureSpace A] [MeasureSpace B]
-    (_ha : SigmaFinite (volume : Measure A)) (_hb : SigmaFinite (volume : Measure B)) :
-    SFinite (volume : Measure (A × B)) := inferInstance
+variable {C ρ}
+include hF hg
 
-private theorem finite_rest {k : ℕ} (i : Fin k → Fin n) :
-    SigmaFinite (volume : Measure (Rest i → Space h t)) :=
-  Measure.pi.sigmaFinite (fun _ : Rest i => (volume : Measure (Space h t)))
-
-theorem average_test (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e)
-    (hr : Function.Injective ρ) (hp : ∀ w, parallel D C (ρ w)) :
-    Enveloped 1 (fun x => ∫ w, smear D G C u a y τ (x + ρ w) ∂μ) := by
-  let ν := (volume : Measure (Spectators D C h t r s))
-  have hh : ν.IsAddHaarMeasure := spectatorsHaar D C
-  have hs : SFinite ν := finite_prod (finite_rest (takeVertex C)) (finite_rest (takeFree D C))
-  have hij : (μ.prod ν).IsAddHaarMeasure := prod_haar μ ν inferInstance hh
-  obtain ⟨g,hg',hf⟩ := observed D G C u a y τ hg ha ht (μ.prod ν) (shifted D C ρ)
-    (shifted_inj D C ρ hr) (fun w => by
+/-- The integral over common translations of the vertices in `C` and over the positions of the
+spectators, as an integral with an integrable envelope. -/
+theorem DecaysOutside.marginal (hr : Function.Injective ρ) (hp : ∀ w, parallel D C (ρ w)) :
+    ∃ g, FibreEnvelope (μ.prod (volume : Measure (Spectators D C h t r s))) g ∧
+      Enveloped g ((F ∘ place D C h t r s) ∘ shifted D C ρ) ∧
+      (fun x => ∫ w, overSpectators D C F (x + ρ w) ∂μ) =
+        FibreEnvelope.marginal (μ.prod volume) ((F ∘ place D C h t r s) ∘ shifted D C ρ) := by
+  obtain ⟨g,hg',hf⟩ := hF.envelope D hg (μ.prod volume) (shifted D C ρ) (shifted_inj D C ρ hr)
+    (fun w => by
       change parallel D C (0 + ρ w.1)
       rw [zero_add]
       exact hp _)
-  have he : (fun x => ∫ w, smear D G C u a y τ (x + ρ w) ∂μ) =
-      FibreEnvelope.marginal (μ.prod ν) (specimen D G C u a y τ ∘ shifted D C ρ) := by
-    funext x
-    exact (integral_prod _ (hg'.integrable hf x)).symm
+  exact ⟨g,hg',hf,funext fun x => (integral_prod _ (hg'.integrable hf x)).symm⟩
+
+/-- **The integral over the positions of the spectators and over common translations** of the
+vertices in `C` is a smooth function with bounded derivatives. -/
+theorem DecaysOutside.average (hr : Function.Injective ρ) (hp : ∀ w, parallel D C (ρ w)) :
+    Enveloped 1 (fun x => ∫ w, overSpectators D C F (x + ρ w) ∂μ) := by
+  obtain ⟨g,hg',hf,he⟩ := hF.marginal D hg μ hr hp
   rw [he]
   exact hg'.enveloped hf
+
+end Decay
+
+variable (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
+  (y : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s))
+  (τ : ↥(G.edgeSet C)ᶜ → ℝ)
+
+/-- The exterior test decays outside `C`. -/
+theorem exteriorScalar_decays (ha : IsTestData a) (ht : ∀ e, 0 < τ e) :
+    DecaysOutside G C (exteriorScalar D G C u a y τ) := by
+  obtain ⟨v,c,hc,hb⟩ := external_bound D G C u a ha (frozen_pos ht)
+  exact ⟨v,c,hc,hb y⟩
 
 end HTProof.Graph.Defect
 end

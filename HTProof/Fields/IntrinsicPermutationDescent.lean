@@ -4,11 +4,17 @@ public import HTProof.Fields.IntrinsicPermutationFlux
 public import HTProof.Fields.IntrinsicLetterExchange
 
 /-!
-# Edge covariance for the compatible face orientation
+# The signs of the boundary terms are compatible with permutations of the edges
 
-The face correction depends only on the number of edges of each
-colour. Combining the flux calculation with the Wick phase proves
-the geometric exchange condition in every arity.
+Layer F, for statement D8 of `SPEC.md`, section 7. Let a connected graph with bulk and defect
+vertices have the sign `sign`. If its edges are renumbered, the limit of its boundary terms at small
+scales, times this sign, changes by the sign `suspendedOrder` of the renumbering (`oriented_local`).
+For `faceOrientation` this is the property `EdgeCovariant` (`face_covariant`).
+
+If two neighbouring letters at a vertex are exchanged, the edges of a matching are renumbered, and
+the sign `suspendedOrder` occurs also in the change of the Wick factor. The two signs compensate
+each other. So the contribution of a matching with a connected graph and a remaining letter changes
+only by the Koszul sign of the two letters. This is the condition `GraphExchange` (`face_exchange`).
 -/
 
 @[expose] public section
@@ -29,11 +35,16 @@ private theorem ofFn_get_apply {α β : Type} (F : ∀ {j : ℕ}, (Fin j → α)
   let g : (Σ j : ℕ, Fin j → α) → β := fun v => F v.2
   exact congrArg g (List.equivSigmaTuple.apply_symm_apply (⟨k,q⟩ : Σ j, Fin j → α))
 
+/-- The limit `localValue` does not change if the derivatives in the shifts are written as a
+list. -/
 theorem local_ofFn (q : Fin k → Fin m × Fin (h+r)) :
     localValue D B E (List.ofFn q).get b = localValue D B E q b :=
   ofFn_get_apply (fun u => localValue D B E u b) q
 
 include he in
+/-- **The limit of the boundary terms with the sign of the graph** after a renumbering `e` of the
+edges. It changes by the sign `suspendedOrder`. The graph is connected and has vertices of both
+kinds. The set `J'` contains the defect edges after the renumbering. -/
 theorem oriented_local (hc : 0 < r+s) (hg : B.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (ha : E ⊆ B.edgeSet D) (face : ℕ) (q : List (Fin m × Fin (h+r))) :
     (suspendedOrder E e h t r s * sign D J' face h t r s) *
@@ -56,6 +67,8 @@ theorem oriented_local (hc : 0 < r+s) (hg : B.Connected) (hd : D.Nonempty) (hu :
   rw [local_ofFn,sign,sign,hh,hi]
   linear_combination (bulkPhase D E h t r s * countPhase D E face h t r s) * ht
 
+/-- The signs `sign` are compatible with permutations of the edges, that is, they have the property
+`EdgeCovariant`. -/
 theorem sign_covariant (hc : 0 < r+s) (face : ℕ) :
     EdgeCovariant (fun D _ E => sign D E face h t r s) h t r s n := by
   intro D hd hu m m' B E F J' e hg ha h₁ h₂ he
@@ -73,10 +86,14 @@ theorem sign_covariant (hc : 0 < r+s) (face : ℕ) :
   simpa only [reflectWord,reflect,Finset.notMem_empty,↓reduceIte,Finset.prod_const_one,mul_one]
     using oriented_local D B E J' e he b hc hg hd hu ha face q
 
+/-- The signs `faceOrientation` of the boundary terms are compatible with permutations of the
+edges. -/
 theorem face_covariant (hc : 0 < r+s) :
     EdgeCovariant (faceOrientation h t r s) h t r s n :=
   sign_covariant hc 1
 
+/-- **The exchange of two neighbouring letters at a vertex** changes the contributions of the
+matchings, with the signs `faceOrientation`, by the Koszul sign of the two letters. -/
 theorem face_exchange (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
     (hd : 0 < h+t) (hc : 0 < r+s) :
     GraphExchange G A (faceOrientation h t r s) n :=

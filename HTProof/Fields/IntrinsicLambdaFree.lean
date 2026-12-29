@@ -1,15 +1,15 @@
 module
 
-public import HTProof.Fields.IntrinsicLambdaInput
 public import HTProof.Fields.DefectLambdaFree
+public import HTProof.Fields.IntrinsicLambdaPack
 
 /-!
-# Permuting the surviving letters of a coloured graph
+# A permutation of the letters of a local operator on the defect
 
-Projection to the defect rejects exactly those monomials with a
-positive normal derivative on an intrinsic field. This test is
-invariant under relabelling. The remaining sign is the ordinary
-Koszul sign of the surviving letters.
+Layer F, for statement D8 of `SPEC.md`, section 7. `pack_move`: if the letters `a` and the variables
+of the polynomial in their derivatives are permuted together, the local operator `packOp` on the
+defect is multiplied by the Koszul sign of the permutation of the odd letters. The condition that
+the fields of the defect have no normal derivatives does not depend on the order of the letters.
 -/
 
 @[expose] public section
@@ -22,6 +22,7 @@ variable {ι κ R : Type} {n m m' k k' l h t r s : ℕ}
 
 variable (odd : ι → Bool) (A : PairingData κ h t) (a : Fin k → ι ⊕ κ) (hk : 0 < k)
 
+/-- **A permutation `τ` of the letters multiplies the local operator by its Koszul sign.** -/
 theorem pack_move (τ : Equiv.Perm (Fin k)) (P : Jets (Fin k) (h+r)) :
     packOp odd A (a ∘ τ.symm) hk r (rename (Prod.map τ id) P) =
       letterSign (oddPlaces (Sum.elim odd A.odd) a) τ • packOp odd A a hk r P := by

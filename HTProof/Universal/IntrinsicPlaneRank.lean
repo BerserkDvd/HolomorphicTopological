@@ -1,13 +1,18 @@
 module
 
-public import HTProof.Universal.IntrinsicTest
+public import HTProof.Universal.IntrinsicRank
 
 /-!
-# Removing the tangent translation mode
+# The rank inequalities with the last vertex at the origin
 
-Section 7, U6. The tree of a graph with an isolated root uses only
-edges of the original greedy tree. This transports the simultaneous
-prefix inequalities to the projective integral.
+Layer U, for statement U6 of `SPEC.md` with a defect (section 7).
+
+If the integrand contains a test form, one integrates over the positions of all vertices. This is
+described by the graph `G.lift` with a further vertex, which has no edges and is at the origin. In
+the plane-wave integral the last vertex of `G` itself is at the origin. The edges of the greedy tree
+of `G.lift` belong to the greedy tree of `G` (`lift_tree`). Therefore the inequality `Rank` for
+`G.lift` implies the one for `G` (`plane_rank`). For `G.lift` it holds if the product of the
+propagators is not identically zero (`rank`).
 -/
 
 @[expose] public section
@@ -21,6 +26,8 @@ private def complete (n : ℕ) : (Fin n → ℝ) →ₗ[ℝ] (Fin (n+1) → ℝ)
   map_add' x y := by funext i; cases i using Fin.lastCases <;> simp [Finset.sum_add_distrib,add_comm]
   map_smul' c x := by funext i; cases i using Fin.lastCases <;> simp [Finset.mul_sum]
 
+/-- The edges of the greedy tree of the graph with a further isolated vertex belong to the greedy
+tree of the graph. -/
 theorem lift_tree (A : Graph (n+1) m) : A.lift.tree ⊆ A.tree := by
   have hx : A.lift.incVec = complete n ∘ A.incVec := by
     funext e i
@@ -38,6 +45,8 @@ theorem lift_tree (A : Graph (n+1) m) : A.lift.tree ⊆ A.tree := by
   rw [Set.image_comp,← Submodule.map_span]
   exact ⟨_,ha,rfl⟩
 
+/-- The inequality `Rank` for the graph with a further isolated vertex implies the inequality for
+the graph itself, with the same normal graph `B`. -/
 theorem plane_rank {G : Graph (n+1) (m+1)} {b p d c : ℕ} {B : Graph (p+1) b}
     {j : Fin b ↪ Fin (m+1)} (hr : Rank G.lift B j d c) : Rank G B j d c := by
   intro σ τ N K hn hm hk hf

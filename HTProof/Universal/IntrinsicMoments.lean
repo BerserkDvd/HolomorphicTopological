@@ -3,11 +3,23 @@ module
 public import HTProof.Universal.DefectCurrents
 
 /-!
-# Integration by parts with fewer normal edges
+# Gaussian moments and integration by parts
 
-Section 7, U8(d). A normal current differentiates only the
-unconfined variables. Its response matrix uses the restricted
-clocks, while a tangent current uses the full graph.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+Let `G` be a graph in the tangential directions and `B` a graph in the normal directions, whose
+edges are some of those of `G` (the embedding `j₀`). The integral `moment` over all positions
+contains a function `f`, the Gaussians of the edges of both graphs, the factors `x̄ / t` along the
+edges in the words `q` and `w`, and the factors `x^ℝ / √t` along the edges in the sets `R` and `S`,
+where `t` is the Schwinger time of the edge. It converges absolutely (`moment_fibre`, `fibre`).
+
+For every vertex consider the sum of the factors `x̄ / t` over the edges at the vertex, with the
+sign of their direction. A factor `x̄ / t` along an edge is a linear combination of these sums. The
+coefficients are the matrices `C` for `G` and `E` for `B` (`Graph.IsResponse`). By partial
+integration such a sum becomes the holomorphic derivative of `f` in the position of the vertex. This
+removes the first letter of a word: for the tangential directions in `moment_tangent`, and for the
+normal directions in `moment_normal`. The last vertex of `B` is the defect at the origin, and the
+others are the bulk vertices.
 -/
 
 @[expose] public section
@@ -17,12 +29,16 @@ open scoped Classical
 open MeasureTheory Filter Topology
 variable {n p m b h t r s k l a : ℕ} {G : Graph (n+1) m} {B : Graph (p+1) b}
 
+/-- The function `f` of the positions times the factors `x̄ / t` along the edges in `w` and
+`x^ℝ / √t` along those in `S` with the Gaussians of `B` in the normal positions, and times the same
+for `q`, `R` and `G` in the tangential positions. -/
 def integrandMoment (G : Graph (n+1) m) (B : Graph (p+1) b) (j₀ : Fin b ↪ Fin m)
     (q : Fin k → Fin m × Fin h) (w : Fin l → Fin b × Fin r)
     (R : Finset (Fin m × Fin t)) (S : Finset (Fin b × Fin s))
     (f : JointSpace n p h t r s → ℂ) (u : Times m) (z : JointSpace n p h t r s) :=
   f z * Defect.kernel B w S (u ∘ j₀) z.2 * Defect.kernel G q R u z.1
 
+/-- The integral of `integrandMoment` over all positions, at the times `u` of the edges of `G`. -/
 def moment (G : Graph (n+1) m) (B : Graph (p+1) b) (j₀ : Fin b ↪ Fin m)
     (q : Fin k → Fin m × Fin h) (w : Fin l → Fin b × Fin r)
     (R : Finset (Fin m × Fin t)) (S : Finset (Fin b × Fin s))
@@ -37,6 +53,8 @@ variable (j₀ : Fin b ↪ Fin m) (q : Fin k → Fin m × Fin h) (w : Fin l → 
   {f : JointSpace n p h t r s → ℂ} (hf : Enveloped (fun z => envelope A τ z.1) f)
 
 include hg hb hτ hu hf in
+/-- The integrand is absolutely integrable over the positions, if `B` is connected and `G` is
+connected together with the auxiliary edges which give the decay of `f`. -/
 theorem moment_fibre : Integrable (integrandMoment G B j₀ q w R S f u) volume := by
   obtain ⟨D,c,C,hc,hgk⟩ := kernel_gauss A hg hτ R q (isCompact_singleton (x := u))
     (Set.singleton_subset_iff.mpr hu)
@@ -68,10 +86,15 @@ variable {v : Fin (n+1)} {f : JointSpace (n+1) p h t r s → ℂ}
   (R : Finset (Fin m × Fin t)) (S : Finset (Fin b × Fin s))
 include hg hb hu hf
 
+/-- The integrand is absolutely integrable over the positions for connected graphs `G` and `B`, if
+`f` with all its derivatives is bounded by a Gaussian in the tangential position of one vertex. -/
 theorem fibre (q : Fin k → Fin m × Fin h) (w : Fin l → Fin b × Fin r) :
     Integrable (integrandMoment G.lift B j₀ q w R S f u) volume :=
   moment_fibre j₀ q w R S (pin v) (hg.lift_append_pin v) hb (fun _ => one_pos) hu hf
 
+/-- **Partial integration in a normal direction.** The first factor `x̄ / t` of the word `w`, along
+an edge of `B`, is replaced by the sum over the vertices of `B` other than the last of a coefficient
+of `E` times the derivative of `f` in the normal position of the vertex. -/
 theorem moment_normal (hB : B.IsResponse (u ∘ j₀) E)
     (q : Fin k → Fin m × Fin h) (w : Fin (l+1) → Fin b × Fin r) :
     moment G.lift B j₀ q w R S f u =
@@ -88,6 +111,9 @@ theorem moment_normal (hB : B.IsResponse (u ∘ j₀) E)
   simp only [integrandMoment,integral_mul_const,he,Finset.sum_mul]
   simp only [mul_assoc]
 
+/-- **Partial integration in a tangential direction.** The first factor `x̄ / t` of the word `q`,
+along an edge of `G`, is replaced by the sum over the vertices other than the last of a coefficient
+of `C` times the derivative of `f` in the tangential position of the vertex. -/
 theorem moment_tangent (hG : G.IsResponse u C)
     (q : Fin (k+1) → Fin m × Fin h) (w : Fin l → Fin b × Fin r) :
     moment G.lift B j₀ q w R S f u =

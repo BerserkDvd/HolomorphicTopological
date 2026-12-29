@@ -1,13 +1,24 @@
 module
 
 public import HTProof.Fields.IntrinsicCutParity
+public import HTProof.Fields.IntrinsicWickSplit
 
 /-!
-# Field coefficients of a two-species insertion
+# The Wick factor of a matching which is cut into two
 
-Section 7, F1 and D3. Factor the signed Wick coefficient on a
-joined matching, allowing different propagator degrees. The last
-interchange moves the odd output through the spectator coefficients.
+Layer F, for statement D8 of `SPEC.md`, section 7. A set `C` of vertices cuts a matching into the
+inner matching `x` of the pairs with both letters at vertices in `C`, and the outer matching `y` of
+the other pairs. The whole matching is `joined C x y`. The Wick factor of a matching is the product
+of the scalars of its pairs and of the Koszul sign for moving the pairs to the front.
+
+* `geometricSign` is the sign for the change of the order of the vertices and edges of the graph
+  when `C` is contracted.
+* `factor`: if `τ = 0` for `C`, then `geometricSign`, the Wick factor of the whole matching and the
+  product of the coefficients of all words are together the product of the Wick factors of `x` and
+  `y`, of the sign `exteriorCrossing`, and of the products of the coefficients at the vertices
+  outside `C` and in `C`.
+
+The edges can have two different dimensions here, since the graph has bulk edges and defect edges.
 -/
 
 @[expose] public section
@@ -22,19 +33,25 @@ variable {n m l d h t r s : ℕ} {w : Fin l → Fin (n+1)}
 
 variable (f u : Fin (n+1) → ℕ)
 
+/-- The sign for the order of the vertices and edges of a graph when `C` is contracted: the vertices
+outside `C` are moved in front of those in `C`, the edges in `C` in front of the other edges, and
+then these vertices and these edges are interchanged. -/
 def geometricSign (G : Graph (n+1) m) (F : Finset (Fin m)) (h t r s : ℕ) :=
-  vertexShuffle (profile D h t r s) Cᶜ *
+  vertexShuffle (width D h t r s) Cᶜ *
     wickShuffle G F C h t r s *
-    interchange (∑ i ∈ Cᶜ, profile D h t r s i) (∑ i ∈ G.edgeSet C, suspended F h t r s i)
+    interchange (∑ i ∈ Cᶜ, width D h t r s i) (∑ i ∈ G.edgeSet C, suspended F h t r s i)
 
+/-- For `τ = 0` the interchange signs of the letters, the dimensions and the coefficients combine to
+`exteriorCrossing`. This is the sign for moving the coefficients of the words outside `C` past the
+letters which remain from `C`. -/
 theorem crossing (G : Graph (n+1) m) (F : Finset (Fin m))
     (ht : Graph.Defect.Intrinsic.tau D G F C h t r s = 0)
-    (hp : Profile f u (profile D h t r s)) :
+    (hp : Profile f u (width D h t r s)) :
     let M := ∑ i ∈ G.edgeSet C, suspended F h t r s i
-    interchange (∑ i ∈ Cᶜ, f i) M * interchange (∑ i ∈ Cᶜ, profile D h t r s i) M *
+    interchange (∑ i ∈ Cᶜ, f i) M * interchange (∑ i ∈ Cᶜ, width D h t r s i) M *
       interchange (∑ i ∈ Cᶜ, u i) (∑ i ∈ C, f i) = exteriorCrossing C u (rootDegree D C h t r s) := by
   intro M
-  have hp' : interchange (∑ i ∈ Cᶜ, profile D h t r s i) M =
+  have hp' : interchange (∑ i ∈ Cᶜ, width D h t r s i) M =
       interchange (∑ i ∈ Cᶜ, f i) M * interchange (∑ i ∈ Cᶜ, u i) M := by
     unfold interchange
     rw [parity_mul (profile_sum f u _ Cᶜ hp).symm rfl,add_mul,pow_add]
@@ -46,7 +63,11 @@ theorem crossing (G : Graph (n+1) m) (F : Finset (Fin m))
 
 variable {R : Type} [Ring R] [Algebra ℂ R] (c : Fin (n+1) → R)
 
-theorem factor (F : Finset (Fin (joined C x y).val.card)) (hw : Monotone w) (hp : Profile (count σ w) u (profile D h t r s))
+/-- **The Wick factor and the coefficients of a matching which is cut at a set `C` with `τ = 0`.**
+Up to `geometricSign` and `exteriorCrossing` they are the products of those of the inner matching
+`x` and of the outer matching `y`. -/
+theorem factor (F : Finset (Fin (joined C x y).val.card)) (hw : Monotone w)
+    (hp : Profile (count σ w) u (width D h t r s))
     (hr : SuperCommutes u c)
     (he : (∏ e ∈ (joined C x y).val, η e) ≠ 0 → ∀ i : Fin (joined C x y).val.card,
       (-1 : ℂ)^(count σ (rankOf (joined C x y)) i.castSucc) = (-1 : ℂ)^(suspended F h t r s i))
@@ -60,11 +81,11 @@ theorem factor (F : Finset (Fin (joined C x y).val.card)) (hw : Monotone w) (hp 
   congr 1
   let E := (graph (joined C x y)).edgeSet C
   let M := ∑ i ∈ E, suspended F h t r s i
-  let V := vertexShuffle (profile D h t r s) Cᶜ
+  let V := vertexShuffle (width D h t r s) Cᶜ
   calc
     _ = (V * V) * (vertexShuffle (count σ w) Cᶜ * wickFactor σ η (joined C x y) *
           (-1 : ℂ)^Graph.Defect.Intrinsic.crossings E (suspended F h t r s) (List.finRange _)) *
-        (interchange (∑ i ∈ Cᶜ, profile D h t r s i) M *
+        (interchange (∑ i ∈ Cᶜ, width D h t r s i) M *
           interchange (∑ i ∈ Cᶜ, u i) (∑ i ∈ C, count σ w i)) := by unfold V M E wickShuffle suspended; ring
     _ = _ := by
       rw [vertexShuffle_sq,one_mul,wick_split C x y σ η hw he,

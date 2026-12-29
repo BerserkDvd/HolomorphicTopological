@@ -1,12 +1,19 @@
 module
 
+public import HTProof.Fields.IntrinsicOrientedFactor
 public import HTProof.Fields.IntrinsicTermCuts
 
 /-!
-# The oriented coefficient in the two-stage expansion
+# The contribution of a set of vertices with separate signs for the two matchings
 
-Section 7, F1 and D3. Apply the factorization to the concrete integral
-of the substituted momentum polynomial, including all loop powers.
+Layer F, for statement D8 of `SPEC.md`, section 7. The contribution of a proper subset `C` of the
+vertices to the anomaly is a sum over the inner matchings `x` of letters at vertices in `C` and the
+outer matchings `y` of the letters which remain. In `nestedCut` of `IntrinsicTermCuts.lean` the
+signs are those of the graph of the whole matching.
+
+* `joinedTerm` is the term of `x` and `y` with the signs and the powers of the loop parameter of the
+  two graphs, written as in `IntrinsicOrientedFactor.lean`. `joinedBlock` is the sum of these terms.
+* `signed_nested`: the two sums are equal.
 -/
 
 @[expose] public section
@@ -22,6 +29,10 @@ variable {n m h t r s k : ℕ} {ι κ σ R J : Type}
   (ℏ : R) (z : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (u : Fin (n+1) → ℕ)
   (c : Fin (n+1) → R) (L : ℝ)
 
+/-- The contribution of the inner matching `x` and the outer matching `y` for the set `C`. It is
+zero unless `τ = 0` for `C`. The graph on `C` has the sign `faceOrientation` of its boundary terms,
+and the contracted graph the sign `volumeOrientation` of its amplitude. The words are `z`, with the
+coefficients `c` of the parities `u`. -/
 def joinedTerm (x : Inside (JetWord.owner z) C) (y : Next C x.val) : Response σ R :=
   let p := joined C x y
   let K := graph p
@@ -39,15 +50,18 @@ def joinedTerm (x : Inside (JetWord.owner z) C) (y : Next C x.val) : Response σ
           (collect f u c Cᶜ * (ℏ ^ loops C.card x.val.val.card * collect f u c C))))
   else 0
 
+/-- The sum of `joinedTerm` over the inner matchings with at least one pair and a connected graph
+and the outer matchings with a connected graph and a remaining letter. -/
 def joinedBlock : Response σ R :=
   ∑ x : Inside (JetWord.owner z) C, if firstActive C x then
     ∑ y : Next C x.val, if (graph y).Connected ∧ 0 < (unused y).card then
       joinedTerm D C hc G A φ ℏ z u c L x y else 0 else 0
 
-variable (hd : 0 < h+t) (hp : Profile (degree (Sum.elim G.odd A.odd) ∘ z) u (profile D h t r s))
+variable (hd : 0 < h+t) (hp : Profile (degree (Sum.elim G.odd A.odd) ∘ z) u (width D h t r s))
   (hr : SuperCommutes u c) (hh : ∀ a, Commute ℏ a)
 include hd hp hr hh
 
+/-- The term of `x` and `y` with the signs of the graph of the whole matching is `joinedTerm`. -/
 theorem tight_joined (x : Inside (JetWord.owner z) C) (y : Next C x.val)
     (hx : firstActive C x) (hy : (graph y).Connected) :
     tightTerm D C hc G A φ ℏ z u c L (joined C x y) = joinedTerm D C hc G A φ ℏ z u c L x y := by
@@ -62,6 +76,8 @@ theorem tight_joined (x : Inside (JetWord.owner z) C) (y : Next C x.val)
     rw [he]
   · rfl
 
+/-- **The contribution of the set `C`** with the signs of the whole graphs is the one with the signs
+of the two parts. -/
 theorem signed_nested :
     nestedCut D C hc G A φ ℏ z u c L = joinedBlock D C hc G A φ ℏ z u c L := by
   unfold nestedCut joinedBlock

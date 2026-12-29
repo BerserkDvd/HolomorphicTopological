@@ -1,7 +1,8 @@
 module
 
-public import HTProof.Universal.Wall.LetterFunctions
 public import HTProof.Analysis.FormPullback
+public import HTProof.Universal.HeatMajorant
+public import HTProof.Universal.Wall.LetterFunctions
 
 /-!
 # The Leibniz rule for products of functions of the positions

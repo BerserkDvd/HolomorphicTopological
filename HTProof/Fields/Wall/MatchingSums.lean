@@ -1,8 +1,6 @@
 module
 
 public import HTProof.Fields.Wall.LetterForms
-public import HTProof.Fields.IntrinsicWick
-public import HTProof.Fields.MatchingFirstLetter
 
 /-!
 # Sums over the matchings of a list of letters
@@ -28,7 +26,7 @@ sum for a list. It is linear in the function `V` (`listSum_sum`).
 noncomputable section
 
 namespace HTProof.Pairing
-open TensorProduct Koszul Subword MvPolynomial
+open TensorProduct Koszul MvPolynomial
 open scoped Classical
 
 variable {ν J σ R : Type} [LinearOrder σ] [Fintype σ] [Fintype J] [Ring R] [Algebra ℂ R]

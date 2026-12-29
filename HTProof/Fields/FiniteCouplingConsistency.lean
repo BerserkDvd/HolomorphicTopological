@@ -7,8 +7,9 @@ public import HTProof.Fields.LongestWords
 /-!
 # D4 for couplings on a defect which need not be small
 
-Statement D12 of `SPEC.md`. The anomaly vanishes on all test fields at one scale `L > 0` if and only
-if the couplings are a zero of the vector field (`FiniteCoupling.consistency`).
+Layer D, for statement D12 of `SPEC.md`, section 7. The anomaly vanishes on all test fields at one
+scale `L > 0` if and only if the couplings are a zero of the vector field
+(`FiniteCoupling.consistency`).
 
 Let `z` and `w` be the two components of the vector field. By D3 the anomaly is, up to the sign, the
 coefficient of `θ` in the action for the couplings shifted by `θ z` and `θ w`. So it vanishes if `z`

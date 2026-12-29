@@ -1,14 +1,23 @@
 module
 
-public import HTProof.Fields.IntrinsicLambdaIntegration
 public import HTProof.Fields.DefectIdentify
+public import HTProof.Fields.IntrinsicLambdaIntegration
+public import HTProof.Fields.IntrinsicLambdaSymbol
 
 /-!
-# Linear action on shift and survivor variables
+# The contraction of the edges of a mixed graph
 
-Section 7, F2. Reduce a shift monomial by the mixed polynomial.
-Permutation invariance of the shift list identifies this linear
-map with the coefficient expansion of the mixed bracket.
+Layer F, for statement D8 of `SPEC.md`, section 7. `reduce` is a linear map on the polynomials in
+the derivatives of the edges and of the remaining letters, for a connected graph with vertices in
+the bulk and on the defect. It replaces the derivatives of the edges by the weight `symbol` of the
+graph, with given polynomials `v` in place of the momenta. The map with the same name in
+`IntrinsicJetReduce.lean` is defined for all graphs, and for the mixed graphs it contains in
+addition the factor `(vertexFactor h)⁻¹`.
+
+* `reduce_word`: the value on a word of derivatives of the edges times a polynomial in the
+  derivatives of the remaining letters.
+* `reduce_eq`: if the momenta are replaced by the derivatives of the remaining letters plus the
+  external momenta `μ`, the result is `shifted`.
 -/
 
 @[expose] public section
@@ -24,11 +33,15 @@ variable (D : Finset (Fin (n+1))) (G : Graph (n+1) m) (E : Finset (Fin m))
   (had : E ⊆ G.edgeSet D)
 variable (v : Fin (n+1) × Fin (h+r) → Jets (Fin k) (h+r))
 
+/-- **The contraction of the edges.** A monomial in the derivatives of the edges and of the
+remaining letters is mapped to its part for the letters times the weight of `G` for its part for the
+edges. In the weight the momentum `i` is replaced by the polynomial `v i`. -/
 def reduce (t : ℕ) : EdgeJets m (Fin k) (h+r) →ₗ[ℂ] Jets (Fin k) (h+r) :=
   (basisMonomials _ ℂ).constr ℂ fun d =>
     let w := (Finsupp.toMultiset d).toList
     variablesOf (w.filterMap freePart) * aeval v (symbol D G E hc hg hd hu had t (w.filterMap edgePart))
 
+/-- The value of `reduce` on the product of a list of derivatives. -/
 theorem reduce_list (w : List ((Fin m ⊕ (Fin k)) × Fin (h+r))) :
     reduce D G E hc hg hd hu had v t (variablesOf w) =
       variablesOf (w.filterMap freePart) * aeval v (symbol D G E hc hg hd hu had t (w.filterMap edgePart)) := by
@@ -40,6 +53,8 @@ theorem reduce_list (w : List ((Fin m ⊕ (Fin k)) × Fin (h+r))) :
   rw [hmon,he,symbol_perm D G E hc hg hd hu had (hp.filterMap edgePart),variablesOf,variablesOf,
     ((hp.filterMap freePart).map _).prod_eq]
 
+/-- The value of `reduce` on the derivatives `q` of the edges times a polynomial `P` in the
+derivatives of the remaining letters: `P` times the weight for `q`. -/
 theorem reduce_word (q : List (Fin m × Fin (h+r))) (P : Jets (Fin k) (h+r)) :
     reduce D G E hc hg hd hu had v t (wordJet q.get P) =
       P * aeval v (symbol D G E hc hg hd hu had t q) := by
@@ -72,6 +87,8 @@ theorem reduce_word (q : List (Fin m × Fin (h+r))) (P : Jets (Fin k) (h+r)) :
     rw [he,reduce_list,List.filterMap_append,List.filterMap_append,(hf l).1,(hf l).2,
       (hg q).1,(hg q).2,List.append_nil,List.nil_append]
 
+/-- With the external momenta `μ` the contraction is the polynomial `shifted`. `ρ` gives the
+vertices of the remaining letters. -/
 theorem reduce_eq (ρ : Fin k → Fin (n+1)) (μ : Fin (n+1) → Lambda.Mom (h+r))
     (Q : EdgeJets m (Fin k) (h+r)) :
     reduce D G E hc hg hd hu had (Defect.Momentum.source ρ μ) t Q =

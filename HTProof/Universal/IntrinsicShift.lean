@@ -1,14 +1,26 @@
 module
 
+public import HTProof.Universal.DefectShift
 public import HTProof.Universal.IntrinsicLeibniz
-public import HTProof.Universal.DefectSurfaceShift
 
 /-!
-# Integrated vertex shifts on a two-colour face
+# Integration by parts at a vertex for the faces
 
-Section 7, U4(b). At a confined input translate tangentially.
-At an ordinary input all holomorphic translations are available.
-The normal adjustment of the heat weight is constant in position.
+Layer U, for statement U4(b) of `SPEC.md` with a defect (section 7).
+
+Let the graph be connected, and let `j` be a holomorphic direction in which the vertex `v` can move
+(`Allowed`): a direction along the defect if `v` is on the defect, and any direction if `v` is in
+the bulk. The flux `flow` through the face of an edge `e` is the integral over the positions of the
+coefficient of all differentials in `dt_e` times the form of the graph.
+
+* `restricted_test`: on the configurations with the vertices in `D` on the defect, a linear
+  functional of the form `source` is a function `edgeTest` of the positions, up to a constant factor
+  of the functional.
+* `integrated_wirt`: the integral over the positions of the derivative of this function in the
+  coordinate `j` of `v` is zero.
+* `flow_vertex`: so the flux through the face of an edge for the derivative of the test form is
+  minus the sum over the edges at `v`, with the sign of their direction, of the fluxes with a
+  further derivative in the shift of the edge.
 -/
 
 @[expose] public section
@@ -19,9 +31,11 @@ open Grassmann GraphDir MeasureTheory Filter Topology
 variable {n m h t r s k : ℕ} (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m))
   (had : E ⊆ G.edgeSet D)
 
-attribute [local instance] jointBorel jointHaar
 include had
 
+/-- If the vertices in `D` are on the defect, the value of the linear functional `l` on the form
+`source` is the function `edgeTest` for a multiple of `l`. The factor is the product of the
+constants `adjust` of the defect edges. -/
 theorem restricted_test (q : List (Fin m × Fin (h+r))) (a : TestForm n (h+r) (t+s))
     (l : Grassmann (J n m h t r s) →ₗ[ℂ] ℂ) (z : Points D h t r s m) :
     l (source G E q.get a (ambient D z)) =
@@ -35,6 +49,8 @@ variable {τ : Times m} (ht : ∀ i, 0 < τ i) (q : List (Fin m × Fin (h+r)))
   (a : TestForm n (h+r) (t+s))
 
 include ht in
+/-- The integral over the positions of the derivative of the function `edgeTest`, in a direction `j`
+in which the vertex `v` can move, is zero. -/
 theorem integrated_wirt (hg : G.Connected) (ha : IsTestData a)
     (v : Fin n) (j : Fin (h+r)) (hv : Allowed D h r (v,j))
     (l : Grassmann (J n m h t r s) →ₗ[ℂ] ℂ) :
@@ -76,6 +92,9 @@ variable (hg : G.Connected)
 
 include hg ha hv
 
+/-- **Statement U4(b) for the faces.** The flux through the face of the edge `i` for the derivative
+of the test form in the coordinate `j` of the vertex `v` is minus the sum over the edges at `v`,
+with signs, of the fluxes with a further derivative in the shift of the edge. -/
 theorem flow_vertex (i : Fin m) {τ : Times m} (ht : ∀ e, 0 < τ e) :
     flow D G E q.get (partialJet id [(v,j)] a) i τ =
       ∑ e, -(G.lift.incidence e v : ℂ) * flow D G E ((e,j)::q).get a i τ := by

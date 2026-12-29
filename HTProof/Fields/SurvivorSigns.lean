@@ -22,10 +22,12 @@ open scoped Classical
 
 variable {n m l k : ℕ} {w : Fin l → Fin (n+1)}
 
-private def extendRank (u : Fin m → Fin k) : Fin (m+1) → Fin (k+1) :=
+/-- The map `u` with one more element, which goes to the last one. -/
+def extendRank (u : Fin m → Fin k) : Fin (m+1) → Fin (k+1) :=
   Fin.lastCases (Fin.last _) (fun j => (u j).castSucc)
 
-private theorem extendRank_strict {u : Fin m → Fin k} (h : StrictMono u) :
+/-- If `u` increases, so does its extension. -/
+theorem extendRank_strict {u : Fin m → Fin k} (h : StrictMono u) :
     StrictMono (extendRank u) := by
   intro i j
   refine Fin.lastCases ?_ (fun i => ?_) i

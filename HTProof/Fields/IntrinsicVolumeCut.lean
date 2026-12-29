@@ -1,11 +1,22 @@
 module
 
-public import HTProof.Fields.IntrinsicVolumeDescent
 public import HTProof.Fields.IntrinsicJetSurvivors
 public import HTProof.Fields.IntrinsicSelected
+public import HTProof.Fields.IntrinsicVolumeAmplitude
 
 /-!
-# Evaluating proper cuts by the positive-scale two-species amplitude
+# The contributions of proper subsets of vertices in terms of amplitudes
+
+Layer F, for statement D8 of `SPEC.md`, section 7. For a proper subset `C` of the vertices the
+contribution to the anomaly is a sum over the matchings `x` of letters at the vertices in `C`. The
+polynomial of the graph of `x` acts on the derivatives of the letters which remain (`residualJets`).
+The letters which remain at `C` are then at the new vertex of the contracted graph. The sum over the
+matchings of all remaining letters is the sum `amplitude` for the contracted graphs
+(`residualInput`, `exteriorMap_eq`). It is assumed that all fields of the defect are at vertices on
+the defect (`Confined`).
+
+`selected_amplitudes`: the contribution of `C` is the sum over `x` of these amplitudes, with the
+coefficient `innerCoefficient` of `x`.
 -/
 
 @[expose] public section
@@ -25,9 +36,16 @@ variable {n m h t r s k : ℕ} {ι κ σ R J : Type}
 
 variable (x : Inside (JetWord.owner z) C)
 
+/-- The polynomial in the derivatives of the letters which remain after the matching `x` of letters
+at the vertices in `C`: the derivatives of the paired letters and the polynomial of the graph of `x`
+are expressed by derivatives of the remaining letters. -/
 def residualJets :=
   Transfer.first D C x (JetWord.labels z) t hc (tensorJets (jets z))
 
+/-- The sum over the matchings of the letters which remain after the matching `x`, for the graphs in
+which `C` is contracted to one vertex. The element `b` of `R` is the coefficient of `x`. The product
+of the coefficients of the words outside `C` stands in front of `b`, with the sign for moving these
+coefficients past the interaction which the inner graph gives. -/
 def residualInput (b : R) :=
   exteriorCrossing C u (rootDegree D C h t r s) •
     amplitude G A φ ℏ L (Graph.Defect.outerMarks D C)
@@ -39,6 +57,7 @@ variable (hm : D.Nonempty) (hp : C ≠ Finset.univ)
   (hd : 0 < h+t) (hL : 0 < L) (hz : Confined D (JetWord.owner z) (JetWord.labels z))
 include hm hp hd hL hz
 
+/-- The sum over the outer matchings is the sum `amplitude` for the contracted graphs. -/
 theorem exteriorMap_eq (hx : firstActive C x) (b : R) :
     exteriorMap D C hc G A φ ℏ z u c L x b = residualInput D C hc G A φ ℏ z u c L x b := by
   rw [exteriorMap,LinearMap.sum_apply,residualInput,amplitude,LinearMap.sum_apply,Finset.smul_sum]
@@ -56,6 +75,8 @@ theorem exteriorMap_eq (hx : firstActive C x) (b : R) :
     rfl
   · rw [LinearMap.zero_apply,smul_zero]
 
+/-- **The contribution of a proper subset `C` of vertices** is a sum over the matchings `x` of
+letters at the vertices in `C` of amplitudes of the contracted graphs. -/
 theorem selected_amplitudes :
     selected D C hc G A φ ℏ z u c L =
       ∑ x : Inside (JetWord.owner z) C, if firstActive C x then

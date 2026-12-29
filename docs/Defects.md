@@ -3,9 +3,13 @@
 **Couple a bulk theory to fields and interactions on a defect, and let the couplings of the bulk depend on the position near it, for example jump at an
 interface. Then prove perturbative existence from one equation for the bulk and one for the defect.**
 
+"Theory", "existence" and "anomaly" have the weaker sense explained at the beginning of the [README](../README.md): they are about sums over graphs, for given couplings. See also
+[what the theorems do not say](#what-the-theorems-do-not-say).
+
 The bulk is $`X=\mathbb C^{h+r}\times\mathbb R^{t+s}`$, and the defect is $`Y=\mathbb C^h\times\mathbb R^t`$, at the origin of the other $`r`$ holomorphic
 and $`s`$ topological directions, $`r+s\ge1`$. For example, on $`\mathbb C\times\mathbb R`$ there are the topological lines $`(h,t)=(0,1)`$ with $`(r,s)=(1,0)`$,
-the holomorphic surfaces $`(1,0)`$ with $`(0,1)`$, and the points $`(0,0)`$ with $`(1,1)`$. The fields of the bulk are defined on all of $`X`$. The defect
+the holomorphic surfaces $`(1,0)`$ with $`(0,1)`$, and the points $`(0,0)`$ with $`(1,1)`$. The fields of the bulk are defined and smooth on all of $`X`$. (In Contreras–Elliott–Gwilliam,
+arXiv:2208.01730, Definition 1.3, a defect is more general: there the theory of the bulk is given only on the complement of the defect.) The defect
 can have fields of its own. A holomorphic direction of the defect can also consist of two topological directions of a given theory. Then this theory is first
 rewritten, see [below](#two-topological-directions-as-a-holomorphic-direction).
 
@@ -13,8 +17,9 @@ rewritten, see [below](#two-topological-directions-as-a-holomorphic-direction).
 
 The bulk is not changed by a defect: its equation $`\eta(g)=0`$ is the one of [HTProof.Bulk](Bulk.md). A defect adds a coupling $`\delta`$ and an equation for
 it, $`\eta_Y(g,\delta)=0`$. Here $`\eta_Y`$ is a sum over graphs with vertices in the bulk and on the defect ([SPEC.md](../SPEC.md), section 7). This structure
-is due to Gaiotto, Kulp and Wu (arXiv:2403.13049, sections "Further Structures and Defect Brackets" and "Defect Integrals"). The proofs, the signs and the
-equivalence with the master equation are in this library.
+is due to Gaiotto, Kulp and Wu (arXiv:2403.13049, sections "Further Structures and Defect Brackets" and "Defect Integrals"). For topological theories sums over graphs
+with vertices in the bulk and on a boundary or a defect are older, see [Sources](Sources.md). This library has proofs for the sums over graphs, with all signs, and of
+the equivalence with the graph form of the master equation.
 
 | | A defect with $`h+t>0`$ | Any defect without fields of its own | An interface at $`u=0`$, $`(r,s)=(0,1)`$ |
 | --- | --- | --- | --- |
@@ -86,7 +91,6 @@ import HTProof.Defect
 
 open HTProof HTProof.Pairing Operator
 open Defect.Oriented (Consistent restrictOp restrictOp_homogeneous consistent_point)
-open Defect.Intrinsic (fieldVariation)
 noncomputable section
 
 /-- The free theory on ℝ²: an even letter `false` paired with an odd letter `true`. -/
@@ -116,7 +120,8 @@ theorem W_consistent : LG.Consistent W :=
     (by simp [PairingData.selfBracket, W_euler])
 
 /-- The BRST variation of φ is zero, because W does not contain the letter with which φ is paired. -/
-theorem variation : fieldVariation LG W false = 0 := by simp [fieldVariation, W_euler]
+theorem variation : LG.fieldVariation W false = 0 := by
+  simp [PairingData.fieldVariation, W_euler]
 
 /-- So φ² at a point defines a theory. Two topological directions are normal to the point. Hence only
 single edges join it to the bulk in the vector field, and the criterion is that φ² is BRST closed. -/
@@ -141,7 +146,7 @@ example (L : ℝ) (hL : 0 < L) : Defect.Point.Master LG (by norm_num) LG_compati
 
 ## Interfaces and anomaly inflow
 
-Let the coupling of the bulk be $`g_0`$ for $`u<0`$ and $`g_1`$ for $`u>0`$. The step functions of $`u`$ are not differentiated. The boundary terms of Stokes' theorem at
+The cancellation of an anomaly on a defect by a term in the bulk is called anomaly inflow, after Callan and Harvey, see [Sources](Sources.md). Let the coupling of the bulk be $`g_0`$ for $`u<0`$ and $`g_1`$ for $`u>0`$. The step functions of $`u`$ are not differentiated. The boundary terms of Stokes' theorem at
 $`u=0`$ give the contribution of the jump. Choose a set of bulk fields which are not paired with each other, for example the fields in contrast to their momenta. Let
 the jump $`g_1-g_0`$ and $`\delta`$ contain only bulk fields from this set, and each term of $`g_0`$ at most one other bulk field. Then
 
@@ -163,14 +168,15 @@ if and only if
 
 and, if $`x^2\ne0`$, $`\rho`$ is a representation. Here $`\mathrm{Str}`$ is the trace over the $`\beta\gamma`$ systems minus the trace over the $`bc`$ systems (`GaugeInterface.gaugeInterface_iff` in
 [GaugeInterface.lean](../HTProof/Examples/GaugeInterface.lean)). For $`\mathfrak{gl}_n`$ each $`bc`$ system in $`\mathbb C^n`$ makes the level for $`u>0`$ smaller by one.
-The same file has the general statement for terms without momenta which jump, for any bulk theory which is linear in the momenta and any $`\delta`$ without momenta of
-the bulk (`GaugeInterface.isTheory_jump_iff`). As an example, take $`\mathfrak{gl}_2`$, one $`bc`$ system, and the levels $`1`$ and $`0`$:
+That the level jumps by the anomaly of the chiral matter is known (Gadde–Gukov–Putrov, arXiv:1306.4320, section 4.3; Costello, arXiv:1610.04144, sections 11.3 and 11.6; Gaiotto–Rapčák,
+arXiv:1703.00982, section 4), see [Sources](Sources.md#defects). The general statement for terms without momenta which jump, for any bulk theory which is linear in the momenta and any $`\delta`$ without
+momenta of the bulk, is `Defect.Interface.solution_jump_iff` in [Interface.lean](../HTProof/Defect/Interface.lean). As an example, take $`\mathfrak{gl}_2`$, one $`bc`$ system, and the levels $`1`$ and $`0`$:
 
 ```lean
 import HTProof.Defect
 import HTProof.Examples.GaugeInterface
 
-open HTProof HTProof.Pairing HTProof.Pairing.Examples Operator GaugeInterface
+open HTProof HTProof.Pairing HTProof.Pairing.Examples Operator GaugeInterface ChiralSurface
 open ChernSimons (matrixForm)
 open ChiralDefect (flavors)
 open LevelInterface (flavors_even)
@@ -184,12 +190,12 @@ example {α β V : Type} [Fintype α] [Fintype β] [AddCommGroup V] [Module ℂ 
     (b : Module.Basis α ℂ (Matrix (Fin 2) (Fin 2) ℂ)) (e : Module.Basis β ℂ V)
     {R : Type} [Ring R] [Algebra ℂ R] (P : Parameters R) {x : R} (hx : x ∈ P.ideal)
     (hx' : P.parity x = x) :
-    Defect.Interface.Solution (bulk α β) (cotangent 1 0 _) one_pos (cotangent_compatible _ _ _) P
-      (gaugeCoupling b e (zero_mem _) Homogeneous.zero hx hx' (unit_mem hx) (unit_even hx')
+    Defect.Interface.Solution (bulk α β 0 1) (cotangent 1 0 _) one_pos (cotangent_compatible _ _ _) P
+      (gaugeCoupling b e (zero_mem _) Homogeneous.zero hx hx' (P.unit_mem hx) (P.unit_even hx')
         (matrixForm 1 0))
-      (gaugeCoupling b e (zero_mem _) Homogeneous.zero hx hx' (unit_mem hx) (unit_even hx')
+      (gaugeCoupling b e (zero_mem _) Homogeneous.zero hx hx' (P.unit_mem hx) (P.unit_even hx')
         (matrixForm 0 0))
-      (chiralCoupling β b (flavors (Fin 2) 0 1) (flavors_even 0 1) hx hx') := by
+      (chiralCoupling β 0 1 b (flavors (Fin 2) 0 1) (flavors_even 0 1) hx hx') := by
   refine (Defect.Interface.solution_iff_theory _ _ _ _ (cotangent_compatible _ _ _) _ _ _ _).mpr ?_
   exact (gaugeInterface_gl_iff b e (zero_mem _) Homogeneous.zero (by simp) 0 1 (fun _ => rfl)).mpr
     (by norm_num) R P x hx hx'
@@ -198,11 +204,13 @@ example {α β V : Type} [Fintype α] [Fintype β] [AddCommGroup V] [Module ℂ 
 ## Couplings of the bulk which depend on the position
 
 The anomaly of chiral fields on a defect is an effect of loops. If it is the restriction of a suitable operator of the bulk, it is cancelled by adding this operator to the action of the bulk, with a coefficient which is small compared to
-the leading term and depends on the position in the directions normal to the defect. This is anomaly inflow (see Gadde–Gukov–Putrov, arXiv:1306.4320, section "Anomaly Inflow", and the paper of Callan and Harvey cited there). Examples are the jump
+the leading term and depends on the position in the directions normal to the defect. This is anomaly inflow (for defects of any dimension Izquierdo–Townsend, hep-th/9307050, section 4, and Green–Harvey–Moore, hep-th/9605033, equations (1.4) to (1.6), after the paper of Callan and Harvey cited there). Examples are the jump
 of a Chern–Simons level at an interface, the term $`k\,dz/(2\pi iz)`$ which is added to the one-form $`dz/\hbar`$ of four-dimensional Chern–Simons theory at a surface with a chiral algebra of level $`k`$ (Gaiotto–Lee–Wu, arXiv:2003.06694, section "The
-4d Chern-Simons construction"), and the field of a 't Hooft operator at a surface with free fermions in five-dimensional non-commutative Chern–Simons theory (Costello, arXiv:1610.04144, section "Fermions and t'Hooft operators").
+4d Chern-Simons construction"), and the field of a 't Hooft operator at a surface with free fermions in five-dimensional non-commutative Chern–Simons theory (Costello, arXiv:1610.04144, section "Fermions and t'Hooft operators"). With two holomorphic normal directions
+the coefficient is the Bochner–Martinelli kernel (Costello–Paquette, arXiv:2001.02177, section 6.5, for holomorphic Chern–Simons theory, and Bittleston–Costello–Zeng, arXiv:2412.02680, section 3, for holomorphic BF theory).
 
-In this section let $`h+t>0`$. For theories in the bulk which are linear in the momenta the library has one theorem for all codimensions. It covers the first two examples for free chiral fields on the defect, the second one in the form of the [next section](#two-topological-directions-as-a-holomorphic-direction).
+In this section let $`h+t>0`$. For theories in the bulk which are linear in the momenta the library has one theorem for all codimensions. It covers the first two examples for free chiral fields on the defect, the second one in the form of the [next section](#two-topological-directions-as-a-holomorphic-direction),
+and holomorphic BF theory on $`\mathbb C^3`$ with chiral fields on $`\mathbb C`$, if the bulk has no anomaly.
 For other theories, like the third one, there is a theorem for the lowest order in which the anomaly occurs. The five-dimensional theory itself is not in the library.
 
 **The free fields.** The coefficient which depends on the position is written as a field. Let $`x`$ be the coupling of the bulk, an even nilpotent parameter. Add to the bulk a field $`f`$ of the parity of $`h+t`$ and its momentum $`e`$, which occur only
@@ -214,7 +222,8 @@ e\ \longmapsto\ (-1)^{(h+t)(r+s-1)+rt}\,k\,\omega ,
 ```
 
 where $`\omega`$ is the propagator of the normal directions $`\mathbb C^r\times\mathbb R^s`$, integrated over all times
-([NormalPropagator.lean](../HTProof/Universal/NormalPropagator.lean)). It depends only on the position normal to the defect. In the lowest codimensions
+([NormalPropagator.lean](../HTProof/Universal/NormalPropagator.lean)). Up to a constant factor, and with the real coordinates $`x=\sqrt2\,u`$, it is the generalized Bochner–Martinelli kernel of Wang–Williams
+(arXiv:2407.08667v3, Definition 3.3). That this is the limit of the heat kernel propagators is their Proposition 3.6, and for $`s=0`$ Lemma 3.7 of Williams (arXiv:1809.02661). It depends only on the position normal to the defect. In the lowest codimensions
 
 | $`(r,s)`$ | $`\omega`$ | |
 | --- | --- | --- |
@@ -227,6 +236,10 @@ This value of $`e`$ is a theorem for the couplings $`e\,O\otimes x`$ and $`f\oti
 to infinity (`tendsto_slabPropagator`). That $`e`$ has the same value in graphs with other vertices, and that a source $`\partial^nf\otimes k`$ with normal derivatives gives up to a sign $`\partial^n\omega`$, for example a pole of higher order, is an
 interpretation. The theorems below are about the theory with the fields $`e`$ and $`f`$ and do not use it. For an interface, one operator $`O`$ and a source without derivatives the criterion is equivalent to the one with step functions in the previous section (`SourcedWall.solution_wall_iff` in
 [SourcedWall.lean](../HTProof/Examples/SourcedWall.lean)).
+
+The same two fields are in Izquierdo–Townsend (hep-th/9307050, equations (4.10) to (4.15)), for defects of any dimension in ordinary gauge theories: a field strength with a source on the
+defect, and a potential whose variation cancels the anomaly. They call this a version of the Green–Schwarz mechanism. For chiral fermions on a curve in twistor space such a mechanism is in
+Berkovits–Witten (hep-th/0406051, section 7.2), and in Bittleston–Costello–Zeng the closed string fields $`\eta`$ and $`\partial^{-1}\mu`$ have the role of $`e`$ and $`f`$.
 
 **The theorem.** Let the bulk have fields $`X^a`$ and momenta $`b_a`$, and let the density $`F=\sum b_aQ^a+W`$ define a theory, with $`Q^a`$ and $`W`$ without momenta, as in BF theories and gauge theories with matter. Let $`\mathcal Q`$ be the
 charge, $`\mathcal QX^a=Q^a`$, and $`d=h+r+t+s`$. Let $`O`$ be an operator without momenta, and $`\delta`$ a coupling on the defect without momenta of the bulk. Write $`[O]_Y`$ for the restriction of $`O`$ to the defect, up to total derivatives along the
@@ -243,8 +256,8 @@ So **an anomaly on the defect which is the restriction of a closed operator of t
 with the sources $`\partial^nf`$. Finitely many other terms $`O'_i\otimes k'_i`$ without momenta, for which every $`\mathcal QO'_i`$ is a total derivative, can be added to the bulk with independent small coefficients $`k'_i`$, for example a superpotential and a Chern–Simons
 term with a constant level. The condition does not change.
 
-If $`h\ge1`$, the variation $`\mathcal QO`$ need only be a total derivative along the defect. This is the case for Chern–Simons terms. The condition on the defect is the same, but the density of the bulk has more terms. There are fields $`e_I`$, $`f_I`$ and
-operators $`O_I`$ for the sets $`I`$ of holomorphic directions along the defect, with $`O_\emptyset=O`$ and
+If $`h\ge1`$, the variation $`\mathcal QO`$ need only be a total derivative along the defect, if operators $`O_I`$ as in the second formula below are given. This is the case for Chern–Simons terms. The condition on the defect
+is the same, but the density of the bulk has more terms. There are fields $`e_I`$, $`f_I`$ and operators $`O_I`$ for the sets $`I`$ of holomorphic directions along the defect, with $`O_\emptyset=O`$ and
 
 ```math
 F+\sum_Ie_I\Big(O_I-\sum_{j\notin I}\pm\partial_jf_{I\cup j}\Big),\qquad \mathcal QO_I=\sum_{j\notin I}\pm\partial_jO_{I\cup j}.
@@ -317,7 +330,7 @@ has a pole at the chiral matter. For $`\mathfrak{gl}_n`$ see `DefectExamples.pol
 import HTProof.Defect
 import HTProof.Examples.SourcedLevel
 
-open HTProof HTProof.Pairing HTProof.Pairing.Examples Operator SourcedLevel
+open HTProof HTProof.Pairing HTProof.Pairing.Examples Operator SourcedLevel ChiralSurface
 open HTProof.Pairing.Defect.Intrinsic (sourced)
 open ChernSimons (matrixForm)
 open ChiralDefect (flavors flavorParity)
@@ -346,15 +359,19 @@ bulk theory, every $`O`$ of the parity of $`h+t+1`$ and every $`\delta`$ with co
 (`eta_leading`, `bulkEta_leading` in [SourcedLeading.lean](../HTProof/Fields/SourcedLeading.lean)). So an anomaly $`\sum_m[O_m]_Y\otimes j_m`$ is cancelled in the lowest order in which it occurs (`solution_leading`). The next orders have to be treated
 in the same way, and they can have new obstructions.
 
-For free fermions on a surface in the five-dimensional non-commutative theory Costello found this cancellation (arXiv:1610.04144, sections 12.3 and 12.4). In the lowest order in the non-commutativity the additional term of the bulk is $`e\,O`$ with
+For free fermions on a surface in the five-dimensional non-commutative theory Costello (arXiv:1610.04144, sections 12.1 to 12.5) computes the anomaly, to all orders in the non-commutativity by a cohomological argument, and
+cancels it by a term of the bulk made from a form with a source on the surface (equation (12.4.1)), the field strength of a 't Hooft operator. In the lowest order in the non-commutativity the additional term of the bulk is $`e\,O`$ with
 $`O=\tfrac12\mathrm{tr}(c\,\partial_wc)`$, the derivative along the surface, and $`(r,s)=(1,1)`$. It arises if the theory is expanded around a background gauge field in the normal directions, and $`dz\,e`$ is proportional to the field strength of this
-background. With the value of $`e`$ above it is the field of a monopole.
+background. With the value of $`e`$ above it is the field of a monopole. Ishtiaque–Jeong–Zhou (arXiv:2408.15712, section 3.2.1) compute both variations in the lowest order for a chiral algebra with a current of
+any level. For $`N`$ branes on $`\mathbb C`$ in $`\mathbb C^3`$ Costello–Paquette (arXiv:2001.02177, section 6.5) explain this in holomorphic Chern–Simons theory: the term $`A\,\partial A`$ whose coefficient is the
+field of the branes has a gauge anomaly on $`\mathbb C`$, which is cancelled by currents of level $`N`$ there. See also Fernández–Paquette–Williams (arXiv:2404.14318, section 6.1).
 
 ## Two topological directions as a holomorphic direction
 
 The defect takes its directions from the bulk: a holomorphic direction along the defect is a holomorphic direction of the bulk. But a surface along two topological directions can carry fields which are holomorphic, for example chiral
-fermions on a plane in three-dimensional Chern–Simons theory. Then one first writes the bulk as a theory in which these two directions are one holomorphic direction $`w`$ (Gaiotto–Kulp–Wu, arXiv:2403.13049, section "Mismatching Twists and a
-Non-Renormalization Theorem"). The fields $`\phi=X+b\,dw`$ split into fields $`X^j`$ and momenta $`b_j`$, and the part of the kinetic term with $`\partial_w`$ becomes an interaction:
+fermions on a plane in three-dimensional Chern–Simons theory. Then one first writes the bulk as a theory in which these two directions are one holomorphic direction $`w`$. Every topological-holomorphic theory can be seen in this way
+(Gwilliam–Rabinovich–Williams, arXiv:2107.06734, section 2.1 and Remark 4), and Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Mismatching Twists and a
+Non-Renormalization Theorem") propose this for such defects. For earlier examples, also with holomorphic boundary conditions, see the [Sources](Sources.md). The fields $`\phi=X+b\,dw`$ split into fields $`X^j`$ and momenta $`b_j`$, and the part of the kinetic term with $`\partial_w`$ becomes an interaction:
 
 ```math
 F\ \longmapsto\ \sum_jb_j\,(\mathcal Q\phi^j)(X)+\frac\kappa2\sum_{i,j}a_{ij}\,X^i\partial_wX^j .
@@ -363,7 +380,10 @@ F\ \longmapsto\ \sum_jb_j\,(\mathcal Q\phi^j)(X)+\frac\kappa2\sum_{i,j}a_{ij}\,X
 Here $`\mathcal Q\phi^j=\{F,\phi^j\}`$ is the classical BRST variation of the old theory, and in $`(\mathcal Q\phi^j)(X)`$ the fields $`\phi`$ are replaced by $`X`$. The pairing of the fields $`\phi^j`$ has to be nondegenerate, and the matrix $`(a_{ij})`$ is its
 inverse, up to signs. If $`F`$ solves the classical master equation on $`\mathbb C^H\times\mathbb R^T`$, $`T\ge2`$, the new density defines a theory on
 $`\mathbb C^{H+1}\times\mathbb R^{T-2}`$ for every number $`\kappa`$ (`PairingData.Consistent.converted` in [ConvertedLoops.lean](../HTProof/Fields/ConvertedLoops.lean)). For $`T=2`$ no topological direction is left, and a theory without topological
-directions can have an anomaly at one loop. Here the two orientations of each loop cancel. The density is linear in the momenta. So all theorems about defects above apply to it.
+directions can have an anomaly at one loop. Here the two orientations of each loop cancel.
+In superfields the reason is that every edge has a factor $`dw_i-dw_j`$, where $`i`$ and $`j`$ are its vertices. Along a closed loop these one-forms add up to zero, so their product is zero. (This explanation is not formalized.)
+For two vertices it is the argument of Li (arXiv:1612.01292, Proposition 3.27) for the Poisson sigma model. Existence for $`T=2`$ was known for several theories, by results of Costello, Li, Saberi–Williams, Elliott–Williams,
+Gwilliam–Rabinovich–Williams and Elliott–Gwilliam–Williams, see the [Sources](Sources.md). The density is linear in the momenta. So all theorems about defects above apply to it.
 
 ```lean
 import HTProof.Defect
@@ -384,15 +404,17 @@ example {ι : Type} [Fintype ι] {h t r s : ℕ} {G : PairingData ι (h+r) (t+s+
 
 In Lean the new theory is `PairingData.converted`. The matrix is a `PairingData.Kinetic`, which exists if the pairing is nondegenerate (`PairingData.exists_kinetic`), and `oldDirection h r` keeps the old holomorphic directions, $`h`$ along the defect
 and $`r`$ normal to it, such that the new one is the last direction along the defect. The pairing of the new theory is nondegenerate too (`cotangent_nondegenerate`). So the construction can be repeated with two further topological directions. For Chern–Simons theories one gets the gauge theory $`\tfrac12b[c,c]+\tfrac\kappa2K(c,\partial_wc)`$ of the examples (`ChernSimons.converted_density` in
-[ConvertedChernSimons.lean](../HTProof/Examples/ConvertedChernSimons.lean)). On $`\mathbb C\times\mathbb R`$ this form of Chern–Simons theory is in Gwilliam–Williams (arXiv:1910.05230, section 1.1) and in Costello–Dimofte–Gaiotto (arXiv:2005.00083,
-section "Twisted superfields").
+[ConvertedChernSimons.lean](../HTProof/Examples/ConvertedChernSimons.lean)). On $`\mathbb C\times\mathbb R`$ this form of Chern–Simons theory is in Aganagic–Costello–McNamara–Vafa (arXiv:1706.09977, section 2.3), in Gwilliam–Williams (arXiv:1910.05230,
+section 1.1), who prove existence (Theorem 5.1), and in Costello–Dimofte–Gaiotto (arXiv:2005.00083, section "Twisted superfields"). On $`\mathbb C^2`$ Costello (arXiv:1303.2632, section 5.1) has four-dimensional
+Chern–Simons theory in this form and proves existence (Theorem 5.2.1).
 
-That the new theory is the old one, in another gauge, is not a theorem here. In Lean the coefficients of $`F`$ and of the term with $`\partial_w`$ are independent formal parameters $`x`$ and $`k`$ (`PairingData.converted_eta`), while in the old theory they
+That the new theory is the old one, in another gauge, is not a theorem here. For four-dimensional Chern–Simons theory Gwilliam–Rabinovich–Williams (arXiv:2107.06734, section 6.2.1) conclude from
+Costello's uniqueness theorem that the quantizations in the two gauges are equivalent. In Lean the coefficients of $`F`$ and of the term with $`\partial_w`$ are independent formal parameters $`x`$ and $`k`$ (`PairingData.converted_eta`), while in the old theory they
 are fixed numbers. This is the usual expansion in the coupling: the rescaling $`X\mapsto yX`$, $`b\mapsto y^{-1}b`$ preserves the free action. It multiplies the term with $`\partial_w`$ by $`y^2`$ and the cubic terms of $`F`$ by $`y`$.
 
 ## How to prove that the vector field vanishes
 
-Let $`F`$ be a density which defines a theory in the bulk, and $`E`$ a density on the defect. `Defect.fromDensity` and `Defect.Point.fromDensity` turn a criterion for
+Let there be finitely many fields in the bulk and on the defect. Let $`F`$ be a density which defines a theory in the bulk, and $`E`$ a density on the defect. `Defect.fromDensity` and `Defect.Point.fromDensity` turn a criterion for
 $`F`$ and $`E`$ into solutions over all parameter algebras. All criteria below, except those for interfaces, need the condition **`TreeCoupled`** (without fields on the
 defect: `2 ≤ s ∨ ∃ b, Charged …`): there are two topological directions normal to the defect, $`s\ge2`$, or the bulk fields are of two types which are paired only with each other, no term of $`F`$ has two fields of the first type, and $`E`$ has none.
 Then in $`\eta_Y`$ only graphs with a single edge join the bulk to the defect (D9), and $`F`$ acts on the operators on the defect as in the classical theory. Let $`\mathcal Q`$
@@ -404,15 +426,16 @@ be the charge with this action, also on the fields of the defect.
   `FiniteCoupling.consistent_iff_small` in [FiniteDefect.lean](../HTProof/Examples/FiniteDefect.lean).
 * **Densities linear in the momenta of the defect**, $`E=\pm\sum b_iR^i+U`$ with $`\mathcal QY^i=R^i`$, and $`t\ge1`$: if and only if $`\mathcal QR^i=0`$ for all $`i`$, and
   $`\mathcal QU`$ is a total derivative, up to a constant: `DefectData.consistent_iff`. For $`t=0`$ these conditions are necessary (`DefectData.classical`). They
-  are sufficient if the $`R^i`$ lower a height of the $`Y`$, for example if they contain only bulk fields.
+  are sufficient if one can give each $`Y^i`$ a natural number, its height, such that $`R^i`$ contains only bulk fields and fields $`Y^j`$ of smaller height, for example if the $`R^i`$ contain only bulk
+  fields.
 * **Chiral fields on a surface.** Let the bulk have a gauge field $`c`$ of a Lie algebra $`L`$, with $`\mathcal Qc=\tfrac12[c,c]`$. For $`h=1`$, $`t=0`$ and $`R=\rho(c)Y`$, with matrices
   $`\rho`$ which preserve the parity, there is one more condition from one loop, $`\mathrm{Str}(\rho(x)\rho(y))=0`$ for all $`x,y\in L`$: `chiralDefect_iff`. For $`\mathbb C^h`$ with
   $`h\ge2`$ there is a sufficient condition: `holomorphicDefect`.
-* **Interfaces.** The formula above, `GaugeInterface.isTheory_jump_iff`, and for superpotentials `SuperpotentialWall.isTheory_wall_iff` and
+* **Interfaces.** The formula above, `Defect.Interface.solution_jump_iff`, and for superpotentials `SuperpotentialWall.isTheory_wall_iff` and
   `SuperpotentialWall.factorization_iff`.
 
-`import HTProof.Defect` contains `Defect.fromDensity`, `Defect.Oriented.consistent_iff`, `Defect.Oriented.consistent_point` and the theorems on `DefectData`. For the
-others import `FiniteDefect`, `ChiralDefect`, `GaugeInterface` or `SuperpotentialFactorization` from `HTProof.Examples`. The full names of this guide can be used as written after the following
+`import HTProof.Defect` contains `Defect.fromDensity`, `Defect.Oriented.consistent_iff`, `Defect.Oriented.consistent_point`, the theorems on `DefectData` and
+`Defect.Interface.solution_jump_iff`. For the others import `FiniteDefect`, `ChiralDefect` or `SuperpotentialFactorization` from `HTProof.Examples`, and `GaugeInterface` for the jump of a level. The full names of this guide can be used as written after the following
 lines. Those which start with `DefectExamples` are in the client project.
 
 ```lean
@@ -430,8 +453,11 @@ The [list of the examples](DefectExamples.md) has the theories to which the crit
    graphs. That it is $`QW+\hbar\Delta W+\tfrac12\{W,W\}`$ for the effective action $`W`$ is not proved. For a defect with $`h+t>0`$ the regulated sums are sums of Feynman
    integrals with the usual propagators (`Finite.regulated_sum` and `Finite.anomaly_sum` in [DefectFeynmanSums.lean](../HTProof/Fields/DefectFeynmanSums.lean)). For a point
    this is proved only for each graph, and for an interface between two couplings it is not stated.
-2. There is one defect, a flat coordinate plane. The fields of the bulk are smooth across it. Only coefficients in the action of the bulk can jump or be singular there.
-   So defects at which the fields themselves jump or are singular, and boundary conditions, are not covered. An interface with $`g_0=0`$ is an interface with a free
+2. There is one defect, a flat coordinate plane. On curved defects there can be further anomalies, for example the self-linking number of a knot (Altschuler–Freidel, arXiv:q-alg/9603010, section 5;
+   Costello–Francis–Gwilliam, arXiv:2602.12412, appendix A.2). The fields of the bulk are smooth across it. Only coefficients in the action of the bulk can jump or be singular there.
+   So defects at which the fields themselves jump or are singular, and boundary conditions, are not covered. For classical four-dimensional Chern–Simons theory such boundary conditions at the poles of the
+   one-form are in Costello–Yamazaki (arXiv:1908.02289, section 7.2), Delduc–Lacroix–Magro–Vicedo (arXiv:1909.13824, section 4) and Benini–Schenkel–Vicedo (arXiv:2008.01829), who prove gauge invariance
+   for poles of any order (Theorem 4.2). An interface with $`g_0=0`$ is an interface with a free
    theory, not a theory on a half space. An interface which is a point, $`h+t=0`$, is not covered.
 3. A point has no fields of its own.
 4. A coupling which depends on the position is described by the fields $`e`$ and $`f`$, and the theorems are about this larger theory. That its sums over graphs are those of the original fields with the
@@ -440,5 +466,6 @@ The [list of the examples](DefectExamples.md) has the theories to which the crit
    units of $`\hbar x^2`$. Global anomalies and the quantization of levels are not seen.
 6. Constants are dropped. An anomaly at a point which is a constant is not seen, and for fields on a line a BRST charge whose square is a nonzero constant is accepted.
 7. The integrals for an interface converge absolutely first over the positions and then over the times. Their joint absolute convergence is not stated.
-8. Solutions are not classified, and different couplings with equivalent theories are not identified. The operations at a solution perturb only the coupling on the
+8. An anomaly is here the left side of the master equation, or the value of $`\eta_Y`$, for the given couplings, not a cohomology class. Whether further terms of higher order in $`\hbar`$ remove it is not considered, except for the
+   terms of the bulk above. Solutions are not classified, and different couplings with equivalent theories are not identified. The operations at a solution perturb only the coupling on the
    defect, and are defined for up to three inputs. Products of operators on the defect, and several defects, are not part of this release.

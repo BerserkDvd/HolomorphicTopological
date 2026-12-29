@@ -1,18 +1,29 @@
 module
 
+public import HTProof.Fields.IntrinsicDegree
+public import HTProof.Fields.IntrinsicEquations
 public import HTProof.Fields.IntrinsicTarget
 
 /-!
-# The filtered coupled Maurer–Cartan vector
+# The vector field on the coupling of a defect as an odd direction
 
-Section 7, F2 and D3. The arity bound holds before summing over
-matchings. In particular the mixed and full defect operations
-belong to the odd coupling space and start in ideal order two.
+Layer F, for statement D8 of `SPEC.md`, section 7. The vector field on the coupling of the defect is
+the sum of eta of the theory on the defect and of the mixed part `mixedEta`, the sum over the tight
+graphs with vertices of both kinds. Here the signs `χ` of the graphs are arbitrary.
+
+* The mixed part has the total parity `h+t+1`, and its coefficients are in the square of the ideal
+  of the parameters (`mixed_quadratic`), because every graph has at least two vertices. So it is an
+  element of the space of odd directions (`mixedVector`).
+* `defectMC` is the whole vector field on the coupling of the defect. It has the same properties
+  (`eta_quadratic`).
+* The two equations of a theory with a defect say that eta of the bulk theory and `defectMC` are
+  zero (`mc_iff`).
 -/
 
 @[expose] public section
 noncomputable section
 namespace HTProof.Pairing.Defect.Intrinsic
+open Graph.Defect (width)
 open scoped Classical
 open Operator Koszul Graph TensorProduct MvPolynomial
 variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {h t r s k n m : ℕ}
@@ -23,13 +34,13 @@ variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {h t r s k n m : ℕ}
   (χ : Orientation) (hd : 0 < h+t) (hc : 0 < r+s)
 include hd
 
-/-- **The parity of a mixed graph.** The contribution of a matching to the vector field has the
-parity `h+t+1`. Its coefficients are in every ideal which contains the product of the coefficients
-of the words. -/
+/-- **The parity of the contribution of a graph with both kinds of vertices.** The contribution of a
+matching to the vector field has the parity `h+t+1`. Its coefficients are in every ideal which
+contains the product of the coefficients of the words. -/
 theorem etaTerm_mem (D : Finset (Fin (n+1))) (hm : D.Nonempty) (hu : Dᶜ.Nonempty)
     (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
     (x : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (u : Fin (n+1) → ℕ) (c : Fin (n+1) → R) {I : Ideal R}
-    (hp : Profile (JetWord.degree (Sum.elim G.odd A.odd) ∘ x) u (profile D h t r s))
+    (hp : Profile (JetWord.degree (Sum.elim G.odd A.odd) ∘ x) u (width D h t r s))
     (hI : collect (JetWord.degree (Sum.elim G.odd A.odd) ∘ x) u c Finset.univ ∈ I)
     (ht : ∀ i, P.parity (c i) = (-1 : ℂ)^u i • c i) (p : Matching (JetWord.owner x)) :
     etaTerm D hm hu hc G A χ P.hbar x u c p ∈
@@ -56,16 +67,20 @@ theorem etaTerm_mem (D : Finset (Fin (n+1))) (hm : D.Nonempty) (hu : Dᶜ.Nonemp
   · rw [map_mul, map_pow, P.even, reflect_collect _ _ _ _ ht, mul_smul_comm]
   · rwa [JetWord.count_owner]
 
+/-- The contribution of a matching of `n+1` words with coefficients in the ideal of the parameters
+has coefficients in the power `n+1` of the ideal and the parity `h+t+1`. -/
 theorem term_mem (D : Finset (Fin (n+1))) (hm : D.Nonempty) (hu : Dᶜ.Nonempty)
     (G : PairingData ι (h+r) (t+s)) (A : PairingData κ h t)
     (x : Fin (n+1) → JetWord (ι ⊕ κ) (h+r)) (u : Fin (n+1) → ℕ) (c : Fin (n+1) → R)
-    (hp : Profile (JetWord.degree (Sum.elim G.odd A.odd) ∘ x) u (profile D h t r s))
+    (hp : Profile (JetWord.degree (Sum.elim G.odd A.odd) ∘ x) u (width D h t r s))
     (hv : ∀ i, c i ∈ P.ideal) (ht : ∀ i, P.parity (c i) = (-1 : ℂ)^u i • c i)
     (p : Matching (JetWord.owner x)) :
     etaTerm D hm hu hc G A χ P.hbar x u c p ∈
       couplings P.parity (theory G.odd A r).odd h (P.ideal^(n+1)) (h+t+1) :=
   etaTerm_mem χ hd hc D hm hu G A x u c hp (collect_mem _ _ _ hv) ht p
 
+/-- The contribution of a tuple of `n+1` terms of the two couplings has coefficients in the power
+`n+1` of the ideal and the parity `h+t+1`. -/
 theorem tuple_mem (y : Fin (n+1) → B.Index ⊕ Y.Index) :
     etaTuple B Y χ hc y ∈
       couplings P.parity (theory G.odd A r).odd h (P.ideal^(n+1)) (h+t+1) := by
@@ -85,6 +100,8 @@ theorem tuple_mem (y : Fin (n+1) → B.Index ⊕ Y.Index) :
       | inr j => exact Y.homogeneous j
   · exact Submodule.zero_mem _
 
+/-- **The mixed part of the vector field** has the parity `h+t+1`, and its coefficients are in the
+square of the ideal of the parameters. -/
 theorem mixed_quadratic :
     mixedEta B Y χ hc ∈ couplings P.parity (theory G.odd A r).odd h (P.ideal^2) (h+t+1) := by
   rw [mixedEta]
@@ -92,21 +109,28 @@ theorem mixed_quadratic :
     (couplings_mono _ _ _ _ (Ideal.pow_le_pow_right (Nat.le_add_left 2 k))
       (Submodule.sum_mem _ fun y _ => tuple_mem B Y χ hd hc y))
 
+/-- The mixed part of the vector field as a direction for the coupling of the defect. -/
 def mixedVector : (theory G.odd A r).SpaceAt P (h+t+1) :=
   ⟨mixedEta B Y χ hc,couplings_mono _ _ _ _ (Ideal.pow_le_self (by decide : 2 ≠ 0))
     (mixed_quadratic B Y χ hd hc)⟩
 
 variable (hA : A.fields.Compatible)
 
+/-- **The vector field on the coupling `δ` of the defect** for the signs `χ` of the graphs with both
+kinds of vertices: eta of the theory on the defect at `δ` plus the mixed part. -/
 def defectMC : (theory G.odd A r).SpaceAt P (h+t+1) :=
   (theory G.odd A r).eta hd (compatible G.odd A hA r) P δ + mixedVector B Y χ hd hc
 
+/-- The coefficients of the vector field on the coupling of the defect are in the square of the
+ideal of the parameters. -/
 theorem eta_quadratic :
     (defectMC B Y χ hd hc hA).val ∈
       couplings P.parity (theory G.odd A r).odd h (P.ideal^2) (h+t+1) :=
   Submodule.add_mem _ ((theory G.odd A r).eta_quadratic hd (compatible G.odd A hA r) P δ)
     (mixed_quadratic B Y χ hd hc)
 
+/-- The two equations of a theory with a defect: eta of the bulk theory is zero at `g`, and the
+vector field on the coupling of the defect is zero. -/
 theorem mc_iff (hG : G.fields.Compatible) :
     Equations B Y χ hG hA hd hc ↔
       G.eta (Nat.lt_of_lt_of_le hc (by omega)) hG P g = 0 ∧ defectMC B Y χ hd hc hA = 0 :=

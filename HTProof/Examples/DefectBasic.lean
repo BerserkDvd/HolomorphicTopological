@@ -37,6 +37,10 @@ only if `F` defines a theory in the bulk and the vector field on the defect vani
 
 As in `HTProof/Examples/Consistency.lean`, the theories are perturbative, on flat space, around zero
 fields, and constants in the couplings and in the vector field are dropped.
+
+**Sources.** The structure is due to Gaiotto–Kulp–Wu, see `Defect/Theory.lean`. For theories on
+`ℂ × ℝ` which are linear in the momenta Dimofte–Niu–Py (arXiv:2508.11749, sections 4.2 and 4.3)
+count edges in the same way.
 -/
 
 @[expose] public section

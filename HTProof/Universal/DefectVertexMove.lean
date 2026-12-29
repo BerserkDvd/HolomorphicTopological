@@ -1,12 +1,19 @@
 module
 
+public import HTProof.Universal.DefectEdgeSymmetry
 public import HTProof.Universal.DefectVertexSign
 
 /-!
-# Change of variables at a marked graph
+# The integral of a graph after a permutation of the vertices
 
-Section 7, U4. Permute all tangential positions but only the free
-normal positions. The change of variables preserves the measure.
+Layer U, for statement U4(a) of `SPEC.md` with a defect (section 7). Let `π` be a permutation of the
+vertices of a graph which maps the set `D` of the vertices on the defect to the set `E`. It permutes
+the tangential positions of all vertices and the normal positions of the vertices in the bulk
+(`changeConfig`). This change of variables preserves the volume (`config_volume`). If the vertices
+of the graph and those of the test form are permuted by `π`, the integral of the graph, at fixed
+times and over the times in `(0,L]`, is multiplied by `(-1)^N` with `N = vertexInv D π`
+(`fibre_vertices`, `graphValue_vertices`). This is the sign of the permutation of the differentials
+of the positions.
 -/
 @[expose] public section
 noncomputable section
@@ -17,22 +24,26 @@ variable {n m h t r s k : ℕ} (D E : Finset (Fin n)) (π : Equiv.Perm (Fin n))
   (he : ∀ i, π i ∈ E ↔ i ∈ D)
 
 open MeasureTheory
-attribute [local instance] jointBorel jointHaar
 
+/-- The bijection between the numbers of the vertices in the bulk before and after the permutation
+`π`. -/
 def changeFree (he : ∀ i, π i ∈ E ↔ i ∈ D) : Fin Dᶜ.card ≃ Fin Eᶜ.card :=
   (outerVertex D).toEquiv.trans ((π.subtypeEquiv (p := fun i => i ∈ Dᶜ)
     (q := fun i => i ∈ Eᶜ) (by simp [he])).trans (outerVertex E).symm.toEquiv)
 
+/-- The change of variables: the new position of the vertex `π v` is the old position of `v`. -/
 def changeConfig (h t r s : ℕ) (he : ∀ i, π i ∈ E ↔ i ∈ D) :
     Config D h t r s ≃ᵐ Config E h t r s :=
   (MeasurableEquiv.piCongrLeft (fun _ => Space h t) π).prodCongr
     (MeasurableEquiv.piCongrLeft (fun _ => Space r s) (changeFree D E π he))
 
+/-- The change of variables preserves the volume. -/
 theorem config_volume :
     MeasurePreserving (changeConfig D E π h t r s he) volume volume :=
   (volume_measurePreserving_piCongrLeft (fun _ => Space h t) π).prod
     (volume_measurePreserving_piCongrLeft (fun _ => Space r s) (changeFree D E π he))
 
+/-- In the bulk the position of `π v` after the change of variables is that of `v` before. -/
 theorem config_merge (x : Config D h t r s) (v : Fin n) :
     merge E h t r s (changeConfig D E π h t r s he x) (π v) = merge D h t r s x v := by
   rw [merge_parts,merge_parts]
@@ -54,6 +65,8 @@ variable (A : Graph n m) (a : TestForm n (h+r) (t+s)) (q : Fin k → Fin m × Fi
   {τ : Times m} (ht : ∀ i, 0 < τ i)
 
 include ht in
+/-- The form of the graph with permuted vertices and permuted test form is the original form with
+permuted differentials, at the permuted positions. -/
 theorem source_vertices (x : Positions n (h+r) (t+s)) :
     source (A.permVertices π) q (permForm π a) (x,τ) =
       relabel (permDirV π) (source A q a (x ∘ π,τ)) := by
@@ -70,6 +83,8 @@ theorem source_vertices (x : Positions n (h+r) (t+s)) :
   rfl
 
 include ht he in
+/-- A permutation of the vertices of the graph and of the test form multiplies the integral over the
+positions, at fixed positive times, by `(-1)^N`, with `N = vertexInv D π`. -/
 theorem fibre_vertices :
     positionFibre E (A.permVertices π) q (permForm π a) τ =
       (-1 : ℂ)^vertexInv D π h t r s * positionFibre D A q a τ := by
@@ -81,6 +96,8 @@ theorem fibre_vertices :
       merge D h t r s x from funext (config_merge D E π he x),top_vertices D E π he]
 
 include he in
+/-- **A permutation of the vertices** of the graph and of the test form, which maps the vertices `D`
+on the defect to `E`, multiplies the integral of the graph by `(-1)^N`, with `N = vertexInv D π`. -/
 theorem graphValue_vertices (L : ℝ) :
     graphValue E (A.permVertices π) q (permForm π a) L =
       (-1 : ℂ)^vertexInv D π h t r s * graphValue D A q a L := by

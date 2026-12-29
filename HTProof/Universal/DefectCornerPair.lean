@@ -1,12 +1,20 @@
 module
 
+public import HTProof.Universal.DefectCornerCancel
 public import HTProof.Universal.DefectCornerSlice
 
 /-!
-# Pairing a cut with all exterior marks
+# The contribution of a subgraph on all upper faces
 
-Section 7, U7. The edge enumeration of the quotient identifies its clock
-cube with the exterior cube. The unused interval cancels on both sides.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). Let `C` be a proper set of
+vertices of the graph `Γ`, such that `Γ[C]` is connected, has an edge, and satisfies `τ(Γ[C]) = 0`
+(`Diagram.innerCuts`). It contributes on every upper face `{t_i = L}` for an edge `i` outside
+`Γ[C]`. The sum of these contributions is `-L` times `Diagram.paired`: the polynomial `cutOperator`
+of `Γ[C]` acts on the sum of the upper faces of the contracted graph `Γ(C)`, with a sign
+(`Diagram.pair_sum`).
+
+`Corner.boundary_density` is the formula of `DefectCornerSum.lean` for one face with these
+contributions inserted.
 -/
 
 @[expose] public section
@@ -17,36 +25,19 @@ open scoped Classical
 open Function
 variable {h t r s : ℕ} {L : ℝ}
 
+/-- The integral over the cube of times does not change if the times are numbered in another way. -/
 theorem index_cube {p : ℕ} {I : Type} [Fintype I] (σ : Fin p ≃ I)
     (L : ℝ) (g : (Fin p → ℝ) → ℂ) :
     IntegrableOn g (cube p L) →
       IntegrableOn (fun u => g (u ∘ σ)) (BoxTrace.cube I L) ∧
-      (∫ u in BoxTrace.cube I L, g (u ∘ σ)) = ∫ t' in cube p L, g t' := by
-  let φ := MeasurableEquiv.piCongrLeft (fun _ : Fin p => ℝ) σ.symm
-  have hφ (u : I → ℝ) : φ u = u ∘ σ := by
-    funext j
-    have h := Equiv.piCongrLeft_apply_apply (fun _ : Fin p => ℝ) σ.symm u (σ j)
-    rw [σ.symm_apply_apply] at h
-    exact h
-  let B := region (fun _ : Fin p => (0 : ℝ)) (fun _ => L)
-  have he : φ ⁻¹' B = region (fun _ => (0 : ℝ)) (fun _ => L) := by
-    ext u
-    simp only [Set.mem_preimage,hφ,B,region,Set.mem_pi,Set.mem_univ,true_implies,Function.comp_apply]
-    exact (σ.surjective.forall (p := fun i => u i ∈ Set.Ioc 0 L)).symm
-  have hm : MeasurePreserving φ volume volume :=
-    volume_measurePreserving_piCongrLeft (fun _ : Fin p => ℝ) σ.symm
-  have h := hm.setIntegral_preimage_emb φ.measurableEmbedding g B
-  rw [he] at h
-  intro hi
-  have hj := (hm.integrableOn_comp_preimage φ.measurableEmbedding (s := B) (f := g)).mpr hi
-  rw [he] at hj
-  exact ⟨by simpa only [Function.comp_def,hφ,B] using! hj,
-    by simpa only [Function.comp_def,hφ,B] using! h⟩
-
+      (∫ u in BoxTrace.cube I L, g (u ∘ σ)) = ∫ t' in cube p L, g t' :=
+  fun hi => ⟨(BoxTrace.region_reindex σ 0 L g).1 hi,(BoxTrace.region_reindex σ 0 L g).2⟩
 
 namespace Corner
 variable (d : Corner h t r s) (hc : 0 < r+s) {C : Finset (Fin d.n)}
 
+/-- The contribution of `C` on the face `{t_ω = L}` is integrable. Its integral can be taken over
+the times of the edges of the contracted graph in their order. -/
 theorem clock (ha : C ∈ d.active) (j : Fin (d.G.edgeSet C)ᶜ.card)
     (he : (d.G.outerEdge C j).val = d.ω) :
     IntegrableOn (d.density hc C) (BoxTrace.cube _ d.L) ∧
@@ -63,6 +54,8 @@ theorem clock (ha : C ∈ d.active) (j : Fin (d.G.edgeSet C)ᶜ.card)
   exact index_cube (d.G.outerEdge C).toEquiv d.L _
     ((Rim.side_integral d.D d.G C d.q d.a d.connected d.marked hc hn d.test d.pos _).1 j)
 
+/-- **The boundary term of an upper face** is the sum of the integrals of `density` over the sets in
+`active`. -/
 theorem boundary_density :
     d.boundary = ∑ C ∈ d.active, ∫ τ in BoxTrace.cube _ d.L, d.density hc C τ := by
   refine d.boundary_eq hc (d.density hc) ?_ (d.slices hc)
@@ -76,13 +69,18 @@ end Corner
 namespace Diagram
 variable (d : Diagram h t r s) (hc : 0 < r+s)
 
+/-- The proper sets `C` of vertices with connected `Γ[C]`, such that `Γ[C]` has an edge and
+`τ(Γ[C]) = 0`. -/
 def innerCuts := d.cuts.filter fun C =>
   (d.G.edgeSet C).Nonempty ∧ tau d.D d.G C h t r s = 0
 
+/-- The polynomial `cutOperator` of `Γ[C]` acting on the sum of the integrals over the upper faces
+of the contracted graph at the scale `L`, with a sign. -/
 def paired (hc : 0 < r+s) (C : Finset (Fin d.n)) (L : ℝ) :=
   (-1 : ℂ)^Rim.degree d.D C h t r s * Rim.contracted d.D d.G C d.q d.a L
     (cutOperator d.D d.G C d.q t hc)
 
+/-- **The sum of the contributions of `C` on all upper faces** is `-L` times `paired`. -/
 theorem pair_sum (hL : 0 < L) (C : Finset (Fin d.n)) (ha : C ∈ d.innerCuts) :
     (∑ i ∈ (d.G.edgeSet C)ᶜ,
        ∫ τ in BoxTrace.cube _ L, (d.markTime hL i).density hc C τ) =

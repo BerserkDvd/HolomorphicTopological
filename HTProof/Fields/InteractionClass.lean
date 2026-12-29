@@ -1,8 +1,8 @@
 module
 
-public import HTProof.Fields.IntegratedJets
-public import HTProof.Fields.ExteriorLetters
-public import HTProof.Fields.LastBracket
+public import HTProof.Fields.AdjacentSign
+public import HTProof.Fields.SymbolRule
+public import HTProof.Fields.TestSigns
 
 /-!
 # The integral of an interaction on a test field

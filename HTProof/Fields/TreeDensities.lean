@@ -37,21 +37,6 @@ namespace PairingData
 
 variable {ι : Type} {H T : ℕ} (G : PairingData ι H T)
 
-/-- Two coefficients of parity zero. -/
-theorem collect_two {R : Type} [Ring R] [Algebra ℂ R] (f : Fin 2 → ℕ) (c : Fin 2 → R) :
-    collect f (fun _ => 0) c Finset.univ = c 0 * c 1 := by
-  have h (b : Fin 2 → Fin 2 → ℂ) (hb : ∀ i j, b i j = 1) (L : List (Fin 2)) :
-      koszulPairs b L = 1 := by
-    induction L with
-    | nil => rfl
-    | cons i L ih =>
-      rw [koszulPairs, ih, mul_one]
-      exact List.prod_eq_one fun x hx => by
-        obtain ⟨j, -, rfl⟩ := List.mem_map.mp hx
-        exact hb i j
-  rw [collect, h _ (fun i j => by simp [interchange]), one_smul, indices_univ]
-  simp [List.ofFn_succ]
-
 variable [Fintype ι]
 
 /-- The contraction of two words is the classical bracket of their operators, up to the sign of the
@@ -176,20 +161,6 @@ def addPotential : MomentumData H T o where
 theorem addPotential_density : (D.addPotential hO hp).density = D.density + O :=
   (add_assoc _ _ _).symm
 
-include hO in
-/-- The classical bracket of a density without momenta with itself vanishes. -/
-theorem bracket_potential : (cotangent H T o).classicalBracket O O = 0 := by
-  rw [PairingData.classicalBracket_apply]
-  refine Finset.sum_eq_zero fun e _ => Finset.sum_eq_zero fun f _ => ?_
-  have h0 (a : κ) : euler (cotangentOdd H T o) (.inr a) O = 0 := by
-    rw [euler_partial _ _ _ fun p _ => partialJet_base a p hO]
-    exact partialJet_base a 0 hO
-  rcases e with a | a <;> rcases f with c | c
-  · exact zero_smul _ _
-  · rw [show euler (cotangent H T o).odd (.inr c) O = 0 from h0 c, mul_zero, map_zero, smul_zero]
-  · rw [show euler (cotangent H T o).odd (.inr a) O = 0 from h0 a, zero_mul, map_zero, smul_zero]
-  · exact zero_smul _ _
-
 include hO hp in
 /-- **The classical bracket of a density which is linear in the momenta with one without momenta**
 is `[𝒬 O]`. -/
@@ -200,7 +171,7 @@ theorem bracket_add_potential (hd : 0 < H + T) :
   have h3 : (D.addPotential hO hp).charge = D.charge := rfl
   rw [h3, addPotential_density, ← PairingData.classicalBracket_self] at h1
   rw [← PairingData.classicalBracket_self] at h2
-  simp only [map_add, LinearMap.add_apply, bracket_potential hO,
+  simp only [map_add, LinearMap.add_apply, bracket_base hO hO,
     (cotangent H T o).classicalBracket_symm hd (cotangent_compatible H T o) hp
       (D.density_parity hd), h2, smul_add] at h1
   linear_combination (norm := module) (2 : ℂ)⁻¹ • h1
@@ -231,7 +202,7 @@ theorem eta_add_potential : ((cotangent H T o).eta (Nat.add_pos_right H hT)
         (![x, k] : Fin 2 → R) i)).symm
   rw [h1]
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [bracket_potential hO, (cotangent H T o).classicalBracket_symm hd (cotangent_compatible H T o)
+  rw [bracket_base hO hO, (cotangent H T o).classicalBracket_symm hd (cotangent_compatible H T o)
     hp (D.density_parity hd), D.bracket_add_potential hO hp hd,
     PairingData.classicalBracket_self, D.selfBracket_density hd, P.commute_even hk' x, zero_tmul,
     ← smul_tmul']

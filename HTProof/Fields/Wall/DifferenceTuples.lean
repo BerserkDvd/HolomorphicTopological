@@ -1,6 +1,5 @@
 module
 
-public import HTProof.Fields.IntrinsicWeightOrdered
 public import HTProof.Fields.Wall.SourceEdge
 
 /-!
@@ -31,12 +30,6 @@ open MvPolynomial (C)
 open scoped Classical
 
 variable {ι κ R : Type} [Ring R] [Algebra ℂ R] {h t : ℕ} {P : Parameters R}
-
-/-- Two coefficients, in their order. -/
-theorem collect_two (f u : Fin 2 → ℕ) (c : Fin 2 → R) :
-    collect f u c Finset.univ = interchange (u 0) (f 1) • (c 0 * c 1) := by
-  rw [collect, indices_univ]
-  simp [koszulPairs]
 
 section Letters
 
@@ -235,7 +228,7 @@ theorem tupleValue_two (k : (withDifference b w).Index) (j : (withSource t y).In
   split
   · rename_i h2
     exact congrArg (_ ⊗ₜ[ℂ] ·) ((congrArg₂ (· * ·) ((congrArg (fun m => ℏ ^ loops 2 m) h2).trans
-      (pow_zero ℏ)) (collect_two _ _ _)).trans (one_mul _))
+      (pow_zero ℏ)) (collect_two_signed _ _ _)).trans (one_mul _))
   · rename_i h2
     exact (congrArg (· ⊗ₜ[ℂ] _) (not_not.mp fun h0 => h2 (h1 p h0).2)).trans (zero_tmul _ _)
 

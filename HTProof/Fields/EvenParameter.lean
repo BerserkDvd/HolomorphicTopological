@@ -1,14 +1,15 @@
 module
 
-public import HTProof.Fields.OppositePart
+public import HTProof.Fields.TangentIdeal
 
 /-!
-# Two fresh odd parameters
+# The product of two new odd parameters
 
-Layer D, D5. Their product is an even central square-zero
-parameter. Multiplying a lifted direction by it is the same as
-marking twice. Two coefficient extractions give a left inverse
-even for directions with nontrivial annihilator in the base.
+Layer F, for statement D5 of `SPEC.md`: the algebra of the parameters. An even parameter commutes
+with all parameters (`Parameters.commute_even`). In the algebra `R[θ][θ']` with two new odd
+parameters let `P.dual` be their product, which is even and has the square zero. Multiplication by
+`P.dual` is the same as multiplication by `θ` and then by `θ'` from the right
+(`Parameters.dual_base`, `Parameters.dual_tensor`).
 -/
 
 @[expose] public section
@@ -25,6 +26,7 @@ open OddExtension
 
 namespace Parameters
 
+/-- **Even parameters commute with all parameters.** -/
 theorem commute_even (P : Parameters R) {s : R} (hs : P.parity s = s) (r : R) :
     Commute s r := by
   have h : eigen P.parity 0 s := by simp [eigen,hs]
@@ -39,20 +41,25 @@ theorem commute_even (P : Parameters R) {s : R} (hs : P.parity s = s) (r : R) :
     _ = (s*r + s*P.parity r) + (s*r - s*P.parity r) := by abel
     _ = _ := (congrArg₂ (· + ·) he ho).trans (by abel)
 
+/-- The product of the two new odd parameters. -/
 def dual (P : Parameters R) := mark P.extend.parity (gen P.parity)
 
+/-- It is even. -/
 theorem dual_even (P : Parameters R) : P.extend.extend.parity P.dual = P.dual := by
   change OddExtension.parity _ (mark P.extend.parity (gen P.parity)) = _
   rw [parity_mark,show P.extend.parity (gen P.parity) = -gen P.parity from parity_gen _,
     map_neg]
   exact neg_neg P.dual
 
+/-- Its square is zero. -/
 theorem dual_square (P : Parameters R) : P.dual^2 = 0 := by
   rw [sq]
   apply ext_pair P.extend.parity
   simp only [dual,body_mul,body_mark,map_zero,zero_mul]
   simp only [dual,coeff_mul,body_mark,map_zero,zero_mul,mul_zero,zero_add]
 
+/-- Multiplication of an element of `R` by it is multiplication by the two odd parameters, one after
+the other. -/
 theorem dual_base (P : Parameters R) (r : R) :
     P.dual * base P.extend.parity (base P.parity r) =
       mark P.extend.parity (mark P.parity r) := by
@@ -62,6 +69,7 @@ theorem dual_base (P : Parameters R) (r : R) :
   · rw [dual,coeff_mul,body_base,coeff_base,coeff_mark,coeff_mark,zero_mul,add_zero]
     rfl
 
+/-- The same for elements of a space with coefficients in `R`. -/
 theorem dual_tensor (P : Parameters R) {M : Type} [AddCommGroup M] [Module ℂ M]
     (x : M ⊗[ℂ] R) :
     (LinearMap.mulLeft ℂ P.dual).lTensor _

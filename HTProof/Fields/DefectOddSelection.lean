@@ -3,11 +3,15 @@ module
 public import HTProof.Fields.DefectOddInput
 
 /-!
-# Selecting one perturbation in the coupled Wick expansion
+# The coefficient of the odd parameter: exactly one perturbation
 
-Section 7, D3. Interchange the two decompositions of the index type.
-The right coefficient vanishes except for one perturbation. When
-its coefficient is quadratic this also removes the two end orders.
+Layer F, for statement D3 of `SPEC.md` with a defect (section 7). The two couplings are shifted by
+`θ` times perturbations, `g + θ z` in the bulk and `δ + θ w` on the defect. In the sum over the
+graphs every vertex carries a word of a coupling or of a perturbation. Because `θ² = 0`, the
+coefficient of `θ` has only the terms with exactly one perturbation (`selected_zero`). By the
+symmetry in the vertices the perturbation can be put at the last vertex, and there are `n+1` equal
+terms for `n+1` vertices (`select_one`). If the coefficients of `z` and `w` are in the square of the
+ideal of the parameters, the terms with at least `P.bound - 1` vertices vanish as well.
 -/
 @[expose] public section
 noncomputable section
@@ -28,17 +32,24 @@ variable {z : G.SpaceAt P (h+r+(t+s)+1)}
   (Z : Presentation G P (h+r+(t+s)+1) z)
   (W : Presentation (labels G.odd h t r) P (h+t+1) w)
 
+/-- The words of the couplings and of the perturbations, sorted as the words of the two shifted
+couplings. -/
 abbrev exchange :
     (B.Index ⊕ Y.Index) ⊕ (Z.Index ⊕ W.Index) ≃
     (shift B Z).Index ⊕ (shift Y W).Index :=
   Equiv.sumSumSumComm B.Index Y.Index Z.Index W.Index
 
+/-- The coefficient of `θ` in the contribution of a tuple `e` of words of the couplings and of the
+perturbations. -/
 def selected (L : Λ)
     (e : Fin (n+1) → (B.Index ⊕ Y.Index) ⊕ (Z.Index ⊕ W.Index)) :=
   (coeff P.parity).lTensor _ (value φ (shift B Z) (shift Y W) (exchange B Y Z W ∘ e) L)
 
 variable (e : Fin (n+1) → (B.Index ⊕ Y.Index) ⊕ (Z.Index ⊕ W.Index))
 
+/-- The coefficient of `θ` in the product of the coefficients of the words is zero, unless exactly
+one word is one of a perturbation. It is also zero if the coefficients of the perturbations are in
+the square of the ideal and there are at least `P.bound - 1` vertices. -/
 theorem collected_zero
     (hz : marks (Sum.isRight ∘ e) ≠ 1 ∨
       ((∀ i, Z.coeff i ∈ P.ideal^2) ∧ (∀ i, W.coeff i ∈ P.ideal^2) ∧ P.bound ≤ n+2)) :
@@ -70,6 +81,9 @@ theorem collected_zero
     rw [h,map_zero,zero_mul,map_zero]
   · exact rightCoeff_power P.parity y _ hb
 
+/-- **Only tuples with exactly one word of a perturbation contribute** to the coefficient of `θ`. If
+the coefficients of the perturbations are in the square of the ideal, tuples of at least
+`P.bound - 1` words do not contribute either. -/
 theorem selected_zero
     (hz : marks (Sum.isRight ∘ e) ≠ 1 ∨
       ((∀ i, Z.coeff i ∈ P.ideal^2) ∧ (∀ i, W.coeff i ∈ P.ideal^2) ∧ P.bound ≤ n+2)) :
@@ -84,6 +98,8 @@ theorem selected_zero
   · rw [map_zero]
 
 include hG hc in
+/-- **The coefficient of `θ` in the sum over the tuples of `n+1` words** is `n+1` times the sum over
+the tuples with the perturbation at the last vertex. -/
 theorem select_one :
     ∑ e : Fin (n+1) → (shift B Z).Index ⊕ (shift Y W).Index,
       (coeff P.parity).lTensor _ (value φ (shift B Z) (shift Y W) e L) =

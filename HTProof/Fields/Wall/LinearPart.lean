@@ -5,7 +5,7 @@ public import HTProof.Fields.Wall.VectorField
 /-!
 # The linear part of the vector field for a wall
 
-Layer F, for statements D5 and D13 of `SPEC.md`. Let `δ` be a coupling of a wall and `u` an odd
+Layer D, for statements D5 and D13 of `SPEC.md`. Let `δ` be a coupling of a wall and `u` an odd
 direction, that is, an interaction on the wall with small coefficients and with the parity of the
 vector field. The linear part of the vector field at `δ` maps `u` to the coefficient of a new odd
 parameter `θ` in the vector field for the coupling `δ + θ u` (`linearPart`). Its values are

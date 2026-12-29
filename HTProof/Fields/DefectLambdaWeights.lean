@@ -3,11 +3,14 @@ module
 public import HTProof.Fields.DefectLambdaColors
 
 /-!
-# The two factorials in the mixed expansion
+# The factorials for tuples with entries of two kinds
 
-Section 7, D4. The choices of marked subset supply precisely
-the binomial coefficient converting the exponential series into
-the series in the two independent input types.
+Layer F, for statement D8 of `SPEC.md`, section 7. The vector field on the defect is a sum over `n`
+words, each from one of the two couplings, with the factor `1/n!`. The formula for `η_Y` in
+`SPEC.md` is a sum over `b` words of the coupling in the bulk and `a` words of the coupling on the
+defect, with the factor `1/(a! b!)`. The two sums are equal, because the summand is symmetric and
+there are `n!/(a! b!)` ways to choose the vertices on the defect. This is `separate_types` for a
+symmetric function `F` of tuples with entries in `α` or `β`.
 -/
 @[expose] public section
 noncomputable section
@@ -21,11 +24,14 @@ variable {α β M : Type} [Fintype α] [Fintype β] [AddCommGroup M] [Module ℂ
   (F : ∀ j : ℕ, (Fin j → α ⊕ β) → M)
   (hs : ∀ j (e : Fin j → α ⊕ β) (π : Equiv.Perm (Fin j)), F j (e ∘ π) = F j e)
 
+/-- The sum of `F` over the tuples with `i` entries in `α`, followed by `j` entries in `β`. -/
 def blocks (i j : ℕ) :=
   ∑ x : Fin i → α, ∑ y : Fin j → β,
     F (i+j) (Fin.append (Sum.inl ∘ x) (Sum.inr ∘ y))
 
 omit [Module ℂ M] in
+/-- The sum of `byType F` over all pairs of tuples is the sum over the tuples with entries in `α`,
+followed by entries in `β`. -/
 theorem byType_total (i j : ℕ) : Taylor.total (byType F) i j = blocks F i j := by
   let L : (Fin i → α) × (Fin j → β) → (Fin i → α ⊕ β) × (Fin j → α ⊕ β) :=
     fun z => (Sum.inl ∘ z.1,Sum.inr ∘ z.2)
@@ -53,6 +59,8 @@ theorem byType_total (i j : ℕ) : Taylor.total (byType F) i j = blocks F i j :=
     simp [V,U,byType,L]
 
 include hs in
+/-- **The sum over the tuples of length `n` with the factor `1/n!`** is the sum over the numbers
+`n-j` and `j` of the entries in `α` and in `β`, with the factors `1/(n-j)!` and `1/j!`. -/
 theorem separate_types (n : ℕ) :
     (Nat.factorial n : ℂ)⁻¹ • ∑ e, F n e =
       ∑ j ∈ Finset.range (n+1), (Nat.factorial (n-j) : ℂ)⁻¹ •

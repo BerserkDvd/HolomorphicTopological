@@ -1,13 +1,23 @@
 module
 
 public import HTProof.Fields.DefectStencil
+public import HTProof.Fields.EdgeJets
 
 /-!
-# Substitution on a block with spectators
+# The contraction of the letters at the edges of an induced graph
 
-Section 7, F1. Edge letters act by the momentum polynomial.
-Only letters owned by an inner vertex receive its derivatives,
-even when the inserted vertex has normal momentum.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). An induced graph, in the bulk or
+with vertices on the defect, acts on a polynomial in the derivatives of letters. Some of the letters
+are the ends of its edges, and the others are free. The first ones are contracted: the derivatives
+in the shifts of the edges are replaced by the momentum polynomial `symbol` of the graph, in which
+the momentum of a vertex is a given polynomial in the derivatives of the free letters.
+
+* `reduce` is this linear map on polynomials in the derivatives in the shifts and of the free
+  letters, and `reduce_word` is its value on a product.
+* `insert` starts from the derivatives of the letters at both ends of the edges. A derivative of the
+  source is one in the shift, and a derivative of the target is minus this one. The momentum of a
+  vertex is the sum of the derivatives of the free letters at this vertex. Letters at the other
+  vertices are not changed.
 -/
 
 @[expose] public section
@@ -19,20 +29,30 @@ variable {n m k h t r s : ℕ}
 
 variable {ι : Type} {H N : ℕ}
 
+/-- The variable of a derivative in the shift of an edge, or nothing for a derivative of a free
+letter. -/
 def edgePart (i : (Fin m ⊕ ι) × Fin H) : Option (Fin m × Fin H) :=
   i.1.getLeft?.map fun e => (e,i.2)
 
+/-- The variable of a derivative of a free letter, or nothing for a derivative in the shift of an
+edge. -/
 def freePart (i : (Fin m ⊕ ι) × Fin H) : Option (ι × Fin H) :=
   i.1.getRight?.map fun j => (j,i.2)
 
 variable (D : Finset (Fin n)) (G : Graph n m)
   (v : Fin n × Fin (h+r) → Jets ι (h+r)) (hc : 0 < r+s)
 
+/-- **The contraction of the edges of the graph `G`**: a product of derivatives in the shifts and
+derivatives of the free letters is mapped to the product of the latter with the momentum polynomial
+`symbol` of the graph for the former. The polynomial `v` is put in for the momenta of the
+vertices. -/
 def reduce (t : ℕ) (hc : 0 < r+s) : EdgeJets m ι (h+r) →ₗ[ℂ] Jets ι (h+r) :=
   (basisMonomials _ ℂ).constr ℂ fun d =>
     let w := (Finsupp.toMultiset d).toList
     variablesOf (w.filterMap freePart) * aeval v (symbol D G t hc (w.filterMap edgePart))
 
+/-- The value of `reduce` on a monomial can be computed from a list `w` of its variables in any
+order. -/
 theorem reduce_list (w : List ((Fin m ⊕ ι) × Fin (h+r))) :
     reduce D G v t hc (variablesOf w) =
       variablesOf (w.filterMap freePart) * aeval v (symbol D G t hc (w.filterMap edgePart)) := by
@@ -44,6 +64,9 @@ theorem reduce_list (w : List ((Fin m ⊕ ι) × Fin (h+r))) :
   rw [hd,he,symbol_perm D G hc (hp.filterMap edgePart),variablesOf,variablesOf,
     ((hp.filterMap freePart).map _).prod_eq]
 
+/-- The value of `reduce` on the product of a polynomial `P` in the derivatives of the free letters
+with the derivatives `q` in the shifts is the product of `P` with the momentum polynomial `symbol`
+for `q`, in which `v` is put in for the momenta of the vertices. -/
 theorem reduce_word (q : List (Fin m × Fin (h+r))) (P : Jets ι (h+r)) :
     reduce D G v t hc (wordJet q.get P) =
       P * aeval v (symbol D G t hc q) := by
@@ -76,6 +99,7 @@ theorem reduce_word (q : List (Fin m × Fin (h+r))) (P : Jets ι (h+r)) :
     rw [he,reduce_list,List.filterMap_append,List.filterMap_append,(hf l).1,(hf l).2,
       (hg q).1,(hg q).2,List.append_nil,List.nil_append]
 
+/-- The derivatives of the letters at the sources of the edges become derivatives in the shifts. -/
 theorem differences_edges (q : List (Fin m × Fin H)) (P : Jets ι H) :
     differences m ι H (withEdges q P) = wordJet q.get P := by
   let e := fun i : ι × Fin H => ((Sum.inr (Sum.inr i.1) : Letter m ι),i.2)
@@ -89,9 +113,16 @@ theorem differences_edges (q : List (Fin m × Fin H)) (P : Jets ι H) :
 
 variable [Fintype ι] (u : Fin n ↪ Fin N) (ρ : ι → Fin N)
 
+/-- **The contraction of the edges of the graph `G`** on polynomials in the derivatives of the
+letters at the ends of its edges and of the free letters. The vertices of `G` are the vertices `u i`
+of a larger graph, and the free letter `j` is at the vertex `ρ j`. -/
 def insert (t : ℕ) (hc : 0 < r+s) : Jets (Letter m ι) (h+r) →ₗ[ℂ] Jets ι (h+r) :=
   (reduce D G (fun i => jetAt ρ (u i.1) i.2) t hc).comp (differences m ι _).toLinearMap
 
+/-- The value of `insert` on the product of a polynomial `P` in the derivatives of the free letters
+with derivatives `q` of the letters at the sources of the edges is the product of `P` with the
+momentum polynomial `symbol` for `q`, in which the momentum of a vertex is the sum of the
+derivatives of the free letters at this vertex. -/
 theorem insert_word (q : List (Fin m × Fin (h+r))) (P : Jets ι (h+r)) :
     insert D G u ρ t hc (withEdges q P) =
       P * aeval (fun i => jetAt ρ (u i.1) i.2) (symbol D G t hc q) := by

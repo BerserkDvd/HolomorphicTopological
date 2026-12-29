@@ -1,15 +1,21 @@
 module
 
-public import HTProof.Fields.IntrinsicVector
-public import HTProof.Fields.QuantumFlow
+public import HTProof.Fields.IntrinsicEta
+public import HTProof.Fields.QuantumOddSum
 
 /-!
-# The intrinsic mixed vector under base change
+# The mixed part of the vector field and morphisms of the parameters
 
-We compare finite homogeneous presentations by an injection of the
-target indices into the source indices. Deleted terms must have zero
-coefficient after the change of parameters. This covers both padding
-and shrinking the support of a point in word coordinates.
+Layer F, for statements D8 and D12 of `SPEC.md`, section 7. The mixed part `mixedEta` of the vector
+field on the defect is the sum over the tight graphs with vertices in the bulk and on the defect.
+Let `f` be a morphism from the parameters `P` to the parameters `Q`. The mixed part commutes with
+`f` (`mixed_restricts`). Here the couplings over `P` have presentations `B` and `Y`, and their
+images over `Q` have presentations `B'` and `Y'`. These need not have the same words: every word of
+`B'` is a word of `B`, with the image of its coefficient, and `f` maps the coefficients of the other
+words of `B` to zero (`Restricts`). The same holds for `Y'` and `Y`.
+
+The sums over `P` and over `Q` have different bounds for the number of vertices. This makes no
+difference, because the terms with too many vertices are zero (`tuple_cutoff`, `mixed_bound`).
 -/
 
 @[expose] public section
@@ -29,7 +35,7 @@ variable {ι κ R S : Type} [Ring R] [Algebra ℂ R] [Ring S] [Algebra ℂ S]
   (Y' : Presentation (theory G.odd A r) Q (h+t) δ')
   (χ : Orientation) (hc : 0 < r+s)
 
-/-- A tuple with at least `P.bound` entries does not contribute. -/
+/-- A choice of at least `P.bound` words does not contribute. -/
 theorem tuple_cutoff (e : Fin (n+1) → B.Index ⊕ Y.Index) (hn : P.bound ≤ n+1) :
     etaTuple B Y χ hc e = 0 := by
   have hm (i) : (Sum.elim B.coeff Y.coeff ∘ e) i ∈ P.ideal := by
@@ -47,6 +53,8 @@ theorem tuple_cutoff (e : Fin (n+1) → B.Index ⊕ Y.Index) (hn : P.bound ≤ n
     · rfl
   · rfl
 
+/-- The mixed part of the vector field does not change if the bound for the number of vertices is
+raised. -/
 theorem mixed_bound {b : ℕ} (hb : P.bound ≤ b) :
     mixedEta B Y χ hc = ∑ k ∈ Finset.range (b-2), etaOrder B Y χ hc k := by
   refine Finset.sum_subset (Finset.range_mono (Nat.sub_le_sub_right hb 2)) ?_
@@ -56,6 +64,9 @@ theorem mixed_bound {b : ℕ} (hb : P.bound ≤ b) :
 
 variable (f : Change P Q)
 
+/-- The presentation `V` over the parameters `Q` is the image of a part of the presentation `U` over
+the parameters `P`. The words of `V` are words of `U` (`index`), with the images of their
+coefficients under `f`, and `f` maps the coefficients of all other words of `U` to zero. -/
 structure Restricts {F : PairingData ι H T} {x : F.SpaceAt P d} {y : F.SpaceAt Q d}
     (U : Presentation F P d x) (V : Presentation F Q d y) where
   index : V.Index ↪ U.Index
@@ -64,6 +75,7 @@ structure Restricts {F : PairingData ι H T} {x : F.SpaceAt P d} {y : F.SpaceAt 
   coeff : ∀ i, f.alg (U.coeff (index i)) = V.coeff i
   omitted : ∀ i ∉ Set.range index, f.alg (U.coeff i) = 0
 
+/-- The term of a choice of words is mapped to zero if the coefficient of one of these words is. -/
 theorem tuple_killed (e : Fin (n+1) → B.Index ⊕ Y.Index) (i : Fin (n+1))
     (hz : f.alg (Sum.elim B.coeff Y.coeff (e i)) = 0) :
     f.alg.toLinearMap.lTensor _ (etaTuple B Y χ hc e) = 0 := by
@@ -85,6 +97,8 @@ theorem tuple_killed (e : Fin (n+1) → B.Index ⊕ Y.Index) (i : Fin (n+1))
 variable {B Y B' Y' f} (u : Restricts f B B') (v : Restricts f Y Y')
 
 set_option maxHeartbeats 600000 in
+/-- The term of a choice of words of `B'` and `Y'` is the image of the term of the same words of `B`
+and `Y`. -/
 theorem tuple_restricts (e : Fin (n+1) → B'.Index ⊕ Y'.Index) :
     f.alg.toLinearMap.lTensor _
       (etaTuple B Y χ hc (Sum.map u.index v.index ∘ e)) = etaTuple B' Y' χ hc e := by
@@ -123,6 +137,7 @@ theorem tuple_restricts (e : Fin (n+1) → B'.Index ⊕ Y'.Index) :
   · rw [map_zero]
 
 include u v in
+/-- **The mixed part of the vector field commutes with morphisms of the parameters.** -/
 theorem mixed_restricts :
     f.alg.toLinearMap.lTensor _ (mixedEta B Y χ hc) = mixedEta B' Y' χ hc := by
   rw [mixed_bound B Y χ hc (le_max_left P.bound Q.bound),

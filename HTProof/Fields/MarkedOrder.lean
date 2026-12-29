@@ -1,6 +1,5 @@
 module
 
-public import HTProof.Fields.OddParameters
 public import HTProof.Fields.OddShift
 
 /-!

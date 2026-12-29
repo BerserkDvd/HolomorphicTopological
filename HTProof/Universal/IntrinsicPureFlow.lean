@@ -1,14 +1,23 @@
 module
 
+public import HTProof.Universal.DefectBulkOrder
+public import HTProof.Universal.IntrinsicFacePull
+public import HTProof.Universal.IntrinsicPureOrder
 public import HTProof.Universal.IntrinsicPureTest
 
 /-!
-# Pure propagators give the intrinsic flux
+# The faces of a graph on the defect
 
-Section 7, U8(d). With all vertices and edges on the defect, projection
-removes the normal position integral. Its zero-dimensional measure is
-one. The normalization and the marked clock then agree with the ordinary
-graph in the tangential dimensions.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The bulk is `ℂ^(h+r) × ℝ^(t+s)`
+and the defect is `ℂ^h × ℝ^t`.
+
+Let all vertices and all edges of a graph be on the defect. There are no normal positions, and the
+integral over the positions is the integral over the tangential positions (`plane_integral`). The
+flux `flow` through the face of an edge `e` is the integral over the positions of the coefficient of
+all differentials in `dt_e` times the form of the graph. The theorem `pure_flow` says that it is
+that of the same graph in `ℂ^h × ℝ^t`, without a defect, with the test form restricted to the
+defect. The words of the derivatives in the shifts have to give the same factors. The equation at
+fixed positions is `pure_trace`.
 -/
 
 @[expose] public section
@@ -18,6 +27,8 @@ open scoped Classical
 open Grassmann MeasureTheory
 variable {n m h t r s k l : ℕ} {D : Finset (Fin n)}
 
+/-- If all vertices are on the defect, the integral over the positions is the integral over the
+tangential positions. -/
 theorem plane_integral (hd : D = Finset.univ) (f : Positions n h t → ℂ) :
     (∫ x : Config D h t r s, f x.1) = ∫ x, f x := by
   have hc : Dᶜ.card = 0 := by simp [hd]
@@ -29,6 +40,8 @@ theorem plane_integral (hd : D = Finset.univ) (f : Positions n h t → ℂ) :
   change (∫ x, f x.1 ∂(volume.prod (volume : Measure (Positions Dᶜ.card r s)))) = _
   rw [integral_fun_fst,hv,one_smul]
 
+/-- If all vertices are on the defect, the positions in the bulk are the images of the tangential
+positions. -/
 theorem ambient_plane (hd : D = Finset.univ) (z : Config D h t r s) :
     merge D h t r s z = includePlane n h t r s z.1 := by
   subst D
@@ -40,6 +53,8 @@ theorem ambient_plane (hd : D = Finset.univ) (z : Config D h t r s) :
 variable (G : Graph n m)
   (a : Probe n h t r s)
 
+/-- If all vertices and edges are on the defect, the density on the face of the edge `e` at fixed
+positions is that of the graph in `ℂ^h × ℝ^t` with the restricted test form. -/
 theorem pure_trace (hd : D = Finset.univ) (e : Fin m) (z : Points D h t r s m)
     (hp : ∀ i, 0 < z.2 i) :
     traceForm D G Finset.univ e (ambient D z) (a.a (ambient D z).1) =
@@ -59,6 +74,9 @@ theorem pure_trace (hd : D = Finset.univ) (e : Fin m) (z : Points D h t r s m)
     lift_anchoredEdgeMap]
   rfl
 
+/-- **The faces of a graph on the defect.** If all vertices and edges are on the defect, the flux
+through the face of the edge `e`, with the sign for the number of the position directions, is that
+of the graph in `ℂ^h × ℝ^t` with the restricted test form. -/
 theorem pure_flow {G : Graph n (m+1)} (u : Fin k → Fin (m+1) × Fin (h+r))
     (w : Fin l → Fin (m+1) × Fin h)
     (hd : D = Finset.univ)

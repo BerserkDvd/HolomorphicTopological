@@ -10,7 +10,6 @@ Layer A: no graph and no field appears here. For a map `f` of the indices of the
 takes `θ i` to `θ (f i)`. For an injective map `f`, `relabel f` takes `θ (f i)` to `θ i`, and all
 other generators to zero.
 
-* `ext_ext`: the composition of two such extensions.
 * `monomial_map`: an increasing map takes monomials to monomials.
 * `coeff_relabel_mono`: a coefficient after `relabel f`, for an increasing map `f`, is a coefficient
   before it.
@@ -22,17 +21,6 @@ noncomputable section
 namespace HTProof.Grassmann
 
 variable {J : Type*} [LinearOrder J]
-
-/-- Extending the generators along two injective maps, one after the other. -/
-theorem ext_ext {J₁ J₂ : Type*} [Finite J₁] {f : J₁ → J₂} {g : J₂ → J} (hf : Function.Injective f)
-    (hg : Function.Injective g) (x : Grassmann J₁) : ext g (ext f x) = ext (g ∘ f) x := by
-  classical
-  have := Fintype.ofFinite J₁
-  have he : (ext g).comp (ext f) = ext (g ∘ f) := by
-    refine ExteriorAlgebra.hom_ext ((Pi.basisFun ℂ J₁).ext fun i => ?_)
-    simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, AlgHom.comp_apply, Pi.basisFun_apply,
-      ext_ι, extLin_single hf, extLin_single hg, extLin_single (hg.comp hf), Function.comp_apply]
-  exact DFunLike.congr_fun he x
 
 /-- An increasing map of the generators sends monomials to monomials. -/
 theorem monomial_map [Fintype J] {J' : Type*} [LinearOrder J'] [Fintype J'] (f : J ↪ J')

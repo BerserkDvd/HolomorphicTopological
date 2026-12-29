@@ -3,10 +3,12 @@ module
 public import HTProof.Fields.DefectLambdaEdges
 
 /-!
-# Equivariance of the packed output
+# The output of a graph after a change of all orders
 
-Section 7, F1. Treat the two independent orderings of the
-paired and unpaired letters before applying the Wick factor.
+Layer F, for statement F1 of `SPEC.md` with a defect (section 7). The output of a graph for inputs
+with momenta is an interaction on the defect (`exterior`). It changes by a sign if the edges are
+permuted and some of them are reversed (`exterior_edges`), and by the Koszul sign if the letters
+which are left over are permuted (`exterior_free`). The two changes together are `exterior_move`.
 -/
 @[expose] public section
 noncomputable section
@@ -22,6 +24,8 @@ variable {m' k' : ℕ} (odd : ι → Bool) (D : Finset (Fin (n+1))) (hc : 0 < r+
   (hk : 0 < k) (hd : D.Nonempty) (hg : G.Connected) (hm : 0 < m)
 
 include hd hg hm in
+/-- The output changes by a sign if the edges are renumbered by `e` and those in `S` are
+reversed. -/
 theorem exterior_edges (S : Finset (Fin m)) (F : Graph (n+1) m') (e : Fin m ≃ Fin m')
     (hs : ∀ i, F.src (e i) = (G.orient S).src i)
     (ht : ∀ i, F.tgt (e i) = (G.orient S).tgt i)
@@ -50,6 +54,8 @@ theorem exterior_edges (S : Finset (Fin m)) (F : Graph (n+1) m') (e : Fin m ≃ 
   rw [← map_smul,← map_sub,← map_smul,← map_sub,Submodule.mkQ_apply]
   exact (Submodule.Quotient.mk_eq_zero _).mpr he
 
+/-- The output changes by the Koszul sign of the odd letters if the letters which are left over are
+renumbered by `τ`. -/
 theorem exterior_free (τ : Fin k ≃ Fin k') (b : Fin k' → ι) (ρ₂ : Fin k' → Fin (n+1))
     (hk' : 0 < k') (hb : ∀ i, b (τ i) = a i) (hr : ∀ i, ρ₂ (τ i) = ρ i)
     (U : Jets (Letter m (Fin k)) (h+r)) :
@@ -63,6 +69,9 @@ theorem exterior_free (τ : Fin k ≃ Fin k') (b : Fin k' → ι) (ρ₂ : Fin k
   simp only [exterior,LinearMap.comp_apply,act_free,pack_move,map_smul]
 
 include hd hg hm in
+/-- **The output changes by the product of the signs of `exterior_edges` and `exterior_free`**, if
+the order of the edges, their directions and the order of the letters which are left over are
+changed. -/
 theorem exterior_move (S : Finset (Fin m))
     (F : Graph (n+1) m') (e : Fin m ≃ Fin m')
     (hs : ∀ i, F.src (e i) = (G.orient S).src i)

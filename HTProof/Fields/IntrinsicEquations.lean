@@ -5,12 +5,24 @@ public import HTProof.Fields.IntrinsicSeparation
 public import HTProof.Fields.EtaDiagonal
 
 /-!
-# Coupled equations with intrinsic defect fields
+# The two equations of a theory with a defect and the anomaly at small scales
 
-Section 7, D3 and D4 on finite homogeneous presentations. The defect
-equation adds the pure intrinsic and mixed operations before testing
-for vanishing. The two equations are equivalent to vanishing of the
-scalar small-scale limits, and necessary for positive-scale consistency.
+Layer F, for statement D8 of `SPEC.md`, section 7: the direction of statement D4 which follows from
+the limit at small scales. The couplings are given by presentations `B` and `Y`. The mixed graphs,
+which have vertices in the bulk and on the defect, have an orientation `χ`.
+
+* `eta` is the vector field on the coupling of the defect: eta of the theory on the defect plus the
+  sum `mixedEta` over the mixed graphs. `Equations` says that eta of the bulk coupling and `eta` are
+  zero. As in `IntrinsicAnomaly.lean`, the graphs with one kind of vertices do not have the signs of
+  `SPEC.md`.
+* `localAnomaly` is the integral of eta of the bulk coupling over the bulk plus the integral of
+  `eta` over the defect. The two equations hold if and only if it is zero for all test fields
+  (`equations_iff`).
+* `collapse`: for `L → 0` the anomaly at the scale `L` tends to `localAnomaly`.
+* `small_scale_iff`: the two equations hold if and only if the anomaly tends to zero for `L → 0`,
+  for all test fields.
+* `equations_of_consistency`: they hold if for all test fields the anomaly vanishes at arbitrarily
+  small scales.
 -/
 
 @[expose] public section
@@ -28,16 +40,23 @@ variable {R : Type} [Ring R] [Algebra ℂ R] [Fintype σ] [Fintype J]
   (χ : Orientation)
 variable (hG : G.fields.Compatible) (hA : A.fields.Compatible) (hd : 0 < h+t) (hc : 0 < r+s)
 
+/-- The vector field on the coupling of the defect, for presentations of the couplings and the
+orientation `χ`: eta of the theory on the defect plus the sum over the mixed graphs. -/
 def eta : Local G.odd A r ⊗[ℂ] R :=
   ((theory G.odd A r).eta hd (compatible G.odd A hA r) P δ).val + mixedEta B Y χ hc
 
+/-- **The two equations of a theory with a defect**: eta of the bulk coupling is zero, and the
+vector field on the coupling of the defect is zero. -/
 def Equations : Prop :=
   G.eta (Nat.lt_of_lt_of_le hc (by omega)) hG P g = 0 ∧ eta B Y χ hA hd hc = 0
 
+/-- The integral of eta of the bulk coupling over the bulk plus the integral of the vector field on
+the coupling of the defect over the defect. -/
 def localAnomaly : Response σ R :=
   (G.integratedClass φ).rTensor R (G.eta (Nat.lt_of_lt_of_le hc (by omega)) hG P g).val +
     (integral G.odd A φ ψ).rTensor R (eta B Y χ hA hd hc)
 
+/-- The two equations hold if and only if `localAnomaly` is zero for all test fields. -/
 theorem equations_iff : Equations B Y χ hG hA hd hc ↔
     ∀ {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
       (φ : TestField G.odd (h+r) (t+s) σ J) (ψ : TestField A.odd h t σ J),
@@ -65,6 +84,7 @@ private theorem pure_limit {α : Type} {H T : ℕ} {F : PairingData α H T}
   rw [F.quantumDefect_eq a P x hf hp L hL X.word X.parity X.coeff
     X.degree_eq X.mem X.homogeneous X.presents P.nil]
 
+/-- **The anomaly at small scales**: for `L → 0` it tends to `localAnomaly`. -/
 theorem collapse :
     Tendsto (fun L => p (anomaly φ ψ B Y χ hG hA hd hc L)) (𝓝[>] 0)
       (𝓝 (p (localAnomaly φ ψ B Y χ hG hA hd hc))) := by
@@ -73,6 +93,7 @@ theorem collapse :
     (pure_limit p (test G.odd A φ ψ) Y (compatible G.odd A hA r) hd)).add
       ((expansion φ ψ B Y χ P.bound).collapse p hc)
 
+/-- The same limit for the anomaly as the limit `ε → 0` of the lower faces. -/
 theorem lower_collapse [T2Space N] {b : ℕ} (hb : P.ideal^b = ⊥) :
     Tendsto (fun L => limUnder (𝓝[>] (0 : ℝ)) (fun ε => p (lower φ ψ B Y χ b ε L)))
       (𝓝[>] 0) (𝓝 (p (localAnomaly φ ψ B Y χ hG hA hd hc))) :=
@@ -82,6 +103,8 @@ theorem lower_collapse [T2Space N] {b : ℕ} (hb : P.ideal^b = ⊥) :
 
 end Limits
 
+/-- The two equations hold if and only if the anomaly tends to zero at small scales for all test
+fields. -/
 theorem small_scale_iff : Equations B Y χ hG hA hd hc ↔
     ∀ {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
       (φ : TestField G.odd (h+r) (t+s) σ J) (ψ : TestField A.odd h t σ J)
@@ -97,6 +120,8 @@ theorem small_scale_iff : Equations B Y χ hG hA hd hc ↔
   obtain ⟨p,hp⟩ := Module.Projective.exists_dual_ne_zero ℂ hn
   exact hp (tendsto_nhds_unique (collapse φ ψ B Y χ hG hA hd hc p) (hz φ ψ p))
 
+/-- The two equations hold if for all test fields the anomaly is zero at arbitrarily small
+scales. -/
 theorem equations_of_consistency
     (hz : ∀ {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
       (φ : TestField G.odd (h+r) (t+s) σ J) (ψ : TestField A.odd h t σ J),

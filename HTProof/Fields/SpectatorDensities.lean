@@ -1,6 +1,7 @@
 module
 
-public import HTProof.Fields.SourcedBackground
+public import HTProof.Fields.Solutions.AttachedDefect
+public import HTProof.Fields.Solutions.LetterMapAlgebra
 
 /-!
 # Terms of the bulk which do not change the equation on a defect
@@ -24,14 +25,33 @@ namespace HTProof.Pairing.Defect.Intrinsic
 open Operator TensorProduct Operator.PairingData
 open scoped Classical
 
-variable {ι κ R : Type} [Fintype ι] {h t r s : ℕ} {G : PairingData ι (h+r) (t+s)}
-  {A : PairingData κ h t} {b : ι → Prop} {O : Alg G.odd (h+r)}
+variable {ι κ R : Type} {h t r s : ℕ} {G : PairingData ι (h+r) (t+s)} {A : PairingData κ h t}
+  {b : ι → Prop} {O : Alg G.odd (h+r)}
 
-omit [Fintype ι] in
+/-- **Words which are joined only to letters of type `b`.** No letter of the word is of type `b`,
+and every letter with which one of them is paired is of type `b`. -/
+def SpectatorLetters (G : PairingData ι (h+r) (t+s)) (b : ι → Prop) (n : ℕ) (a : Fin n → ι) :
+    Prop :=
+  ∀ i, ¬b (a i) ∧ ∀ j, G.pair (a i) j ≠ 0 ∨ G.pair j (a i) ≠ 0 → b j
+
+/-- With a letter of type `b` in front such a word can be joined only once. -/
+theorem SpectatorLetters.attached_cons {i : ι} (hi : b i) {n : ℕ} {a : Fin n → ι}
+    (ha : SpectatorLetters G b n a) : AttachedLetters G b (n+1) (Fin.cons i a) := by
+  have h0 (j : Fin (n+1)) (hj : b (Fin.cons (α := fun _ => ι) i a j)) : j = 0 := by
+    induction j using Fin.cases with
+    | zero => rfl
+    | succ j => exact absurd hj (ha j).1
+  refine ⟨fun j k hj hk => (h0 j hj).trans (h0 k hk).symm, fun j k hk => ?_⟩
+  induction j using Fin.cases with
+  | zero => exact .inl hi
+  | succ j => exact .inr ((ha j).2 k hk)
+
 /-- Words which are joined only to letters of type `b` can be joined only once. -/
 theorem SpectatorLetters.attached {n : ℕ} {a : Fin n → ι} (ha : SpectatorLetters G b n a) :
     AttachedLetters G b n a :=
   ⟨fun i _ hi _ => absurd hi (ha i).1, fun i j hj => .inr ((ha i).2 j hj)⟩
+
+variable [Fintype ι]
 
 section Charge
 
@@ -40,7 +60,7 @@ variable (hs : O ∈ wordSpan G.odd (SpectatorLetters G b))
 include hs
 
 /-- The density `O` does not change the fields which are not of type `b`. -/
-theorem fieldVariation_spectator {i : ι} (hi : ¬b i) : fieldVariation G O i = 0 := by
+theorem fieldVariation_spectator {i : ι} (hi : ¬b i) : G.fieldVariation O i = 0 := by
   refine Finset.sum_eq_zero fun j _ => ?_
   by_cases hj : G.pair j i = 0
   · rw [hj, zero_smul]

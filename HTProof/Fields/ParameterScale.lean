@@ -3,10 +3,11 @@ module
 public import HTProof.Fields.QuantumFlow
 
 /-!
-# Scaling of an odd parameter
+# Rescaling an odd parameter
 
-Layer F. The odd parameter `θ` of the parameters `R[θ]` can be multiplied by a number, and this
-multiplies the direction of a shifted coupling.
+Layer D, for statement D8 of `SPEC.md`, section 7. The substitution of `a θ` for the odd parameter
+`θ`, with a complex number `a`, is a change of the parameters `R[θ]` (`scale`). It maps the coupling
+`x + θ z` to `x + θ (a z)` (`scale_shift`).
 -/
 
 @[expose] public section
@@ -22,6 +23,7 @@ set_option maxHeartbeats 800000
 
 variable {ι R : Type} [Ring R] [Algebra ℂ R] {H T h : ℕ} (G : PairingData ι H T) (P : Parameters R)
 
+/-- The homomorphism `b + c θ ↦ b + a c θ` of the algebra `R[θ]`. -/
 def scaleAlg (a : ℂ) : Ext P.parity →ₐ[ℂ] Ext P.parity where
   toFun x := pair P.parity (body P.parity x) (a • coeff P.parity x)
   map_zero' := by rw [map_zero,map_zero,smul_zero,pair_base,map_zero]
@@ -34,17 +36,20 @@ def scaleAlg (a : ℂ) : Ext P.parity →ₐ[ℂ] Ext P.parity where
   commutes' z := by
     rw [← (base P.parity).commutes,body_base,coeff_base,smul_zero,pair_base]
 
+/-- The substitution of `a θ` for `θ` does not change the elements without `θ`. -/
 theorem scale_base (a : ℂ) (x : R) :
     scaleAlg P a (base P.parity x) = base P.parity x := by
   change pair _ _ _ = _
   rw [body_base,coeff_base,smul_zero,pair_base]
 
+/-- The substitution of `a θ` for `θ` maps `x θ` to `a x θ`. -/
 theorem scale_mark (a : ℂ) (x : R) :
     scaleAlg P a (mark P.parity x) = a • mark P.parity x := by
   apply ext_pair P.parity
   · exact (body_pair _ _ _).trans (by rw [map_smul,body_mark,smul_zero])
   · exact (coeff_pair _ _ _).trans (map_smul _ _ _).symm
 
+/-- **The substitution of `a θ` for the odd parameter `θ`**, as a change of the parameters. -/
 def scale (a : ℂ) : Change P.extend P.extend where
   alg := scaleAlg P a
   ideal x hx := by
@@ -58,6 +63,7 @@ def scale (a : ℂ) : Change P.extend P.extend where
       simp only [body_parity,body_pair,coeff_parity,coeff_pair,map_smul,smul_neg]
   hbar := scale_base P a _
 
+/-- **The coupling `x + θ z` becomes `x + θ (a z)`.** -/
 theorem scale_shift (a : ℂ) (x : G.SpaceAt P (H+T)) (z : G.SpaceAt P (H+T+1)) :
     transport G (scale P a) (G.shiftCoupling P x z) = G.shiftCoupling P x (a • z) := by
   have hb (y : In G.odd H ⊗[ℂ] R) :

@@ -4,10 +4,17 @@ public import HTProof.Universal.DefectCornerRay
 public import HTProof.Universal.DefectCornerBoxes
 
 /-!
-# Eliminating faces through the fixed time
+# The lower faces which contribute on an upper face
 
-Section 7, U7. If the unused coordinate shrinks, its interval contributes
-a factor tending to zero. The full collision vanishes for this reason.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). The fluxes on the face `{t_ω = L}`
+of a `Corner` are written as functions of all times which do not depend on `t_ω`. If `ω` belongs to
+the edges whose times tend to zero, then the flux on the lower face, multiplied by the Jacobian,
+tends to zero (`ray_upper`). The reason is that the Jacobian contains a factor for the time `t_ω`,
+although the flux does not depend on this time. In particular the term of the whole graph is zero.
+
+Together with `DefectCornerRay.lean`, only those lower faces contribute for which the edges whose
+times tend to zero are a maximal tight set (`Diagram.Maximal`) without `ω` (`inner_zero`). For these
+it is enough to know the limits at fixed times of the other edges (`SliceLimit`, `inner_of_slices`).
 -/
 
 @[expose] public section
@@ -22,6 +29,8 @@ variable {h t r s : ℕ} (d : Corner h t r s) (hc : 0 < r+s)
 
 include hc
 
+/-- **The flux on the lower face tends to zero** if `ω` belongs to the edges whose times tend to
+zero. -/
 theorem ray_upper (hv : Valid d.L x y) (hi : d.ω ∈ zeros x)
     {u : Times d.m} (hu : u ∈ ratios x y e) :
     Tendsto (fun a => ray d.faces x e a u) (𝓝[>] 0) (𝓝 0) := by
@@ -59,6 +68,7 @@ theorem ray_upper (hv : Valid d.L x y) (hi : d.ω ∈ zeros x)
   rw [le_div_iff₀ (mul_pos hprod d.pos),← mul_assoc,norm_ray_prod _ _ _ ha.1]
   simpa only [z,v,prod_erase_insertNth] using! hh
 
+/-- Limits at fixed ratios of the times give limits of the integrals over the lower faces. -/
 theorem inner_of_ray (hv : Valid d.L x y)
     (p : Fin (d.m+1) → Times d.m → ℂ)
     (hp : ∀ e ∈ zeros x, ∀ u ∈ ratios x y e,
@@ -67,6 +77,8 @@ theorem inner_of_ray (hv : Valid d.L x y)
       (𝓝 (∑ e ∈ zeros x, ∫ u in ratios x y e, p e u)) :=
   BoxTrace.tendsto_inner_of_ray _ (d.marked_bound hc) d.faces_continuous d.pos hv p hp
 
+/-- **The integrals over the lower faces tend to zero**, if `ω` belongs to the edges whose times
+tend to zero, or if these edges are not a maximal set. -/
 theorem inner_zero (hv : Valid d.L x y) (hx : d.ω ∈ zeros x ∨ ¬d.Maximal (zeros x)) :
     Tendsto (inner d.faces x y) (𝓝[>] 0) (𝓝 0) := by
   have hh (e) (he : e ∈ zeros x) (u) (hu : u ∈ ratios x y e) :
@@ -77,10 +89,15 @@ theorem inner_zero (hv : Valid d.L x y) (hx : d.ω ∈ zeros x ∨ ¬d.Maximal (
   simpa using d.inner_of_ray hc hv (fun _ _ => 0) hh
 
 omit hc in
+/-- For all fixed positive times `τ` of the edges outside `S`, the sum over the edges `e` in `S` of
+the integrals over the face `{t_e = a}`, with the other times of `S` in `(0, a]`, tends to `f τ` as
+`a → 0`. This is the condition `Diagram.SliceLimit` for the fluxes on the face `{t_ω = L}`. -/
 def SliceLimit (S : Finset (Fin (d.m+1))) (f : Density S) : Prop :=
   ∀ τ : ↥(Sᶜ) → ℝ, (∀ i, 0 < τ i) →
     Tendsto (fun a => slicedInner d.faces S a τ) (𝓝[>] 0) (𝓝 (f τ))
 
+/-- The integrals over the lower faces of a box tend to the integral of the limit at fixed times of
+the other edges. -/
 theorem inner_of_slices (hv : Valid d.L x y) (hx : zeros x = S)
     {f : Density S} (hf : d.SliceLimit S f) :
     Tendsto (inner d.faces x y) (𝓝[>] 0) (𝓝 (mass S f x y)) := by

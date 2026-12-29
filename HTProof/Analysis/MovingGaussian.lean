@@ -3,11 +3,12 @@ module
 public import HTProof.Analysis.FibreEnvelope
 
 /-!
-# Gaussian decay on affine fibres
+# Gaussian functions whose centre moves
 
-Layer A, for U8(d). Injectivity along the integrated variables gives
-a translated Gaussian majorant. No decay is required in the other
-variables.
+Layer A, for statement U8(d) of `SPEC.md`. The function `exp(-c |A(x, y)|²)` of `y` has a centre
+which depends linearly on `x`. If the linear map `A` is injective in `y`, this function is an
+envelope which is integrable along the fibres (`FibreEnvelope.linear`): its integrals over `y` have
+a bound which does not depend on `x`. No decay in `x` is needed.
 -/
 
 @[expose] public section
@@ -20,6 +21,8 @@ variable {E X W : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ X] [NormedAddCommGroup W] [NormedSpace ℝ W]
   (μ : Measure X) [μ.IsAddHaarMeasure] {g : E × X → ℝ} {c : ℝ}
 
+/-- A function which is bounded by a Gaussian in `L x + y` is an envelope which is integrable along
+the fibres. -/
 theorem moving (L : E →L[ℝ] X) (hc : 0 < c) (hg : ∀ p, 0 ≤ g p)
     (hb : ∀ x y, g (x,y) ≤ Real.exp (-c * ‖L x + y‖^2)) :
     FibreEnvelope μ g := by
@@ -44,6 +47,7 @@ theorem moving (L : E →L[ℝ] X) (hc : 0 < c) (hg : ∀ p, 0 ≤ g p)
 
 variable [FiniteDimensional ℝ W]
 
+/-- The same for `exp(-c |A(x, y)|²)`, if the linear map `A` is injective in `y`. -/
 theorem linear (A : E × X →L[ℝ] W) (hc : 0 < c)
     (hi : Function.Injective fun y => A (0,y)) :
     FibreEnvelope μ (fun p => Real.exp (-c * ‖A p‖^2)) := by

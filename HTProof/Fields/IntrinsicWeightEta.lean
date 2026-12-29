@@ -6,25 +6,26 @@ public import HTProof.Universal.IntrinsicWeightWhole
 /-!
 # The equation for the coupling on a defect, with the integrals as weights
 
-Statement D8 of `SPEC.md`, section 7. The equation for the coupling on the defect contains a sum
-over the tight graphs with bulk and defect vertices (`mixedEta`). In `IntrinsicEta.lean` the weight
-of a graph is a polynomial that is only known to exist, by the limit of the boundary terms at small
-scales. Here the weights are the convergent integrals of statement U6, and the sum is the formula of
-`SPEC.md` (`mixedEta_eq_weight`):
+Layer F, for statement D8 of `SPEC.md`, section 7. The equation for the coupling on the defect
+contains a sum over the tight graphs with bulk and defect vertices (`mixedEta`). In
+`IntrinsicEta.lean` the weight of a graph is a polynomial that is only known to exist, by the limit
+of the boundary terms at small scales. Here the weights are the convergent integrals of statement
+U6, and the sum is the formula of `SPEC.md` (`mixedEta_eq_weight`):
 
   `mixedEta B Y χ = ∑_n 1/n! ∑_e ∑_p ħ^(b₁(Γ)) χ(Γ) σ(Γ) ⟨p⟩ I_Γ(∂; z) ▷ (O_1, …, O_n)_p`.
 
 * `e` runs over the tuples of `n` terms of the presentations `B` of the bulk coupling and `Y` of the
-  coupling on the defect; the marked ones are the defect vertices of the graph.
+  coupling on the defect. The terms of `Y` are at the defect vertices of the graph.
 * `p` runs over the matchings of letters of different vertices for which the graph `Γ` is connected,
   has both kinds of vertices, is tight and leaves a letter (`weightTerm`).
 * `⟨p⟩` is the Wick factor: the product of the pairings of the letters and the sign which moves the
   pairs to the front. The coefficients of the terms are collected to the right.
-* `σ(Γ)` is `wholeSign`, the sign of the volume form of the defect; `χ` is any orientation.
+* `σ(Γ)` is `wholeSign`, the sign of the volume form of the defect; `χ(Γ)` is any number attached to
+  each graph, for example a sign (`Orientation`).
 * `I_Γ(∂; z) ▷` is `contraction`: the derivatives of the paired letters become derivatives in the
   shifts of the edges, and the momentum of a vertex acts as the sum of the derivatives of its
   remaining letters. The polynomial `relativePoly` has the values `relativeWeight`, the integrals of
-  the plane waves (`eval_relativePoly`).
+  the plane waves (`eval_relativePoly` in `Universal/IntrinsicWeightValues.lean`).
 * `letterOperator` turns the result into an interaction on the defect. No power of `π` is left.
 
 `defectEta_eq_weight` is the vector field of D8 on a defect of dimension `p > 0`: the eta function
@@ -59,6 +60,8 @@ defect; it is zero if a field of the defect has a normal derivative. -/
 def letterOperator : Graph.Defect.Momenta k h r →ₗ[ℂ] Local odd A r :=
   Graph.Defect.vertexFactor h • realize A x hk odd
 
+/-- The interaction of a monomial is the class of the product of the letters with its derivatives,
+without a power of `π`. -/
 theorem letterOperator_monomial (d : Fin k × Fin (h+r) →₀ ℕ) :
     letterOperator A x hk odd (MvPolynomial.monomial d 1) = projectWord A (packed x hk d) odd := by
   rw [letterOperator, LinearMap.smul_apply, realize_monomial, smul_smul,
@@ -113,8 +116,9 @@ section Symbol
 variable (w : Fin k → Fin (n+1)) (Γ : Graph (n+1) m) (hg : Γ.Connected) (E : Finset (Fin m))
   (he : E ⊆ Γ.edgeSet D) (a : Fin k → ι ⊕ κ) (hk : 0 < k)
 
-/-- The chosen polynomial and the integral `I_Γ` give interactions with the same value on all test
-fields. -/
+/-- The polynomials `mixedPoly` and `integralPoly` give interactions with the same value on all test
+fields. The first one is defined by the limit of the boundary terms at small scales, the second one
+by the integral `I_Γ`. -/
 theorem integral_edgeSymbol (q : List (Fin m × Fin (h+r))) (l : List (Fin k × Fin (h+r))) :
     integral G.odd A φ ψ (realize A a hk G.odd (edgeSymbol D hd hu w Γ hg E he hc t q l)) =
       integral G.odd A φ ψ (realize A a hk G.odd
@@ -124,6 +128,9 @@ theorem integral_edgeSymbol (q : List (Fin m × Fin (h+r))) (l : List (Fin k × 
   rw [edgeSymbol, ← action_substitute, ← action_substitute]
   exact Graph.Defect.Intrinsic.action_mixedPoly hg hd hu he hc _ _
 
+/-- The interaction with the polynomial `outputSymbol` has on all test fields the value of the
+contraction with the integral `I_Γ`, times the sign `σ(Γ)`, if the graph is tight, and zero if
+not. -/
 theorem integral_outputSymbol (Q : EdgeJets m (Fin k) (h+r)) :
     integral G.odd A φ ψ (realize A a hk G.odd (outputSymbol D hd hu w Γ hg E he hc t Q)) =
       if Graph.Defect.Intrinsic.Laman D Γ E h t r s then

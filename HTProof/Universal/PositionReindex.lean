@@ -1,6 +1,7 @@
 module
 
-public import HTProof.Universal.AmplitudeSymmetry
+public import HTProof.Universal.GraphCollisionPerm
+public import HTProof.Universal.PositionChain
 
 /-!
 # Reordering the arguments of a test form
@@ -54,18 +55,6 @@ theorem partialJet_scale (c : ℂ) (q : List (Fin k × Fin H)) :
     rw [Form.coeff,Pi.smul_apply,map_smul,smul_eq_mul,mul_comm]
     rfl
   rw [h,he,mul_comm,mul_smul]
-
-theorem Graph.WL_scale {m l : ℕ} (G : Graph n m) (a : TestForm n H T)
-    (q : Fin l → Fin m × Fin H) (L : ℝ) (c : ℂ) :
-    G.WL (c • a) q L = c * G.WL a q L := by
-  rw [WL,WL,← MeasureTheory.integral_const_mul]
-  refine MeasureTheory.integral_congr_ae (.of_forall fun t => ?_)
-  dsimp only
-  rw [coeff_boxIntegral,coeff_boxIntegral,← MeasureTheory.integral_const_mul]
-  refine MeasureTheory.integral_congr_ae (.of_forall fun x => ?_)
-  simp only [boxIntegrand,testForm,Pi.mul_apply,Pi.smul_apply,map_smul,smul_mul_assoc,
-    smul_eq_mul]
-  ring
 
 end HTProof
 end

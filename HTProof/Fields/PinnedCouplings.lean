@@ -7,12 +7,12 @@ public import HTProof.Fields.Unpaired
 /-!
 # Couplings with an unpaired letter in every term
 
-For D1 in section 7 of `SPEC.md`. A letter is unpaired (`Unpaired`) if its pairing with every letter
-is zero. For example it is a background field, or the letter of a coupling which depends on the
-position. A presentation of a coupling is pinned if every word contains an unpaired letter. The
-letters of the defect are the letters of its own fields and the restrictions of the bulk letters
-(`UnpairedLine`). In a graph for pinned couplings every vertex keeps a letter, so the test forms
-have compact support in the positions of all vertices.
+Layer F, for statement D8 of `SPEC.md`, section 7, in particular for D1. A letter is unpaired
+(`Unpaired`) if its pairing with every letter is zero. For example it is a background field, or the
+letter of a coupling which depends on the position. A presentation of a coupling is pinned if every
+word contains an unpaired letter. The letters of the defect are the letters of its own fields and
+the restrictions of the bulk letters (`UnpairedLine`). In a graph for pinned couplings every vertex
+keeps a letter, so the test forms have compact support in the positions of all vertices.
 -/
 
 @[expose] public section
@@ -48,6 +48,8 @@ def PinnedLine {δ : (theory G.odd A r).SpaceAt P d} (Y : Presentation (theory G
     Prop :=
   ∀ i, ∃ j, UnpairedLine G A ((Y.word i).label j)
 
+/-- The presentation of the coupling `x + θ z` by the words of `x` and of `z` is pinned, if those of
+`x` and `z` are. -/
 theorem Pinned.shift {H T : ℕ} {F : PairingData ι H T} {x : F.SpaceAt P (H+T)}
     {z : F.SpaceAt P (H+T+1)} {X : Presentation F P (H+T) x} {Z : Presentation F P (H+T+1) z}
     (hX : Pinned X) (hZ : Pinned Z) : Pinned (Oriented.shift X Z) := by
@@ -55,6 +57,8 @@ theorem Pinned.shift {H T : ℕ} {F : PairingData ι H T} {x : F.SpaceAt P (H+T)
   · exact hX i
   · exact hZ i
 
+/-- The presentation of the coupling `x + θ z` on the defect by the words of `x` and of `z` is
+pinned, if those of `x` and `z` are. -/
 theorem PinnedLine.shift {x : Coupling G.odd A P r}
     {z : (theory G.odd A r).SpaceAt P (h+t+1)} {X : Presentation (theory G.odd A r) P (h+t) x}
     {Z : Presentation (theory G.odd A r) P (h+t+1) z}

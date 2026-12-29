@@ -1,7 +1,7 @@
 module
 
-public import HTProof.Fields.AwayTests
 public import HTProof.Fields.InteractionClass
+public import HTProof.Universal.ExternalJets
 public import HTProof.Universal.Wall.HalfSpaceIntegral
 
 /-!

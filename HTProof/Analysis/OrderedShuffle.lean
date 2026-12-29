@@ -3,9 +3,12 @@ module
 public import HTProof.Analysis.GrassmannExt
 
 /-!
-# Stable partition of a product with a common interchange factor
+# Sorting an ordered product into two parts
 
-Layer A. The two output lists retain their original order.
+Layer A of `SPEC.md`: no graph and no field appears here. Let the factors of an ordered product
+commute up to a common factor `s`. Move the factors with a property `p` to the front, without
+changing the order among them and among the others. This multiplies the product by the power of `s`
+which is given by the number `invCount p l` of the exchanges (`Grassmann.ordered_shuffle`).
 -/
 
 @[expose] public section
@@ -20,6 +23,8 @@ private theorem move_past (h : ∀ i j, w i * w j = s • (w j * w i)) (i : α) 
     rw [List.map_cons,List.prod_cons,← mul_assoc,h,smul_mul_assoc,mul_assoc,ih,
       mul_smul_comm,smul_smul,List.length_cons,pow_succ',mul_assoc]
 
+/-- **An ordered product is the product of the factors with the property `p` times the product of
+the others**, up to one factor `s` for each exchange. -/
 theorem ordered_shuffle (p : α → Prop) [DecidablePred p]
     (h : ∀ i j, w i * w j = s • (w j * w i)) (l : List α) :
     (l.map w).prod = s ^ invCount p l •
@@ -38,6 +43,8 @@ theorem ordered_shuffle (p : α → Prop) [DecidablePred p]
       rw [ih,mul_smul_comm,← mul_assoc,move_past h,smul_mul_assoc,smul_smul,← pow_add,
         mul_assoc,add_comm]
 
+/-- The members of a set `S` of numbers in the list `0, 1, …, m-1` are the numbers of `S` in their
+order. -/
 theorem sorted_filter {m : ℕ} (S : Finset (Fin m)) :
     ((List.finRange m).filter fun i => i ∈ S) =
       (List.finRange S.card).map (fun i => (S.orderIsoOfFin rfl i).val) := by

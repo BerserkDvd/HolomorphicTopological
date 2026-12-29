@@ -9,10 +9,11 @@ public import HTProof.Universal.DefectSurfaceMove
 /-!
 # The limits of the boundary terms under permutations
 
-For D8 in section 7 of `SPEC.md`. The limit of the boundary terms of a graph with bulk and defect
-vertices at small scales, `localValue`, is multiplied by a sign if some edges are reversed
-(`local_reverse`) and if the vertices are permuted together with the positions of the test form
-(`local_vertices`). For permutations of the edges see `local_move`.
+Layer F, for statement D8 of `SPEC.md`, section 7. The limit of the boundary terms of a connected
+graph with bulk and defect vertices at small scales, `localValue`, is multiplied by a sign if some
+edges are reversed (`local_reverse`) and if the vertices are permuted together with the positions of
+the test form (`local_vertices`). The statement for permutations of the edges is `local_move` in
+`IntrinsicPermutationFlux.lean`.
 
 `edge_test` combines the first statement with a renumbering of the edges, for a graph weighted with
 an orientation. The orientation has to be the product of `faceOrientation` and a function of the
@@ -59,7 +60,6 @@ end Reversal
 
 section Vertices
 
-attribute [local instance] Graph.Defect.jointBorel Graph.Defect.jointHaar
 
 variable (D E : Finset (Fin n)) (π : Equiv.Perm (Fin n)) (he : ∀ i, π i ∈ E ↔ i ∈ D)
   (B : Graph n m) (F : Finset (Fin m)) (q : Fin k → Fin m × Fin (h+r)) (b : Probe n h t r s)
@@ -92,7 +92,7 @@ permutation of the blocks of position differentials. -/
 theorem local_vertices (hg : B.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
     (had : F ⊆ B.edgeSet D) (hc : 0 < r+s) :
     localValue E (B.permVertices π) F q ⟨permForm π b.a, b.test.permForm π⟩ =
-      fieldMove (profile D h t r s) π * localValue D B F q b := by
+      fieldMove (width D h t r s) π * localValue D B F q b := by
   have hd' : E.Nonempty := hd.imp' π fun v hv => (he v).mpr hv
   have hu' : Eᶜ.Nonempty := hu.imp' π fun v hv => Finset.mem_compl.mpr fun h =>
     Finset.mem_compl.mp hv ((he v).mp h)
@@ -123,8 +123,8 @@ variable {m' : ℕ} {χ : Orientation} (hχ : Counted h t r s χ)
 
 include hχ
 
-/-- The weighted limits of the boundary terms agree, up to a sign, when the edges are renumbered and
-those in `S` are reversed. -/
+/-- The weighted limits of the boundary terms agree, up to the signs `suspendedOrder` and
+`reversal`, when the edges are renumbered and those in `S` are reversed. -/
 theorem edge_test (D : Finset (Fin (n+1))) (hd : D.Nonempty) (hu : Dᶜ.Nonempty) (hc : 0 < r+s)
     {B : Graph (n+1) m} {E : Finset (Fin m)} {F : Graph (n+1) m'} {J : Finset (Fin m')}
     (e : Fin m ≃ Fin m') (S : Finset (Fin m)) (hg : B.Connected) (ha : E ⊆ B.edgeSet D)

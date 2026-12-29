@@ -4,11 +4,14 @@ public import HTProof.Fields.DefectSquareTrace
 public import HTProof.Fields.DefectWardSum
 
 /-!
-# The double-face Taylor sum
+# The upper faces of the contracted graphs in terms of the vector field
 
-Section 7, D1. The factorials on a proper collision give the factorials for
-the inner operation and the remaining unmarked slots. The latter
-slots may be bulk or defect vertices.
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). Take the sum `traced` over the
+upper faces of the contracted graphs, for all graphs with a vertex on the defect and with the sign
+`faceSign`. The sum over the words at the contracted vertices gives the two components of the vector
+field, `η(g)` in the bulk and `eta` on the defect. So the result is the function `properValue` of
+`DefectWardSum.lean` at the two components, for a scale of the type `Graph.Defect.Upper`
+(`trace_classes`). The words at the other vertices can be in the bulk or on the defect.
 -/
 
 @[expose] public section
@@ -27,6 +30,8 @@ variable {ι R σ J : Type} [Ring R] [Algebra ℂ R] [LinearOrder σ] [Fintype �
 open Koszul JetWord LoopPolynomial
 variable {n k : ℕ} {L : ℝ} (hL : 0 < L)
 
+/-- The sum over the upper faces of the contracted graphs is a sum over the proper subsets `C` of
+the vertices, the words outside `C` and the words in `C`. -/
 theorem trace_blocks (b : ℕ) :
     Series.eval (fun d => traced hc d L) (faces φ B Y b) =
     ∑ k ∈ Finset.range (b-2), (Nat.factorial (k+2) : ℂ)⁻¹ •
@@ -50,6 +55,8 @@ theorem trace_blocks (b : ℕ) :
   rw [← (Taylor.splitTuple S).symm.sum_comp (block φ B Y hc (Upper.mk L) S),
     Fintype.sum_prod_type]
 
+/-- **The upper faces of the contracted graphs are a linear function of the two components of the
+vector field.** -/
 theorem trace_classes (hd : 0 < h+r+(t+s)) :
     Series.eval (fun d => traced hc d L) (faces φ B Y P.bound) =
       properValue φ B Y hG hc (show 0 < Upper.mk L from hL) (G.eta hd hG P g).val (eta B Y hc) := by

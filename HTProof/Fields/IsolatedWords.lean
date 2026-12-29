@@ -1,8 +1,11 @@
 module
 
 public import HTProof.Fields.AffineFamilies
+public import HTProof.Fields.DefectCharge
+public import HTProof.Fields.JointWord
 public import HTProof.Fields.LetterPairs
-public import HTProof.Fields.SortedTerms
+public import HTProof.Fields.PinnedCouplings
+public import HTProof.Fields.PlaneWaveBulk
 
 /-!
 # Words on the defect which are joined to nothing

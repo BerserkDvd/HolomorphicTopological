@@ -8,13 +8,14 @@ public import HTProof.Fields.IntrinsicVector
 /-!
 # The rescaled theories behind the signs of Wick's theorem
 
-For statement D8 of `SPEC.md`. For `c = i` and `c = -i` multiply the bulk coupling, the bulk pairing
-and the pairing of the defect fields by `couplingFactor`, `bulkFactor` and `defectFactor`. The mixed
-sums with the signs of Wick's theorem are combinations of the sums of the two rescaled theories
-(`wick_expansion`, `master_expansion`).
+Layer F, for statement D8 of `SPEC.md`, section 7. For `c = i` and for `c = -i` this file defines a
+rescaled theory: the bulk coupling, the bulk pairing and the pairing of the defect fields are
+multiplied by `couplingFactor`, `bulkFactor` and `defectFactor`. The mixed sums, over the graphs
+with both kinds of vertices, with the signs of Wick's theorem are combinations of the sums of the
+two rescaled theories (`wick_expansion`, `master_expansion`).
 
-The vector fields of both rescaled theories are multiples of one vector field (`bulkEta_scaled`,
-`defectEta_scaled`), whose components are
+The two components of the vector fields of both rescaled theories are multiples of those of one
+vector field (`bulkEta_scaled`, `defectEta_scaled`):
 
   `bulkEta g = η(g)`,  `defectEtaOf B Y = η(δ) + (-1)^p M(g, δ)`.
 
@@ -28,8 +29,8 @@ related (`tight_count`). The presentations `B` of `g` and `Y` of `δ` do not mat
 @[expose] public section
 noncomputable section
 
-/-- The dimension of the bulk is positive. A named proof can stand in the statements below: an
-unnamed one is private to its file, and then the statement cannot be applied in other files. -/
+/-- The dimension of the bulk is positive if the codimension `r+s` of the defect is. This proof has
+a name because it occurs in the statements of this file and of others. -/
 theorem HTProof.Pairing.Defect.dim_pos {h t r s : ℕ} (hc : 0 < r+s) : 0 < h+r+(t+s) := by omega
 
 namespace HTProof.Pairing.Defect.Intrinsic
@@ -48,6 +49,8 @@ def masterOrientation (h t r s : ℕ) : Orientation := fun D _ F => mixedMaster 
 variable {ι κ σ J : Type} [LinearOrder σ] {h t r s : ℕ}
   {R : Type} [Ring R] [Algebra ℂ R] {P : Parameters R}
 
+/-- If the pairing of the defect fields is multiplied by `β`, so is the pairing of the theory on the
+defect. -/
 theorem theory_scale (odd : ι → Bool) (A : PairingData κ h t) (β : ℂ) :
     theory odd (A.scale β) r = (theory odd A r).scale β := by
   unfold theory PairingData.scale
@@ -92,6 +95,9 @@ end Data
 /-- The coefficients of the two rescaled theories in the anomaly. -/
 def masterCoeff (h t : ℕ) (c : ℂ) : ℂ := if Even (h+t) then -((1 + c) / 2) else -((1 - c) / 2)
 
+/-- The coefficient `masterCoeff` of a rescaled theory in the anomaly, times the factor
+`defectFactor` of its vector field and a sign, is minus the coefficient `(1-c)/2` of this theory in
+the action. -/
 theorem masterCoeff_eq {c : ℂ} (hc : c ^ 2 = -1) :
     masterCoeff h t c * ((-1) ^ (h+t+1) * defectFactor h t c) = -((1 - c) / 2) := by
   unfold masterCoeff defectFactor
@@ -109,15 +115,19 @@ variable [Fintype σ] [Fintype J] {G : PairingData ι (h+r) (t+s)} {A : PairingD
   (B : Presentation G P (h+r+(t+s)) g) (Y : Presentation (theory G.odd A r) P (h+t) δ)
   (χ : Orientation) (b : ℕ)
 
-/-- The mixed expansion of a rescaled theory. -/
+/-- The sum over the graphs with both kinds of vertices in the rescaled theory for `c`. -/
 def expansionAt (c : ℂ) : Mixed h t r s σ R :=
   expansion (G := bulkAt G c) (A := defectAt A c) φ ψ (presentBulk c B) (presentLine c Y) χ b
 
+/-- The sum over the graphs with both kinds of vertices in a rescaled theory is that of the original
+one, if the sign of each graph is multiplied by a character of the numbers of its bulk vertices and
+of its edges of both kinds. -/
 theorem expansionAt_eq (c : ℂ) : expansionAt φ ψ B Y χ b c = expansion φ ψ B Y
     (weighted (couplingFactor h t r s c) (bulkFactor h t r s c) (defectFactor h t c) χ) b :=
   expansion_scale _ _ _ φ ψ B Y χ b _ _
 
-/-- The mixed sum with the signs of Wick's theorem. -/
+/-- The sum over the graphs with both kinds of vertices with the signs of Wick's theorem, in terms
+of the two rescaled theories. -/
 theorem wick_expansion : expansion φ ψ B Y (wickOrientation h t r s) b =
     ((1 - I) / 2) • expansionAt φ ψ B Y (volumeOrientation h t r s) b I +
       ((1 + I) / 2) • expansionAt φ ψ B Y (volumeOrientation h t r s) b (-I) := by
@@ -127,7 +137,8 @@ theorem wick_expansion : expansion φ ψ B Y (wickOrientation h t r s) b =
   unfold weighted
   ring
 
-/-- The mixed sum for the anomaly, with the signs of Wick's theorem. -/
+/-- The sum over the graphs with both kinds of vertices for the anomaly, with the signs of Wick's
+theorem, in terms of the two rescaled theories. -/
 theorem master_expansion : expansion φ ψ B Y (masterOrientation h t r s) b =
     masterCoeff h t I • expansionAt φ ψ B Y (faceOrientation h t r s) b I +
       masterCoeff h t (-I) • expansionAt φ ψ B Y (faceOrientation h t r s) b (-I) := by
@@ -151,12 +162,15 @@ section Factors
 
 variable (h t r s)
 
+/-- The factor of the pairing of the defect fields is not zero. -/
 theorem defectFactor_ne_zero {c : ℂ} (hc : c ≠ 0) : defectFactor h t c ≠ 0 := by
   unfold defectFactor
   split_ifs
   · exact hc
   · exact one_ne_zero
 
+/-- The factor of the pairing of the defect fields, to the power of the dimension of the defect, is
+the factor `loopSign` of the loop parameter. It is the same for both values of `c`. -/
 theorem defectFactor_pow {c : ℂ} (hc : c ^ 2 = -1) :
     defectFactor h t c ^ (h+t) = loopSign (h+t) := by
   unfold defectFactor
@@ -164,7 +178,8 @@ theorem defectFactor_pow {c : ℂ} (hc : c ^ 2 = -1) :
   · exact loopSign_character hp hc
   · rw [one_pow, loopSign, ite_eq_right hp]
 
-/-- The loop parameter of the rescaled bulk theory is the same for both values of `c`. -/
+/-- In the rescaled bulk theory the loop parameter is multiplied by `loopSign d` for the dimension
+`d` of the bulk. This is the same for both values of `c`. -/
 theorem factor_loop {c : ℂ} (hc : c ^ 2 = -1) (hd : 0 < h+r+(t+s)) :
     couplingFactor h t r s c ^ (h+r+(t+s)-1) * bulkFactor h t r s c ^ (h+r+(t+s)) =
       loopSign (h+r+(t+s)) := by
@@ -181,7 +196,10 @@ theorem factor_loop {c : ℂ} (hc : c ^ 2 = -1) (hd : 0 < h+r+(t+s)) :
     exact Even.neg_one_pow ⟨k * (2*k+1) + k, by ring⟩
   · rw [one_pow, one_pow, one_mul, loopSign, ite_eq_right h₁]
 
-/-- The numbers of vertices and edges of a tight diagram. -/
+/-- The relation between the numbers of vertices and edges of a tight graph with both kinds of
+vertices. For `b` bulk and `a` defect vertices, `x` bulk and `y` defect edges it is
+`d b + p a = (d-1) x + (p-1) y + p + 1`, with the dimensions `d` of the bulk and `p` of the
+defect. -/
 theorem tight_count (d : Diagram h t r s) (ht : d.Tight) :
     ((h+r+(t+s) : ℕ) : ℤ) * d.Dᶜ.card + ((h+t : ℕ) : ℤ) * d.D.card =
       (((h+r+(t+s) : ℕ) : ℤ) - 1) * d.Eᶜ.card + (((h+t : ℕ) : ℤ) - 1) * d.E.card +
@@ -196,7 +214,8 @@ theorem tight_count (d : Diagram h t r s) (ht : d.Tight) :
   linear_combination h0 + (h + t : ℤ) * hn - (h + t - 1 : ℤ) * hm
 
 omit h t r s in
-/-- The parities in the count of a tight diagram, for a defect of even dimension. -/
+/-- The parities in the relation of `tight_count`, if the dimension `p` of the defect is even:
+`x + y` is odd if `d` is even, and `b + y` is odd if `d` is odd. -/
 theorem count_parity {d p b a x y : ℕ} (hp : Even p)
     (hn : (d : ℤ) * b + (p : ℤ) * a = ((d : ℤ) - 1) * x + ((p : ℤ) - 1) * y + (p : ℤ) + 1) :
     (Even d → Odd (x + y)) ∧ (¬Even d → Odd (b + y)) := by
@@ -213,6 +232,8 @@ theorem count_parity {d p b a x y : ℕ} (hp : Even p)
     linear_combination hn
 
 omit h t r s in
+/-- For an odd exponent `k` the character `c^k`, for `c = i` or `c = -i`, is `c` times the
+combination of `i^k` and `(-i)^k` in the signs of the anomaly. -/
 theorem odd_character {c : ℂ} (hc : c = I ∨ c = -I) {k : ℕ} (hk : Odd k) :
     c ^ k = c * (-((1 + I) / 2) * I ^ k + -((1 - I) / 2) * (-I) ^ k) := by
   obtain ⟨j, rfl⟩ := hk
@@ -220,8 +241,8 @@ theorem odd_character {c : ℂ} (hc : c = I ∨ c = -I) {k : ℕ} (hk : Odd k) :
     square_root (.inl rfl), square_root (.inr rfl)]
   linear_combination c * (-1) ^ j * Complex.I_sq
 
-/-- On a tight diagram the character of the rescaled theory and the sign of the proof of existence
-give the sign of Wick's theorem, up to a factor which does not depend on the diagram. -/
+/-- For a tight graph the character of the rescaled theory times the sign in the proof of existence
+is the sign of Wick's theorem, up to a factor which does not depend on the graph. -/
 theorem weighted_tight {c : ℂ} (hc : c = I ∨ c = -I) (d : Diagram h t r s) (ht : d.Tight) :
     weighted (couplingFactor h t r s c) (bulkFactor h t r s c) (defectFactor h t c)
         (faceOrientation h t r s) d.D d.G d.E =
@@ -258,6 +279,8 @@ variable {ν : Type} {H T : ℕ} {odd : ν → Bool} {p p' : ν → ν → ℂ}
 
 include hp
 
+/-- Eta depends only on the pairing, and not on the proof that the pairing is compatible with the
+parities. -/
 theorem _root_.HTProof.Pairing.Operator.PairingData.eta_ext
     (hf : (PairingData.mk odd p h₁).fields.Compatible)
     (hf' : (PairingData.mk odd p' h₂).fields.Compatible)
@@ -268,6 +291,8 @@ theorem _root_.HTProof.Pairing.Operator.PairingData.eta_ext
 
 variable [Fintype σ] [Fintype J] (φ : TestField odd H T σ J) (L : ℝ)
 
+/-- The effective action depends only on the pairing, and not on the proof that the pairing is
+compatible with the parities. -/
 theorem _root_.HTProof.Pairing.Operator.PairingData.effectiveAction_ext
     (hf : (PairingData.mk odd p h₁).fields.Compatible)
     (hf' : (PairingData.mk odd p' h₂).fields.Compatible)
@@ -277,6 +302,8 @@ theorem _root_.HTProof.Pairing.Operator.PairingData.effectiveAction_ext
   subst hp
   rfl
 
+/-- The anomaly depends only on the pairing, and not on the proof that the pairing is compatible
+with the parities. -/
 theorem _root_.HTProof.Pairing.Operator.PairingData.quantumDefect_ext
     (hf : (PairingData.mk odd p h₁).fields.Compatible)
     (hf' : (PairingData.mk odd p' h₂).fields.Compatible)
@@ -297,13 +324,15 @@ def bulkEta (hG : G.fields.Compatible) (hd : 0 < h+r+(t+s)) (g : G.SpaceAt P (h+
     G.SpaceAt P (h+r+(t+s)+1) :=
   G.eta hd hG (P.withLoop (loopSign (h+r+(t+s)))) g
 
+/-- The propagator of the rescaled bulk theory is graded symmetric. -/
 theorem compatibleAt (c : ℂ) (hG : G.fields.Compatible) :
     (bulkAt G c).fields.Compatible := G.scale_compatible _ hG
 
+/-- The propagator of the rescaled theory of the defect fields is graded symmetric. -/
 theorem lineCompatibleAt (c : ℂ) (hA : A.fields.Compatible) :
     (defectAt A c).fields.Compatible := A.scale_compatible _ hA
 
-/-- The vector field of the rescaled bulk theory. -/
+/-- The vector field of the rescaled bulk theory is a multiple of `bulkEta`. -/
 theorem bulkEta_scaled {c : ℂ} (h2 : c ^ 2 = -1) (hG : G.fields.Compatible)
     (hd : 0 < h+r+(t+s)) (g : G.SpaceAt P (h+r+(t+s))) :
     ((bulkAt G c).eta hd (compatibleAt c hG) P (couplingAt c g)).val =
@@ -327,7 +356,8 @@ def defectEtaOf : (theory G.odd A r).SpaceAt P (h+t+1) :=
   (theory G.odd A r).eta hd (compatible G.odd A hA r) (P.withLoop (loopSign (h+t))) δ +
     (-1 : ℂ) ^ (h+t) • mixedVector B Y (masterOrientation h t r s) hd hc
 
-/-- The vector field of the rescaled theory on the coupling of the defect. -/
+/-- The vector field of the rescaled theory on the coupling of the defect is a multiple of
+`defectEtaOf`. -/
 theorem defectEta_scaled {c : ℂ} (h2 : c = I ∨ c = -I) :
     (defectMC (presentBulk c B) (presentLine c Y) (faceOrientation h t r s) hd hc
       (lineCompatibleAt c hA)).val = defectFactor h t c • (defectEtaOf B Y hA hd hc).val := by

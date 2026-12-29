@@ -10,14 +10,15 @@ public import Mathlib.Algebra.Lie.Classical
 Layer D, for the interfaces between Chern–Simons theories of different levels in statements D8 and
 D13 of `SPEC.md`. A level is a symmetric invariant bilinear form on a Lie algebra `L`
 (`LevelInterface.IsLevel`), and the anomaly of chiral fields on which `L` acts by even matrices
-`ρ(y)` is the form `Str(ρ(y) ρ(z))` (`ChiralDefect.superForm`). Here are the actions and the forms
-in the examples.
+`ρ(y)` is the form `Str(ρ(y) ρ(z))` (`superForm`). Here are examples of such actions and forms.
+Those for `gl_n` are used in `GaugeInterface.lean` (statement D13) and in `SourcedLevel.lean`
+(statement D21).
 
 * Fields with the charges `w_j` (`LevelInterface.weights`, `LevelInterface.superForm_weights`).
 * For `gl_n` the levels `k tr(y z) + l tr(y) tr(z)` (`LevelInterface.isLevel_matrixForm`), and `N₀`
-  even and `N₁` odd fields in `ℂ^n` (`LevelInterface.flavors_lie`). The levels `k₁, l₁` and
-  `k₂, l₂` differ by the anomaly of these fields, with the sign of `k₁ - k₂ = N₁ - N₀`, if and only
-  if this holds and `l₁ = l₂` (`LevelInterface.matrixForm_sub_iff`).
+  even and `N₁` odd fields in `ℂ^n` (`LevelInterface.flavors_lie`). The level with `k₁, l₁` minus
+  the level with `k₂, l₂` is `-Str(y z)` for these fields if and only if `k₁ - k₂ = N₁ - N₀` and `l₁
+  = l₂` (`LevelInterface.matrixForm_sub_iff`). For `n = 1` it is assumed that `l₁ = l₂`.
 * Copies of any representation `τ` of `L` on `ℂ^n` (`LevelInterface.copies`), with the levels
   `k tr(τ(y) τ(z))` (`LevelInterface.traceLevel`).
 -/
@@ -28,8 +29,7 @@ noncomputable section
 namespace HTProof.Pairing.Examples
 
 open ChernSimons (matrixForm matrixForm_apply matrixForm_symm matrixForm_invariant)
-open ChiralDefect (superForm superForm_apply superTrace_apply flavors flavors_apply flavorParity
-  superForm_flavors)
+open ChiralDefect (flavors flavors_apply flavorParity superForm_flavors)
 open scoped Classical
 
 variable {L : Type*} [LieRing L] [LieAlgebra ℂ L]

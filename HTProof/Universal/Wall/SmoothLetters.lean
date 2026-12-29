@@ -22,7 +22,7 @@ there a letter gives the restriction of `P(∂) E`, also if `e` jumps (`letterWe
 noncomputable section
 
 namespace HTProof
-open Graph.Defect (letterWord letter_smooth)
+open Graph.Defect (letterWord letterWord_zero letter_smooth)
 open scoped Classical
 
 variable {H T : ℕ}
@@ -46,12 +46,6 @@ theorem letterWord_compact {E : Space H T → ℂ} (hE : HasCompactSupport E) (l
   | nil => exact hE
   | cons a l ih =>
     exact ih ((hE.fderiv_apply ℝ _).add ((hE.fderiv_apply ℝ _).mul_left (f := fun _ => Complex.I)))
-
-theorem letterWord_zero (l : List (Fin H)) : letterWord l (0 : Space H T → ℂ) = 0 := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    exact (congrArg (letterWord l) (funext fun x => Frame.deriv_const _ _ 0 x)).trans ih
 
 variable {E : Space H T → ℂ} (P : MvPolynomial (Fin H) ℂ)
 

@@ -21,6 +21,14 @@ no topological direction is left (`ChernSimons.converted_exists`). For example, 
 on `ℝ³` becomes this theory on `ℂ × ℝ`, and four-dimensional Chern–Simons theory on `ℂ × ℝ²` becomes
 it on `ℂ²`. These are the theories of the bulk in `GaugeInterface.lean` and `SourcedLevel.lean`, in
 which a surface along `z` carries chiral matter.
+
+**Sources.** On `ℂ × ℝ` this form of Chern–Simons theory is in Aganagic–Costello–McNamara–Vafa
+(arXiv:1706.09977, section 2.3), Gwilliam–Williams (arXiv:1910.05230, section 1.1) and
+Costello–Dimofte–Gaiotto (arXiv:2005.00083, section "Twisted superfields"). Gwilliam–Williams prove
+existence in Costello's formalism (Theorem 5.1). On `ℂ²` Costello (arXiv:1303.2632, section 5.1) has
+four-dimensional Chern–Simons theory in this form, and proves for semisimple Lie algebras that there
+is a unique quantization with certain symmetries (Theorem 5.2.1). In five and six real dimensions
+this form is in Zeng (arXiv:2607.09486, equations (6.23) and (6.48)).
 -/
 
 @[expose] public section
@@ -54,7 +62,7 @@ def kinetic : (free ho hB b).Kinetic where
 
 include hs hi in
 /-- **The BRST variation of the field** is `½ [c, c]`. -/
-theorem fieldCharge_density (a : α) : (free ho hB b).fieldCharge (density H B b) a =
+theorem fieldVariation_density (a : α) : (free ho hB b).fieldVariation (density H B b) a =
     (2 : ℂ)⁻¹ • ∑ p, ∑ q, b.repr ⁅b p, b q⁆ a • (ghost H p * ghost H q) := by
   have h1 (v : L) : ∑ i, (free ho hB b).pair i a * B v (b i) = b.repr v a := by
     have h2 (m : α) : ∑ i, (free ho hB b).pair i a * B (b m) (b i) = if m = a then 1 else 0 := by
@@ -71,7 +79,7 @@ theorem fieldCharge_density (a : α) : (free ho hB b).fieldCharge (density H B b
         (ghost H p * ghost H q) := by
     rw [euler_density hs hi, Fintype.sum_prod_type, smul_comm]
     simp only [Finset.smul_sum, smul_smul]
-  rw [fieldCharge, Finset.sum_congr rfl fun i _ => h2 i, ← Finset.smul_sum, Finset.sum_comm]
+  rw [fieldVariation, Finset.sum_congr rfl fun i _ => h2 i, ← Finset.smul_sum, Finset.sum_comm]
   refine congrArg _ (Finset.sum_congr rfl fun p _ => ?_)
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun q _ => by rw [← Finset.sum_smul, h1]
@@ -100,8 +108,9 @@ theorem converted_density (hd : H' + T' + 1 = H + T) (u : Fin H ↪ Fin H') (z :
   refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun a _ => ?_) ?_
   · rw [LetterMap.alg_jet_mul]
     refine (one_smul _ _).trans (congrArg (GaugeTheory.antighost a * ·) ?_)
-    change (intoGauge α β H' T').alg (intoConverted _ u T' ((free ho hB b).fieldCharge _ a)) = _
-    simp only [fieldCharge_density ho hB hs hi b, map_smul, map_sum, map_mul, h1]
+    change (intoGauge α β H' T').alg
+      (intoConverted _ u T' ((free ho hB b).fieldVariation _ a)) = _
+    simp only [fieldVariation_density ho hB hs hi b, map_smul, map_sum, map_mul, h1]
   · change (intoGauge α β H' T').alg (κ • kineticTerm (kinetic ho hB hs b) z T') = _
     have h2 (a : α) : (intoGauge α β H' T').alg (jet _ (.inl a) 0) = GaugeTheory.ghost a := by
       rw [LetterMap.alg_jet]

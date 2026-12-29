@@ -1,7 +1,6 @@
 module
 
-public import HTProof.Fields.DefectCharge
-public import HTProof.Fields.FiniteCouplingOrdered
+public import HTProof.Fields.IntrinsicWeightOrdered
 public import HTProof.Universal.DefectReflection
 
 /-!

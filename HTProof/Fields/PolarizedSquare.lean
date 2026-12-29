@@ -5,17 +5,17 @@ public import HTProof.Fields.TwoRoots
 public import HTProof.Fields.MarkedParity
 
 /-!
-# The polarized quadratic sum
+# The quadratic sum over all orders of the inputs
 
-Statement D1 on labelled inputs. Give each original vertex its own
-label. For every block there is a sum over its input orders and a
-sum over the orders of the exterior vertices together with the
-marked vertex. Thus the marked input runs through every slot. Use
-the two Taylor factorials. At fixed letter labels the resulting
-class vanishes modulo total derivatives.
+Layer F, for statement D1 of `SPEC.md`, section 5. Let `g` be a sum of different inputs. If eta is
+applied to `g + θ η(g)`, the coefficient of the product of the inputs is a sum over their orders.
+For a set `B` of vertices the inputs of the first bracket are taken in all orders, and so are those
+of the second bracket, one of which is the output of the first one (`orderedBlock`). The sum over
+`B` with the two Taylor factors `1/k!` is `polarizedSquare`.
 
-This is before descent through the relations between different lists
-of letters presenting the same graded symmetric operator.
+* `orderedBlock_class`: modulo total derivatives a term does not depend on the two orders.
+* `polarizedSquare_class`: so the sum is that of `WickSum.lean`, in which each term occurs once.
+* `polarizedSquare_zero`: it is zero modulo total derivatives.
 -/
 
 @[expose] public section
@@ -29,6 +29,8 @@ variable {n l H T : ℕ} {A : Type} [Ring A] [Algebra ℂ A] {d : Derivatives H 
   (w : Fin l → Fin (n+1)) (s : Finset (Fin l)) (η : Edge l → ℂ)
   (L : Letters d l) (P : Jets (Fin l) H)
 
+/-- The terms for a set `B` of vertices of the first contraction, with the inputs of the first
+contraction in the order `π` and those of the second one in the order `σ`. -/
 noncomputable def orderedBlock (T : ℕ) (hbar : A) (B : Finset (Fin (n+1)))
     (π : Equiv.Perm (Fin B.card)) (σ : Equiv.Perm (Fin (Bᶜ.card+1))) : A :=
   ∑ a : Inside w B, ∑ b : Outside B a.val,
@@ -41,6 +43,8 @@ noncomputable def orderedBlock (T : ℕ) (hbar : A) (B : Finset (Fin (n+1)))
             (orderedDirect B (freeOwner p) π σ (graph p) T (arrange p P))))
     else 0
 
+/-- **The quadratic sum over all orders of the inputs** of the two contractions, with the factors
+`1/k!` for the numbers `k` of the inputs. -/
 noncomputable def polarizedSquare (T : ℕ) (hbar : A) : A :=
   ∑ B : Finset (Fin (n+1)),
     (Nat.factorial B.card : ℂ)⁻¹ •
@@ -72,6 +76,7 @@ private theorem factor_orders (hd : 0 < H+T) (hw : Parity s w (H+T))
   have hb : B.Nonempty := ⟨_,(((graph p).mem_edgeSet B e).mp he).1⟩
   rw [orderSigns_eq p B hd hw (rank_parity s η p hp hη) ha.2.2.1 hb]
 
+/-- Modulo total derivatives the terms for `B` do not depend on the orders of the inputs. -/
 theorem orderedBlock_class (hd : 0 < H+T) (hw : Parity s w (H+T))
     (hp : PairParity s η (H+T)) (hbar : A) (hh : ∀ a, d.D a hbar = 0)
     (B : Finset (Fin (n+1))) (π : Equiv.Perm (Fin B.card)) (σ : Equiv.Perm (Fin (Bᶜ.card+1))) :
@@ -103,6 +108,7 @@ theorem orderedBlock_class (hd : 0 < H+T) (hw : Parity s w (H+T))
     rw [mul_mul_mul_comm, permSign_sq, permSign_sq, one_mul]
   · simp
 
+/-- The average of a function over two permutation groups is its value, if it is constant. -/
 theorem average_orders {M : Type} [AddCommGroup M] [Module ℂ M] {k j : ℕ}
     (f : Equiv.Perm (Fin k) → Equiv.Perm (Fin j) → M) (x : M)
     (h : ∀ π σ, f π σ = x) :
@@ -114,6 +120,8 @@ theorem average_orders {M : Type} [AddCommGroup M] [Module ℂ M] {k j : ℕ}
   have hj : (Nat.factorial j : ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
   rw [inv_smul_smul₀ hj, inv_smul_smul₀ hk]
 
+/-- Modulo total derivatives the sum over all orders is the sum `wickSum`, in which each pair of
+contractions occurs once. -/
 theorem polarizedSquare_class (hd : 0 < H+T) (hw : Parity s w (H+T))
     (hp : PairParity s η (H+T)) (hbar : A) (hh : ∀ a, d.D a hbar = 0) :
     (outputDerivatives d).mkQ (polarizedSquare w s η L P T hbar) =
@@ -126,8 +134,7 @@ theorem polarizedSquare_class (hd : 0 < H+T) (hw : Parity s w (H+T))
   intro π σ
   simpa only [map_sum] using orderedBlock_class w s η L P hd hw hp hbar hh B π σ
 
-/-- Vanishing of the polarized coefficient, with both factorials
-and all choices of the marked input. -/
+/-- **The quadratic sum over all orders of the inputs is zero modulo total derivatives.** -/
 theorem polarizedSquare_zero (hd : 0 < H + T) (hw : Parity s w (H+T))
     (hp : PairParity s η (H+T)) (hbar : A) (hh : ∀ a, d.D a hbar = 0) :
     (outputDerivatives d).mkQ (polarizedSquare w s η L P T hbar) = 0 := by

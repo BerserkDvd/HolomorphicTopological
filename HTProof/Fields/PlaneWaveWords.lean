@@ -7,17 +7,16 @@ public import HTProof.Fields.FormSources
 /-!
 # The brackets of words with background letters
 
-Layer F, for the proof of D1 for theories with a defect. For the `λ`-brackets see `PlaneWaves.lean`.
-A word with background letters has a body, the word without its background letters (`WordReading`),
-and a momentum, the sum of the momenta of the background letters (`wordMomentum`). If the background
-fields are plane waves, it is the body times the plane wave with this momentum, times a number
-(`wordWeight`).
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). A word with background letters has
+a body, the word without its background letters (`WordReading`), and a momentum, the sum of the
+momenta of the background letters (`wordMomentum`). If the background fields are plane waves, it is
+the body times the plane wave with this momentum, times a number (`wordWeight`).
 
-`PairingData.waveBracket` is the `λ`-bracket of words at given momenta, as a sum over matchings with
-coefficients in the parameter algebra. The value is an interaction times the plane wave with the
-sum of the momenta. `mixedWave` is the same for the sums over graphs with vertices in the bulk and
-on the defect. Here the bulk momenta have all components and the output has the components along the
-defect.
+`PairingData.waveBracket` is the `λ`-bracket (see `PlaneWaves.lean`) of words at given momenta, as a
+sum over matchings with coefficients in the parameter algebra. The value is an interaction times the
+plane wave with the sum of the momenta. `mixedWave` is the same for the sums over graphs with
+vertices in the bulk and on the defect. Here the bulk momenta have all components and the output has
+the components along the defect.
 
 `mixLabel` and `lineLabel` describe the letters of the pair of theories with background fields for
 the bulk: a background field and its restriction to the defect, with its normal derivatives.

@@ -1,8 +1,10 @@
 module
 
+public import HTProof.Fields.MatchingFirstLetter
+public import HTProof.Fields.VariedLetters
 public import HTProof.Fields.Wall.MatchingSums
-public import HTProof.Fields.Wall.WordLists
 public import HTProof.Fields.Wall.Sums
+public import HTProof.Fields.Wall.WordLists
 
 /-!
 # The terms of a tuple of words as sums over matchings

@@ -1,10 +1,5 @@
 module
 
-public import HTProof.Analysis.FormPullback
-public import HTProof.Universal.GraphVertexPerm
-public import HTProof.Universal.IntrinsicDivergence
-public import HTProof.Universal.IntrinsicWeightWhole
-public import HTProof.Universal.Wall.LinearValues
 public import HTProof.Universal.IntrinsicWeightValues
 
 /-!
@@ -25,16 +20,6 @@ open Grassmann
 open scoped Classical
 
 variable {n m k k' H T : ℕ}
-
-/-- The product of the coordinates of the edges depends only on the list of the derivatives. -/
-theorem zFactor_perm (G : Graph n m) {q : Fin k → Fin m × Fin H} {q' : Fin k' → Fin m × Fin H}
-    (hq : (List.ofFn q).Perm (List.ofFn q')) (p : GraphSpace n m H T) :
-    G.lift.zFactor q p = G.lift.zFactor q' p := by
-  have h1 {k : ℕ} (q : Fin k → Fin m × Fin H) : G.lift.zFactor q p =
-      ((List.ofFn q).map fun x => -yCoord x.2 (G.lift.anchoredEdgeMap x.1 p)).prod := by
-    rw [List.map_ofFn, List.prod_ofFn]
-    rfl
-  rw [h1, h1, (hq.map _).prod_eq]
 
 /-- The differential of a form commutes with a permutation of the vertices. -/
 theorem d_permForm (π : Equiv.Perm (Fin n)) {a : TestForm n H T} (ha : IsTestData a) :
@@ -95,9 +80,8 @@ theorem flow_perm (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m))
     exact forall_congr' fun x => by rw [hq.mem_iff]
   funext e τ
   simp only [flow, Graph.Defect.Intrinsic.field, Graph.Defect.Intrinsic.source,
-    Graph.Defect.Intrinsic.kernel, mult, zFactor_perm G hq, h2]
+    Graph.Defect.Intrinsic.kernel, mult, G.lift.zFactor_perm hq, h2]
 
-attribute [local instance] jointBorel jointHaar in
 /-- The vector field of the upper faces is linear in the test form. -/
 theorem flow_sum (D : Finset (Fin n)) {G : Graph n m} (hg : G.Connected) (E : Finset (Fin m))
     (q : Fin k → Fin m × Fin (h+r)) {ι : Type} (S : Finset ι) (c : ι → ℂ)
@@ -128,7 +112,7 @@ theorem relativePoly_perm {D : Finset (Fin (n+1))} {Γ : Graph (n+1) m} (hg : Γ
     refine MvPolynomial.funext fun lam => ?_
     refine (eval_relativePoly D Γ hg hd hu u fun i a => lam (i, a)).trans
       (Eq.trans ?_ (eval_relativePoly D Γ hg hd hu u' fun i a => lam (i, a)).symm)
-    simp only [relativeWeight, relativeOmega, zFactor_perm Γ huu]
+    simp only [relativeWeight, relativeOmega, Γ.lift.zFactor_perm huu]
 
 end HTProof.Graph.Defect.Intrinsic
 end

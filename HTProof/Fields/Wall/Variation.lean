@@ -6,7 +6,7 @@ public import HTProof.Fields.Wall.Transfer
 /-!
 # The anomaly of the sums for a wall
 
-Layer F, for statement D13 of `SPEC.md`. In the theory with the additional letters `e` and `f` let
+Layer D, for statement D13 of `SPEC.md`. In the theory with the additional letters `e` and `f` let
 the test function of `e` be `plateau L j m k`, and take the difference of the actions of statement
 D12 for the test fields `(φ, ψ, plateau)` and `(0, 0, plateau)` (`Quantity.difference`). For `k → ∞`
 it tends to the action for a wall, and the difference of the anomalies tends to the anomaly

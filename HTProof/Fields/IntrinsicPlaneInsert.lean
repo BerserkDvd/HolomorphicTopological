@@ -3,7 +3,14 @@ module
 public import HTProof.Fields.IntrinsicPlaneSymbol
 
 /-!
-# Tangent jets at a pure defect collision and the ordinary Wick jet
+# The insertion of a graph with all vertices and edges on the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let a connected graph with all vertices and edges
+on the defect be contracted to one vertex. Its polynomial acts on the derivatives of the letters
+which are not paired (`insert`). For derivatives along the defect the result is the one in the
+theory on the defect, which is given by the integral `I_Γ` (`linearI`), up to a sign
+(`plane_insert`). If the graph is not Laman for the dimension of the defect, the result is zero
+(`plane_insert_zero`).
 -/
 
 @[expose] public section
@@ -18,6 +25,9 @@ variable {n m k l h t r s : ℕ} {ι κ : Type}
 variable (F : Graph (n+1) m) (ρ : Fin k → Fin (n+1)) (hc : 0 < r+s)
   (P : Jets (Letter m (Fin k)) h)
 
+/-- **The insertion of a connected Laman graph on the defect**, for derivatives along the defect, is
+that of the theory on the defect, up to the sign `(-1)^(p n)` for `n+1` vertices and the dimension
+`p = h+t` of the defect. The graph has at least one edge. -/
 theorem plane_insert (hg : F.Connected) (hl : F.Laman h t) (hm : 0 < m) :
     insert Finset.univ F Finset.univ (Function.Embedding.refl _) ρ t hc
       (rename (extendDir r) P) =
@@ -47,6 +57,8 @@ theorem plane_insert (hg : F.Connected) (hl : F.Laman h t) (hm : 0 < m) :
       rw [substitute,map_substituteI F (shiftWord d) X _ (aeval _) (fun i => aeval_X _ i) t]
       exact (applyI_withEdges F hg hl ρ _ _).symm
 
+/-- If a connected graph on the defect is not Laman for the dimension of the defect, its insertion
+is zero. -/
 theorem plane_insert_zero (hg : F.Connected) (hl : ¬ F.Laman h t) :
     insert Finset.univ F Finset.univ (Function.Embedding.refl _) ρ t hc
       (rename (extendDir r) P) = 0 := by

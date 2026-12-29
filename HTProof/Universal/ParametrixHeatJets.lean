@@ -4,12 +4,14 @@ public import HTProof.Universal.ParametrixEdgeHeat
 public import HTProof.Universal.HeatProfile
 
 /-!
-# Compatibility of the jet edge kernels
+# Holomorphic derivatives of the propagator
 
-Relative holomorphic differentiation of the uncut heat edge is
-exactly the shift-word insertion used in U8. The antiholomorphic
-and real radial factors are annihilated by these directions.
--/ 
+Layer U, for statement D8 of `SPEC.md`, section 7. Let `p_t` be the coefficient of `dt` in the mixed
+propagator. Its holomorphic derivative `∂/∂x_a` is its product with `-x̄_a/t`, because the other
+factors depend only on `x̄`, on the topological coordinates and on `t`. So the derivatives along a
+word are the product with `heatWordFactor` (`holWord_heat`). This is the factor which the
+derivatives in the formal shift give on an edge of a graph (`Graph.jetPull_heat`).
+-/
 
 @[expose] public section
 noncomputable section
@@ -21,6 +23,7 @@ open scoped Classical
 
 variable {H T : ℕ}
 
+/-- The holomorphic derivatives of the functions `radialLinear` are zero. -/
 theorem holDir_radialLinear (a : Fin H) (i : Fin H ⊕ Fin T) (x : Space H T) :
     holDir a (fun y => radialLinear y i) x = 0 := by
   cases i with
@@ -36,6 +39,7 @@ theorem holDir_radialLinear (a : Fin H) (i : Fin H ⊕ Fin T) (x : Space H T) :
       funext y; simp only [radialLinear,spaceCr_apply]; ring
     rw [he,holDir,Frame.deriv_mul_const _ _ (spaceCr b).differentiableAt,gauge_deriv_hol_real,zero_mul]
 
+/-- The holomorphic derivatives of the form `radialForm` are zero. -/
 theorem holDir_radialForm (a : Fin H) (I : Finset (Dir H T)) (x : Space H T) :
     holDir a (fun y => Grassmann.coeff I (radialForm y)) x = 0 := by
   have he : (fun y : Space H T => Grassmann.coeff I (radialForm y)) =
@@ -50,6 +54,7 @@ theorem holDir_radialForm (a : Fin H) (I : Finset (Dir H T)) (x : Space H T) :
   change holDir a (fun y => radialLinear y i) x * _ = 0
   rw [holDir_radialLinear,zero_mul]
 
+/-- The holomorphic derivatives of the functions `slabMultiplier` are zero. -/
 theorem holDir_multiplier (a : Fin H) (I : Finset (Dir H T)) (x : Space H T) :
     holDir a (slabMultiplier I) x = 0 := by
   have he : slabMultiplier I = fun y : Space H T =>
@@ -59,6 +64,8 @@ theorem holDir_multiplier (a : Fin H) (I : Finset (Dir H T)) (x : Space H T) :
   change holDir a (fun y => Grassmann.coeff I (radialForm y)) x * _ = 0
   rw [holDir_radialForm,zero_mul]
 
+/-- The holomorphic derivative `∂/∂x_a` of the function `t^r e^(-|x|²/t)` is its product with
+`-x̄_a/t`. -/
 theorem holDir_density (a : Fin H) (r : ℝ) (x : Space H T) {t : ℝ} (ht : 0 < t) :
     holDir a (fun y => (RadialHeat.density r (Space.esq y) t : ℂ)) x =
       -yCoord a (x,t) * (RadialHeat.density r (Space.esq x) t : ℂ) := by
@@ -86,6 +93,7 @@ theorem holDir_density (a : Fin H) (r : ℝ) (x : Space H T) {t : ℝ} (ht : 0 <
       push_cast
       ring
 
+/-- The function `t^r e^(-|x|²/t)` is smooth in the position, for `t > 0`. -/
 theorem heatDensity_smooth (r t : ℝ) (ht : 0 < t) :
     ContDiff ℝ (⊤ : ℕ∞) (fun y : Space H T =>
       (RadialHeat.density r (Space.esq y) t : ℂ)) := by
@@ -97,11 +105,14 @@ theorem heatDensity_smooth (r t : ℝ) (ht : 0 < t) :
   exact Complex.ofRealCLM.contDiff.comp
     (contDiff_const.mul (Real.contDiff_exp.comp (Space.esq_smooth.neg.div_const t)))
 
+/-- The coefficients of `p_t` are smooth functions of the position. -/
 theorem heatCoeff_smooth (I : Finset (Dir H T)) (t : ℝ) (ht : 0 < t) :
     ContDiff ℝ (⊤ : ℕ∞) (fun y : Space H T => Form.coeff I propagatorP (y,t)) := by
   rw [slab_density_eq I t ht]
   exact (slabMultiplier_smooth I).mul (heatDensity_smooth _ t ht)
 
+/-- The holomorphic derivative `∂/∂x_a` of the coefficients of `p_t` is the product with
+`-x̄_a/t`. -/
 theorem holDir_heat_coeff (a : Fin H) (I : Finset (Dir H T)) (x : Space H T)
     {t : ℝ} (ht : 0 < t) :
     holDir a (fun y => Form.coeff I propagatorP (y,t)) x =
@@ -115,9 +126,11 @@ theorem holDir_heat_coeff (a : Fin H) (I : Finset (Dir H T)) (x : Space H T)
     ring
   · exact (heatDensity_smooth _ t ht).differentiable (by simp) x
 
+/-- The product of the functions `-x̄_a/t` over the letters `a` of the word `q`. -/
 def heatWordFactor (q : List (Fin H)) (t : ℝ) (x : Space H T) : ℂ :=
   (q.map fun a => -yCoord a (x,t)).prod
 
+/-- The function `heatWordFactor` is smooth in the position. -/
 theorem heatWordFactor_smooth (q : List (Fin H)) (t : ℝ) :
     ContDiff ℝ (⊤ : ℕ∞) (heatWordFactor (T := T) q t) := by
   induction q with
@@ -131,6 +144,7 @@ theorem holDir_yCoord (a b : Fin H) (t : ℝ) (x : Space H T) :
     funext y; simp [yCoord,div_eq_mul_inv]
   rw [he,holDir,Frame.deriv_mul_const _ _ (spaceCxbar b).differentiableAt,gauge_deriv_bar,zero_mul]
 
+/-- The holomorphic derivatives of the function `heatWordFactor` are zero. -/
 theorem holDir_heatWordFactor (a : Fin H) (q : List (Fin H)) (t : ℝ) (x : Space H T) :
     holDir a (heatWordFactor q t) x = 0 := by
   induction q with
@@ -142,6 +156,8 @@ theorem holDir_heatWordFactor (a : Fin H) (q : List (Fin H)) (t : ℝ) (x : Spac
     change holDir a (fun y => -yCoord b (y,t)) x * _ + _ * holDir a (heatWordFactor q t) x = 0
     rw [holDir_yCoord,ih,zero_mul,mul_zero,add_zero]
 
+/-- **The holomorphic derivatives of `p_t` along the word `q`** are its product with
+`heatWordFactor`. -/
 theorem holWord_heat (q : List (Fin H)) (I : Finset (Dir H T))
     {t : ℝ} (ht : 0 < t) :
     holWord q (fun y : Space H T => Form.coeff I propagatorP (y,t)) =
@@ -165,8 +181,8 @@ namespace Graph
 
 variable {n m : ℕ} (G : Graph n m)
 
-/-- The smooth relative jet convention restricts to precisely the
-heat-edge shift-word convention (not just to an equivalent envelope). -/
+/-- **The pullback along an edge of the derivatives of `p_t`** along a word is `longKernel` times
+`heatWordFactor`. -/
 theorem jetPull_heat (e : Fin m) (q : List (Fin H)) (t : ℝ) (ht : 0 < t)
     (x : Space H T) :
     G.jetPull e q (fun y => propagatorP (y,t)) x =

@@ -1,8 +1,6 @@
 module
 
-public import HTProof.Fields.QuantumJetChain
 public import HTProof.Fields.Wall.StepEvaluation
-public import HTProof.Fields.WordFamily
 
 /-!
 # Presentations of couplings by words of a given kind

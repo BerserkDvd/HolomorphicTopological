@@ -3,7 +3,22 @@ module
 public import HTProof.Fields.IntrinsicPlaneRow
 
 /-!
-# The on-shell anomaly is the sum of two pure defect comparisons
+# The anomaly at a zero of the vector field as a sum of two differences
+
+Layer F, for statement D8 of `SPEC.md`, section 7. In a term of the anomaly the graph on a proper
+subset of the vertices, the inner graph, is contracted to one vertex. The other vertices are the
+outer vertices. Let both equations of the theory hold, with the signs `faceOrientation` of the
+graphs: `η(g) = 0`, and `η(δ) + M = 0` with eta of the theory on the defect and the mixed part `M`
+of the vector field, which is the sum over the tight graphs with bulk and defect vertices. By the
+first equation the inner graphs with bulk vertices only cancel. For outer vertices which are not all
+on the defect the inner graphs with vertices of both kinds insert `M`, which is `-η(δ)` by the
+second equation. Then the anomaly is the sum of two differences (`after_mc_plane`).
+
+* `innerResidual`: for outer vertices which are not all on the defect, the contribution of the inner
+  graphs with vertices only on the defect minus the insertion of `η(δ)`.
+* `planeSpectators - insertions`: for outer vertices which are all on the defect, the insertion of
+  `M` into the sums over the graphs of the whole theory minus its insertion into the sums of the
+  theory on the defect.
 -/
 
 @[expose] public section
@@ -25,15 +40,21 @@ open Koszul JetWord Graph LoopPolynomial
 
 variable (ht : 0 < h+t) (hL : 0 < L) (hG : G.fields.Compatible) (hA : A.fields.Compatible)
 
+/-- For the outer terms `x`: the contribution of the inner graphs with vertices only on the defect
+minus the insertion of eta of the theory on the defect at the last vertex. -/
 def innerDifference (x : Fin n → B.Index ⊕ Y.Index) (hn : 0 < n) : Response σ R :=
   planeRow φ ψ B Y hc L x - insertDefect φ ψ B Y hc L x ht hL hn
     ((theory G.odd A r).eta ht (compatible G.odd A hA r) P δ).val
 
+/-- The sum of the differences `innerDifference` over all tuples `x` of outer terms which are not
+all on the defect, with the factor `1/n!` for `n` terms. -/
 def innerResidual : Response σ R :=
   ∑ i ∈ Finset.range (P.bound-3), (Nat.factorial (i+1) : ℂ)⁻¹ •
     ∑ x : Fin (i+1) → B.Index ⊕ Y.Index, if (marked x)ᶜ.Nonempty then
       innerDifference φ ψ B Y hc L ht hL hA x (Nat.succ_pos _) else 0
 
+/-- The insertion of the mixed part of the vector field at the last vertex, summed over all tuples
+`z` of outer terms which are all on the defect, with the factor `1/n!` for `n` terms. -/
 def planeSpectators : Response σ R :=
   ∑ i ∈ Finset.range (P.bound-3), (Nat.factorial (i+1) : ℂ)⁻¹ •
     ∑ z : Fin (i+1) → Y.Index,
@@ -43,6 +64,8 @@ def planeSpectators : Response σ R :=
 variable (he : Equations B Y (faceOrientation h t r s) hG hA ht hc)
 include he
 
+/-- If both equations hold, the contributions of all proper subsets of vertices to the anomaly are
+the sum of `innerResidual` and `planeSpectators`. -/
 theorem rectangle_mc :
     rectangle φ ψ B Y hc L = innerResidual φ ψ B Y hc L ht hL hA +
       planeSpectators φ ψ B Y hc L ht hL := by
@@ -58,6 +81,8 @@ theorem rectangle_mc :
       defect_row_eq φ ψ B Y hc L x hx]
   · simp [hx]
 
+/-- **The anomaly at a zero of the vector field** is the sum of the difference `innerResidual` and
+of the difference of `planeSpectators` and `insertions`. -/
 theorem after_mc_plane
     (Z : Presentation (theory G.odd A r) P (h+t+1)
       (mixedVector B Y (faceOrientation h t r s) ht hc)) :

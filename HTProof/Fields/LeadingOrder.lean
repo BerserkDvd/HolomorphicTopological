@@ -3,6 +3,7 @@ module
 public import HTProof.Fields.AwayTests
 public import HTProof.Fields.MarkedOrder
 public import HTProof.Fields.UnpairedWords
+public import HTProof.Fields.VertexCount
 public import HTProof.Fields.WordFamilySums
 
 /-!

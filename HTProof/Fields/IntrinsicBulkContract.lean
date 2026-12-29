@@ -1,9 +1,16 @@
 module
 
 public import HTProof.Fields.IntrinsicBulkOutput
+public import HTProof.Fields.IntrinsicMixedContract
 
 /-!
-# Inserting the ordinary bulk bracket in a two-species exterior amplitude
+# Inner graphs in the bulk insert the bracket of the bulk theory at the last vertex
+
+Layer F, for statement D8 of `SPEC.md`, section 7. The inner graphs are the graphs on a contracted
+set of vertices. Let their words `y` be words of the bulk at vertices in the bulk. `bulk_contract`:
+the sum `contracted` over the matchings of these words, with the result at the last vertex of a
+graph with the words `x`, is the amplitude with the bracket `G.wordBracket` of the words `y` at the
+last vertex. The last vertex is in the bulk.
 -/
 
 @[expose] public section
@@ -23,8 +30,10 @@ variable (ht : 0 < h+t) (hc : 0 < r+s) (hL : 0 < L) (hn : 0 < n) (hd : D.Nonempt
   (d : ℕ) (c : R) (y : Fin (k+1) → JetWord ι (h+r))
   (u : Fin (k+1) → ℕ) (v : Fin (k+1) → R)
 
+/-- **The inner graphs with all vertices in the bulk** insert the bracket of the words `y` at the
+last vertex. -/
 theorem bulk_contract (hu : Fin.last _ ∉ D)
-    (hp : Profile (degree G.odd ∘ y) u (profile ∅ h t r s)) :
+    (hp : Profile (degree G.odd ∘ y) u (width ∅ h t r s)) :
     LoopPolynomial.carry (bulkMap G A φ ℏ L D x (Marked.crossed d c) ht hc hL hn hd hu)
       (G.wordBracket (by omega) y u v ℏ) =
     contracted G A φ ℏ L D x hc d c ∅ (bulkWord κ ∘ y) u v := by

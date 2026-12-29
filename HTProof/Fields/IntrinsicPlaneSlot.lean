@@ -1,9 +1,16 @@
 module
 
 public import HTProof.Fields.IntrinsicPlaneLast
+public import HTProof.Fields.IntrinsicPlaneRow
 
 /-!
-# The odd input carries the autonomous Koszul sign
+# The insertion of an interaction into graphs on the defect
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let terms `z` of the coupling on the defect be at
+all vertices but the last one, and let a word `y` on the defect with a coefficient `c` be at the
+last vertex. The sum over the matchings at a positive scale (`insertDefect`) is then that of the
+theory on the defect: the average `slotAverage` over the positions of `y`, with the product of the
+coefficients of all words in their order and with their Koszul sign (`lastCoeff`, `plane_slot`).
 -/
 
 @[expose] public section
@@ -26,6 +33,8 @@ open Koszul JetWord Graph LoopPolynomial
 variable (ht : 0 < h+t) (hL : 0 < L) (hG : G.fields.Compatible) (hA : A.fields.Compatible)
   (z : Fin (n+1) → Y.Index)
 
+/-- If all outer terms belong to the coupling on the defect and the last vertex is on the defect,
+all vertices are on the defect. -/
 theorem all_extended : Oriented.extended ((Sum.inr : Y.Index → B.Index ⊕ Y.Index) ∘ z) True =
     Finset.univ := by
   ext i
@@ -33,6 +42,7 @@ theorem all_extended : Oriented.extended ((Sum.inr : Y.Index → B.Index ⊕ Y.I
   · simp
   · simp [Oriented.extended,right_marks B Y z]
 
+/-- The product of the coefficients of the outer terms is that of the theory on the defect. -/
 theorem all_product : product B Y (Sum.inr ∘ z) =
     collect (degree (theory G.odd A r).odd ∘ (Y.word ∘ z)) (Y.parity ∘ z)
       (Y.coeff ∘ z) Finset.univ := by
@@ -43,6 +53,8 @@ theorem all_product : product B Y (Sum.inr ∘ z) =
   rfl
 
 include hG hA in
+/-- **The insertion of a word `y` on the defect** at the last vertex, for outer terms `z` which are
+all on the defect, is the one in the theory on the defect. -/
 theorem plane_slot (y : JetWord (Label ι κ r) h) (c : R) :
     insertDefect φ ψ B Y hc L (Sum.inr ∘ z) ht hL (Nat.succ_pos _)
         ((theory G.odd A r).wordClass y ⊗ₜ[ℂ] c) =

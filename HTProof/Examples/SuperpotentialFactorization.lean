@@ -21,6 +21,10 @@ for the classes of the operators of the bulk modulo total derivatives and consta
 (`factorization_iff`). For `x = y²` this says that `W₁ - W₀ = ∑ ± J_a E^a` up to a total derivative
 and a constant, or that `y² = 0` (`factorization_square_iff`). This holds for all `h` and `t` with
 `h+t ≥ 1`. For polynomials without derivatives see `LandauGinzburgWall.lean`.
+
+**Sources.** Matrix factorizations were introduced by Eisenbud (see Eisenbud–Peeva, arXiv:1306.2615,
+section 1). The form `∑ J_a E^a` is the Koszul factorization in Khovanov–Rozansky (math/0401268,
+section 2), who credit Buchweitz, Greuel and Schreyer.
 -/
 
 @[expose] public section
@@ -122,7 +126,7 @@ theorem factorization_square_iff :
       ∑ a, (-1 : ℂ)^(h + t + (o a).toNat) • (J a * E a)) = 0 := by
   rw [factorization_iff hE hJ pE pJ hW₀ hW₁ p₀ p₁ hd, LinearMap.map_sub _ (W₁ - W₀)]
   constructor
-  · refine fun h1 => or_iff_not_imp_left.mpr fun h2 => HolomorphicGauge.zero_of_tmul h2 ?_
+  · refine fun h1 => or_iff_not_imp_left.mpr fun h2 => Operator.PairingData.zero_of_tmul h2 ?_
     rw [sub_tmul, h1, sub_self]
   · rintro (h1 | h1)
     · rw [h1, tmul_zero, tmul_zero]

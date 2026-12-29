@@ -1,6 +1,6 @@
 module
 
-public import HTProof.Universal.GraphPlaneOperator
+public import HTProof.Universal.GraphSeries
 
 /-!
 # Quotient weights with a redundant integration variable

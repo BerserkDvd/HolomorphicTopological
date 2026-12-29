@@ -1,19 +1,21 @@
 module
 
 public import HTProof.Fields.FiniteCoupling
-public import HTProof.Fields.WordFamilySums
-public import HTProof.Fields.UnpairedWords
 public import HTProof.Fields.IdealRules
+public import HTProof.Fields.PinnedCouplings
+public import HTProof.Fields.UnpairedWords
+public import HTProof.Fields.VertexCount
+public import HTProof.Fields.WordFamilySums
 
 /-!
 # The sums over graphs are finite
 
-Statement D12 of `SPEC.md`. Let the words of the bulk theory have coefficients in the nilpotent
-ideal of the parameters, and let every word on the defect have a coefficient in the ideal or only
-letters of the bulk fields. Then the action, the anomaly and the vector field do not depend on the
-bound `N` for the number of vertices, if `N` is at least `Finite.vertexBound`
-(`Finite.action_stable`, `Finite.anomaly_stable`, `Finite.eta_stable`). The vector field on the
-coupling of the defect has coefficients in the ideal (`Finite.eta_mem`).
+Layer F, for statement D12 of `SPEC.md`, section 7. Let the words of the bulk theory have
+coefficients in the nilpotent ideal of the parameters, and let every word on the defect have a
+coefficient in the ideal or only letters of the bulk fields. Then the action, the anomaly and the
+vector field do not depend on the bound `N` for the number of vertices, if `N` is at least
+`Finite.vertexBound` (`Finite.action_stable`, `Finite.anomaly_stable`, `Finite.eta_stable`). The
+vector field on the coupling of the defect has coefficients in the ideal (`Finite.eta_mem`).
 
 For the proof consider a graph with bulk and defect vertices. If it has a bulk edge between two
 defect vertices, it gives zero, because the propagator of the bulk fields between two points of the
@@ -64,9 +66,10 @@ theorem eval_polynomial_zero {k m : ℕ} (w : Fin k → Fin (n+1)) (B : Graph (n
 
 include hu hc hM hn
 
-/-- **The product of the coefficients is zero** for a connected mixed graph with many vertices, if
-all its edges between two defect vertices are edges of the defect. The words at the bulk vertices
-have at most `M` letters. -/
+/-- **The product of the coefficients is zero** for a connected mixed graph with at least
+`P.bound * (1+M)` vertices, if all its edges between two defect vertices are edges of the defect.
+Here every coefficient is in the ideal of the parameters, or its word is on the defect and contains
+only letters of the bulk. The words at the bulk vertices have at most `M` letters. -/
 theorem collect_zero (hg : (graph p).Connected)
     (hp : colors D (JetWord.owner x) (JetWord.labels x) p = (graph p).edgeSet D)
     (f : Fin (n+1) → ℕ) : collect f u c Finset.univ = 0 := by
@@ -75,8 +78,9 @@ theorem collect_zero (hg : (graph p).Connected)
   exact Ideal.mem_bot.mp (P.nil ▸ collect_mem_pow f u c
     (Nat.le_of_mul_le_mul_right (hn.trans h1) (by omega)))
 
-/-- **A mixed graph with many vertices has the value zero**, if `f` is zero on all diagrams with a
-bulk edge between two defect vertices. -/
+/-- **A mixed graph with many vertices has the value zero**, if the words and the coefficients are
+as in `collect_zero` and `f` is zero on all diagrams with a bulk edge between two defect vertices.
+-/
 theorem eval_term_zero {f : Diagram h t r s → ℂ} (hf : ∀ d, d.E ≠ d.G.edgeSet d.D → f d = 0) :
     Series.eval f (term D hd hu G A F χ ℏ x u c p) = 0 := by
   unfold term
@@ -89,7 +93,8 @@ theorem eval_term_zero {f : Diagram h t r s → ℂ} (hf : ∀ d, d.E ≠ d.G.ed
     · rw [map_smul, eval_polynomial_zero _ _ _ _ _ _ _ _ _ _ _ _ hf h1, smul_zero]
   · exact map_zero _
 
-/-- **A mixed graph with many vertices does not contribute to the vector field.** -/
+/-- **A mixed graph with many vertices does not contribute to the vector field**, if the words and
+the coefficients are as in `collect_zero`. -/
 theorem etaTerm_zero (hr : 0 < r+s) : etaTerm D hd hu hr G A χ ℏ x u c p = 0 := by
   unfold etaTerm
   split
@@ -116,6 +121,7 @@ variable {G : PairingData ι (h+r) (t+s)} {A : PairingData κ h t}
   (φ : TestField G.odd (h+r) (t+s) σ J) (ψ : TestField A.odd h t σ J)
   (ℏ : R) {b : Family ι (h+r) R} {y : Family (Label ι κ r) h R} (χ : Orientation)
 
+/-- The bound `vertexBound` is at least the exponent for which the power of the ideal is zero. -/
 theorem bound_le : P.bound ≤ vertexBound P b :=
   (Nat.le_mul_of_pos_right _ (by omega)).trans (Nat.le_add_right _ 2)
 
@@ -158,6 +164,7 @@ theorem tuple_collect (e : Fin n → b.Index ⊕ y.Index) (hu : (marked e)ᶜ.No
     (tuple_small hb hy e v).resolve_right fun h => Finset.mem_compl.mp hv h.1⟩⟩)
 
 omit [Ring R] [Algebra ℂ R] hb hy in
+/-- A word of the bulk in a tuple is not longer than the longest word of the family. -/
 theorem tuple_len (e : Fin n → b.Index ⊕ y.Index) (v : Fin n) (hv : v ∉ marked e) :
     ((Sum.elim (bulkWord κ ∘ b.word) (defectWord ∘ y.word) ∘ e) v).len ≤
       Finset.univ.sup fun i => (b.word i).len := by

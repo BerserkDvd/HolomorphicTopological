@@ -3,12 +3,13 @@ module
 public import HTProof.Fields.TangentIdeal
 
 /-!
-# Parity and coefficients of directions
+# The parity of perturbations of first order
 
-Layer D, D5. An even coefficient map preserves total parity and an
-odd coefficient map reverses it. In particular the ideal of new
-multiples of θ contains one copy of all interactions with coefficients
-of the opposite parity, including those with unit coefficients.
+Layer F, for statement D5 of `SPEC.md`. A linear map of the coefficients which preserves the parity,
+or changes it, maps interactions of one total parity to interactions of the same, or of the
+opposite, total parity (`PairingData.transport_mem`). For a new odd parameter `θ` and perturbations
+with coefficients in `J` this gives the maps `x ↦ x` (`liftDir`) and `x ↦ x θ` (`markDir`), and the
+map to the coefficient of `θ` (`takeDir`).
 -/
 
 @[expose] public section
@@ -32,6 +33,8 @@ variable {ι β : Type} {H T : ℕ} (G : PairingData ι H T) (hd : 0 < H+T)
 
 variable {S : Type} [Ring S] [Algebra ℂ S] {Q : Parameters S} {d e : ℕ}
 
+/-- A linear map of the coefficients which multiplies the parity by a sign maps interactions of one
+total parity to interactions of one total parity. -/
 theorem transport_mem {I : Ideal R} {K : Ideal S} (f : R →ₗ[ℂ] S) (q : ℂ)
     (hi : ∀ x ∈ I, f x ∈ K) (hf : ∀ x, Q.parity (f x) = q • f (P.parity x))
     (he : q * (-1 : ℂ)^d = (-1 : ℂ)^e)
@@ -62,6 +65,7 @@ theorem transport_mem {I : Ideal R} {K : Ideal S} (f : R →ₗ[ℂ] S) (q : ℂ
 
 variable (J : Infinitesimals P)
 
+/-- The map `x ↦ x` from perturbations over `R` to those over `R[θ]`. -/
 def liftDir (d : ℕ) : G.Direction J d →ₗ[ℂ] G.Direction J.lift d :=
   (((base P.parity).toLinearMap.lTensor _).comp
     (couplings P.parity G.odd H J.ideal d).subtype).codRestrict _
@@ -71,6 +75,7 @@ def liftDir (d : ℕ) : G.Direction J d →ₗ[ℂ] G.Direction J.lift d :=
         by rw [body_base,coeff_base]; exact ⟨hr,zero_mem _⟩)
       (fun r => by rw [one_smul]; exact parity_base P.parity r) (one_mul _) x.prop)
 
+/-- The map `x ↦ x θ`, which changes the total parity. -/
 def markDir (d e : ℕ) (he : -(-1 : ℂ)^d = (-1 : ℂ)^e) :
     G.Direction J d →ₗ[ℂ] G.Direction J.lift e :=
   (((mark P.parity).lTensor _).comp
@@ -82,6 +87,7 @@ def markDir (d e : ℕ) (he : -(-1 : ℂ)^d = (-1 : ℂ)^e) :
       (fun r => by rw [neg_one_smul]; exact parity_mark P.parity r)
       (by rw [neg_one_mul,he]) x.prop)
 
+/-- The map to the coefficient of `θ`. -/
 def takeDir (d e : ℕ) (he : -(-1 : ℂ)^d = (-1 : ℂ)^e) :
     G.Direction J.lift d →ₗ[ℂ] G.Direction J e :=
   (((coeff P.parity).lTensor _).comp
@@ -97,6 +103,7 @@ theorem flip_next (d : ℕ) : -(-1 : ℂ)^d = (-1 : ℂ)^(d+1) := by rw [pow_suc
 
 theorem flip_prev (d : ℕ) : -(-1 : ℂ)^(d+1) = (-1 : ℂ)^d := by rw [← flip_next,neg_neg]
 
+/-- The map `x ↦ x θ` is injective. -/
 theorem markDir_injective (he : -(-1 : ℂ)^d = (-1 : ℂ)^e) :
     Function.Injective (G.markDir J d e he) := by
   intro x y h

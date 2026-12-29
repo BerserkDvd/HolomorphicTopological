@@ -3,7 +3,13 @@ module
 public import HTProof.Fields.IntrinsicVolumeRelabel
 
 /-!
-# Transport of the oriented exterior value on field jets
+# The amplitude with its sign for other numbers of the edges and letters
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let the edges of a graph be renumbered by `e`
+without a change of their directions, and the letters which are not paired by `τ`. The amplitude at
+the scale `L`, as a function of the derivatives of all letters and times the sign of the graph,
+changes by the sign `suspendedOrder` of `e` and by the sign of the permutation of the odd letters by
+`τ` (`exterior_move`).
 -/
 
 @[expose] public section
@@ -23,6 +29,7 @@ variable {ι σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
   (heq : ∀ i, e i ∈ K ↔ i ∈ E)
 include hk had hs ht heq
 
+/-- The amplitude with the sign of the graph after a renumbering of the edges. -/
 theorem exterior_edges (U : Jets (Letter m (Fin k)) (h+r)) :
     (suspendedOrder E e h t r s * sign D K 0 h t r s) •
       exteriorValue φ a ρ D F K L
@@ -47,6 +54,8 @@ theorem exterior_edges (U : Jets (Letter m (Fin k)) (h+r)) :
   rw [smul_smul,smul_smul,edgeValue_transport _ _ _ _ _ _
     (φ.separated_regular a hk j) _ _ heq had]
 
+/-- **The amplitude with the sign of the graph after a renumbering of the edges and of the remaining
+letters.** `F` is the renumbered graph, and `K` is the set of its defect edges. -/
 theorem exterior_move
     (τ : Fin k ≃ Fin k') (b : Fin k' → ι) (ρ₂ : Fin k' → Fin (n+1))
     (hb : ∀ i, b (τ i) = a i) (hr : ∀ i, ρ₂ (τ i) = ρ i)

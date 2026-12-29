@@ -1,12 +1,13 @@
 module
 
 public import HTProof.Fields.DeformationFlow
+public import HTProof.Fields.FiniteCouplingExistence
 public import HTProof.Fields.Wall.Natural
 
 /-!
 # The existence theorem for a wall between two bulk couplings
 
-Layer F, statement D13 of `SPEC.md`. The bulk is `X = ℂ^h × ℝ^(t+1)` with a free HT theory. The wall
+Layer D, statement D13 of `SPEC.md`. The bulk is `X = ℂ^h × ℝ^(t+1)` with a free HT theory. The wall
 `Y = ℂ^h × ℝ^t` is where the last real coordinate `u`, the height, is zero, with `h+t > 0`. There
 can be further fields on the wall, with their own free HT theory. The interaction is given by
 

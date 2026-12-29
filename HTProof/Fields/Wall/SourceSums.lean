@@ -11,7 +11,7 @@ public import HTProof.Fields.Wall.WallSums
 /-!
 # Integrating out the additional letters
 
-Layer F, for statement D13 of `SPEC.md`. The theory with the additional letters `e` and `f` and with
+Layer D, for statement D13 of `SPEC.md`. The theory with the additional letters `e` and `f` and with
 the source on the wall is compared with the given theory. Take the difference of the action for the
 test fields `(φ, ψ, E)` and for `(0, 0, E)`, where `E` is the test function of `e`. It is the sum
 over the graphs of the given theory in which every letter `P(∂) e` gives the function `letterWeight`

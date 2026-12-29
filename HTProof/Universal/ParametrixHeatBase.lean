@@ -3,10 +3,13 @@ module
 public import HTProof.Universal.ParametrixHeatJets
 
 /-!
-# The ordinary heat mark
+# The heat kernel of an edge as a pullback
 
-The spatial component of the long propagator agrees with the pulled
-back ordinary heat kernel, including all holomorphic shift words.
+Layer U, for statement D8 of `SPEC.md`, section 7. Let `K_t` be the part without `dt` of the mixed
+propagator, the heat kernel. Its pullback along the difference of the positions of the two ends of
+an edge is the part `Graph.longBase` of the propagator of this edge
+(`Graph.parametrixPull_heatBase`). The holomorphic derivatives of `K_t` along a word give the factor
+`heatWordFactor` (`Graph.jetPull_heatBase`).
 -/
 
 @[expose] public section
@@ -18,6 +21,7 @@ open scoped Classical
 
 variable {H T : ℕ}
 
+/-- The coefficients of the heat kernel are constants times a function of `|y|²` and `t`. -/
 theorem heatBaseCoeff_eq (I : Finset (Dir H T)) (t : ℝ) (ht : 0 < t) :
     (fun y : Space H T => Form.coeff I propagatorK (y,t)) =
       fun y => (((Real.pi ^ (-(T : ℝ)/2) : ℝ) : ℂ) *
@@ -27,11 +31,13 @@ theorem heatBaseCoeff_eq (I : Finset (Dir H T)) (t : ℝ) (ht : 0 < t) :
   rw [Form.coeff,heatK_radial y ht,map_smul,smul_eq_mul,heatScalar]
   ring
 
+/-- The coefficients of the heat kernel are smooth functions of the position. -/
 theorem heatBaseCoeff_smooth (I : Finset (Dir H T)) (t : ℝ) (ht : 0 < t) :
     ContDiff ℝ (⊤ : ℕ∞) (fun y : Space H T => Form.coeff I propagatorK (y,t)) := by
   rw [heatBaseCoeff_eq I t ht]
   exact contDiff_const.mul (heatDensity_smooth _ t ht)
 
+/-- The holomorphic derivative `∂/∂x_a` of the heat kernel is its product with `-x̄_a/t`. -/
 theorem holDir_heatBase_coeff (a : Fin H) (I : Finset (Dir H T)) (x : Space H T)
     {t : ℝ} (ht : 0 < t) :
     holDir a (fun y => Form.coeff I propagatorK (y,t)) x =
@@ -43,6 +49,8 @@ theorem holDir_heatBase_coeff (a : Fin H) (I : Finset (Dir H T)) (x : Space H T)
   rw [holDir_density a _ x ht,congrFun (heatBaseCoeff_eq I t ht) x]
   ring
 
+/-- The holomorphic derivatives of the heat kernel along a word are its product with
+`heatWordFactor`. -/
 theorem holWord_heatBase (q : List (Fin H)) (I : Finset (Dir H T))
     {t : ℝ} (ht : 0 < t) :
     holWord q (fun y : Space H T => Form.coeff I propagatorK (y,t)) =
@@ -64,6 +72,7 @@ theorem holWord_heatBase (q : List (Fin H)) (I : Finset (Dir H T))
 namespace Graph
 variable {n m : ℕ} (G : Graph n m)
 
+/-- **The pullback of the heat kernel along an edge is `longBase`.** -/
 theorem parametrixPull_heatBase (e : Fin m) (t : ℝ) (x : Space H T) :
     G.parametrixPull e (propagatorK (x,t)) = G.longBase e t x := by
   rw [propagatorK_eq,longBase,funext (G.edgeSpace_parametrixPull e t),prod_scaled_slots]
@@ -79,6 +88,8 @@ theorem parametrixPull_heatBase (e : Fin m) (t : ℝ) (x : Space H T) :
   rw [heatTop_radialList,map_list_prod,List.map_map]
   rfl
 
+/-- The pullback of the derivatives of the heat kernel along a word is `longBase` times
+`heatWordFactor`. -/
 theorem jetPull_heatBase (e : Fin m) (q : List (Fin H)) (t : ℝ) (ht : 0 < t)
     (x : Space H T) :
     G.jetPull e q (fun y => propagatorK (y,t)) x =

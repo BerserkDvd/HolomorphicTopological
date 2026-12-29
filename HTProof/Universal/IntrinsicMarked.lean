@@ -4,10 +4,20 @@ public import HTProof.Universal.IntrinsicGap
 public import HTProof.Universal.DefectMarked
 
 /-!
-# Weighted joint integral for a marked face
+# The bound for a face in each order of the times
 
-Section 7, U8(d). Transport the omitted clock through both sort
-permutations before undoing the rescaling by the upper cutoff.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+The property `Weighted` of a function of the positions and the Schwinger times is a bound for its
+integral over the positions on the face of an edge `e`. The times are at most `L` and increase in
+the order `σ` of the edges, and the integral is multiplied by the product of all times but `t_e`.
+There are two versions for a given edge `j`. The bound is a constant times `√t_i / √t_j` for every
+edge `i`, or a constant times `√t_j`.
+
+The theorem `joint_weighted` proves this property for the integrand `jointIntegrand` of a tangential
+and a normal graph, if the integrand does not contain `dt_e`, the inequality `Rank` holds for all
+orders of the edges, and the strict inequality `Gap` holds in the order `σ`. It follows from
+`gap_sector`, after the edges are put in the order `σ` and the times are divided by `L`.
 -/
 
 @[expose] public section
@@ -29,6 +39,10 @@ variable {n p m b h t r s k l a : ℕ}
   (hx : Gap tail (G.permEdges σ) (B.permEdges (order ι σ)) (sub ι σ) (h+t) (r+s) (σ.symm e) j)
 
 include hg hb hτ hf hr hd he hx in
+/-- **The bound for a face at every scale.** Let `B`, and `G` with the auxiliary edges `A`, be
+connected. Let the inequality `Rank` hold for all orders of the edges, let `dt_e` not occur, and let
+the strict inequality `Gap` hold in the order `σ`. Then the integral of `jointIntegrand` over the
+positions has the bound `Weighted` for the face of `e` in this order. -/
 theorem joint_weighted : Weighted tail e σ j (jointIntegrand G B ι I J K U q w f) := by
   refine ⟨converges ι I J K U q w A hg hb hτ hf hr hd,?_⟩
   intro L hL

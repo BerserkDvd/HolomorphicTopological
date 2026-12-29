@@ -3,11 +3,16 @@ module
 public import HTProof.Fields.DefectOddSum
 
 /-!
-# Coupled effective action and its odd derivative
+# The action of the two couplings and its derivative in odd directions
 
-Section 7, D2 and D3. Define the effective action on coupling
-classes and compute the right coefficient of its odd translate
-in two arbitrary quadratic directions.
+Layer F, for the statements D2 and D3 of `SPEC.md` with a defect (section 7), for the action of
+`DefectOriented.lean`. `atClass` is the action at the scale `L` as a function of the couplings `g`
+in the bulk and `δ` on the defect. It can be computed from any presentations (`atClass_eq`).
+`variation` is its derivative in the directions `z` and `w` of the other parity: up to a sign, the
+coefficient of `θ` in the action at `g + θ z` and `δ + θ w`. If `z` and `w` have coefficients in the
+square of the ideal of the parameters, it has three parts (`variation_eq`): the variation of the
+action of the bulk theory, the integral of `w` over the defect, and the sum over the graphs with one
+vertex which carries `z` or `w`. In the last two parts `w` has the sign `(-1)^(r+s)`.
 -/
 @[expose] public section
 noncomputable section
@@ -25,15 +30,20 @@ open OddExtension
 variable {z : G.SpaceAt P (h+r+(t+s)+1)}
   {w : (labels G.odd h t r).SpaceAt P (h+t+1)}
 
+/-- **The action at the scale `L`** of the couplings `g` in the bulk and `δ` on the defect. -/
 def atClass (P : Parameters R) (g : G.SpaceAt P (h+r+(t+s))) (δ : Coupling G.odd P h t r)
     (compat : G.fields.Compatible) (codim : 0 < r+s) (L : ℝ) : Response σ R :=
   action φ (Classical.choice (presentation_exists G P _ g))
     (Classical.choice (presentation_exists (labels G.odd h t r) P _ δ)) compat codim L
 
 include B Y hL in
+/-- The action `atClass` can be computed from any presentations `B` and `Y` of the couplings. -/
 theorem atClass_eq : atClass φ P g δ hG hc L = action φ B Y hG hc L :=
   action_congr φ _ _ hG hc hL B Y
 
+/-- **The derivative of the action** at `g` and `δ` in the directions `z` and `w`: the coefficient
+of `θ`, written on the right, of the action at `g + θ z` and `δ + θ w`, times the sign `(-1)^(d+1)`
+for the dimension `d` of the bulk. -/
 def variation (P : Parameters R) (g : G.SpaceAt P (h+r+(t+s))) (δ : Coupling G.odd P h t r)
     (compat : G.fields.Compatible) (codim : 0 < r+s)
     (z : G.SpaceAt P (h+r+(t+s)+1)) (w : (labels G.odd h t r).SpaceAt P (h+t+1))
@@ -42,6 +52,9 @@ def variation (P : Parameters R) (g : G.SpaceAt P (h+r+(t+s))) (δ : Coupling G.
     (atClass φ P.extend (G.shiftCoupling P g z) ((labels G.odd h t r).shiftCoupling P δ w)
       compat codim L)
 
+/-- **The three parts of the derivative**, for directions `z` and `w` with coefficients in the
+square of the ideal of the parameters. The direction `w` on the defect enters with the sign
+`(-1)^(r+s)` of the codimension. -/
 theorem variation_eq (hd : 0 < h+r+(t+s))
     (hz : z.val ∈ couplings P.parity G.odd (h+r) (P.ideal^2) (h+r+(t+s)+1))
     (hw : w.val ∈ couplings P.parity (labels G.odd h t r).odd h (P.ideal^2) (h+t+1)) :

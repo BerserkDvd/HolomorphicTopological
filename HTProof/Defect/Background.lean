@@ -8,12 +8,13 @@ public import HTProof.Fields.SourcedMomentum
 /-!
 # Couplings of the bulk which depend on the position: the main theorems
 
-Statement D21 of `SPEC.md`. The bulk is `X = ℂ^(h+r) × ℝ^(t+s)`, of dimension `d`, and the defect is
-`Y = ℂ^h × ℝ^t`, with `h+t > 0` and `r+s > 0`. The anomaly of chiral fields on a defect is an effect
-of loops. If it is the restriction of a suitable operator of the bulk, it is cancelled by adding
-this operator to the action of the bulk, with a coefficient which is small compared to the leading
-term and depends on the position in the directions normal to the defect. The theorems of this file
-also apply to an anomaly without loops, for example that of a matrix factorization.
+Layer D, for statement D21 of `SPEC.md`, section 7. The bulk is `X = ℂ^(h+r) × ℝ^(t+s)`, of
+dimension `d`, and the defect is `Y = ℂ^h × ℝ^t`, with `h+t > 0` and `r+s > 0`. The anomaly of
+chiral fields on a defect is an effect of loops. If it is the restriction of a suitable operator of
+the bulk, it is cancelled by adding this operator to the action of the bulk, with a coefficient
+which is small compared to the leading term and depends on the position in the directions normal to
+the defect. The theorems of this file also apply to an anomaly without loops, for example that of a
+matrix factorization.
 
 **How the position enters.** Such a coefficient is a field `e` of the bulk with a source on the
 defect. To the free theory one adds a field `f` and its momentum `e`. The density of the bulk gets
@@ -33,21 +34,20 @@ In the same way a source `∂^n f ⊗ k` with normal derivatives gives `± k ∂
 formalized.
 
 **The operators.** The fields of the bulk are `X^a` and their momenta `b_a`, and the density
-`F = ∑ b_a Q^a + W` is linear in the momenta (`MomentumData`). Let `𝒬` be its charge,
-`𝒬 X^a = Q^a`. The operator `O` contains no momenta, and `𝒬 O` is zero or a total derivative along
-the defect. More precisely, `O` is the first operator of a descent (`MomentumData.Descent`):
-operators `O_I` for the sets `I` of holomorphic directions along the defect, with `O_∅ = O` and
-`𝒬 O_I = ∑_j ± ∂_j O_(I ∪ j)`. If `𝒬 O = 0`, use `Descent.ofClosed`. If `h = 1`,
-`𝒬 O = ∂ O'` and `𝒬 O' = 0`, use `Descent.ofPair`.
-There can be several descents, numbered by a finite set `M`. There is one pair of fields `(e, f)`
-for every operator.
+`F = ∑ b_a Q^a + W` is linear in the momenta (`MomentumData`). Let `𝒬` be its charge, `𝒬 X^a = Q^a`.
+The operator `O` contains no momenta, and `𝒬 O` is zero or a total derivative along the defect. More
+precisely, `O` is the first operator of a descent (`MomentumData.Descent`): operators `O_I` for the
+sets `I` of holomorphic directions along the defect, with `O_∅ = O` and
+`𝒬 O_I = ∑_j ± ∂_j O_(I ∪ j)`. If `𝒬 O = 0`, this is `Descent.ofClosed`, and if `h = 1`,
+`𝒬 O = ∂ O'` and `𝒬 O' = 0`, it is `Descent.ofPair`. There can be several descents, numbered by a
+finite set `M`. There is one pair of fields `(e, f)` for every operator.
 
 **The theorems.** Let `F` define a theory in the bulk.
 
 * `consistent`: the density with the additional terms (`Descent.density`) defines a theory in the
   bulk.
 * `solution_iff`, `solve`: let `δ` be a coupling on the defect without momenta of the bulk
-  (`NoMomenta`, see `noMomenta_data`, `noMomenta_operator` and `NoMomenta.add`). The couplings
+  (`NoMomenta`, see `noMomenta_data`, `noMomenta_operator` and `LettersFrom.add`). The couplings
   `bulk` and `defect` with the additional terms are a solution (`Defect.Solution`) if and only if
 
     `η_Y(F ⊗ x, δ) + (-1)^d ∑_(m,n) [∂^n O_m]_Y ⊗ x k_(m,n) = 0`,
@@ -80,6 +80,12 @@ Then `Pairing.Defect.Intrinsic.solution_leading_iff` is the criterion for every 
 every `O` and every coupling on the defect with coefficients in the ideal
 (`Fields/SourcedLeading.lean`). So an anomaly which is a combination of restrictions of operators of
 the bulk is cancelled in the lowest order in which it occurs.
+
+**Sources.** The cancellation of the anomaly of fields on a defect by a term in the bulk is anomaly
+inflow. For defects of any dimension it is in Izquierdo–Townsend (hep-th/9307050, section 4) and
+Green–Harvey–Moore (hep-th/9605033, equations (1.4) to (1.6)), after the paper of Callan and Harvey
+cited there. Bittleston–Costello–Zeng (arXiv:2412.02680, section 3) have the cancellation for
+holomorphic BF theory with chiral fields on a curve. For the other sources see the README.
 -/
 
 @[expose] public section
@@ -97,21 +103,8 @@ variable {κ κ' M R : Type} [Ring R] [Algebra ℂ R] {h t r s : ℕ} {q : κ �
 
 /-- **The coupling `δ` on the defect contains no momenta of the bulk**: it is given by words in the
 fields of the defect and in the restrictions of the fields `X^a`. -/
-def NoMomenta (δ : FiniteCoupling (cotangent (h+r) (t+s) q) A P) : Prop :=
-  ∃ y, Presents (cotangent (h+r) (t+s) q) A P y δ.val ∧
-    ∀ k a c, (y.word k).label a = .inl c → c.1.isLeft = true
-
-/-- A density `E` on the defect without momenta of the bulk, with a small coefficient `y`. -/
-theorem noMomenta_density {E : Alg (defectTheory (cotangent (h+r) (t+s) q) A).odd h}
-    (hE : Homogeneous (defectTheory (cotangent (h+r) (t+s) q) A).odd (h+t) E)
-    (h0 : E ∈ wordSpan (defectTheory (cotangent (h+r) (t+s) q) A).odd
-      fun n a => ∀ (i : Fin n) c, a i = .inl c → c.1.isLeft = true) {y : R} (hy : y ∈ P.ideal)
-    (hy' : P.parity y = y) : NoMomenta
-      (.ofSmall ((defectTheory (cotangent (h+r) (t+s) q) A).coupling P hE hy hy')) := by
-  obtain ⟨b, k0, m0, s0, v0⟩ := exists_family (defectTheory (cotangent (h+r) (t+s) q) A) P
-    ((defectTheory (cotangent (h+r) (t+s) q) A).coupling P hE hy hy').prop
-      (Wall.density_mem _ hE h0 hy)
-  exact ⟨b, .ofPresentation (Family.presentation m0 s0 v0), k0⟩
+abbrev NoMomenta (δ : FiniteCoupling (cotangent (h+r) (t+s) q) A P) : Prop :=
+  LettersFrom (Set.range Sum.inl) δ
 
 /-- **A density on the defect which is linear in the momenta there**, `(-1)^(r+s) ∑ b_α R^α + U`
 with `R^α` and `U` without momenta of the bulk, with a small coefficient `y`. -/
@@ -119,10 +112,7 @@ theorem noMomenta_data {o : κ' → Bool} [Fintype κ']
     (E : DefectData (cotangent (h+r) (t+s) q) o (Set.range Sum.inl)) (hd : 0 < h+t) {y : R}
     (hy : y ∈ P.ideal) (hy' : P.parity y = y) : NoMomenta (A := cotangent h t o)
       (.ofSmall ((line (cotangent (h+r) (t+s) q) o).coupling P (E.density_parity hd) hy hy')) :=
-  noMomenta_density _ (wordSpan_mono _ (fun _ _ ha i c hc => by
-    obtain ⟨a, ha⟩ := ha.2 i c hc
-    rw [← ha]
-    rfl) E.density_word) hy hy'
+  lettersFrom_density _ (wordSpan_mono _ (fun _ _ ha => ha.2) E.density_word) hy hy'
 
 section Restriction
 
@@ -143,7 +133,7 @@ theorem restrict_adjoin (hW : W ∈ baseJets (h+r) (t+s) q) :
   | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
   | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
 
-/-- It is an operator without fields of the defect. -/
+/-- The restriction of an operator of the bulk without momenta contains no fields of the defect. -/
 theorem restrict_bulk (hW : W ∈ baseJets (h+r) (t+s) q) : restrictOp (cotangent (h+r) (t+s) q) A W ∈
     bulkOperators (cotangent (h+r) (t+s) q) A := by
   refine Algebra.adjoin_mono ?_ (restrict_adjoin hW)
@@ -166,17 +156,9 @@ theorem noMomenta_operator (hW : W ∈ baseJets (h+r) (t+s) q)
     rw [hw]
     rfl
   · obtain ⟨a, n, h⟩ := w.good i.val j
-    rw [Sum.inl_injective (hc.symm.trans h)]
-    rfl
+    exact ⟨a, congrArg Prod.fst (Sum.inl_injective (h.symm.trans hc))⟩
 
 end Restriction
-
-/-- The sum of two couplings without momenta of the bulk. -/
-theorem NoMomenta.add {δ δ' : FiniteCoupling (cotangent (h+r) (t+s) q) A P} (h1 : NoMomenta δ)
-    (h2 : NoMomenta δ') : NoMomenta (δ.add δ') := by
-  obtain ⟨y, hy, hy'⟩ := h1
-  obtain ⟨z, hz, hz'⟩ := h2
-  exact ⟨y.add z, hy.add hz, Sum.forall.mpr ⟨hy', hz'⟩⟩
 
 variable [Fintype κ] [Fintype M] {D : MomentumData (h+r) (t+s) q} (X : M → D.Descent)
 
@@ -215,7 +197,7 @@ def inflow (x : R) : In (defectTheory (cotangent (h+r) (t+s) q) A).odd h ⊗[ℂ
 abbrev plainSources (k : M → R) (m : M) : (Fin r → ℕ) →₀ R := .single 0 (k m)
 
 omit [Fintype M] in
-/-- They are even if the `k_m` are even. -/
+/-- The coefficients of the sources `plainSources k` are even if the `k_m` are even. -/
 theorem plainSources_even {k : M → R} (hk : ∀ m, P.parity (k m) = k m) (m : M) (n : Fin r → ℕ) :
     P.parity (plainSources k m n) = plainSources k m n :=
   P.parity_single 0 n (hk m)
@@ -238,17 +220,17 @@ variable {δ} (hδ : NoMomenta δ)
 
 include hA hδ
 
-/-- **The criterion.** The couplings with the additional terms are a solution if and only if these
-terms cancel the anomaly on the defect of the theory without them. -/
+/-- **The criterion.** Let the coupling `δ` on the defect contain no momenta of the bulk. The
+couplings with the additional terms are a solution if and only if these terms cancel the anomaly on
+the defect of the theory without them. -/
 theorem solution_iff : Solution (theory X) A hd hc (consistent X hF).compatible P
       (bulk X hF hx hx') (defect X δ k hk) ↔
     (defectEta (cotangent (h+r) (t+s) q) A hd hc P
       ((cotangent (h+r) (t+s) q).coupling P hF.homogeneous hx hx') δ).val + inflow A X k x = 0 :=
-  let ⟨_, hy, hy'⟩ := hδ
-  Descent.solution_iff X hF hA hd hc hx hx' hy hy' k hk
+  Descent.solution_iff X hF hA hd hc hx hx' hδ k hk
 
-/-- **Couplings which depend on the position cancel the anomaly on the defect.** Construct a
-solution from the equation of `solution_iff`. -/
+/-- **Couplings which depend on the position cancel the anomaly on the defect.** If `δ` contains no
+momenta of the bulk and the equation of `solution_iff` holds, the couplings are a solution. -/
 theorem solve (h0 : (defectEta (cotangent (h+r) (t+s) q) A hd hc P
       ((cotangent (h+r) (t+s) q).coupling P hF.homogeneous hx hx') δ).val + inflow A X k x = 0) :
     Solution (theory X) A hd hc (consistent X hF).compatible P (bulk X hF hx hx')
@@ -256,8 +238,8 @@ theorem solve (h0 : (defectEta (cotangent (h+r) (t+s) q) A hd hc P
   (solution_iff X hF hx hx' hA hd hc k hk hδ).mpr h0
 
 /-- **An anomaly which is a combination of restrictions of the operators `O_m` is cancelled.** Let
-`η_Y(F ⊗ x, δ) = -(-1)^d ∑_m [O_m]_Y ⊗ x k_m` with even parameters `k_m`. Then the sources
-`f_m ⊗ k_m` give a solution. -/
+`δ` contain no momenta of the bulk, and let `η_Y(F ⊗ x, δ) = -(-1)^d ∑_m [O_m]_Y ⊗ x k_m` with even
+parameters `k_m`. Then the sources `f_m ⊗ k_m` give a solution. -/
 theorem cancel {k : M → R} (hk : ∀ m, P.parity (k m) = k m)
     (h0 : (defectEta (cotangent (h+r) (t+s) q) A hd hc P
       ((cotangent (h+r) (t+s) q).coupling P hF.homogeneous hx hx') δ).val =
@@ -267,11 +249,11 @@ theorem cancel {k : M → R} (hk : ∀ m, P.parity (k m) = k m)
       (defect X δ (plainSources k) (plainSources_even hk)) :=
   solve X hF hx hx' hA hd hc _ _ hδ (by rw [h0, inflow_plainSources, neg_add_cancel])
 
-/-- **Terms without momenta can be added to the bulk with any small coefficients.** Let `O'_i` be
-finitely many densities without momenta, for example a superpotential and a Chern–Simons term, such
-that every `𝒬 O'_i` is a total derivative, up to a constant. If `∑_i O'_i ⊗ k'_i` is added to the
-coupling of the bulk, the condition for the coupling on the defect and for the sources does not
-change. -/
+/-- **Terms without momenta can be added to the bulk with any small coefficients.** Let the coupling
+`δ` on the defect contain no momenta of the bulk. Let `O'_i` be finitely many densities without
+momenta, for example a superpotential and a Chern–Simons term, such that every `𝒬 O'_i` is a total
+derivative, up to a constant. If `∑_i O'_i ⊗ k'_i` is added to the coupling of the bulk, the
+condition for the coupling on the defect and for the sources does not change. -/
 theorem solution_add_iff {ν : Type} [Fintype ν]
     {O : ν → Alg (cotangentOdd (h+r) (t+s) q) (h+r)} (hO : ∀ i, O i ∈ baseJets (h+r) (t+s) q)
     (hp : ∀ i, Homogeneous (cotangentOdd (h+r) (t+s) q) (h+r+(t+s)) (O i))
@@ -283,8 +265,7 @@ theorem solution_add_iff {ν : Type} [Fintype ν]
         (defect X δ k hk) ↔
     Solution (theory X) A hd hc (consistent X hF).compatible P (bulk X hF hx hx')
       (defect X δ k hk) :=
-  let ⟨_, hy, hy'⟩ := hδ
-  (Descent.solution_add_iff hO hp hQ hx hx' hk₁ hk₂ X hF hA hd hc hy hy' k hk).trans
+  (Descent.solution_add_iff hO hp hQ hx hx' hk₁ hk₂ X hF hA hd hc hδ k hk).trans
     (solution_iff X hF hx hx' hA hd hc k hk hδ).symm
 
 omit hA hδ
@@ -342,18 +323,18 @@ def multiples (c : M → (Fin r → ℕ) →₀ ℂ) (x : R) (m : M) : (Fin r �
   (c m).mapRange (· • x) (zero_smul ℂ x)
 
 omit [Fintype M] in
-/-- They are even. -/
+/-- The coefficients `multiples c x` are even, because `x` is even. -/
 theorem multiples_even {x : R} (hx' : P.parity x = x) (c : M → (Fin r → ℕ) →₀ ℂ) (m : M)
     (n : Fin r → ℕ) : P.parity (multiples c x m n) = multiples c x m n := by
   rw [multiples, Finsupp.mapRange_apply, map_smul, hx']
 
 include ht in
 /-- **The criterion for all parameters.** Let `F`, `E` and `O_m` be as in `solution_iff_data`, and
-let `c_(m,n)` be complex numbers. The bulk with the coefficient `x`, and `E ⊗ x` with the sources
-`∑ ∂^n f_m ⊗ c_(m,n) x` on the defect, are a solution for all parameter algebras and all small even
-`x` if and only if `𝒬 E + ∑_(m,n) c_(m,n) ∂^n O_m|_Y` is a total derivative along the defect, up to
-a constant. Without the additional terms this is `DefectData.consistent_iff_class`. For sources
-without normal derivatives see `sum_plainSources`. -/
+let `c_(m,n)` be complex numbers. The bulk with the coefficient `x`, and `E ⊗ x` with the sources `∑
+∂^n f_m ⊗ c_(m,n) x` on the defect, are a solution for all parameter algebras and all small even `x`
+if and only if `𝒬 E + ∑_(m,n) c_(m,n) ∂^n O_m|_Y` is a total derivative along the defect, up to a
+constant. Without the additional terms this is `DefectData.consistent_iff_class` in
+`Examples/DefectBasic.lean`. For sources without normal derivatives see `sum_plainSources`. -/
 theorem solution_iff_density (c : M → (Fin r → ℕ) →₀ ℂ) :
     (∀ (R : Type) [Ring R] [Algebra ℂ R] (P : Parameters R) (x : R) (hx : x ∈ P.ideal)
       (hx' : P.parity x = x), Solution (theory X) (cotangent h t o) hd hc

@@ -1,5 +1,7 @@
 module
 
+public import HTProof.Fields.EtaOutput
+public import HTProof.Fields.FiniteVariation
 public import HTProof.Fields.Infinitesimals
 
 /-!

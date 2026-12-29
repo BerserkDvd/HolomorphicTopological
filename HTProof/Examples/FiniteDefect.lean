@@ -37,8 +37,8 @@ the vector field.
 only if it is invariant (`FiniteDefect.gauge_function`). For `W = 0` and `t+s ≥ 1` every
 representation and every invariant polynomial give a theory (`FiniteDefect.gauge_function_matter`),
 for example the traces `tr ρ(X)^k` if `X` is in the adjoint representation
-(`LocalOperator.trace_invariant`). For `r = 0` and `s = 1` the defect is a wall with the potential
-`y f(X)`.
+(`LocalOperator.trace_invariant` in `TraceOperators.lean`). For `r = 0` and `s = 1` the defect is a
+wall with the potential `y f(X)`.
 
 **Not covered.** Points, `h+t = 0`. Terms with fields of the defect, whose coefficients are small in
 statement D12.
@@ -155,7 +155,7 @@ theorem isTheory_iff_class {R : Type} [Ring R] [Algebra ℂ R] {P : Parameters R
     hB.compatible hB.homogeneous).mp hB R P x hx hx')]
   refine ⟨fun h0 => or_iff_not_imp_left.mpr fun hxy => ?_, fun h0 => Subtype.ext (h1.trans ?_)⟩
   · rw [h0] at h1
-    exact Examples.HolomorphicGauge.zero_of_tmul hxy
+    exact Operator.PairingData.zero_of_tmul hxy
       ((smul_eq_zero.mp h1.symm).resolve_left (pow_ne_zero _ (by norm_num)))
   · rcases h0 with h0 | h0 <;> rw [h0] <;> simp
 

@@ -3,7 +3,13 @@ module
 public import HTProof.Fields.IntrinsicPlaneEdge
 
 /-!
-# Exterior evaluation preserves the parameter coefficient on the plane
+# The amplitude of a graph on the defect for test fields
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let all vertices and edges of a graph be on the
+defect. For given derivatives in the shifts of the edges and of the letters which are not paired,
+the amplitude for the test fields `φ` of the bulk and `ψ` of the defect is that of the graph in the
+theory on the defect (`plane_evaluate`). There the test field consists of `ψ` and of the
+restrictions of `φ` and of its normal derivatives to the defect (`test`).
 -/
 
 @[expose] public section
@@ -19,6 +25,8 @@ variable [Fintype σ] [Fintype J] (G : PairingData ι (h+r) (t+s)) (A : PairingD
   (a : Fin k → Label ι κ r) (ρ : Fin k → Fin (n+1)) (F : Graph (n+1) m) (L : ℝ)
 
 omit [Fintype σ] [Fintype J] in
+/-- The test forms of letters on the defect are the same for the restriction of the extended test
+fields and for `test`. -/
 theorem plane_separated (j : Fin k → J) :
     (restrict _ h t r s (ambientTest G A φ ψ)).separated (asJet ∘ a) j =
       (test G.odd A φ ψ).separated a j := by
@@ -28,6 +36,8 @@ theorem plane_separated (j : Fin k → J) :
   simp only [Function.comp_apply,hf,hd]
 
 omit [Fintype J] in
+/-- The Grassmann coefficients of the test forms of letters on the defect are the same for the
+restriction of the extended test fields and for `test`. -/
 theorem plane_coefficient (j : Fin k → J) :
     (restrict _ h t r s (ambientTest G A φ ψ)).coefficient (asJet ∘ a) j =
       (test G.odd A φ ψ).coefficient a j := by
@@ -36,6 +46,9 @@ theorem plane_coefficient (j : Fin k → J) :
   have hp := fun i => (trace_test G A φ ψ (a i) (j i)).2.2
   simp only [Function.comp_apply,hd,hp]
 
+/-- **The amplitude of a graph with all vertices and edges on the defect** for test fields is the
+amplitude in the theory on the defect. The derivatives are `q` in the shifts of the edges and `d`
+for the letters `a`, all along the defect. -/
 theorem plane_evaluate (hc : 0 < r+s) (hk : 0 < k)
     (q : List (Fin m × Fin h)) (d : Fin k × Fin h →₀ ℕ) :
     evaluateEdges (ambientTest G A φ ψ) (Prod.fst ∘ asJet ∘ a) ρ Finset.univ F Finset.univ L

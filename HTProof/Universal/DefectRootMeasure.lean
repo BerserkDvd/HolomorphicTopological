@@ -1,12 +1,22 @@
 module
 
+public import HTProof.Universal.DefectQuotient
 public import HTProof.Universal.DefectRest
 
 /-!
-# Volume-preserving quotient coordinates
+# Coordinates on the positions of the contracted graph which preserve the volume
 
-Section 7, U8(d). A marked root adds one tangential point. A bulk
-root first splits into its tangent and normal components.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The positions of the graph in
+which the vertices in `C` are contracted are given by the position of the new vertex and those of
+the vertices outside `C`:
+
+* `markedChart`: if `C` contains a vertex on the defect, the new vertex is at a point of the defect;
+* `bulkChart`: if it does not, the new vertex is at a point of the bulk. This point is split into
+  its components along the defect and normal to it.
+
+Both maps preserve the volume (`markedChart_volume`, `bulkChart_volume`), and they give the
+positions `quotientPosition` at which the integrand of the contracted graph is evaluated
+(`markedChart_eq`, `bulkChart_eq`).
 -/
 
 @[expose] public section
@@ -18,34 +28,32 @@ variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (C : Finset (F
 
 open SplitPositions MeasureTheory
 
+/-- The positions of the contracted graph from the point of the defect at which the new vertex is,
+and the positions of the vertices outside `C`. Here `C` contains a vertex on the defect. -/
 def markedChart (hd : (innerMarks D C).Nonempty) (h t r s : ℕ) :
     (Space h t × Spectators D C h t r s) ≃ᵐ Config (outerMarks D C) h t r s :=
   MeasurableEquiv.prodAssoc.symm.trans
     ((rootTangent C h t).prodCongr (markedNormal D C hd r s))
 
+/-- The positions of the contracted graph from the point of the bulk at which the new vertex is, and
+the positions of the vertices outside `C`. Here `C` contains no vertex on the defect. -/
 def bulkChart (hd : innerMarks D C = ∅) (h t r s : ℕ) :
     (Space (h+r) (t+s) × Spectators D C h t r s) ≃ᵐ Config (outerMarks D C) h t r s :=
   (((joinSpace h t r s).symm.prodCongr (MeasurableEquiv.refl (Spectators D C h t r s))).trans SplitPositions.exchange).trans
     ((rootTangent C h t).prodCongr (bulkNormal D C hd r s))
 
-private theorem sigmaRest {l k : ℕ} (i : Fin k → Fin l) :
-    SigmaFinite (volume : Measure (Rest i → Space h t)) :=
-  Measure.pi.sigmaFinite (fun _ : Rest i => (volume : Measure (Space h t)))
-
+/-- The map `markedChart` preserves the volume. -/
 theorem markedChart_volume (hd : (innerMarks D C).Nonempty) :
     MeasurePreserving (markedChart D C hd h t r s) volume volume := by
-  have h₁ := sigmaRest (h := h) (t := t) (takeVertex C)
-  have h₂ := sigmaRest (h := r) (t := s) (takeFree D C)
   have hv : MeasurePreserving (rootTangent C h t) volume volume :=
     extra_volume _ _ _ _
   have hw : MeasurePreserving (markedNormal D C hd r s) volume volume :=
     volume_measurePreserving_piCongrLeft (fun _ => Space r s) (Equiv.ofBijective _ (marked_free D C hd))
   exact (hv.prod hw).comp (volume_preserving_prodAssoc.symm _)
 
+/-- The map `bulkChart` preserves the volume. -/
 theorem bulkChart_volume (hd : innerMarks D C = ∅) :
     MeasurePreserving (bulkChart D C hd h t r s) volume volume := by
-  have h₁ := sigmaRest (h := h) (t := t) (takeVertex C)
-  have h₂ := sigmaRest (h := r) (t := s) (takeFree D C)
   have hv : MeasurePreserving (rootTangent C h t) volume volume :=
     extra_volume _ _ _ _
   have hw : MeasurePreserving (bulkNormal D C hd r s) volume volume :=
@@ -53,11 +61,14 @@ theorem bulkChart_volume (hd : innerMarks D C = ∅) :
   exact (hv.prod hw).comp (exchange_volume.comp
     (((joinSpace_volume (h := h) (t := t) (r := r) (s := s)).symm _).prod (MeasurePreserving.id (volume : Measure (Spectators D C h t r s)))))
 
+/-- The point of the bulk at which a vertex lies is given by its components along the defect and
+normal to it. -/
 theorem merge_parts (x : Config D h t r s) (v : Fin n) :
     merge D h t r s x v =
       joinSpace h t r s (x.1 v,anchorPos _ r s x.2 (collapse D v)) :=
   (joinSpace_apply _ _).symm
 
+/-- The normal position of a vertex outside `C` is the same in the contracted graph. -/
 theorem rest_normal (y : Fin (outerMarks D C)ᶜ.card → Space r s)
     (w : Rest (takeFree D C) → Space r s) (hy : ∀ i, y (restFree D C i) = w i)
     (b : Fin (innerMarks D C)ᶜ.card → Space r s) (v : Rest (takeVertex C)) :
@@ -78,6 +89,7 @@ theorem rest_normal (y : Fin (outerMarks D C)ᶜ.card → Space r s)
   rw [← he,collapse_outer,anchorPos_castSucc,hy,← hj',collapse_outer,anchorPos_castSucc]
   exact (join_right _ (takeFree_inj D C) (b,w) i).symm
 
+/-- The position of a vertex outside `C` is the same in the contracted graph. -/
 theorem rest_merge (p : Space h t) (w : Spectators D C h t r s)
     (y : Fin (outerMarks D C)ᶜ.card → Space r s) (hy : ∀ i, y (restFree D C i) = w.2 i)
     (b : Inside D C h t r s) (v : Rest (takeVertex C)) :
@@ -92,6 +104,8 @@ theorem rest_merge (p : Space h t) (w : Spectators D C h t r s)
 
 variable {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
+/-- The positions of the contracted graph agree with `quotientPosition`, if the new vertex is at the
+point of the orbit. -/
 theorem chart_eq (O : Orbit (innerMarks D C) h t r s W) (z : W × Spectators D C h t r s)
     (p : Space h t) (y : Fin (outerMarks D C)ᶜ.card → Space r s)
     (hy : ∀ i, y (restFree D C i) = z.2.2 i)
@@ -109,6 +123,8 @@ theorem chart_eq (O : Orbit (innerMarks D C) h t r s W) (z : W × Spectators D C
   rw [rest_merge D C p z.2 y hy (O.ρ z.1) v]
   exact congrFun (quotient_place D C O z) v.val
 
+/-- The map `markedChart` gives the positions `quotientPosition` for the orbit of translations along
+the defect. -/
 theorem markedChart_eq {v : Fin C.card} (hv : v ∈ innerMarks D C)
     (z : Space h t × Spectators D C h t r s) :
     merge (outerMarks D C) h t r s (markedChart D C ⟨v,hv⟩ h t r s z) =
@@ -118,6 +134,8 @@ theorem markedChart_eq {v : Fin C.card} (hv : v ∈ innerMarks D C)
   rw [pinned_zero _ _ (root_marked.mpr (innerMarks_nonempty.mp ⟨v,hv⟩)),joinSpace_apply]
   rfl
 
+/-- The map `bulkChart` gives the positions `quotientPosition` for the orbit of all translations of
+the bulk. -/
 theorem bulkChart_eq (hd : innerMarks D C = ∅)
     (O : Orbit (innerMarks D C) h t r s (Space (h+r) (t+s))) (ho : ∀ z, O.e z = z)
     (z : Space (h+r) (t+s) × Spectators D C h t r s) :

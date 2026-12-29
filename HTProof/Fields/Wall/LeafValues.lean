@@ -9,7 +9,7 @@ public import HTProof.Universal.Wall.LeafTheorems
 /-!
 # The value and the anomaly of statement D12 as functions of graphs with leaves
 
-Layer F, for statement D13 of `SPEC.md`. For `q : Quantity` the functional `q.functional h t hL`
+Layer D, for statement D13 of `SPEC.md`. For `q : Quantity` the functional `q.functional h t hL`
 gives the value or the anomaly of a graph with the signs of Wick's theorem. Let the function `Z` of
 the positions act on a test form and on its differential by the maps `M` and `M'`. Then the function
 of graphs `graphFunction D Z` of this functional agrees with the numbers of the library: with

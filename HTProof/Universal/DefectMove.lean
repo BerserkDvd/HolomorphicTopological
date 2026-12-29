@@ -4,11 +4,22 @@ public import HTProof.Universal.DefectFacePull
 public import HTProof.Universal.DefectRay
 
 /-!
-# Moving the marked time inside a tight cluster
+# The flux for the edges in a set of vertices with `τ = 0`
 
-Section 7, U8(d). The projected Euler kernel contains the relative time
-vector. A tight cluster fills the kernel, so the normalized lower flux
-is independent of which internal time is marked.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `S` be a set of vertices of
+a graph `Γ` with `τ(Γ[S]) = 0`, and let `e` and `f` be edges in `S`, that is, with both ends in `S`.
+The integrand with the differential `dt_e` inserted, divided by the Schwinger time `t_e`, is the
+same as that with `dt_f`, divided by `t_f`:
+
+* `tight_trace`: this holds at every configuration with the vertices in `D` on the defect and every
+  constant test form;
+* `Diagram.tight_vector`: it holds for the flux, that is, for the integral over the positions;
+* `Diagram.tight_norm`: so the absolute value of the flux in the direction of the time of `e`, times
+  the product of the times of the other edges, does not depend on the choice of `e` in `S`.
+
+For the proof, the one-form `t_f dt_e - t_e dt_f` and the one-forms in the propagators of the edges
+in `S` are annihilated by the Euler vector field. Since `τ(Γ[S]) = 0`, their number is greater than
+the dimension of the space in which they lie, so their product is zero.
 -/
 
 @[expose] public section
@@ -19,6 +30,9 @@ open scoped Classical
 variable {n m h t r s : ℕ} {D : Finset (Fin n)} {G : Graph n m}
   {S : Finset (Fin n)} {e f : Fin m}
 
+/-- For two edges `e` and `f` in a set `S` of vertices with `τ(Γ[S]) = 0`, `t_f` times the value of
+the integrand with `dt_e` is `t_e` times that with `dt_f`. This holds at positive times and all
+positions with the vertices in `D` on the defect. -/
 theorem tight_trace {q : X n m h t r s} (hq : On D q) (hp : ∀ i, 0 < q.2 i)
     (ht : tau D G S h t r s = 0) (he : e ∈ G.edgeList S) (hf : f ∈ G.edgeList S)
     (a : Grassmann (PosDir n (h+r) (t+s))) :
@@ -76,6 +90,9 @@ variable (d : Diagram h t r s) {C : Finset (Fin d.n)} {i j : Fin (d.m+1)}
   {u : Times (d.m+1)} (hu : ∀ l, 0 < u l)
 include ht hi hj hu
 
+/-- For two edges `i` and `j` in a set `C` of vertices with `τ(Γ[C]) = 0`, the flux in the direction
+of the time of `i`, multiplied by the time of `j`, is the flux in the direction of the time of `j`,
+multiplied by the time of `i`. -/
 theorem tight_vector :
     (u j : ℂ) * d.vector i u = (u i : ℂ) * d.vector j u := by
   unfold vector flow
@@ -90,6 +107,8 @@ theorem tight_vector :
   exact congrArg (fun x => normalization d.D h r * (d.G.lift.zFactor d.q
     (ambient d.D (z,u)) * x)) (tight_trace (on_ambient d.D (z,u)) hu ht hi hj _)
 
+/-- The absolute value of the flux in the direction of the time of an edge, times the product of the
+other times, is the same for all edges in a set `C` of vertices with `τ(Γ[C]) = 0`. -/
 theorem tight_norm :
     ‖d.vector i u‖ * (∏ l ∈ Finset.univ.erase i, u l) =
       ‖d.vector j u‖ * (∏ l ∈ Finset.univ.erase j, u l) := by

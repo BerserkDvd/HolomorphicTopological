@@ -5,12 +5,20 @@ public import HTProof.Universal.GraphExteriorBound
 public import HTProof.Analysis.BoxWindow
 
 /-!
-# Integration up to exterior collisions with intrinsic edges
+# The flux near a face when the other times are small too
 
-Section 7, U8(d). Above a maximal cluster every larger prefix is
-strict. This supplies an integrable bound uniform as exterior times
-approach zero. Only the fixed positive exterior calculation is needed
-to determine the contribution of such a cluster.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `S` be a maximal set of
+edges of a graph with defect edges (`Maximal`). The defect has positive dimension and is smaller
+than the bulk. For every set of edges which is larger than `S` the inequality `Rank` is strict
+(`tail_gap`). Therefore the flux near the face on which the times of `S` vanish has an integrable
+bound which is uniform when the times of the other edges tend to zero (`exterior_bound`,
+`uniform_slices`). So it suffices to know the limit `f` of the flux near this face at fixed positive
+times of the other edges (`SliceLimit`):
+
+* `slice_integrable`: the limit `f` is integrable over the other times in `(0,L]`.
+* `inner_of_slices`: the integral of the flux near the face of `S` converges to the integral of `f`.
+* `anomaly_of_slices`: if such limits exist for all sets in `blocks`, the anomaly is the
+  contribution of the whole graph plus the sum of their integrals.
 -/
 
 @[expose] public section
@@ -21,12 +29,17 @@ open scoped Classical
 variable {h t r s : ℕ} (d : Diagram h t r s) (hp₀ : 0 < h+t) (hc : 0 < r+s)
   {S : Finset (Fin (d.m+1))} {L : ℝ} {x y : Times (d.m+1)}
 
+/-- The flux near the face of `S`, integrated over the ratios of the times of `S`, tends to `f τ`
+for all positive times `τ` of the other edges. -/
 def SliceLimit (S : Finset (Fin (d.m+1))) (f : Density S) : Prop :=
   ∀ τ : ↥(Sᶜ) → ℝ, (∀ i, 0 < τ i) →
     Tendsto (fun a => slicedInner d.faces S a τ) (𝓝[>] 0) (𝓝 (f τ))
 
 include hp₀ hc
 
+/-- Let an order of the edges be given in which all edges of the maximal set `S` come before the
+edge number `j`, which is not in `S`. For the sets of the first edges in this order which contain
+the edge number `j` the inequality `Rank` is strict. -/
 theorem tail_gap (hs : d.Maximal S) (e : Fin (d.m+1))
     (σ : Equiv.Perm (Fin (d.m+1))) (j : Fin (d.m+1))
     (hj : σ j ∉ S) (hp : ∀ i, σ i ∈ S → i < j) :
@@ -42,6 +55,8 @@ theorem tail_gap (hs : d.Maximal S) (e : Fin (d.m+1))
   obtain ⟨l,rfl⟩ := σ.surjective i
   exact (he _).mpr (lt_trans (show l.val < j.val from hp l hi) hjN)
 
+/-- The bound for the flux with an additional factor, the square root of the time of an edge outside
+`S` whose time is larger than those of `S`. -/
 theorem exterior_bound (hs : d.Maximal S) (hL : 0 < L) (e : Fin (d.m+1)) :
     ExteriorBound d.faces S L e := by
   obtain ⟨C,hC,hb⟩ := d.sector_bound hc true hL e
@@ -60,6 +75,9 @@ theorem exterior_bound (hs : d.Maximal S) (hL : 0 < L) (e : Fin (d.m+1)) :
   rw [d.faces_eq e ha hp]
   simpa only [v,prod_erase_insertNth,weightFactor,↓reduceIte,mul_one,σ.apply_symm_apply] using h
 
+/-- **The uniform bound**: near the face of a maximal set `S` the flux is bounded by an integrable
+function of all times, uniformly for the times of the other edges which are not smaller than those
+of `S`. -/
 theorem uniform_slices (hs : d.Maximal S) (hL : 0 < L) : UniformSlices d.faces L S := by
   intro e
   obtain ⟨B,hi,hb⟩ := BoxTrace.maximal_ray_bound d.faces hL e (d.marked_bound hc hL)
@@ -73,12 +91,16 @@ theorem uniform_slices (hs : d.Maximal S) (hL : 0 < L) : UniformSlices d.faces L
     (continuous_rescale (x ∘ e.val.succAbove) a).continuousOn
     (fun _ hu => rescale_mem hv ha hle hu)).const_smul (∏ i, BoxTrace.factor (x ∘ e.val.succAbove) a i)
 
+/-- The limit of the flux near the face of a maximal set is integrable over the times in `(0,L]` of
+the other edges. -/
 theorem slice_integrable (hs : d.Maximal S) (hL : 0 < L) {f : Density S}
     (hf : d.SliceLimit S f) : IntegrableOn f (BoxTrace.cube _ L) := by
   exact integrableOn_of_slices d.faces hL (d.uniform_slices hp₀ hc hs hL) _
     (fun τ hτ => hf τ (fun i => (hτ i (Set.mem_univ _)).1))
 
 omit hp₀ in
+/-- On a box on which the times of the other edges have positive lower bounds the integral of the
+flux near the face of `S` converges to the integral of its limit. Here `S` need not be maximal. -/
 theorem inner_of_slices (hL : 0 < L) (hv : Valid L x y) (hx : zeros x = S)
     {f : Density S} (hf : d.SliceLimit S f) :
     Tendsto (inner d.faces x y) (𝓝[>] 0) (𝓝 (mass S f x y)) := by
@@ -94,6 +116,8 @@ theorem inner_of_slices (hL : 0 < L) (hv : Valid L x y) (hx : zeros x = S)
     (continuous_rescale (x ∘ e.val.succAbove) a).continuousOn
     (fun _ hu => rescale_mem hv ha hle hu)).const_smul (∏ i, BoxTrace.factor (x ∘ e.val.succAbove) a i)
 
+/-- **The anomaly from the limits at fixed times** of the flux near the faces of the sets in
+`blocks`. -/
 theorem anomaly_of_slices (hL : 0 < L)
     (f : ∀ S : Finset (Fin (d.m+1)), Density S)
     (hf : ∀ S ∈ d.blocks, d.SliceLimit S (f S)) :

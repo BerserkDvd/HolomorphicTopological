@@ -4,11 +4,21 @@ public import HTProof.Universal.DefectCutAction
 public import HTProof.Universal.GraphExteriorSymbol
 
 /-!
-# The exterior amplitude in the contracted odd frame
+# The propagators of the contracted graph
 
-Section 7, U8(d). The graph of outside edges still has the original
-vertices. A fixed linear functional on its forms both identifies the
-odd coordinates and projects away confined normal directions.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `C` be a set of vertices of
+the graph `Γ`, and let `exteriorEdges` be the graph with all vertices of `Γ` and only the edges
+outside `Γ[C]`.
+
+* The contracted test of `DefectCutAction.lean`, a function of the positions of all vertices, is
+  made from the test form and the propagators of this graph, with a linear functional `diagTop` of
+  the differentials (`scalar_exterior`). In this form its derivatives in the positions can be
+  computed.
+* If the vertices in `C` have the same position, then the product of the propagators of this graph
+  is the product for the contracted graph `Γ(C)` (`diagonal_product`).
+
+Here the differentials of the positions of the vertices in `C` are identified, and the result is
+restricted to the defect (`diagFrame`).
 -/
 
 @[expose] public section
@@ -18,11 +28,16 @@ open Grassmann GraphDir
 open scoped Classical
 variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (C : Finset (Fin n))
 
+/-- The map of differentials which identifies the positions of the vertices in `C` and restricts to
+the configurations of the contracted graph with its vertices on the defect. -/
 def diagFrame (m h t r s : ℕ) := embed (outerMarks D C) m h t r s (collapse C) id id
 
+/-- The top coefficient for the contracted graph after the map `diagFrame`. -/
 def diagTop (m h t r s : ℕ) : Module.Dual ℂ (Grassmann (J n m h t r s)) :=
   coeff Finset.univ ∘ₗ (ExteriorAlgebra.map (diagFrame D C m h t r s)).toLinearMap
 
+/-- The map `diagFrame` on forms in the positions: the positions of the vertices in `C` are
+identified, and the result is restricted to the defect. -/
 theorem diag_pos (a : Grassmann (PosDir n (h+r) (t+s))) :
     ExteriorAlgebra.map (diagFrame D C m h t r s) (posEmbed a) =
       pullForm (outerMarks D C) m h t r s (partialPull (collapse C) a) := by
@@ -39,12 +54,17 @@ theorem diag_pos (a : Grassmann (PosDir n (h+r) (t+s))) :
   rw [diagFrame,embed_pos,Sum.map_id_id]
   rfl
 
+/-- The times of the edges outside `Γ[C]`, in their order, from the times of all edges. -/
 def edgeTimes (τ : Fin m → ℝ) (e : Fin (G.edgeSet C)ᶜ.card) := τ (G.outerEdge C e)
 
+/-- The difference of the positions and the time of an edge outside `Γ[C]` are the same in the graph
+`exteriorEdges`. -/
 theorem excise_point (p : X n m h t r s) (e : Fin (G.edgeSet C)ᶜ.card) :
     G.edgeMap (G.outerEdge C e) p =
       (G.exteriorEdges C).edgeMap e (p.1,edgeTimes G C p.2) := rfl
 
+/-- The restriction to the contracted graph of the propagator of an edge outside `Γ[C]`, in terms of
+the graph `exteriorEdges`. -/
 theorem cut_edge (p : X n m h t r s) (e : Fin (G.edgeSet C)ᶜ.card)
     (hp : 0 < p.2 (G.outerEdge C e)) :
     cutPull D G C h t r s
@@ -65,13 +85,10 @@ theorem cut_edge (p : X n m h t r s) (e : Fin (G.edgeSet C)ᶜ.card)
     propagatorAlong_apply _ ((G.exteriorEdges C).edgeMap e) _ (p := (p.1,edgeTimes G C p.2)) hp,
     cutPull,map_smul,map_smul,excise_point G C p e]
   congr 1
-  have hu {A B : Type} (M : (A → ℂ) →ₗ[ℂ] (B → ℂ)) (l : List (A → ℂ)) :
-      ExteriorAlgebra.map M (l.map (ExteriorAlgebra.ι ℂ)).prod =
-        ((l.map M).map (ExteriorAlgebra.ι ℂ)).prod := by
-    rw [map_list_prod,List.map_map,List.map_map]
-    exact congrArg List.prod (List.map_congr_left fun _ _ => ExteriorAlgebra.map_apply_ι _ _)
-  rw [hu,hu,he]
+  rw [map_prod_ι,map_prod_ι,he]
 
+/-- The restriction to the contracted graph of the product of the propagators of the edges outside
+`Γ[C]`. -/
 theorem cut_outside (p : X n m h t r s) (hp : ∀ e, 0 < p.2 (G.outerEdge C e)) :
     cutPull D G C h t r s (outside D G C p) =
       ExteriorAlgebra.map (diagFrame D C _ h t r s)
@@ -81,14 +98,18 @@ theorem cut_outside (p : X n m h t r s) (hp : ∀ e, 0 < p.2 (G.outerEdge C e)) 
     lift_anchoredEdgeMap,List.ofFn_eq_map,Pi.list_prod_apply,map_list_prod,List.map_map]
   exact congrArg List.prod (List.map_congr_left fun e _ => cut_edge D G C p e (hp e))
 
+/-- The times `τ` of the edges outside `Γ[C]`, in their order. -/
 def outerTimes (τ : ↥(G.edgeSet C)ᶜ → ℝ) (e : Fin (G.edgeSet C)ᶜ.card) := τ (G.outerEdge C e)
 
+/-- The times of the edges outside `Γ[C]` do not change if the times of the edges of `Γ[C]` are set
+to one. -/
 theorem times_frozen (τ : ↥(G.edgeSet C)ᶜ → ℝ) :
     edgeTimes G C (frozen (G.edgeSet C) τ) = outerTimes G C τ := by
   funext e
   rw [edgeTimes,frozen,dite_eq_left (G.outerEdge C e).prop]
   rfl
 
+/-- **The contracted test** in terms of the graph `exteriorEdges`, for the functional `diagTop`. -/
 theorem scalar_exterior {k : ℕ} (u : Fin k → Fin m × Fin (h+r))
     (a : TestForm n (h+r) (t+s)) (τ : ↥(G.edgeSet C)ᶜ → ℝ) (hτ : ∀ i, 0 < τ i) :
     cutScalar D G C u a τ =
@@ -104,10 +125,14 @@ theorem scalar_exterior {k : ℕ} (u : Fin k → Fin m × Fin (h+r))
     map_mul (ExteriorAlgebra.map _),diag_pos,zFactor_list]
   simp only [outsideShift,p,times_frozen,excise_point G C]
 
+/-- If the vertices in `C` have the same position, the edges of `exteriorEdges` are those of the
+contracted graph. -/
 theorem diagonal_point (x : Positions (Cᶜ.card+1) (h+r) (t+s))
     (t' : Fin (G.edgeSet C)ᶜ.card → ℝ) (e : Fin (G.edgeSet C)ᶜ.card) :
     (G.contract C).edgeMap e (x,t') = (G.exteriorEdges C).edgeMap e (x ∘ collapse C,t') := rfl
 
+/-- **The product of the propagators of the contracted graph** is that of the graph `exteriorEdges`
+when the vertices in `C` have the same position. -/
 theorem diagonal_product (x : Positions (Cᶜ.card+1) (h+r) (t+s))
     (t' : Fin (G.edgeSet C)ᶜ.card → ℝ) (ht : ∀ e, 0 < t' e) :
     ExteriorAlgebra.map (diagFrame D C _ h t r s)

@@ -1,12 +1,21 @@
 module
 
+public import HTProof.Universal.DefectCutWedge
 public import HTProof.Universal.DefectRimSeparate
 
 /-!
-# The extra sign on a contracted upper face
+# The sign of a marked edge outside a contracted set of vertices
 
-Section 7, U7. Write the first differential to the left of the exterior
-test. Passing it through the involution contributes a minus sign.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). The differential of the Schwinger
+time of an edge `j` outside the set `C` of vertices is inserted into the integrand. The functional
+`rimTop` on forms is minus the top coefficient after this differential is multiplied from the left.
+The minus sign appears when the differential is moved into the argument of the parity automorphism
+`involute`, which occurs in the functional `externalTest` (`cut_mark`).
+
+By `cut_external` the value of `externalTest` at the form `relativeVolume` of the graph induced on
+`C` is the value of `rimTop` for the contracted graph at the test form times the propagators of the
+edges outside `C`, up to the factors of the derivatives and the sign `cutSign`. This is the same
+sign as without the marked edge.
 -/
 
 @[expose] public section
@@ -16,12 +25,18 @@ open Grassmann GraphDir MeasureTheory Filter Topology BoxTrace
 open scoped Classical
 variable {n m h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n m) (C : Finset (Fin n))
 
+/-- The differential of the time of the edge `e`, on the configurations with the vertices in `D` on
+the defect. -/
 def clock (e : Fin m) (h t r s : ℕ) :=
   ExteriorAlgebra.ι ℂ (proj D m h t r s (timeVec e))
 
+/-- Minus the top coefficient after multiplication by the differential of the time of `e` from the
+left. -/
 def rimTop (e : Fin m) (h t r s : ℕ) : Module.Dual ℂ (Grassmann (Dir D m h t r s)) :=
   -(coeff Finset.univ ∘ₗ LinearMap.mulLeft ℂ (clock D e h t r s))
 
+/-- The pull-back `cutPull` to the contracted graph maps the differential of the time of an edge
+outside `C` to that of the same edge. -/
 theorem clock_cut (j : Fin (G.edgeSet C)ᶜ.card) :
     cutPull D G C h t r s (clock D (G.outerEdge C j).val h t r s) =
       clock (outerMarks D C) j h t r s := by
@@ -30,6 +45,10 @@ theorem clock_cut (j : Fin (G.edgeSet C)ᶜ.card) :
 
 variable (j : Fin (G.edgeSet C)ᶜ.card)
 
+/-- The top coefficient of the product of the differential of the time of `j`, a form `involute x`,
+the propagators of the edges outside `C` and the form `relativeVolume` of the induced graph is, up
+to a sign, the value of `rimTop` for the contracted graph at the pull-back `cutPull` of `x` times
+these propagators. -/
 theorem cut_mark {q : X n m h t r s} (hp : ∀ i, 0 < q.2 (G.outerEdge C i))
     (x : Grassmann (Dir D m h t r s)) :
     coeff Finset.univ (clock D (G.outerEdge C j).val h t r s *
@@ -53,6 +72,10 @@ theorem cut_mark {q : X n m h t r s} (hp : ∀ i, 0 < q.2 (G.outerEdge C i))
   simp only [rimTop,LinearMap.neg_apply,LinearMap.comp_apply,LinearMap.mulLeft_apply,mul_assoc]
   ring
 
+/-- **The value of `externalTest` at the form `relativeVolume`** is, up to the sign `cutSign` and
+the factors of the derivatives, the value of `rimTop` for the contracted graph at the test form,
+with the differentials of the positions of the vertices in `C` identified, times the propagators of
+the edges outside `C`. -/
 theorem cut_external {k : ℕ} (u : Fin k → Fin m × Fin (h+r))
     (a : Grassmann (PosDir n (h+r) (t+s))) {q : X n m h t r s}
     (hp : ∀ i, 0 < q.2 (G.outerEdge C i)) :

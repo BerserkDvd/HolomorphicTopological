@@ -2,11 +2,12 @@ module
 
 public import HTProof.Fields.FiniteCouplingVariation
 public import HTProof.Fields.Wall.Copies
+public import HTProof.Universal.Wall.Quantities
 
 /-!
 # The action and the anomaly of a wall
 
-Layer F, for statement D13 of `SPEC.md`. The regulated sums over graphs for a wall converge without
+Layer D, for statement D13 of `SPEC.md`. The regulated sums over graphs for a wall converge without
 counterterms, and so do their anomalies (`tendsto_regulated`, `tendsto_regulatedAnomaly`).
 
 The limits, the action and the anomaly, have the same properties with the same proofs. They are

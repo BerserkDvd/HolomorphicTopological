@@ -1,9 +1,16 @@
 module
 
 public import HTProof.Fields.IntrinsicPlaneEvaluate
+public import HTProof.Fields.IntrinsicPlaneSymbol
 
 /-!
-# Only intrinsic propagators survive in an all-marked exterior
+# The amplitude of a graph on the defect in terms of the derivatives of all letters
+
+Layer F, for statement D8 of `SPEC.md`, section 7. Let all vertices of a graph be on the defect. If
+all edges are defect edges, the amplitude at the scale `L`, as a function of the derivatives of all
+letters along the defect, is that of the theory on the defect (`plane_exterior`). If an edge is not
+a defect edge, the amplitude is zero (`unsupported_exterior`), because the propagator of the bulk
+between two points of the defect is zero.
 -/
 
 @[expose] public section
@@ -18,6 +25,9 @@ variable [Fintype σ] [Fintype J] (G : PairingData ι (h+r) (t+s)) (A : PairingD
   (φ : TestField G.odd (h+r) (t+s) σ J) (ψ : TestField A.odd h t σ J)
   (a : Fin k → Label ι κ r) (ρ : Fin k → Fin (n+1)) (F : Graph (n+1) m) (L : ℝ)
 
+/-- **The amplitude of a graph with all vertices and edges on the defect**, as a function of a
+polynomial `P` in the derivatives of all letters along the defect. The normal derivatives of the
+letters `a` which are not paired are a factor on the left side. -/
 theorem plane_exterior (hc : 0 < r+s) (hk : 0 < k) (P : Jets (Letter m (Fin k)) h) :
     exteriorValue (ambientTest G A φ ψ) (Prod.fst ∘ asJet ∘ a) ρ Finset.univ F Finset.univ L
         (rename (fun i => (Sum.inr (Sum.inr i.1),i.2)) (tensorJets (normalMonomial h ∘ asJet ∘ a)) *
@@ -47,6 +57,7 @@ theorem plane_exterior (hc : 0 < r+s) (hk : 0 < k) (P : Jets (Letter m (Fin k)) 
       LinearMap.mulRight_apply,map_mul (rename _),mul_comm _ (rename _ (tensorJets _)),← mul_assoc]
     rfl
 
+/-- If all vertices are on the defect and not all edges are defect edges, the amplitude is zero. -/
 theorem unsupported_exterior (T : TestField odd (h+r) (t+s) σ J) (x : Fin k → ι)
     (E : Finset (Fin m)) (hc : 0 < r+s) (hk : 0 < k) (he : E ≠ Finset.univ)
     (P : Jets (Letter m (Fin k)) (h+r)) :

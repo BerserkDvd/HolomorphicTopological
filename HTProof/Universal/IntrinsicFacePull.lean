@@ -7,13 +7,21 @@ public import HTProof.Universal.GraphPartialJet
 public import HTProof.Analysis.GrassmannIdentify
 
 /-!
-# Identifying the test differentials in a mixed collision
+# The flux of a subgraph with `τ = 0` depends only on the test form with identified differentials
 
-Section 7, U8(d). For a marked edge of a tight cluster the test
-differentials inside the cluster can already be identified before
-integrating. At a cluster meeting the defect, take the common vertex
-on the defect. Its normal differentials are zero. This statement
-leaves the position dependence of the scalar coefficients untouched.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `S` be a set of vertices of
+a graph with defect edges, with `τ(G[S]) = 0`, and let `e` be an edge of the induced graph `G[S]`.
+Consider the flux through the faces `t_e = const` as a function of the test form.
+
+* `field_trace`: its density is given by a linear functional of the test form (`traceForm`).
+* `trace_partial`: the value does not change if the differentials of the positions of vertices in
+  `S` are identified with each other by a map `ρ`. The coefficients of the test form still depend on
+  all positions.
+* `flow_partial`: so two test forms have the same flux if they agree after this identification and
+  after the restriction to the configurations with the vertices `D` on the defect.
+* `collision_congr`: for the contribution of the whole graph the differentials of all vertices can
+  be identified with those of one vertex `v`. If `v` is on the defect, the normal differentials
+  become zero.
 -/
 
 @[expose] public section
@@ -24,12 +32,18 @@ open scoped Classical
 variable {n m k h t r s : ℕ} {D : Finset (Fin n)} {G : Graph n m}
   {E : Finset (Fin m)} {S : Finset (Fin n)} {e : Fin m}
 
+/-- The value of the form of the graph with the additional factor `dt_e`, as a linear functional of
+the test form at the point `p`: the top coefficient of `dt_e` times the test form times the
+propagators, restricted to the configurations with the vertices `D` on the defect. -/
 def traceForm (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m)) (e : Fin m) (p : X n m h t r s) :
     Grassmann (PosDir n (h+r) (t+s)) →ₗ[ℂ] ℂ :=
   coeff Finset.univ ∘ₗ
     LinearMap.mulLeft ℂ (ExteriorAlgebra.ι ℂ (proj D m h t r s (timeVec e))) ∘ₗ
     LinearMap.mulRight ℂ (product D G E h t r s 0 p) ∘ₗ (pullForm D m h t r s).toLinearMap
 
+/-- If `τ(G[S]) = 0` and `e` is an edge of `G[S]`, the value of `traceForm` at positive times does
+not change if the differentials of the positions of vertices in `S` are identified by a map `ρ`.
+This map sends some vertices of `S` to vertices of `S` and fixes all others. -/
 theorem trace_partial {p : X n m h t r s} (hp : ∀ i, 0 < p.2 i)
     (ht : tau D G E S h t r s = 0) (he : e ∈ G.edgeList S)
     (ρ : Fin n → Fin n) (hρ : ∀ i, ρ i = i ∨ i ∈ S ∧ ρ i ∈ S)
@@ -59,6 +73,8 @@ theorem trace_partial {p : X n m h t r s} (hp : ∀ i, 0 < p.2 i)
   change A (θ j) * (T * P) = A (θ (R j)) * (T * P) at hz
   rw [hz]
 
+/-- The density of the flux in the direction of the time of `e` is `traceForm` of the test form,
+times the normalization and the factors of the derivatives in the shifts. -/
 theorem field_trace (had : E ⊆ G.edgeSet D) (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
     (z : Points D h t r s m) (hp : ∀ i, 0 < z.2 i) :
     field D G E u a (GraphDir.time e) z =
@@ -68,6 +84,10 @@ theorem field_trace (had : E ⊆ G.edgeSet D) (u : Fin k → Fin m × Fin (h+r))
     AlgHom.toLinearMap_apply,map_mul,projected D G E u a had z hp,mul_smul_comm,map_smul,smul_eq_mul,
     traceForm,LinearMap.mulRight_apply,θ,ExteriorAlgebra.map_apply_ι,timeVec]
 
+/-- **The flux depends only on the identified test form.** Let `τ(G[S]) = 0`. Two test forms which
+agree after the identification by `ρ` and after the restriction to the configurations with the
+vertices `D` on the defect have the same flux through the faces `t_e = const` of an edge `e` of
+`G[S]`. -/
 theorem flow_partial (had : E ⊆ G.edgeSet D) (u : Fin k → Fin m × Fin (h+r)) {a b : TestForm n (h+r) (t+s)}
     {τ : Times m} (hp : ∀ i, 0 < τ i) (ht : tau D G E S h t r s = 0)
     (he : e ∈ G.edgeList S) (ρ : Fin n → Fin n) (hρ : ∀ i, ρ i = i ∨ i ∈ S ∧ ρ i ∈ S)
@@ -86,6 +106,9 @@ namespace Diagram
 variable (d : Diagram h t r s) (hc : 0 < r+s)
 include hc
 
+/-- The contribution of the whole graph is the same for two test forms if they agree after the
+identification of all differentials with those of one vertex `v` and after the restriction to the
+configurations with the vertices on the defect. -/
 theorem collision_congr (v : Fin d.n) (b : Probe d.n h t r s)
     (hab : ∀ x, pullForm d.D (d.m+1) h t r s (partialPull (fun _ => v) (d.a x)) =
       pullForm d.D (d.m+1) h t r s (partialPull (fun _ => v) (b.a x))) :

@@ -8,10 +8,10 @@ public import HTProof.Fields.Wall.PerturbedCoupling
 /-!
 # The vector field at a solution
 
-Layer F, for statement D5 of `SPEC.md` with a defect. At a zero of the vector field `η`, that is, at
-a theory, the values of `η` for the sum of the solution and a small coupling `n` are a homological
-vector field in `n` (`HomologicalField`). So the interactions have the differential, the bracket and
-the triple operation of `HomologicalBrackets.lean`, with the identities of
+Layer D, for statement D5 of `SPEC.md` with a defect (section 7). At a zero of the vector field `η`,
+that is, at a theory, the values of `η` for the sum of the solution and a small coupling `n` are a
+homological vector field in `n` (`HomologicalField`). So the interactions have the differential, the
+bracket and the triple operation of `HomologicalBrackets.lean`, with the identities of
 `HomologicalIdentities.lean`. There are three cases.
 
 * `Operator.PairingData.homologicalField`: in `BulkSolution.lean`, a theory without a defect,
@@ -19,15 +19,16 @@ the triple operation of `HomologicalBrackets.lean`, with the identities of
   `PairingData.eta`, which does not contain the sign `χ` of `SPEC.md`. For even `H+T` it is the `η`
   of `SPEC.md` for the loop parameter `(-1)^((H+T)/2) ħ` in the place of `ħ`, and a zero is a theory
   for this loop parameter. This matters only for `T = 0` and `H ≡ 2` modulo 4.
-* `Defect.Intrinsic.FiniteCoupling.homologicalField`: a defect of any codimension in a theory with
-  the coupling `g`, with a coupling `δ` on the defect, for `η(g) = 0` and `η_Y(g, δ) = 0`. The
-  interactions are the ones on the defect.
+* `Defect.Intrinsic.FiniteCoupling.homologicalField`: a defect of dimension `h+t ≥ 1` and of any
+  codimension in a theory with the coupling `g`, with a coupling `δ` on the defect, for `η(g) = 0`
+  and `η_Y(g, δ) = 0`. The interactions are the ones on the defect.
 * `Defect.Intrinsic.Wall.homologicalField`: a wall between the couplings `g₀` and `g₁` with a
   coupling `δ` on the wall, for `η(g₀) = η(g₁) = 0` and `η_Y(g₀, g₁, δ) = 0`. The interactions are
   the ones on the wall.
 
 The coupling `δ` need not be small, as in statement D12 of `SPEC.md`. For a wall the differential is
-the linear part of the vector field (`Wall.differential_eq_linearPart`).
+the linear part of the vector field, up to the sign `(-1)^(h+t+1)`
+(`Wall.differential_eq_linearPart`).
 -/
 
 @[expose] public section

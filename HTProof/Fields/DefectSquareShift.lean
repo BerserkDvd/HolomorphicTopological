@@ -4,11 +4,15 @@ public import HTProof.Fields.DefectSquareTaylor
 public import HTProof.Fields.DefectCollisionDescent
 
 /-!
-# Odd variation of the upper faces
+# The derivative of the upper faces along the vector field
 
-Section 7, D1. Select one odd insertion in the shifted action. In the Ward
-direction the two normal signs cancel, so the variation is the
-adjusted trace of the double collision.
+Layer F, for statement D1 of `SPEC.md` with a defect (section 7). The couplings are shifted by an
+odd parameter `θ` times perturbations `z` in the bulk and `w` on the defect. The coefficient of `θ`
+in the sum over the upper faces of all graphs with a vertex on the defect, with the sign `faceSign`,
+is computed as for the action in `DefectOddSum.lean` (`surface_shift`). If `z` and `w` are the two
+components of the vector field, the one on the defect with the sign `(-1)^(r+s)` of the codimension,
+this coefficient is the sum `traced` over the upper faces of the contracted graphs, up to the sign
+`(-1)^(d+1)` for the dimension `d` of the bulk (`trace_shift`).
 -/
 
 @[expose] public section
@@ -33,6 +37,9 @@ variable {z : G.SpaceAt P (h+r+(t+s)+1)}
   (Z : Presentation G P (h+r+(t+s)+1) z)
   (W : Presentation (labels G.odd h t r) P (h+t+1) w)
 
+/-- The coefficient of `θ` in the sum over the upper faces at the shifted couplings is the function
+`properValue` at `z` and `(-1)^(r+s) w`, up to the sign `(-1)^(d+1)`. The perturbations `z` and `w`
+have coefficients in the square of the ideal of the parameters. -/
 theorem surface_shift
     (hz : ∀ i, Z.coeff i ∈ P.ideal^2) (hw : ∀ i, W.coeff i ∈ P.ideal^2) :
     (-1 : ℂ)^(h+r+(t+s)+1) • (coeff P.parity).lTensor _
@@ -49,6 +56,8 @@ theorem surface_shift
   · refine Finset.sum_congr rfl fun k _ => ?_
     rw [map_smul,map_sum,odd_order φ B Y hG hc hp Z W]
 
+/-- **The derivative of the upper faces along the vector field** is the sum over the upper faces of
+the contracted graphs. The derivative is the coefficient of `θ`, times the sign `(-1)^(d+1)`. -/
 theorem trace_shift (hd : 0 < h+r+(t+s))
     {Z : Presentation G P (h+r+(t+s)+1) (G.eta hd hG P g)}
     {W : Presentation (labels G.odd h t r) P (h+t+1) (direction B Y hc)}

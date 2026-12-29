@@ -1,6 +1,7 @@
 module
 
 public import HTProof.Universal.GraphIntegral
+public import HTProof.Analysis.Enveloped
 public import HTProof.Analysis.FormCalculus
 public import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
@@ -35,9 +36,18 @@ theorem Form.coeff_d {E J : Type*} [LinearOrder J] [Fintype J] [NormedAddCommGro
 def BoundedDerivs {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (g : E → ℂ) : Prop :=
   ContDiff ℝ (⊤ : ℕ∞) g ∧ ∀ k : ℕ, ∃ C : ℝ, ∀ x, ‖iteratedFDeriv ℝ k g x‖ ≤ C
 
+/-- A function with the envelope one has bounded derivatives. -/
+theorem Enveloped.boundedDerivs {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {g : E → ℂ}
+    (hg : Enveloped (fun _ => 1) g) : BoundedDerivs g :=
+  ⟨hg.1, by simpa only [mul_one] using hg.2⟩
+
 namespace BoundedDerivs
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f g : E → ℂ}
+
+/-- A function with bounded derivatives has the envelope one. -/
+theorem enveloped (hg : BoundedDerivs g) : Enveloped (fun _ => 1) g :=
+  ⟨hg.1, by simpa only [mul_one] using hg.2⟩
 
 theorem contDiffAt (hg : BoundedDerivs g) (k : ℕ) (x : E) : ContDiffAt ℝ k g x :=
   hg.1.contDiffAt.of_le (by exact_mod_cast le_top)

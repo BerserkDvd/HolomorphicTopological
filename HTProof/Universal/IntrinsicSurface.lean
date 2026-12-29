@@ -1,9 +1,25 @@
 module
 
-public import HTProof.Universal.IntrinsicShift
+public import HTProof.Universal.DefectSurface
 public import HTProof.Universal.IntrinsicPolynomial
+public import HTProof.Universal.IntrinsicShift
 
-/-! # U4(b) and U8(d). Mixed shifts on the radial flux and local polynomial. -/
+/-!
+# Integration by parts for the integral over the upper faces
+
+Layer U, for statements U4(b) and U8(d) of `SPEC.md` with a defect (section 7). The graph is
+connected and has vertices on the defect and in the bulk, and the codimension of the defect is
+positive.
+
+* `probe_vertex`: let `j` be a holomorphic direction in which the vertex `v` can move (`Allowed`).
+  The integral `probeFlux` over the upper faces, for the derivative of the test form in this
+  coordinate of `v`, is minus the sum over the edges at `v`, with the sign of their direction, of
+  the integrals with a further derivative in the shift of the edge.
+* `mixed_perm`: the polynomial `mixedPoly` in the momenta does not depend on the order of the
+  derivatives in the shifts.
+* `slice_integrable`: the densities on the upper faces are absolutely integrable over the other
+  Schwinger times, so that the sums can be exchanged with the integrals.
+-/
 
 @[expose] public section
 noncomputable section
@@ -12,6 +28,8 @@ open scoped Classical
 open MeasureTheory Filter Topology
 variable {n m h t r s : ℕ}
 
+/-- The flux through the upper face `t_e = L` is absolutely integrable over the other times in
+`(0, L]`. -/
 theorem slice_integrable (d : Diagram h t r s) (hc : 0 < r+s) {L : ℝ} (hL : 0 < L)
     (e : Fin (d.m+1)) : IntegrableOn (slice d.vector L e) (cube d.m L) volume := by
   refine (d.upper_integrable hc hL e).congr ?_
@@ -22,14 +40,12 @@ variable (D : Finset (Fin n)) (G : Graph n m) (E : Finset (Fin m))
   (hc : 0 < r+s) (hg : G.Connected) (hd : D.Nonempty) (hu : Dᶜ.Nonempty)
   (had : E ⊆ G.edgeSet D)
 
+/-- The polynomial `mixedPoly` does not depend on the order of the derivatives in the shifts. -/
 theorem mixed_perm
     {u v : List (Fin m × Fin (h+r))} (hperm : u.Perm v) :
     mixedPoly D G E u.get t hg hd hu had hc = mixedPoly D G E v.get t hg hd hu had hc := by
-  have he (p : GraphSpace n m (h+r) (t+s)) : G.lift.zFactor u.get p = G.lift.zFactor v.get p := by
-    let Y := fun i : Fin m × Fin (h+r) => -yCoord i.2 (G.lift.anchoredEdgeMap i.1 p)
-    have hs (w : List (Fin m × Fin (h+r))) : (w.map Y).prod = ∏ j, Y (w.get j) := by
-      rw [← List.prod_ofFn, ← Function.comp_def, ← List.map_ofFn, List.ofFn_get]
-    exact (hs u).symm.trans (((hperm.map Y).prod_eq).trans (hs v))
+  have he (p : GraphSpace n m (h+r) (t+s)) : G.lift.zFactor u.get p = G.lift.zFactor v.get p :=
+    G.lift.zFactor_perm (by rwa [List.ofFn_get,List.ofFn_get]) p
   have eq : (fun a : Probe n h t r s => localValue D G E u.get a) =
       fun a => localValue D G E v.get a := by
     simp only [localValue,probeFlux,flow,field,source,kernel,Pi.mul_apply,Form.ofFun,mult_eq D G E _ had,he]
@@ -44,6 +60,10 @@ theorem mixed_perm
 variable (q : List (Fin m × Fin (h+r))) (a : Probe n h t r s)
   (v : Fin n) (j : Fin (h+r)) (hv : Allowed D h r (v,j))
 include hc hg hd hu had hv
+
+/-- **Statement U4(b) for the sum of the upper faces.** For the derivative of the test form in the
+coordinate `j` of the vertex `v` it is minus the sum over the edges at `v`, with signs, of the
+integrals with a further derivative in the shift of the edge. -/
 theorem probe_vertex {L : ℝ} (hL : 0 < L) :
     probeFlux D G E q.get (⟨_,a.test.partialJet id [(v,j)]⟩ : Probe n h t r s) L =
       ∑ e, -(G.lift.incidence e v : ℂ) * probeFlux D G E ((e,j)::q).get a L := by

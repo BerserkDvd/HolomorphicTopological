@@ -5,13 +5,15 @@ public import HTProof.Fields.Solutions.BulkSolution
 public import HTProof.Fields.HeatExistence
 
 /-!
-# Testing the bulk bracket with the heat master equation
+# Two perturbations of a bulk theory, and the bracket
 
-D4 and D5 with two infinitesimal parameters. At a solution, test the *uncorrected*
-sum of two homogeneous perturbations over all changes of parameters at one
-positive scale. The linear terms detect the two differentials. The mixed term
-detects the bracket itself. Testing a fixed pair of parameters would only detect
-the bracket multiplied by ξζ, which can vanish even for a nonzero bracket.
+Layer D, for statements D4 and D5 of `SPEC.md`, section 5. Let `g` be a zero of eta, and let `X` and
+`Y` be interactions of the degrees `m` and `n`. Consider the couplings `g + X ξ + Y ζ` with
+infinitesimal parameters `ξ` and `ζ`, written on the right, without a term in `ξ ζ`
+(`PairingData.pairPerturb`). They satisfy the master equation at one scale `L > 0`, for all `ξ` and
+`ζ` and after all changes of the parameters, if and only if `X` and `Y` are closed and their bracket
+is zero (`PairingData.wick_pair_iff`). For one fixed pair of parameters the master equation gives
+only the product of the bracket with `ξ ζ`, which can be zero for a bracket which is not zero.
 -/
 
 @[expose] public section
@@ -27,8 +29,9 @@ namespace Operator.PairingData
 
 variable {ι : Type} {H T : ℕ} (G : PairingData ι H T) (hd : 0 < H+T) (hG : G.fields.Compatible)
 
-/-- The simultaneous perturbation of `g` by `X ξ + Y ζ` with the parameters on the right.
-The arguments of `multiple` are projected to the corresponding degrees. -/
+/-- **The coupling `g + X ξ + Y ζ`** with infinitesimal parameters on the right, where `g`, `X` and
+`Y` are mapped to the new parameters by the change `f`. Only the parts of `X` and `Y` of the right
+degrees enter (`PairingData.multiple`). -/
 def pairPerturb {V : Type} [Ring V] [Algebra ℂ V] {Q : Parameters V}
     (g : G.SpaceAt P (H+T)) (X Y : In G.odd H ⊗[ℂ] R) (f : Change P Q)
     {m n : ℕ} {ξ ζ : V} (hξ : Q.IsInfinitesimal m ξ) (hζ : Q.IsInfinitesimal n ζ) :
@@ -36,9 +39,9 @@ def pairPerturb {V : Type} [Ring V] [Algebra ℂ V] {Q : Parameters V}
   transport G f g + (G.multiple hξ (f.alg.toLinearMap.lTensor _ X) +
     G.multiple hζ (f.alg.toLinearMap.lTensor _ Y))
 
-/-- The two perturbations solve the heat master equation together at scale `L`
-over all parameter changes iff both are closed and their bracket vanishes.
-There is no mixed correction to the coupling. -/
+/-- **Two perturbations and the master equation.** The couplings `g + X ξ + Y ζ` satisfy the master
+equation at the scale `L`, for all infinitesimal parameters and after all changes of the parameters,
+if and only if `X` and `Y` are closed and their bracket is zero. -/
 theorem wick_pair_iff (P : Parameters R) (g : G.SpaceAt P (H+T))
     (hg : G.eta hd hG (P.withLoop (loopSign (H+T))) g = 0)
     {m n : ℕ} {X Y : In G.odd H ⊗[ℂ] R} (hX : G.HasDegree P m X) (hY : G.HasDegree P n Y)

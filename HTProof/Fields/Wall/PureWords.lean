@@ -7,7 +7,7 @@ public import HTProof.Fields.Wall.WallSums
 /-!
 # Words with only letters `e` do not matter
 
-Layer F, for statement D13 of `SPEC.md`. In the theory with the additional letters `e` and `f` let
+Layer D, for statement D13 of `SPEC.md`. In the theory with the additional letters `e` and `f` let
 the couplings contain `f` only in the source on the wall (`StepCoupling`). Consider two test fields
 with the same components for `e` and `f`. Then the difference of the two actions, or of the two
 anomalies, can be computed without the words with only letters `e` in the couplings

@@ -1,14 +1,16 @@
 module
 
-public import HTProof.Analysis.GaussianBounds
+public import HTProof.Analysis.Enveloped
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!
-# Normalizing a test along translation orbits
+# Integrals against kernels which are invariant under translations
 
-Layer A, for U8(d). A kernel invariant under translations can be tested
-against the orbit average multiplied by a smooth compactly supported
-density of mass one. The density may live in an ambient space.
+Layer A, for statement U8(d) of `SPEC.md`. Let `K` be a kernel on `E` which is invariant under the
+translations by a space `W`. The integral of `K F` does not change if `F` is replaced by the product
+of a function `b` of the component in `W`, with the integral one, and the integral of `F` over the
+translations by `W` (`TranslationTest.invariant`). One can choose `b` smooth with compact support
+(`TranslationTest.cutoff`).
 -/
 
 @[expose] public section
@@ -23,6 +25,8 @@ variable {E W V : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ V] {ν : Measure E} [ν.IsAddHaarMeasure]
   (μ : Measure W) [μ.IsAddHaarMeasure]
 
+/-- There is a smooth function with compact support on a larger space whose integral over the
+subspace `W` is one. -/
 theorem cutoff (ι : W →L[ℝ] V) (hi : Function.Injective ι) :
     ∃ b : V → ℂ, Enveloped 1 b ∧ HasCompactSupport b ∧
       Integrable (b ∘ ι) μ ∧ (∫ w, b (ι w) ∂μ) = 1 := by
@@ -49,6 +53,8 @@ theorem cutoff (ι : W →L[ℝ] V) (hi : Function.Injective ι) :
   · simp only [b,integral_const_mul,integral_complex_ofReal]
     exact inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr ha.ne')
 
+/-- The integral of `F` is the integral of its average over the translations by `W`, times a
+function `b` of the component in `W` with the integral one. -/
 theorem average (ρ : W →L[ℝ] E) (P : E →L[ℝ] W) (hp : ∀ w, P (ρ w) = w)
     {b : W → ℂ} (hb : Integrable b μ) (hm : (∫ w, b w ∂μ) = 1)
     {F : E → ℂ} (hf : Integrable F ν) :
@@ -84,6 +90,7 @@ theorem average (ρ : W →L[ℝ] E) (P : E →L[ℝ] W) (hp : ∀ w, P (ρ w) =
       simp only [H,J,map_add,hp,add_sub_cancel_right]
     _ = _ := by rw [integral_integral_swap h₂]; simp only [J,integral_const_mul]
 
+/-- **The same against a kernel which is invariant under the translations by `W`.** -/
 theorem invariant (ρ : W →L[ℝ] E) (P : E →L[ℝ] W) (hp : ∀ w, P (ρ w) = w)
     {b : W → ℂ} (hb : Integrable b μ) (hm : (∫ w, b w ∂μ) = 1)
     {K F : E → ℂ} (hi : ∀ x w, K (x + ρ w) = K x)

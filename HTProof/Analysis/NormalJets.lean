@@ -5,10 +5,19 @@ public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 public import Mathlib.Data.Finsupp.Multiset
 
 /-!
-# Prescribing holomorphic jets along a split subspace
+# Functions with given normal derivatives on a subspace
 
-For F3 in section 7. A divided monomial with a cutoff realizes one
-specified normal derivative and kills every other one along the zero section.
+Layer A, for statement F3 of `SPEC.md` with a defect (section 7). The space is `E × ℂ^r × N`, and
+`E` is the subspace on which the other coordinates are zero. In the application `E` is the defect,
+and `ℂ^r` and `N` are the holomorphic and the topological directions normal to it. For a multi-index
+`p` let `trace p f` be the restriction to `E` of the holomorphic derivative `∂^p f` in the
+directions of `ℂ^r`.
+
+* `extend p u` is a function on the whole space with the trace `u` for the multi-index `p`, and with
+  the trace zero for all other multi-indices (`trace_extend`). It is `u(x) ∏_b z_b^(p_b) / p_b!`
+  times a smooth cutoff in the normal directions.
+* If `u` is smooth, or has compact support, so has `extend p u` (`extend_smooth`, `extend_compact`),
+  and the same is true for the traces of a function (`trace_smooth`, `trace_compact`).
 -/
 
 @[expose] public section
@@ -20,19 +29,27 @@ open Complex Filter Topology
 variable {E N : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup N] [NormedSpace ℝ N] {r : ℕ}
 
+/-- The space `E × ℂ^r × N`: a subspace `E`, `r` complex normal directions, and further normal
+directions `N`. -/
 abbrev Ambient (E : Type) (r : ℕ) (N : Type) := E × (Fin r → ℂ) × N
 
+/-- The vector `c` in the complex normal direction `a`. -/
 def dir (a : Fin r) (c : ℂ) : Ambient E r N := (0,Pi.single a c,0)
 
+/-- The holomorphic derivatives `∂/∂z_a = ½ (∂/∂x_a - i ∂/∂y_a)` in the complex normal
+directions. -/
 def frame : Frame (Ambient E r N) (Fin r) where
   re a := (2 : ℝ)⁻¹ • dir a 1
   im a := (2 : ℝ)⁻¹ • dir a (-I)
 
 variable {f g : Ambient E r N → ℂ}
 
+/-- The holomorphic derivatives of `f` in the normal directions of the list `l`, one after the
+other. -/
 def derive (l : List (Fin r)) (f : Ambient E r N → ℂ) :=
   l.foldl (fun u a => frame.deriv a u) f
 
+/-- The normal derivatives of a smooth function are smooth. -/
 theorem smooth (hf : ContDiff ℝ (⊤ : ℕ∞) f) (l : List (Fin r)) :
     ContDiff ℝ (⊤ : ℕ∞) (derive l f) := by
   induction l generalizing f with
@@ -42,6 +59,7 @@ theorem smooth (hf : ContDiff ℝ (⊤ : ℕ∞) f) (l : List (Fin r)) :
     have h := hf.fderiv_right (m := (⊤ : ℕ∞)) (by simp)
     exact (h.clm_apply contDiff_const).add (contDiff_const.mul (h.clm_apply contDiff_const))
 
+/-- The normal derivatives of a function with compact support have compact support. -/
 theorem compact (hf : HasCompactSupport f) (l : List (Fin r)) :
     HasCompactSupport (derive l f) := by
   induction l generalizing f with
@@ -50,6 +68,7 @@ theorem compact (hf : HasCompactSupport f) (l : List (Fin r)) :
     apply ih
     exact (hf.fderiv_apply ℝ _).add ((hf.fderiv_apply ℝ _).mul_left (f := fun _ => I))
 
+/-- Near a point the normal derivatives depend only on the function near this point. -/
 theorem congr {x : Ambient E r N} (h : f =ᶠ[𝓝 x] g) (l : List (Fin r)) :
     derive l f =ᶠ[𝓝 x] derive l g := by
   induction l generalizing f g with
@@ -59,6 +78,7 @@ theorem congr {x : Ambient E r N} (h : f =ᶠ[𝓝 x] g) (l : List (Fin r)) :
     filter_upwards [h.fderiv (𝕜 := ℝ)] with y hy
     simp only [Frame.deriv,hy]
 
+/-- The normal derivatives of a smooth function do not depend on their order. -/
 theorem perm (hf : ContDiff ℝ (⊤ : ℕ∞) f) {l l' : List (Fin r)} (h : l.Perm l') :
     derive l f = derive l' f := by
   induction h generalizing f with
@@ -71,27 +91,34 @@ theorem perm (hf : ContDiff ℝ (⊤ : ℕ∞) f) {l l' : List (Fin r)} (h : l.P
     simp only [derive,List.foldl_cons,h]
   | trans _ _ ih ih' => exact (ih hf).trans (ih' hf)
 
+/-- A list in which every direction `a` occurs `p a` times. -/
 def indices (p : Fin r → ℕ) : List (Fin r) :=
   (Finsupp.toMultiset (Finsupp.equivFunOnFinite.symm p)).toList
 
+/-- In the list `indices p` the direction `a` occurs `p a` times. -/
 theorem counts (p : Fin r → ℕ) : (fun a => (indices p).count a) = p := by
   funext a
   rw [indices,← Multiset.coe_count,Multiset.coe_toList,Finsupp.count_toMultiset]
   rfl
 
+/-- **The normal derivative `∂^p f` on the subspace `E`.** -/
 def trace (p : Fin r → ℕ) (f : Ambient E r N → ℂ) (x : E) :=
   derive (indices p) f (x,0)
 
+/-- The normal derivatives of a smooth function are smooth on the subspace. -/
 theorem trace_smooth (hf : ContDiff ℝ (⊤ : ℕ∞) f) (p : Fin r → ℕ) :
     ContDiff ℝ (⊤ : ℕ∞) (trace p f) :=
   (smooth hf _).comp (contDiff_id.prodMk contDiff_const)
 
+/-- The normal derivatives of a function with compact support have compact support on the
+subspace. -/
 theorem trace_compact (hf : HasCompactSupport f) (p : Fin r → ℕ) :
     HasCompactSupport (trace p f) := by
   refine HasCompactSupport.of_support_subset_isCompact
     ((compact hf (indices p)).image (continuous_fst)) ?_
   exact fun x hx => ⟨(x,0),subset_tsupport _ hx,rfl⟩
 
+/-- The derivatives of the function zero are zero. -/
 theorem derive_zero (l : List (Fin r)) : derive l (0 : Ambient E r N → ℂ) = 0 := by
   induction l with
   | nil => rfl
@@ -102,14 +129,17 @@ theorem derive_zero (l : List (Fin r)) : derive l (0 : Ambient E r N → ℂ) = 
     simp only [derive,List.foldl_cons,hz] at *
     exact ih
 
+/-- The normal derivatives of the function zero are zero. -/
 theorem trace_zero (p : Fin r → ℕ) : trace p (0 : Ambient E r N → ℂ) = 0 := by
   funext x
   rw [trace,derive_zero]
   rfl
 
+/-- The function `u(x) ∏_b z_b^(p_b) / p_b!`, a polynomial in the complex normal coordinates. -/
 def term (p : Fin r → ℕ) (u : E → ℂ) (x : Ambient E r N) :=
   u x.1 * ∏ b, x.2.1 b ^ p b / (p b).factorial
 
+/-- The function `u(x) ∏_b z_b^(p_b) / p_b!` is smooth if `u` is smooth. -/
 theorem term_smooth (p : Fin r → ℕ) {u : E → ℂ} (hu : ContDiff ℝ (⊤ : ℕ∞) u) :
     ContDiff ℝ (⊤ : ℕ∞) (term (N := N) p u) := by
   unfold term
@@ -200,18 +230,26 @@ private theorem at_zero (p : Fin r → ℕ) {u : E → ℂ} (hu : ContDiff ℝ (
 
 variable [FiniteDimensional ℝ N]
 
+/-- A smooth function of the normal coordinates which is one in the ball of radius one and zero
+outside the ball of radius two. -/
 def bump (r : ℕ) (N : Type) [NormedAddCommGroup N] [NormedSpace ℝ N] :
     ContDiffBump (0 : (Fin r → ℂ) × N) := ⟨1,2,by norm_num,by norm_num⟩
 
+/-- **The extension of `u` from the subspace `E`** for the multi-index `p`: the function
+`u(x) ∏_b z_b^(p_b) / p_b!` times the cutoff `bump`. If `u` is smooth, the normal derivative `∂^p`
+of the extension on `E` is `u`, and its other normal derivatives on `E` are zero (`trace_extend`).
+-/
 def extend (p : Fin r → ℕ) (u : E → ℂ) (x : Ambient E r N) :=
   ((bump r N x.2 : ℝ) : ℂ) * term p u x
 
+/-- The extension of a smooth function is smooth. -/
 theorem extend_smooth (p : Fin r → ℕ) {u : E → ℂ} (hu : ContDiff ℝ (⊤ : ℕ∞) u) :
     ContDiff ℝ (⊤ : ℕ∞) (extend (N := N) p u) :=
   (Complex.ofRealCLM.contDiff.comp ((bump r N).contDiff.comp contDiff_snd)).mul
     (term_smooth p hu)
 
 omit [NormedSpace ℝ E] in
+/-- The extension of a function with compact support has compact support. -/
 theorem extend_compact (p : Fin r → ℕ) {u : E → ℂ} (hu : HasCompactSupport u) :
     HasCompactSupport (extend (N := N) p u) := by
   refine HasCompactSupport.of_support_subset_isCompact
@@ -220,6 +258,8 @@ theorem extend_compact (p : Fin r → ℕ) {u : E → ℂ} (hu : HasCompactSuppo
   refine ⟨subset_tsupport _ ?_,subset_tsupport _ ?_⟩ <;>
     intro he <;> apply hx <;> simp [extend,term,he]
 
+/-- **The normal derivatives of the extension** `extend p u` on the subspace: for the multi-index
+`p` it is `u`, and for every other multi-index it is zero. -/
 theorem trace_extend (p q : Fin r → ℕ) {u : E → ℂ} (hu : ContDiff ℝ (⊤ : ℕ∞) u) :
     trace q (extend (N := N) p u) = if p = q then u else 0 := by
   funext x

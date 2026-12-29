@@ -3,10 +3,18 @@ module
 public import HTProof.Universal.DefectSecondCurrent
 
 /-!
-# Components of the mixed two-time current
+# The flux on an upper face
 
-Section 7, U7. The two omitted differentials give a single coefficient.
-This allows the same weighted estimate with either time distinguished.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). The quadratic identities for
+graphs with vertices on the defect are derived from Stokes' theorem on the upper faces `{t_ω = L}`
+of the box of times. A `Corner` is a connected graph with a vertex on the defect and a test form
+(`Diagram`), together with an edge `ω` and a scale `L > 0`.
+
+The flux on this face in the direction of the time `t_e` of another edge is, with a sign, the
+integral over the positions of the top coefficient of `dt_ω dt_e` times the form of the graph
+(`Corner.vector`). It is zero for `e = ω` (`Corner.vector_self`). For `e ≠ ω` it is, up to a sign,
+the integral over the positions of the coefficient without `dt_ω` and `dt_e` (`Corner.vector_eq`).
+So the bounds for the coefficients of the integrand apply to it.
 -/
 
 @[expose] public section
@@ -15,9 +23,14 @@ namespace HTProof.Graph.Defect
 open Grassmann GraphDir MeasureTheory Filter Topology BoxTrace
 open scoped Classical
 
+/-- A connected graph with a vertex on the defect and a test form, with an edge `ω` and a scale `L`:
+the data for the face `{t_ω = L}`. -/
 structure Corner (h t r s : ℕ) extends Diagram h t r s where
+  /-- The edge whose time is fixed. -/
   ω : Fin (m+1)
+  /-- The value of the time of `ω`. -/
   L : ℝ
+  /-- The scale `L` is positive. -/
   pos : 0 < L
 
 namespace Corner
@@ -56,14 +69,21 @@ private theorem coeff_pair {J : Type} [LinearOrder J] [Fintype J] (i e : J)
   rw [coeff_univ_θ_mul i]
   exact congrArg _ (coeff_insert _ _ (Finset.mem_erase.mpr ⟨he,Finset.mem_univ _⟩) a)
 
+/-- The flux on the face of `ω` in the direction of the time of the edge `e`, as a function of all
+times: the top coefficient of `dt_ω dt_e` times the form of the graph, integrated over the
+positions, with the sign `(-1)^N` for the number `N` of the differentials of positions. -/
 def vector (e : Fin (d.m+1)) (u : Times (d.m+1)) :=
   (-1 : ℂ)^d.positionDegree * Second.flow d.ω d.D d.G d.q d.a e u
 
+/-- There is no flux in the direction of `t_ω`. -/
 theorem vector_self (u : Times (d.m+1)) : d.vector d.ω u = 0 := by
   rw [vector,Second.flow_self,mul_zero]
 
+/-- The edges other than `ω` and `e`. -/
 def indices (e : Fin (d.m+1)) := (Finset.univ.erase d.ω).erase e
 
+/-- The differentials on the defect without the times of `ω` and `e` are all differentials except
+`dt_ω` and `dt_e`. -/
 theorem erase (e : Fin (d.m+1)) :
     output d.D h t r s (d.indices e) =
       (Finset.univ.erase (d.dt d.ω)).erase (d.dt e) := by
@@ -76,10 +96,14 @@ theorem erase (e : Fin (d.m+1)) :
   · intro hn i hi
     exact ⟨fun h => hn.1 (h ▸ Subtype.ext hi),fun h => hn.2 (h ▸ Subtype.ext hi)⟩
 
+/-- The sign in `vector_eq`: it comes from the places of `dt_ω` and `dt_e` in the order of the
+differentials. -/
 def sign (e : Fin (d.m+1)) :=
   d.faceSign d.ω * coeff (Finset.univ.erase (d.dt d.ω))
     (θ (d.dt e) * monomial ((Finset.univ.erase (d.dt d.ω)).erase (d.dt e)))
 
+/-- **The flux as an integral of a coefficient.** For `e ≠ ω` it is a sign times the integral over
+the positions of the coefficient without `dt_ω` and `dt_e`. -/
 theorem vector_eq (e : Fin (d.m+1)) (hne : e ≠ d.ω)
     {τ : Times (d.m+1)} (hp : τ ∈ posTimes (d.m+1)) :
     d.vector e τ = d.sign e *

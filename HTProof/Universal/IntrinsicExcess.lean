@@ -1,14 +1,23 @@
 module
 
-public import HTProof.Universal.IntrinsicGain
-public import HTProof.Universal.IntrinsicTest
+public import HTProof.Universal.IntrinsicPaired
+public import HTProof.Universal.IntrinsicSharpSector
 
 /-!
-# Mixed excess and the count of time differentials
+# The exponent of the largest time
 
-Section 7, U8(d). A normal time differential belongs to the
-corresponding bulk edge. Together the two sets of time
-differentials use at most the times selected by the output.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7). The bound for the integral over
+the positions of the coefficient of the times of the edges in `K` contains a power of the square
+root of the largest time (`IntrinsicBound.lean`). The exponent `rate` is `τ(Γ) + |Γ_1| - |K|`, or
+zero if this is negative. Here it is derived from a count of the differentials of the times.
+
+* `tau_full`: the exponent `τ(Γ)` of the whole graph in terms of the numbers of its vertices and
+  edges.
+* `time_subset`, `time_card`: the form of the graph is expanded in products of a monomial for the
+  directions along the defect and one for the normal directions. If such a product contributes, the
+  times in the two monomials belong to different edges in `K`. So there are at most `|K|` of them.
+* `extra_of_card`: with this count the ranks of the whole graph satisfy the inequality `Extra`, in
+  which the number `rate` is added to the smaller side.
 -/
 
 @[expose] public section
@@ -18,9 +27,13 @@ open scoped Classical
 variable {n m b h t r s : ℕ} (D : Finset (Fin n)) (G : Graph n (m+1))
 open Grassmann
 
+/-- The exponent of the square root of the largest time in the bound for the coefficient of the
+times of the edges in `K`: `τ(Γ) + |Γ_1| - |K|`, or zero if this is negative. -/
 def rate (E : Finset (Fin (m+1))) (h t r s : ℕ) (K : Finset (Fin (m+1))) :=
   (tau D G E Finset.univ h t r s + (m+1 : ℤ) - K.card).toNat
 
+/-- The exponent `τ(Γ)` of a graph with `n` vertices, some of them on the defect, and `m+1` edges,
+if the defect edges are all edges between vertices on the defect. -/
 theorem tau_full (hd : D.Nonempty) (h t r s : ℕ) :
     tau D G (G.edgeSet D) Finset.univ h t r s =
       ((h : ℤ)+t) * (n-1 : ℤ) + ((r : ℤ)+s)*Dᶜ.card -
@@ -32,6 +45,8 @@ theorem tau_full (hd : D.Nonempty) (h t r s : ℕ) :
   zify at hc
   linear_combination (r+s : ℤ) * hc
 
+/-- If the product of the monomials `M` and `N` contributes to the coefficient of the times of `K`,
+the differentials of times in `M` and `N` are those of edges in `K`. -/
 theorem time_subset (j : Fin b ↪ Fin (m+1)) (K : Finset (Fin (m+1)))
     (M : Finset (GraphDir n (m+1) h t)) (N : Finset (GraphDir Dᶜ.card b r s))
     (hn : orientation (output D h t r s K) (leftDir D (m+1) h t r s)
@@ -56,6 +71,8 @@ theorem time_subset (j : Fin b ↪ Fin (m+1)) (K : Finset (Fin (m+1)))
       split at hm <;> norm_num at hm
   exact (Finset.mem_filter.mp hi).2 e rfl
 
+/-- If the product of the monomials `M` and `N` contributes to the coefficient of the times of `K`,
+the times in the two monomials belong to different edges, and there are at most `|K|` of them. -/
 theorem time_card (j : Fin b ↪ Fin (m+1)) (K : Finset (Fin (m+1)))
     (M : Finset (GraphDir n (m+1) h t)) (N : Finset (GraphDir Dᶜ.card b r s))
     (hn : orientation (output D h t r s K) (leftDir D (m+1) h t r s)
@@ -72,6 +89,9 @@ theorem time_card (j : Fin b ↪ Fin (m+1)) (K : Finset (Fin (m+1)))
 
 variable {G D} {j : Fin (b+1) ↪ Fin (m+1)} {B : Graph (Dᶜ.card+1) (b+1)}
 
+/-- **The inequality `Extra` for the whole graph**, for every order `σ` of the edges, if there are
+at most `|V|` differentials of times. The number which is added to its smaller side is the exponent
+`rate` for `V`, written with the numbers of the vertices and of the edges. -/
 theorem extra_of_card (hg : G.Connected) (hb : B.Connected)
     (hr : Rank G.lift B j (h+t) (r+s)) (v : Fin n)
     {K V : Finset (Fin (m+1))} {U : Finset (Fin (b+1))} (hcard : K.card + U.card ≤ V.card)

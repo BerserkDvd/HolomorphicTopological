@@ -4,11 +4,22 @@ public import HTProof.Universal.IntrinsicMoments
 public import HTProof.Universal.DefectLocalization
 
 /-!
-# Joint Gaussian moments on the defect diagonal
+# Gaussian moments for small times
 
-Section 7, U8(d). Tangent coordinates collapse to a common point
-and normal coordinates to zero. The two responses have different
-domains of edges. The same dilation acts on both sets of times.
+Layer U, for statement U8(d) of `SPEC.md` with a defect (section 7).
+
+The integral `moment` of `IntrinsicMoments.lean` contains a function `f` of all positions, the
+Gaussians of the edges, and factors `x̄ / t` and `x^ℝ / √t` along edges. At the Schwinger times
+`a² u` the Gaussians concentrate for `a → 0` where all vertices are at the same point of the defect,
+that is, where the tangential positions agree and the normal positions are zero.
+
+Let the two graphs be connected, and let `N` be the real dimension `Defect.dimension` of the space
+of the relative tangential and of the normal positions. Then `a^(-N)` times the integral converges
+(`moment_limit`). The limit is the integral `jointJet` over the defect of derivatives of `f`, times
+the Gaussian moments of the factors `x^ℝ / √t` at the times `u`. Each factor `x̄ / t` becomes a
+derivative of `f` by partial integration. The coefficients are the matrices `C` and `E` which
+express these factors along the edges by their sums at the vertices (`Graph.IsResponse`). The same
+matrices serve for all times with the same ratios.
 -/
 
 @[expose] public section
@@ -19,6 +30,10 @@ open MeasureTheory Filter Topology
 variable {n p m b h t r s k l : ℕ} {G : Graph (n+1) m} {B : Graph (p+1) b}
   {u : Times m} {C : Fin m → Fin n → ℂ} {E : Fin b → Fin p → ℂ}
 
+/-- The integral over the defect of derivatives of `f` at the points where all tangential positions
+agree and the normal positions are zero. A letter `(e, a)` of the word `q` gives the sum over the
+vertices `j` other than the last of `C e j` times the derivative in the tangential coordinate `a` of
+`j`. The letters of `w` give the same with the matrix `E` and the normal positions (`normalJet`). -/
 def jointJet (C : Fin m → Fin n → ℂ) (E : Fin b → Fin p → ℂ) (w : Fin l → Fin b × Fin r) :
     (k : ℕ) → (Fin k → Fin m × Fin h) → (JointSpace (n+1) p h t r s → ℂ) → ℂ
   | 0, _, f => normalJet E l w f
@@ -31,6 +46,8 @@ variable (j₀ : Fin b ↪ Fin m) {v : Fin (n+1)} {f : JointSpace (n+1) p h t r 
   (R : Finset (Fin m × Fin t)) (S : Finset (Fin b × Fin s))
 include hg hb hu hf
 
+/-- The limit without factors `x̄ / t`: the integral of `f` over the defect times the Gaussian
+moments of the factors `x^ℝ / √t`. -/
 theorem moment_nil (q : Fin 0 → Fin m × Fin h) (w : Fin 0 → Fin b × Fin r) :
     Tendsto (fun a : ℝ => (a ^ Defect.dimension n p h t r s)⁻¹ •
       moment G.lift B j₀ q w R S f (a ^ 2 • u)) (𝓝[>] 0)
@@ -61,6 +78,7 @@ theorem moment_nil (q : Fin 0 → Fin m × Fin h) (w : Fin 0 → Fin b × Fin r)
       G.lift_edge_fromOrigin,pinned_scaled_edge,sCoord_scaleST ha,weightAt_scaleST ha]
     ring
 
+/-- The limit with factors `x̄ / t` only in the normal directions. -/
 theorem moment_normal_limit (hB : B.IsResponse (u ∘ j₀) E)
     (q : Fin 0 → Fin m × Fin h) (w : Fin l → Fin b × Fin r) :
     Tendsto (fun a : ℝ => (a ^ Defect.dimension n p h t r s)⁻¹ •
@@ -81,6 +99,10 @@ theorem moment_normal_limit (hB : B.IsResponse (u ∘ j₀) E)
     simp only [moment_normal j₀ hg hb hp hf R S (hv.symm ▸ hB.scale (a ^ 2)) q w,
       Finset.smul_sum,mul_smul_comm]
 
+/-- **The Gaussian moments for small times.** Let `N` be the real dimension of the relative
+tangential and of the normal positions. The integral over the positions at the times `a² u`, divided
+by `a^N`, converges for `a → 0` to `jointJet` times the Gaussian moments of the factors `x^ℝ / √t`
+at the times `u`. -/
 theorem moment_limit (hG : G.IsResponse u C) (hB : B.IsResponse (u ∘ j₀) E)
     (q : Fin k → Fin m × Fin h) (w : Fin l → Fin b × Fin r) :
     Tendsto (fun a : ℝ => (a ^ Defect.dimension n p h t r s)⁻¹ •

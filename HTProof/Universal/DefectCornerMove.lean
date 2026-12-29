@@ -1,13 +1,21 @@
 module
 
 public import HTProof.Universal.DefectCornerVector
+public import HTProof.Universal.DefectEliminate
 public import HTProof.Universal.DefectSecondTrace
 
 /-!
-# Two marked clocks on tight clusters
+# The flux on an upper face in a subgraph with `τ = 0`
 
-Section 7, U7. Moving the inner mark gives the same weighted flux,
-even if the cluster contains the other mark.
+Layer U, for statement U7 of `SPEC.md` with a defect (section 7). Let `C` be a set of vertices with
+`τ(Γ[C]) = 0`. The fluxes of a `Corner` in the directions of two edges `i`, `j` of `Γ[C]` are
+proportional: `t_j` times the first is `t_i` times the second (`tight_vector`). This is also true if
+`ω` is an edge of `Γ[C]`. It is the statement of `DefectMove.lean` with the additional differential
+`dt_ω`.
+
+Therefore, if a nonempty set `S` of edges is not a maximal tight set (`Diagram.Maximal`), an edge in
+`S` can be replaced by an edge for which the bound on the flux is better (`choose_mark`). The bounds
+for times in a fixed order are `sector_bound` and `interior_bound`.
 -/
 
 @[expose] public section
@@ -20,6 +28,8 @@ variable {h t r s : ℕ} (d : Corner h t r s) {C : Finset (Fin d.n)} {i j : Fin 
   {u : Times (d.m+1)} (hu : ∀ l, 0 < u l)
 include ht hi hj hu
 
+/-- **The fluxes in the directions of two edges `i`, `j`** of a subgraph with `τ = 0` are
+proportional: `t_j` times the first is `t_i` times the second. -/
 theorem tight_vector :
     (u j : ℂ) * d.vector i u = (u i : ℂ) * d.vector j u := by
   unfold vector Second.flow
@@ -34,6 +44,8 @@ theorem tight_vector :
   exact congrArg (fun x => normalization d.D h r * (d.G.lift.zFactor d.q
     (ambient d.D (z,u)) * x)) (Second.tight_trace d.ω (on_ambient d.D (z,u)) hu ht hi hj _)
 
+/-- The absolute value of the flux in the direction of `t_i`, times the product of the other times,
+is the same for all edges `i` of a subgraph with `τ = 0`. -/
 theorem tight_norm :
     ‖d.vector i u‖ * (∏ l ∈ Finset.univ.erase i, u l) =
       ‖d.vector j u‖ * (∏ l ∈ Finset.univ.erase j, u l) := by
@@ -50,6 +62,10 @@ omit ht hi hj hu
 
 variable {S : Finset (Fin (d.m+1))} {e : Fin (d.m+1)}
 
+/-- Let `S` be a set of edges which is not maximal, and `e` an edge in `S`. Let the restricted
+product of the propagators not vanish identically. Then there is an edge `f` with the same absolute
+value of the flux times the product of the other times, such that `f` is not in `S`, or `f = e` and
+the edges in `S` do not all belong to one `Γ[C]` with `τ(Γ[C]) = 0`. -/
 theorem choose_mark (hv : Survives d.D d.G h t r s)
     (he : e ∈ S) (hx : ¬d.Maximal S) :
     ∃ f, ((f = e ∧ ¬Covered d.D d.G h t r s S) ∨ f ∉ S) ∧
@@ -66,6 +82,7 @@ theorem choose_mark (hv : Survives d.D d.G h t r s)
       (List.mem_toFinset.mp (hs he)) hp⟩
   · exact ⟨e,.inl ⟨rfl,hcov⟩,fun _ _ => rfl⟩
 
+/-- The fluxes are zero if the restricted product of the propagators is identically zero. -/
 theorem vector_zero (hv : ¬Survives d.D d.G h t r s) (e : Fin (d.m+1))
     {u : Times (d.m+1)} (hu : ∀ i, 0 < u i) : d.vector e u = 0 := by
   have hz (z : JointSpace d.n d.Dᶜ.card h t r s) :
@@ -79,6 +96,8 @@ theorem vector_zero (hv : ¬Survives d.D d.G h t r s) (e : Fin (d.m+1))
 variable (hc : 0 < r+s) {L : ℝ}
 include hc
 
+/-- The bound for the flux where the times are in the order `σ`, if the inequality for the ranks of
+the edges is strict as in `FaceGap`. The constant is the same for all orders. -/
 theorem sector_bound (tail : Bool) (hL : 0 < L) (e : Fin (d.m+1)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : Times (d.m+1), (∀ i, 0 < u i) → (∀ i, u i ≤ L) →
       ∀ σ : Equiv.Perm (Fin (d.m+1)), Monotone (u ∘ σ) → ∀ j,
@@ -102,6 +121,8 @@ theorem sector_bound (tail : Bool) (hL : 0 < L) (e : Fin (d.m+1)) :
   exact mul_le_mul_of_nonneg_left ((hb p u hu ht hm i).trans
     (mul_le_mul_of_nonneg_right hsum (Real.sqrt_nonneg _))) (norm_nonneg _)
 
+/-- The bound of `sector_bound` for `tail = false`. The flux times the product of the other times is
+small if the time of an edge `i` is small compared with that of the edge at the place `j`. -/
 theorem interior_bound (hL : 0 < L) (e : Fin (d.m+1)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ u : Times (d.m+1), (∀ i, 0 < u i) → (∀ i, u i ≤ L) →
       ∀ σ : Equiv.Perm (Fin (d.m+1)), Monotone (u ∘ σ) → ∀ j,

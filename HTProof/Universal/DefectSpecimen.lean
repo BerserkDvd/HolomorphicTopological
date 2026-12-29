@@ -5,99 +5,140 @@ public import HTProof.Universal.DefectPlaced
 /-!
 # Holomorphic insertion into the exterior integrand
 
-Section 7, U8(d). Every allowed jet of the integrated exterior test
-is the absolutely convergent integral of the corresponding ambient
-jet. The differentiations act on the exterior propagators as well
-as on the uncontracted test fields.
+Layer U, for section 7 of `SPEC.md`, U8(d). Let `F` be a function of the positions of all vertices
+of a connected graph which decays outside the set `C` of vertices (`DecaysOutside`), and let the
+vertices in `C` move together along an orbit `O`. A holomorphic derivative of the integral of `F`
+over the orbit and over the positions of the other vertices is the absolutely convergent integral of
+the corresponding derivative of `F` (`placed_jet`). Here the vertices on the defect are
+differentiated only along the defect.
+
+In this way the polynomials in the momenta of the vertices in `C` act on `F` (`placedAction`). The
+integral of `F` over the positions of the other vertices is represented by a test form with compact
+support in one position, and the polynomials act on this test form (`orbitAction`) as they do on `F`
+(`placed_probe`). So the cutoff in the choice of the test form is absent from the result.
+
+For the exterior test of a graph (`exteriorScalar`) the derivatives act on the propagators of the
+edges outside `C` and on the test form.
 -/
 
 @[expose] public section
 noncomputable section
 namespace HTProof.Graph.Defect
-open MeasureTheory SplitPositions FibreEnvelope
+open MeasureTheory FibreEnvelope
 open scoped Classical
-variable {n m h t r s k : ℕ} (D : Finset (Fin n)) (G : Graph n m) (C : Finset (Fin n))
-  {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
-  [MeasurableSpace W] [BorelSpace W]
-  (u : Fin k → Fin m × Fin (h+r)) (a : TestForm n (h+r) (t+s))
-  (y : Grassmann (Dir (innerMarks D C) (G.edgeSet C).card h t r s))
-  (τ : ↥(G.edgeSet C)ᶜ → ℝ)
+variable {n m h t r s : ℕ} (D C : Finset (Fin n))
+  {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W]
+  (F : Positions n (h+r) (t+s) → ℂ) (O : Orbit (innerMarks D C) h t r s W)
 
-def exteriorScalar (x : Positions n (h+r) (t+s)) :=
-  externalTest D G C u (a x) (x,frozen (G.edgeSet C) τ) y
+/-- The derivative of `F` along a word of holomorphic directions of the vertices in `C`, with these
+vertices at the point `z.1` of the orbit and the others at `z.2`. -/
+def placedJet (l : List (Fin C.card × Fin (h+r))) (z : W × Spectators D C h t r s) : ℂ :=
+  positionWord (l.map (placed C)) F (place D C h t r s (O.ρ z.1,z.2))
 
-variable (O : Orbit (innerMarks D C) h t r s W) (μ : Measure W) [μ.IsAddHaarMeasure]
+/-- The derivatives commute with a constant factor. -/
+theorem placedJet_smul (c : ℂ) (l : List (Fin C.card × Fin (h+r))) :
+    placedJet D C (c • F) O l = c • placedJet D C F O l := by
+  funext z
+  rw [placedJet,positionWord_smul]
+  rfl
 
-def exteriorJet (l : List (Fin C.card × Fin (h+r))) (z : W × Spectators D C h t r s) :=
-  positionWord (l.map (placed C)) (exteriorScalar D G C u a y τ)
-    (place D C h t r s (O.ρ z.1,z.2))
+section Actions
 
-local instance : @BorelSpace (Spectators D C h t r s) _
-    (MeasureSpace.toMeasurableSpace) := Prod.borelSpace
+variable [MeasurableSpace W] (μ : Measure W)
 
-private theorem restMeasure {p : ℕ} (i : Fin p → Fin n) :
-    (volume : Measure (Rest i → Space h t)).IsAddHaarMeasure ∧
-      SigmaFinite (volume : Measure (Rest i → Space h t)) :=
-  ⟨Measure.pi.isAddHaarMeasure (fun _ : Rest i => (volume : Measure (Space h t))),
-    Measure.pi.sigmaFinite (fun _ : Rest i => (volume : Measure (Space h t)))⟩
+/-- The action of a polynomial in the momenta of the vertices in `C` on `F`: a monomial gives the
+integral of the corresponding derivative over the orbit and the positions of the other vertices. -/
+def placedAction : Module.Dual ℂ (Momenta C.card h r) :=
+  (MvPolynomial.basisMonomials _ ℂ).constr ℂ fun d =>
+    ∫ z, placedJet D C F O (Finsupp.toMultiset d).toList z ∂(μ.prod volume)
 
-private theorem prod_haar {A B : Type} [NormedAddCommGroup A] [NormedAddCommGroup B]
-    [MeasurableSpace A] [MeasurableSpace B] [BorelSpace A] [BorelSpace B]
-    [SecondCountableTopology A] [SecondCountableTopology B]
-    [SigmaCompactSpace A] [SigmaCompactSpace B]
-    (ma : Measure A) (mb : Measure B)
-    (_ha : ma.IsAddHaarMeasure) (_hb : mb.IsAddHaarMeasure) :
-    (ma.prod mb).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure ma mb
+/-- The action of a monomial. -/
+theorem placed_monomial (d : Fin C.card × Fin (h+r) →₀ ℕ) :
+    placedAction D C F O μ (MvPolynomial.monomial d 1) =
+      ∫ z, placedJet D C F O (Finsupp.toMultiset d).toList z ∂(μ.prod volume) :=
+  Module.Basis.constr_basis (MvPolynomial.basisMonomials _ ℂ) ℂ _ d
 
-theorem spectatorsMeasure :
-    (volume : Measure (Spectators D C h t r s)).IsAddHaarMeasure ∧
-      SFinite (volume : Measure (Spectators D C h t r s)) := by
-  obtain ⟨ha,ha'⟩ := restMeasure (h := h) (t := t) (takeVertex C)
-  obtain ⟨hb,hb'⟩ := restMeasure (h := r) (t := s) (takeFree D C)
-  exact ⟨Measure.prod.instIsAddHaarMeasure
-    (volume : Measure (Rest (takeVertex C) → Space h t))
-    (volume : Measure (Rest (takeFree D C) → Space r s)),inferInstanceAs
-    (SFinite ((volume : Measure (Rest (takeVertex C) → Space h t)).prod
-      (volume : Measure (Rest (takeFree D C) → Space r s))))⟩
+/-- The action is linear in `F` for constant factors. -/
+theorem placedAction_smul (c : ℂ) :
+    placedAction D C (c • F) O μ = c • placedAction D C F O μ := by
+  refine (MvPolynomial.basisMonomials _ ℂ).ext fun d => ?_
+  rw [LinearMap.smul_apply,MvPolynomial.coe_basisMonomials,placed_monomial,placed_monomial,
+    placedJet_smul]
+  exact integral_smul c _
 
-theorem exterior_jet (hg : G.Connected) (ha : IsTestData a) (ht : ∀ e, 0 < τ e)
-    (l : List (Fin C.card × Fin (h+r))) (hl : ∀ i ∈ l, Allowed (innerMarks D C) h r i) :
-    Integrable (exteriorJet D G C u a y τ O l) (μ.prod volume) ∧
+/-- The action of a polynomial in the momenta on a function `g` of the positions of the vertices in
+`C`: a monomial gives the integral of the corresponding derivative over the orbit. -/
+def orbitAction (g : Positions C.card (h+r) (t+s) → ℂ) :
+    Module.Dual ℂ (Momenta C.card h r) :=
+  (MvPolynomial.basisMonomials _ ℂ).constr ℂ fun d =>
+    ∫ z, positionWord (Finsupp.toMultiset d).toList g (fun _ => O.e z) ∂μ
+
+/-- The action of a monomial. -/
+theorem orbit_monomial (g : Positions C.card (h+r) (t+s) → ℂ)
+    (d : Fin C.card × Fin (h+r) →₀ ℕ) :
+    orbitAction D C O μ g (MvPolynomial.monomial d 1) =
+      ∫ z, positionWord (Finsupp.toMultiset d).toList g (fun _ => O.e z) ∂μ :=
+  Module.Basis.constr_basis (MvPolynomial.basisMonomials _ ℂ) ℂ _ d
+
+end Actions
+
+/-- Along an orbit the vertices in `C` have the same position. -/
+theorem Orbit.parallel_shift {C : Finset (Fin n)} (O : Orbit (innerMarks D C) h t r s W) (w : W) :
+    parallel D C (O.ρ w) := fun i j => (O.shift _ i).trans (O.shift _ j).symm
+
+variable [FiniteDimensional ℝ W] [MeasurableSpace W] [BorelSpace W] (μ : Measure W)
+  [μ.IsAddHaarMeasure] {G : Graph n m} {C F} (hF : DecaysOutside G C F) (hg : G.Connected)
+
+include hF hg
+
+/-- **The derivatives pass under the integral** over the orbit and the positions of the
+spectators. -/
+theorem placed_jet (O : Orbit (innerMarks D C) h t r s W) (l : List (Fin C.card × Fin (h+r)))
+    (hl : ∀ i ∈ l, Allowed (innerMarks D C) h r i) :
+    Integrable (placedJet D C F O l) (μ.prod volume) ∧
       differentiate (velocity (innerMarks D C) h t r s) l
-        (O.average μ (smear D G C u a y τ)) 0 =
-      ∫ z, exteriorJet D G C u a y τ O l z ∂(μ.prod volume) := by
-  let ν := (volume : Measure (Spectators D C h t r s))
-  have hh : ν.IsAddHaarMeasure := (spectatorsMeasure D C).1
-  have hs : SFinite ν := (spectatorsMeasure D C).2
-  have hij : (μ.prod ν).IsAddHaarMeasure := prod_haar μ ν inferInstance hh
-  obtain ⟨g,hg',hf⟩ := observed D G C u a y τ hg ha ht (μ.prod ν) (shifted D C O.ρ)
-    (shifted_inj D C O.ρ O.injective) (fun w => by
-      change parallel D C (0 + O.ρ w.1)
-      rw [zero_add]
-      exact fun i j => (O.shift _ i).trans (O.shift _ j).symm)
-  let F := exteriorScalar D G C u a y τ
+        (O.average μ (overSpectators D C F)) 0 =
+      ∫ z, placedJet D C F O l z ∂(μ.prod volume) := by
+  obtain ⟨g,hg',hf,he⟩ := hF.marginal D hg μ O.injective O.parallel_shift
+  obtain ⟨v,c,_,hb⟩ := hF
   let L := evaluateAt D C O
   change Enveloped g (F ∘ L) at hf
-  have he : O.average μ (smear D G C u a y τ) = marginal (μ.prod ν) (F ∘ L) := by
-    funext x
-    exact (integral_prod _ (hg'.integrable hf x)).symm
-  have hp : ∀ i, 0 < frozen (G.edgeSet C) τ i := by
-    intro i
-    unfold frozen
-    split
-    · exact ht _
-    · exact one_pos
-  obtain ⟨v,c,_,hb⟩ := external_bound D G C u a ha hp
-  let V := velocity (innerMarks D C) h t r s
-  let U := horizontal (W × Spectators D C h t r s) V
+  change O.average μ (overSpectators D C F) = FibreEnvelope.marginal _ (F ∘ L) at he
+  let U := horizontal (W × Spectators D C h t r s) (velocity (innerMarks D C) h t r s)
   have hx : differentiate U l (F ∘ L) = positionWord (l.map (placed C)) F ∘ L :=
-    evaluate_word D C O (hb y) l hl
-  have hz : (fun z => differentiate U l (F ∘ L) (0,z)) = exteriorJet D G C u a y τ O l := by
+    evaluate_word D C O hb l hl
+  have hz : (fun z => differentiate U l (F ∘ L) (0,z)) = placedJet D C F O l := by
     funext z
     rw [hx,Function.comp_apply]
     exact congrArg (positionWord (l.map (placed C)) F) (evaluate_origin D C O _ _)
   rw [← hz,he,word_marginal hg' hf]
   exact ⟨hg'.integrable (differentiate_test hf U l) 0,rfl⟩
+
+/-- **A test form in place of the spectators.** The integral of `F` over the positions of the
+spectators has a representative with compact support in one position. The polynomials in the momenta
+act on it as on `F`. -/
+theorem placed_probe (O : Orbit (innerMarks D C) h t r s W)
+    (b : Grassmann (PosDir C.card (h+r) (t+s))) :
+    ∃ (B : Probe C.card h t r s) (g : Positions C.card (h+r) (t+s) → ℂ),
+      Representative (innerMarks D C) (overSpectators D C F) b B ∧
+      (∀ x, B.a x = g x • b) ∧ BoundedDerivs g ∧
+      ∀ P ∈ allowedSpan (innerMarks D C) h r,
+        orbitAction D C O μ g P = placedAction D C F O μ P := by
+  obtain ⟨B,g,hr,hB,hg',⟨K,hK,hz⟩,he⟩ :=
+    O.compact μ _ (hF.average D hg μ O.injective O.parallel_shift) b
+  refine ⟨B,g,hr,hB,Enveloped.boundedDerivs hg',fun P hP => ?_⟩
+  unfold allowedSpan at hP
+  induction hP using Submodule.span_induction with
+  | mem P hP =>
+    obtain ⟨l,hl,rfl⟩ := hP
+    obtain ⟨d,hd,hperm⟩ := variablesOf_monomial l
+    have hw : ∀ i ∈ (Finsupp.toMultiset d).toList, Allowed (innerMarks D C) h r i :=
+      fun i hi => hl i (hperm.mem_iff.mp hi)
+    rw [hd,orbit_monomial,placed_monomial,O.average_jet μ hg' hK hz _ hw,he]
+    exact (placed_jet D μ hF hg O _ hw).2
+  | zero => rw [map_zero,map_zero]
+  | add x z _ _ hx hz => rw [map_add,map_add,hx,hz]
+  | smul c x _ hx => rw [map_smul,map_smul,hx]
 
 end HTProof.Graph.Defect
 end

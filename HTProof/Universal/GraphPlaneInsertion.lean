@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Universal.GraphPlaneOperator
 public import HTProof.Universal.GraphPlaneWeight
 
 /-!

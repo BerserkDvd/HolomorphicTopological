@@ -3,11 +3,13 @@ module
 public import HTProof.Fields.LambdaWindow
 
 /-!
-# Varying one vertex in the standard concatenation
+# Replacing the word at one vertex
 
-F2. Split the other vertices into those before and after the
-variable vertex. The two fixed lists then work simultaneously for
-all lengths of the varying word, also at either end.
+Layer F, for statement F2 of `SPEC.md`, section 4, for inputs with momenta. The letters of a tuple
+`x` of words are written in the list of `LambdaWindow.lean`: the words before the vertex `v`, a word
+`y`, and the words after `v`. `reads_updated`: this is the list of the letters of the tuple in which
+the word at `v` is replaced by `y`. The letters before and after `v` are the same for all words `y`,
+of any length.
 -/
 
 @[expose] public section
@@ -26,6 +28,9 @@ variable {u : Fin k → Fin (n+1)} {w : Fin m → Fin (n+1)} {v : Fin (n+1)}
   (hu : ∀ i, u i < v) (hw : ∀ i, v < w i)
 
 include hu hw in
+/-- Let the vertices of the letters before the middle list be less than `v` and those of the letters
+after it greater than `v`, each in weakly increasing order. Then the vertices of the letters of the
+whole list are in weakly increasing order. -/
 theorem owners_mono (h₁ : Monotone u) (h₂ : Monotone w) (l : ℕ) :
     Monotone (owners u v w l) := by
   intro i j
@@ -59,6 +64,8 @@ variable (x : Fin (n+1) → JetWord ι H) (y : JetWord ι H)
   (se : ∀ i, i < v → ∃ j, e j = i) (sd : ∀ i, v < i → ∃ j, d j = i)
 
 include he hd se sd in
+/-- **The letters of the list at every vertex** are those of the tuple in which the word at the
+vertex `v` is replaced by `y`. -/
 theorem reads_updated (i : Fin (n+1)) :
     Reads (owners (e ∘ JetWord.owner (x ∘ e)) v (d ∘ JetWord.owner (x ∘ d)) y.len)
       (join (labels (x ∘ e)) y.label (labels (x ∘ d)))

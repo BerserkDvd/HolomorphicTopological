@@ -3,11 +3,22 @@ module
 public import HTProof.Analysis.BoxResidue
 
 /-!
-# First nonzero boundary traces of an additive box function
+# Additive functions of boxes and their first nonzero trace
 
-On a box where all lower-dimensional sets of vanishing coordinates
-have zero defect, shrinking those coordinates leaves the defect fixed.
-This determines the integrated inner flux without a pointwise limit.
+Layer A, for statement U8(d) of `SPEC.md` with a defect (section 7). Let `F(a, b)` be a function of
+the boxes `∏_i (a_i, b_i]` in the cube `(0, L]^ι` which is additive when a box is cut (`Splits`).
+Let `zeros a` be the set of the sides which touch zero. The trace of `F` at the box is the limit of
+its values when the upper endpoints of these sides are replaced by a common value `r → 0`
+(`BoxTrace.shrink`).
+
+* If `F` vanishes on every box with fewer zeros, that is, with a proper subset of `zeros a`, the
+  trace is the value `F(a, b)` itself (`Splits.first`).
+* If `F` vanishes on the boxes without zeros, and all traces for nonempty subsets of `zeros a` are
+  zero, then `F(a, b) = 0` (`Splits.vanish_below`).
+* Let `F` be the flux of a form through the faces of a box away from zero, minus the integral of its
+  differential (`BoxTrace.defect`). If its trace is `z`, the integrals over the faces at the small
+  height `r` tend to `z` (`inner_of_defect`). This is the converse of `tendsto_defect` in
+  `BoxResidue.lean`.
 -/
 
 @[expose] public section
@@ -18,6 +29,9 @@ open scoped Classical
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {L : ℝ}
   {a b : ι → ℝ} {F : (ι → ℝ) → (ι → ℝ) → ℂ}
 
+/-- **The first nonzero trace.** Let the additive function `F` vanish on all boxes whose set of
+zeros is a proper subset of `zeros a`. Then the value of `F` does not change if the sides which
+touch zero shrink. So the trace at the box is `F a b`. -/
 theorem Splits.first (hF : Splits L F) (h : Valid L a b)
     (hzero : ∀ x y, Valid L x y → zeros x ⊂ zeros a → F x y = 0) :
     Tendsto (fun r => F a (shrink a b r)) (𝓝[>] 0) (𝓝 (F a b)) := by
@@ -65,6 +79,8 @@ theorem Splits.first (hF : Splits L F) (h : Valid L a b)
   unfold shrink
   simpa only [← he, mem_zeros] using aux S (Finset.Subset.refl _)
 
+/-- **An additive function vanishes on a box** if it vanishes on the boxes away from zero and all
+its traces for the nonempty subsets of `zeros a` are zero. -/
 theorem Splits.vanish_below (hF : Splits L F) (h : Valid L a b)
     (hin : ∀ x y, Valid L x y → zeros x = ∅ → F x y = 0)
     (hl : ∀ x y, Valid L x y → (zeros x).Nonempty → zeros x ⊆ zeros a →
@@ -83,6 +99,10 @@ section
 variable {m : ℕ} {a b : Fin (m+1) → ℝ}
   {F : Fin (m+1) → ℝ → (Fin m → ℝ) → ℂ} {g : (Fin (m+1) → ℝ) → ℂ}
 
+/-- **The flux through the faces at a small height.** Let the flux through the faces away from zero
+minus the integral of the differential, `defect F g`, have the limit `z` when the sides which touch
+zero shrink. Then the integrals over the faces at the small height `r`, `inner F a b r`, tend to
+`z`. The other faces and the volume do not contribute in the limit. -/
 theorem inner_of_defect (hF : FaceIntegrable L F) (hg : IntegrableOn g (cube _ L))
     (h : Valid L a b) (hs : (zeros a).Nonempty) {z : ℂ}
     (hz : Tendsto (fun r => defect F g a (shrink a b r)) (𝓝[>] 0) (𝓝 z)) :
