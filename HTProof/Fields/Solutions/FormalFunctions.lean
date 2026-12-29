@@ -1,10 +1,9 @@
 module
 
-public import HTProof.Fields.AffineRelation
 public import HTProof.Analysis.TensorCoefficients
+public import HTProof.Fields.AffineRelation
 public import HTProof.Fields.QuantumAffineTest
-public import HTProof.Fields.QuantumFlow
-public import HTProof.Fields.Solutions.InfinitesimalParameters
+public import HTProof.Fields.QuantumOddSum
 
 /-!
 # Functions on the formal space of the couplings

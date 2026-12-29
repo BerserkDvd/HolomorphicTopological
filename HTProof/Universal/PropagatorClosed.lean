@@ -11,12 +11,13 @@ public import Mathlib.Analysis.Calculus.FDeriv.Pow
 /-!
 # The mixed propagator is closed
 
-Statement U0(a) of `SPEC.md` is proved here as `HTProof.u0a`. No field appears.
+Layer U. Statement U0(a) of `SPEC.md`, section 1, is proved here as `HTProof.u0a`, and the first
+equation of U0(c) as `HTProof.u0c`.
 
-The forms `dy^a` and `ds^b` of `HTProof.Universal.Propagator` are shown to be the differentials
-of the functions `y^a` and `s^b` (`d_yCoord`, `d_sCoord`), hence closed. Their ordered product is
-then closed, and the differential of the weight is a combination of the `dy^a` and `ds^b`, each
-of which annihilates the product.
+The forms `dy^a` and `ds^b` of `Universal/Propagator.lean` are shown to be the differentials of the
+functions `y^a` and `s^b` (`d_yCoord`, `d_sCoord`), hence closed. Their ordered product is then
+closed, and the differential of the weight is a combination of the `dy^a` and `ds^b`, each of which
+annihilates the product.
 -/
 
 @[expose] public section
@@ -223,6 +224,7 @@ theorem d_sCoord (b : Fin T) {p : SpaceTime H T} (hp : 0 < p.2) :
     Form.d (frame H T) (Form.ofFun (sCoord b)) p = ds b p := by
   rw [d_ofFun_eq_sym (hasFDerivAt_sCoord b hp), sym_sD b hp]
 
+/-- The function `y^a = x̄^a/t` is twice continuously differentiable where `t ≠ 0`. -/
 theorem contDiffAt_yCoord (a : Fin H) {p : SpaceTime H T} (hp : p.2 ≠ 0) :
     ContDiffAt ℝ 2 (yCoord a) p := by
   have hne : (ct p : ℂ) ≠ 0 := by simpa using hp
@@ -234,6 +236,7 @@ theorem contDiffAt_yCoord (a : Fin H) {p : SpaceTime H T} (hp : p.2 ≠ 0) :
   rw [hfun]
   exact h
 
+/-- The function `s^b = x^ℝ_b/√t` is twice continuously differentiable where `t > 0`. -/
 theorem contDiffAt_sCoord (b : Fin T) {p : SpaceTime H T} (hp : 0 < p.2) :
     ContDiffAt ℝ 2 (sCoord b) p := by
   have hb : ContDiffAt ℝ 2 (fun q : SpaceTime H T => q.1.2 b) p :=

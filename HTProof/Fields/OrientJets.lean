@@ -1,7 +1,7 @@
 module
 
+public import HTProof.Fields.NestedJets
 public import HTProof.Universal.GraphOrientation
-public import HTProof.Fields.ReorderJets
 
 /-!
 # Interchanging the ends of contractions

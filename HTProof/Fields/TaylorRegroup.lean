@@ -3,11 +3,12 @@ module
 public import HTProof.Fields.TaylorCuts
 
 /-!
-# Regrouping a truncated Taylor series by total arity
+# A double sum, sorted by the total length of the tuples
 
-Layer D, for D3. The outer tuple has at least one ordinary
-input, the inner tuple has at least two inputs and their
-combined order is strictly below the nilpotence bound.
+Layer A of `SPEC.md` by content: no graph and no field appears here. It is used for statement D3.
+Let `F i j` be zero for `i = 0`, for `j < 2` and for `i + j ≥ b`. Its sum over all `i` and `j` is
+sorted by `i + j` (`regroup`). For the sums over tuples in `TaylorCuts.lean` the result is a sum
+over the tuples of each length and the subsets of their positions (`regroup_cuts`).
 -/
 
 @[expose] public section
@@ -20,6 +21,7 @@ open scoped Classical
 variable {β M : Type} [Fintype β] [AddCommGroup M] [Module ℂ M]
 
 omit [Module ℂ M] in
+/-- The double sum, sorted by `i + j`. -/
 theorem regroup (F : ℕ → ℕ → M) (b : ℕ)
     (hz : ∀ i j, i = 0 ∨ j < 2 ∨ b ≤ i+j → F i j = 0) :
     ∑ i ∈ Finset.range (b-3), ∑ j ∈ Finset.range (b-2), F (i+1) (j+2) =
@@ -61,6 +63,7 @@ theorem regroup (F : ℕ → ℕ → M) (b : ℕ)
     change F (i+1) (j+2) = F (i+j+3-(j+2)) (j+2)
     rw [show i+j+3-(j+2) = i+1 by omega]
 
+/-- The same for sums over pairs of tuples. -/
 theorem regroup_cuts (K : Family β M) (b : ℕ)
     (hz : ∀ i j e g, i = 0 ∨ j < 2 ∨ b ≤ i+j → K i j e g = 0) :
     ∑ i ∈ Finset.range (b-3), ∑ j ∈ Finset.range (b-2), weight K (i+1) (j+2) =

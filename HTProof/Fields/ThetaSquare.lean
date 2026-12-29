@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Fields.GradedSquare
 public import HTProof.Fields.ThetaOutput
 
 /-!

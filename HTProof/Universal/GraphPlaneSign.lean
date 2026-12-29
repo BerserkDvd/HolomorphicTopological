@@ -1,5 +1,7 @@
 module
 
+public import HTProof.Universal.GraphCollisionTimeSign
+public import HTProof.Universal.GraphPlaneCorner
 public import HTProof.Universal.GraphPlaneOrder
 
 /-!

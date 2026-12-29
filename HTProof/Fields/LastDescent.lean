@@ -1,7 +1,7 @@
 module
 
 public import HTProof.Fields.ExteriorTotal
-public import HTProof.Fields.ActiveBlock
+public import HTProof.Fields.LastAmplitude
 
 /-!
 # The marked amplitude on local jet classes

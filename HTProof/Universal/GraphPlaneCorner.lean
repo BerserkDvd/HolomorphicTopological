@@ -1,7 +1,7 @@
 module
 
-public import HTProof.Universal.GraphPlaneFactor
-public import HTProof.Universal.GraphCornerLimit
+public import HTProof.Analysis.BoxSlices
+public import HTProof.Universal.GraphCornerRay
 
 /-!
 # The two marked times in a split graph

@@ -1,6 +1,6 @@
 name = "HTProof"
-version = "0.1.0"
-description = "Bulk holomorphic-topological quantum field theories"
+version = "0.2.0"
+description = "Holomorphic-topological quantum field theories, with or without a defect"
 license = "Apache-2.0"
 defaultTargets = ["HTProof"]
 

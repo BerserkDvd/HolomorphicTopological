@@ -4,10 +4,13 @@ public import HTProof.Universal.GraphQuadraticTheorem
 public import HTProof.Universal.GraphInsertionTrace
 
 /-!
-# The same orientation for U7 and U8(d)
+# The signs of U7 and U8(d) agree
 
-For a Laman pair, the inner time degree and the dimension of the
-quotient position space force the two block signs to agree.
+Layer U, for statement U7 of `SPEC.md`, section 3. The proof of the quadratic identities gives the
+sign `Graph.quadraticSign`, and the limit of the lower faces in U8(d) gives the sign
+`Graph.insertionSign`. They are equal, if the induced graph on the set `C` of vertices and the
+contracted graph are both Laman (`Graph.quadraticSign_eq_insertionSign`). So U7 and U8(d) hold with
+the same sign `σ(Γ, S)`.
 -/
 
 @[expose] public section
@@ -36,6 +39,7 @@ private theorem block_parity {d s r a b : ℕ} (hd : 0 < d)
 
 variable {n m H T : ℕ} (G : Graph (n + 1) (m + 1)) {C : Finset (Fin (n + 1))}
 
+/-- **The two signs are equal**, if the induced graph on `C` and the contracted graph are Laman. -/
 theorem quadraticSign_eq_insertionSign (hd : 0 < H + T) (hC : C ∈ G.properLamanSets H T)
     (hq : (G.contract C).Laman H T) :
     G.quadraticSign C (H + T) = G.insertionSign C (H + T) := by

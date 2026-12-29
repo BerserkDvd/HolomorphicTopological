@@ -7,13 +7,16 @@ public import HTProof.Fields.QuantumFirstOrder
 /-!
 # The main theorems for bulk theories
 
-Statements D1–D5 of `SPEC.md`, for the sums over graphs with the signs of section 4.3.
+Layer D, for statements D1 to D5 of `SPEC.md`, section 5, for the sums over graphs with the signs of
+section 4.3.
 
 * `offShell`: for every coupling `g` the regulated sums have a limit at every scale `L > 0`, and the
   left side of the master equation is the derivative of the effective action along eta.
 * `solve`, `Solution.heat`, `Solution.master`: if `η(g) = 0`, the master equation holds at every
   scale.
-* `solution_iff`: if the master equation holds at one scale `L > 0`, then `η(g) = 0`.
+* `solution_iff`: if the master equation holds at one scale `L > 0`, then `η(g) = 0`. By
+  `solution_iff_regulated` this follows also from the limits of the regulated sums for one
+  presentation of `g` by words.
 * `firstOrder`, `bothParities`: at a zero of eta a perturbation of first order solves the master
   equation if and only if the differential of D5 is zero on it.
 
@@ -38,14 +41,18 @@ variable {ι R : Type} [Ring R] [Algebra ℂ R] {H T : ℕ}
 abbrev signed (H T : ℕ) (P : Parameters R) :=
   P.withLoop (PairingData.loopSign (H + T))
 
-/-- The master equation on all test fields, at a *single* scale. `wickDefect` is its left side. -/
+/-- **The master equation at the scale `L`** on all test fields. `PairingData.wickDefect` is its
+left side. -/
 def Master (L : ℝ) : Prop :=
   ∀ ⦃σ J : Type⦄ [LinearOrder σ] [Fintype σ] [Fintype J] (φ : TestField G.odd H T σ J),
     G.wickDefect φ P g hG hd L = 0
 
-/-- D1 through D3 before imposing the master equation. -/
+/-- Statements D1 to D3 for a coupling `g`, without an equation on `g`. -/
 structure OffShell : Prop where
+  /-- D1. The vector field squares to zero: the coefficient of `θ` in `η(g + θ η(g))` is zero. -/
   square : G.variation hd hG (signed H T P) g (G.eta hd hG (signed H T P) g) = 0
+  /-- D1 for functions. The differential along eta on the natural functions of the couplings squares
+  to zero. -/
   functions : ∀ F, differential G hd hG (differential G hd hG F) = 0
   /-- D2(a). Every integral in the regulated action converges absolutely, jointly in the positions
   and the times. A divergent integral would be zero in Lean, so this is not implied by `limits`. It
@@ -57,6 +64,7 @@ structure OffShell : Prop where
     (φ : TestField G.odd H T σ J) (X : G.Presentation P (H+T) g) (s : ℕ → ℂ) (b : ℕ) {ε : ℝ},
     0 < ε → ∀ (L : ℝ), ∀ d ∈ (G.weightedExpansion φ P.hbar X.word X.parity X.coeff s b).support,
       TestIntegral.absolute ε L d
+  /-- D2(c). For `L → 0` the effective action tends to the integral of `g`. -/
   smallScale : ∀ {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
     (φ : TestField G.odd H T σ J) {N : Type} [AddCommGroup N] [Module ℂ N] [TopologicalSpace N]
     [IsTopologicalAddGroup N] [ContinuousSMul ℂ N] (p : Response σ R →ₗ[ℂ] N),
@@ -76,12 +84,14 @@ structure OffShell : Prop where
     Tendsto (fun ε => p (IntegralSum.value (TestIntegral.defect ε L)
       (G.weightedExpansion φ P.hbar X.word X.parity X.coeff (masterOrder (H+T)) b)))
       (𝓝[>] 0) (𝓝 (p (G.wickDefect φ P g hG hd L)))
+  /-- D3. The left side of the master equation is minus the coefficient of `θ` on the right in the
+  effective action at `g + θ η(g)`. -/
   ward : ∀ {σ J : Type} [LinearOrder σ] [Fintype σ] [Fintype J]
     (φ : TestField G.odd H T σ J) (L : ℝ), 0 < L →
     G.wickDefect φ P g hG hd L = -(coeff P.parity).lTensor _
       (G.wickAction φ P.extend (G.shiftCoupling P g (G.eta hd hG (signed H T P) g)) hG hd L)
 
-/-- D1 through D3 hold for every coupling, with no equation on `g`. -/
+/-- **Statements D1 to D3 hold for every coupling.** -/
 theorem offShell : OffShell G hd hG P g where
   square := G.eta_square hd hG _ _
   functions := Quantum.differential_sq hd hG
@@ -97,14 +107,20 @@ theorem offShell : OffShell G hd hG P g where
       X.homogeneous X.presents hL p⟩
   ward φ _ hL := G.wickDefect_variation φ P g hG hd hL
 
-/-- D4. Linear coordinates suffice, including for infinite-dimensional interactions. -/
+/-- **A criterion with linear functions** (D4). The master equation holds at the scale `L` if and
+only if the derivatives along eta of all linear functions of the coupling are zero at `g`. The space
+of interactions can have infinite dimension. -/
 theorem master_iff_linear (L : ℝ) (hL : 0 < L) :
     Master G hd hG P g L ↔ ∀ p, atPoint (signed H T P) g
       (differential G hd hG (linearFamily G p)) = 0 :=
   (G.wick_consistency P g hG hd L hL).symm.trans
     (linear_mc_iff (P := signed H T P) hd hG g).symm
 
-/-- The heat and master limits for all linear tests, presentations and nilpotence bounds. -/
+/-- **The effective action exists and satisfies the master equation in the limit.** For every test
+field there are elements `W L`, for the scales `L`, such that for every presentation of `g` by words
+the regulated sums tend to `W L` for `ε → 0`, and their anomalies tend to zero. For `L → 0` the
+`W L` tend to the integral of `g`. The limits are stated after an arbitrary linear map `p` to a
+topological vector space. -/
 def Heat : Prop :=
   ∀ ⦃σ J : Type⦄ [LinearOrder σ] [Fintype σ] [Fintype J] (φ : TestField G.odd H T σ J),
     ∃ W : ℝ → Response σ R, ∀ {N : Type} [AddCommGroup N] [Module ℂ N] [TopologicalSpace N]
@@ -119,8 +135,10 @@ def Heat : Prop :=
           (G.weightedExpansion φ P.hbar X.word X.parity X.coeff
             (masterOrder (H + T)) b))) (𝓝[>] 0) (𝓝 0)
 
-/-- D5. The perturbed graph equation, the tangent kernel and the scalar jet test
-are equivalent for an actual increment in a stable square-zero ideal. -/
+/-- **Perturbations of first order** (D5). Let `x` be a perturbation of a solution `g` with
+coefficients in an ideal with square zero. The master equation holds for `g + x` at the scale `L` if
+and only if the linear part of eta at `g` is zero on `x`. This can be tested with the linear
+functions of the coupling. -/
 theorem firstOrder (g : G.SpaceAt (signed H T P) (H + T)) (hg : G.eta hd hG (signed H T P) g = 0)
     (J : Infinitesimals (signed H T P)) (x : G.Direction J (H + T)) (L : ℝ) (hL : 0 < L) :
     (Master G hd hG P (G.perturb (P := signed H T P) g J x) L ↔ G.linearPart hd hG g J x = 0) ∧
@@ -138,8 +156,7 @@ theorem firstOrder (g : G.SpaceAt (signed H T P) (H + T)) (hg : G.eta hd hG (sig
   intro p
   rw [jet_apply, (linear_mc_iff (P := signed H T P) hd hG g).mpr hg p, sub_zero]
 
-/- Changing ℏ commutes with adjoining an odd generator. Use equality here
-because the new ℏ is defined using the algebra map into the extension. -/
+/-- The change of the loop parameter commutes with the extension by an odd parameter. -/
 private theorem signed_extend :
     (signed H T P).extend = signed H T P.extend := by
   have h : (signed H T P).extend.hbar = (signed H T P.extend).hbar :=
@@ -154,7 +171,11 @@ private theorem same_zero {A B : Parameters R} (e : A = B)
   rw [Subtype.ext h]
 
 set_option maxHeartbeats 600000 in
-/-- D5 with Wick signs, using one odd generator or their even product. -/
+/-- **Perturbations of both parities** (D5). Let `h` be an interaction with coefficients in the
+parameters, of the total parity `H+T+1` or `H+T`. In the first case it is multiplied by a new odd
+parameter, in the second case by the product of two new odd parameters. The perturbation of a
+solution `g` by this term satisfies the master equation at the scale `L` if and only if the
+differential of `h` is zero. -/
 theorem bothParities (hg : G.eta hd hG (signed H T P) g = 0)
     (h : In G.odd H ⊗[ℂ] R) (L : ℝ) (hL : 0 < L) :
     (∀ ho : G.homogeneous P (H+T+1) h,
@@ -184,16 +205,17 @@ theorem bothParities (hg : G.eta hd hG (signed H T P) g = 0)
     exact (G.consistency_at S.extend.extend (G.dualPerturb S g h he) hG hd L hL).trans
       (G.dual_consistency hd hG S g h hg he L hL)
 
-/-- A bulk solution requires just the signed equation. All analytic and
-algebraic consequences below are derived from it. -/
+/-- **A solution** is a coupling `g` with `η(g) = 0`, where eta is taken at the parameters
+`signed H T P`. All theorems about solutions in this file are derived from this equation. -/
 structure Solution : Prop where
   zero : G.eta hd hG (signed H T P) g = 0
 
-/-- Construct a solution from the collision vector field. -/
+/-- A zero of eta is a solution. -/
 theorem solve (hg : G.eta hd hG (signed H T P) g = 0) :
     Solution G hd hG P g := ⟨hg⟩
 
-/-- Testing all fields at one positive scale also suffices. -/
+/-- **A coupling is a solution if and only if the master equation holds at one scale** `L > 0` on
+all test fields (D4). -/
 theorem solution_iff (L : ℝ) (hL : 0 < L) :
     Solution G hd hG P g ↔ Master G hd hG P g L :=
   Iff.trans ⟨Solution.zero, solve G hd hG P g⟩ (G.wick_consistency P g hG hd L hL)
@@ -202,7 +224,7 @@ namespace Solution
 
 variable {G hd hG P} {g : G.SpaceAt (signed H T P) (H+T)}
 
-/-- In particular the Ward identity holds at the solution. -/
+/-- The statements D1 to D3 for all couplings (`OffShell`) hold in particular for a solution. -/
 theorem identities (_s : Solution G hd hG P g) : OffShell G hd hG P g :=
   offShell G hd hG P g
 
@@ -227,8 +249,10 @@ theorem scalars (F : Quantum.Family G) :
     atPoint (signed H T P) g (differential G hd hG F) = 0 :=
   (differential_mc_iff (P := signed H T P) hd hG g).mpr s.zero F
 
-/-- A perturbation in a square-zero ideal solves the master equation at one scale if and only if
-it is closed, and scalar functions detect this (D5). -/
+/-- Let a solution be perturbed by an interaction with coefficients in an ideal with square zero.
+The perturbed coupling satisfies the master equation at one scale `L > 0` if and only if the linear
+part of eta is zero on the perturbation. This can be tested with the linear functions of the
+coupling (D5). -/
 theorem tangent (J : Infinitesimals (signed H T P)) (x : G.Direction J (H+T))
     (L : ℝ) (hL : 0 < L) :
     (Master G hd hG P (G.perturb (P := signed H T P) g J x) L ↔ G.linearPart hd hG g J x = 0) ∧
@@ -236,13 +260,14 @@ theorem tangent (J : Infinitesimals (signed H T P)) (x : G.Direction J (H+T))
       ∀ p, jet G g J (differential G hd hG (linearFamily G p)) x = 0) :=
   firstOrder G hd hG P g s.zero J x L hL
 
-/-- At a solution the first jet of the right derivative of `F` along `x` is the jet of `F` along the
-linear part of eta at `x`. -/
+/-- At a solution the first order of the derivative of `F` along eta, in the direction of the
+perturbation `x`, is the first order of `F` in the direction of the linear part of eta at `x`. -/
 theorem jets (J : Infinitesimals (signed H T P)) (F : Quantum.Family G) (x : G.Direction J (H+T)) :
     jet G g J (rightD G hd hG F) x = oppositeJet G g J F (G.linearPart hd hG g J x) :=
   jet_right G hd hG (P := signed H T P) g J F s.zero x
 
-/-- Inserting an interaction in the right derivative of `F` is inserting its differential in `F`. -/
+/-- At a solution the value of an interaction `a` on the derivative of `F` along eta is the value of
+its differential on `F` (`Quantum.insertion`). -/
 theorem insertion (F : Quantum.Family G) (a : In G.odd H ⊗[ℂ] R) :
     Quantum.insertion G (P := signed H T P) g a (rightD G hd hG F) =
       Quantum.insertion G (P := signed H T P) g (G.differential hd hG (P := signed H T P) g a) F :=
@@ -250,8 +275,9 @@ theorem insertion (F : Quantum.Family G) (a : In G.odd H ⊗[ℂ] R) :
 
 end Solution
 
-/-- D4 directly on the regulated sum. One presentation, one valid bound and
-one positive scale suffice. Scalar observations separate the response space. -/
+/-- **A criterion with the regulated sums** (D4). For one presentation of `g` by words, one number
+`b` with `𝔪^b = 0` and one scale `L > 0`: `g` is a solution if and only if the anomalies of the
+regulated sums tend to zero for `ε → 0`, for all test fields and all linear functionals. -/
 theorem solution_iff_regulated (X : G.Presentation P (H+T) g) (b : ℕ) (hb : P.ideal ^ b = ⊥)
     (L : ℝ) (hL : 0 < L) :
     Solution G hd hG P g ↔
@@ -270,8 +296,7 @@ theorem solution_iff_regulated (X : G.Presentation P (H+T) g) (b : ℕ) (hb : P.
     refine (Module.forall_dual_apply_eq_zero_iff ℂ _).mp fun p => ?_
     exact tendsto_nhds_unique (limits.limits φ p X b hb L hL).2 (test φ p)
 
-/-- The simultaneous heat and master limits characterize the signed solution.
-No presentation or nilpotence bound needs to be supplied. -/
+/-- A coupling is a solution if and only if `Heat` holds for it. -/
 theorem solution_iff_heat : Solution G hd hG P g ↔ Heat G P g := by
   refine ⟨Solution.heat, fun heat => ?_⟩
   obtain ⟨X⟩ := G.presentation_exists P (H+T) g

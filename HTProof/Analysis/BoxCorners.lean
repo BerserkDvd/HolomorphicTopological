@@ -41,10 +41,12 @@ noncomputable def onSide (ω : Form (Fin m → ℝ) (Fin m)) (i : Fin m) (L : �
     Form (Fin m → ℝ) (Fin m) :=
   (fun _ => θ i) * (fun x => ω (update x i L))
 
-private noncomputable def kill (i : Fin m) : (Fin m → ℝ) →L[ℝ] (Fin m → ℝ) :=
+/-- The linear map which replaces the coordinate `i` by zero. -/
+noncomputable def kill (i : Fin m) : (Fin m → ℝ) →L[ℝ] (Fin m → ℝ) :=
   ContinuousLinearMap.pi fun j => if j = i then 0 else ContinuousLinearMap.proj j
 
-private theorem update_deriv (i : Fin m) (L : ℝ) (x : Fin m → ℝ) :
+/-- The derivative of the map which gives the coordinate `i` the fixed value `L`. -/
+theorem update_deriv (i : Fin m) (L : ℝ) (x : Fin m → ℝ) :
     HasFDerivAt (fun y => update y i L) (kill i) x := by
   have he : (fun y => update y i L) = fun y => kill i y + Pi.single i L := by
     funext y j
@@ -54,6 +56,14 @@ private theorem update_deriv (i : Fin m) (L : ℝ) (x : Fin m → ℝ) :
     · simp [kill, hj, update_of_ne]
   rw [he]
   exact (kill i).hasFDerivAt.add_const _
+
+/-- The vectors of the other coordinates are not changed. -/
+theorem kill_single {i j : Fin m} (hij : j ≠ i) : kill i (Pi.single j 1) = Pi.single j 1 := by
+  funext p
+  by_cases hp : p = i
+  · subst p
+    simp [kill, Ne.symm hij]
+  · simp [kill, hp]
 
 theorem diffAt_onSide (i : Fin m) (L : ℝ) (h : DiffAt ω (update x i L)) :
     DiffAt (onSide ω i L) x :=
@@ -65,17 +75,11 @@ private theorem mapCoeff_update (i j : Fin m) (hij : j ≠ i) (L : ℝ)
     (h : DiffAt ω (update x i L)) :
     mapCoeff ((coordFrame (Fin m)).deriv j) (fun y => ω (update y i L)) x =
       mapCoeff ((coordFrame (Fin m)).deriv j) ω (update x i L) := by
-  have hk : kill i (Pi.single j 1) = Pi.single j 1 := by
-    funext p
-    by_cases hp : p = i
-    · subst p
-      simp [kill, Ne.symm hij]
-    · simp [kill, hp]
   unfold mapCoeff ofCoeff
   refine Finset.sum_congr rfl fun I _ => ?_
   have hd := ((h I).hasFDerivAt.comp x (update_deriv i L x)).fderiv
   change ((coordFrame (Fin m)).deriv j ((coeff I ω) ∘ fun y => update y i L) x) • _ = _
-  simp only [Frame.deriv, coordFrame, hd, ContinuousLinearMap.comp_apply, hk, map_zero,
+  simp only [Frame.deriv, coordFrame, hd, ContinuousLinearMap.comp_apply, kill_single hij, map_zero,
     mul_zero, add_zero]
 
 theorem d_onSide (i : Fin m) (L : ℝ) (h : DiffAt ω (update x i L)) :

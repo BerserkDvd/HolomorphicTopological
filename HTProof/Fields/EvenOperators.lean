@@ -6,7 +6,7 @@ public import HTProof.Fields.QuantumOddSum
 /-!
 # Elements with even coefficients
 
-Layer F. The coefficients of an element of `M ⊗ R` are
+Layer F, for statement D12 of `SPEC.md`. The coefficients of an element of `M ⊗ R` are
 even if the parity of the parameters does not change it (`HasEvenCoefficients`). Such an element is
 a sum of elements `m ⊗ r` with even parameters `r` (`HasEvenCoefficients.induction`). This property
 is preserved by linear maps on `M` (`HasEvenCoefficients.map`) and by changes of the parameters

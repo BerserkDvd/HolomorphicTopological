@@ -20,8 +20,29 @@ open MeasureTheory Complex Filter Topology BoxTrace
 
 variable {n m H T k : ℕ} {L : ℝ}
 
+/-- The number of pairs of an element of `A` and a smaller element of `B`. -/
 def crossings {N : ℕ} (A B : Finset (Fin N)) : ℕ :=
   ∑ i ∈ A, (B.filter fun j => j < i).card
+
+/-- The number of crossings is additive in the second set. -/
+theorem crossings_union_right {N : ℕ} (A B D : Finset (Fin N)) (h : Disjoint B D) :
+    crossings A (B ∪ D) = crossings A B + crossings A D := by
+  simp only [crossings, Finset.card_filter, Finset.sum_union h, Finset.sum_add_distrib]
+
+/-- Of two different elements one is smaller. -/
+theorem crossings_add_reverse {N : ℕ} (A B : Finset (Fin N)) (h : Disjoint A B) :
+    crossings A B + crossings B A = A.card * B.card := by
+  unfold crossings
+  simp only [Finset.card_filter]
+  rw [Finset.sum_comm (s := B), ← Finset.sum_add_distrib]
+  calc
+    _ = ∑ _i ∈ A, ∑ _j ∈ B, 1 := by
+      refine Finset.sum_congr rfl fun i hi => ?_
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      rcases lt_or_gt_of_ne (show i ≠ j from fun hij =>
+        Finset.disjoint_left.mp h hi (hij.symm ▸ hj)) with hij | hij <;> simp [hij, hij.not_gt]
+    _ = _ := by simp
 
 /-- Number of inversions when placing the relative positions first,
 then the exterior positions, then the root (the last vertex of C). -/

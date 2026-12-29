@@ -1,14 +1,18 @@
 module
 
-public import HTProof.Fields.CouplingSpace
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dual.Basis
 public import Mathlib.LinearAlgebra.TensorProduct.Basis
 
 /-!
-# Detecting the parameter subspace by scalar coefficients
+# Elements of a tensor product and their coefficients
 
-Layer F, for F3 and D4. No finite-dimensionality of the parameter
-algebra is required. Test the second tensor factor against linear
-functionals vanishing on the prescribed subspace.
+Layer A of `SPEC.md` by content: linear algebra, used for statements F3 and D4. For a linear
+functional `p` on `V` let `parameterCoeff p` be the map `M ⊗ V → M` with `x ⊗ y ↦ p(y) x`. An
+element is zero if its images under all these maps are zero (`parameterCoeff_ext`). It lies in `M ⊗
+S`, for a subspace `S` of `V`, if its images are zero for all functionals which vanish on `S`
+(`parameterCoeff_range`). The spaces can have infinite dimension.
 -/
 
 @[expose] public section
@@ -22,6 +26,7 @@ open scoped Classical
 variable {M N V : Type} [AddCommGroup M] [AddCommGroup N] [AddCommGroup V]
   [Module ℂ M] [Module ℂ N] [Module ℂ V]
 
+/-- The map `x ⊗ y ↦ p(y) x`. -/
 def parameterCoeff (p : Module.Dual ℂ V) : M ⊗[ℂ] V →ₗ[ℂ] M :=
   (TensorProduct.rid ℂ M).toLinearMap.comp (p.lTensor M)
 
@@ -35,6 +40,7 @@ theorem parameterCoeff_map (f : M →ₗ[ℂ] N) (p : Module.Dual ℂ V) (z : M 
   | tmul x y => rw [LinearMap.rTensor_tmul,parameterCoeff_tmul,parameterCoeff_tmul,map_smul]
   | add a b ha hb => rw [map_add,map_add,map_add,map_add,ha,hb]
 
+/-- An element is zero if all its coefficients are zero. -/
 theorem parameterCoeff_ext {z : M ⊗[ℂ] V} (h : ∀ p, parameterCoeff p z = 0) : z = 0 := by
   let b := Module.Free.chooseBasis ℂ M
   let c := Module.Free.chooseBasis ℂ V
@@ -51,6 +57,8 @@ theorem parameterCoeff_ext {z : M ⊗[ℂ] V} (h : ∀ p, parameterCoeff p z = 0
   rw [he,h,map_zero,map_zero]
   rfl
 
+/-- An element lies in `M ⊗ S` if its coefficients are zero for all functionals which vanish on `S`.
+-/
 theorem parameterCoeff_range (S : Submodule ℂ V) {z : M ⊗[ℂ] V}
     (h : ∀ p : Module.Dual ℂ V, (∀ y ∈ S, p y = 0) → parameterCoeff p z = 0) :
     z ∈ LinearMap.range (S.subtype.lTensor M) := by

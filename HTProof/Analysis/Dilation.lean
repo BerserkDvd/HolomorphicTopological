@@ -135,6 +135,13 @@ theorem coeff_degree (I : Finset J) (a : Grassmann J) :
     coeff I (degree a) = (I.card : ℂ) * coeff I a :=
   coeff_of_diagonal degree _ degree_monomial I a
 
+/-- A product of fewer one-forms than there are generators has no top component. -/
+theorem coeff_univ_prod_ι_eq_zero (l : List (J → ℂ)) (hl : l.length < Fintype.card J) :
+    coeff Finset.univ (l.map (ExteriorAlgebra.ι ℂ)).prod = 0 := by
+  have h := coeff_degree Finset.univ (l.map (ExteriorAlgebra.ι ℂ)).prod
+  rw [degree_prod, map_smul, smul_eq_mul, Finset.card_univ] at h
+  exact (mul_eq_mul_right_iff.mp h).resolve_left (by exact_mod_cast hl.ne)
+
 theorem coeff_dilate (c : ℂ) (I : Finset J) (a : Grassmann J) :
     coeff I (dilate c a) = c ^ I.card * coeff I a :=
   coeff_of_diagonal (dilate c).toLinearMap _ (dilate_monomial c) I a

@@ -96,7 +96,9 @@ theorem direct_wickJet (hx : x.val.val.Nonempty) (T : ℕ) (P : Jets (Fin l) H) 
 
 variable {A : Type} [Ring A] [Algebra ℂ A] {d : Derivatives H A}
 
-private theorem realize_cast {k k' : ℕ} (e : k = k') (L : Letters d k) (L' : Letters d k')
+/-- The value of a polynomial in the derivatives of the letters does not depend on the form in which
+the number of the letters is written. -/
+theorem realize_cast {k k' : ℕ} (e : k = k') (L : Letters d k) (L' : Letters d k')
     (h : ∀ i, L'.jet (Fin.cast e i) = L.jet i) (P : Jets (Fin k) H) :
     L'.realize (rename (Prod.map (Fin.cast e) id) P) = L.realize P := by
   subst k'

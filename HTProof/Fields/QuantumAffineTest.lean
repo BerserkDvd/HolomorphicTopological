@@ -4,12 +4,16 @@ public import HTProof.Fields.EvenParameter
 public import HTProof.Fields.QuantumOddSum
 
 /-!
-# D5. Square-zero tests of natural functions
+# Four parameters in an affine relation
 
-Four coefficients satisfying the affine relation on an infinitesimal
-ideal form a parameter algebra. Its projections are admissible changes
-of parameters. This lets us deduce exact first-order linearity from
-naturality alone, including multiplication by an even dual number.
+Layer F, for statement D5 of `SPEC.md`, section 5. Let `J` be an ideal of parameters with square
+zero, and let `r` be an even parameter. The elements `x, u, v, w` are in the affine relation if
+`u-x` and `v-x` are in `J` and `w = u + r (v-x)` (`Infinitesimals.Affine`). These quadruples form an
+algebra (`AffineTest.square`), which is an algebra of parameters (`AffineTest.params`), and the four
+components are changes of the parameters (`AffineTest.project`).
+
+So a function of couplings which commutes with changes of the parameters respects the affine
+relation. In `QuantumJet.lean` it follows that such a function is linear to first order.
 -/
 
 @[expose] public section
@@ -24,12 +28,15 @@ open Operator Operator.PairingData TensorProduct
 
 namespace AffineTest
 
+/-- The four places of a quadruple `x, u, v, w`: `origin`, `first`, `second` and `result`. -/
 inductive Corner | origin | first | second | result
 open Corner
 
 variable {R : Type} [Ring R] [Algebra ℂ R] {P : Parameters R}
   (J : Infinitesimals P) {r : R} (he : P.parity r = r)
 
+/-- **The algebra of the quadruples `x, u, v, w` with `u-x` and `v-x` in `J` and
+`w = u + r (v-x)`**, with the operations of each component. -/
 def square (he : P.parity r = r) : Subalgebra ℂ (Corner → R) where
   carrier := {f | J.Affine r (f origin) (f first) (f second) (f result)}
   add_mem' := by
@@ -42,6 +49,7 @@ def square (he : P.parity r = r) : Subalgebra ℂ (Corner → R) where
   mul_mem' := fun hx hy => Infinitesimals.Affine.mul hx hy (P.commute_even he)
   algebraMap_mem' := fun z => J.const r (algebraMap ℂ R z)
 
+/-- The parity of a quadruple, in each component. -/
 def parity : ↥(square J he) →ₐ[ℂ] ↥(square J he) where
   toFun x := ⟨fun i => P.parity (x.val i),by
     have hx : J.Affine r _ _ _ _ := x.prop
@@ -54,12 +62,15 @@ def parity : ↥(square J he) →ₐ[ℂ] ↥(square J he) where
   map_mul' _ _ := Subtype.ext (funext fun _ => map_mul _ _ _)
   commutes' c := Subtype.ext (funext fun _ => P.parity.commutes c)
 
+/-- The ideal of the quadruples with all components in the nilpotent ideal. -/
 def ideal : Ideal ↥(square J he) where
   carrier := {x | ∀ i, x.val i ∈ P.ideal}
   zero_mem' := fun _ => zero_mem _
   add_mem' := fun hx hy i => add_mem (hx i) (hy i)
   smul_mem' := fun _ _ hy i => Ideal.mul_mem_left _ _ (hy i)
 
+/-- The components of an element of the `n`-th power of the ideal of the quadruples are in the
+`n`-th power of the nilpotent ideal. -/
 theorem power (n : ℕ) (x : ↥(square J he)) (hx : x ∈ ideal J he ^ n) :
     ∀ i, x.val i ∈ P.ideal ^ n := by
   induction n generalizing x with
@@ -70,6 +81,7 @@ theorem power (n : ℕ) (x : ↥(square J he)) (hx : x ∈ ideal J he ^ n) :
     · exact fun a ha b hb i => Ideal.mul_mem_mul (ih _ ha i) (hb i)
     · exact fun _ _ ha hb i => add_mem (ha i) (hb i)
 
+/-- **The quadruples as an algebra of parameters.** The loop parameter is the constant quadruple. -/
 def params (he : P.parity r = r) : Parameters ↥(square J he) where
   parity := parity J he
   invol x := Subtype.ext (funext fun _ => P.invol _)
@@ -96,6 +108,7 @@ def params (he : P.parity r = r) : Parameters ↥(square J he) where
   central x := Subtype.ext (funext fun i => (P.central (x.val i)).eq)
   even := Subtype.ext (funext fun _ => P.even)
 
+/-- The component of a quadruple at the place `i`, as a change of the parameters. -/
 def project (he : P.parity r = r) (i : Corner) : Change (params J he) P where
   alg := {
     toFun := fun x => x.val i

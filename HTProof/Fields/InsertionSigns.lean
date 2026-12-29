@@ -21,22 +21,7 @@ open Graph
 variable {n m : ℕ}
 
 theorem crossings_sum (A B : Finset (Fin n)) (h : Disjoint A B) :
-    crossings A B + crossings B A = A.card * B.card := by
-  unfold crossings
-  simp only [Finset.card_filter]
-  rw [Finset.sum_comm (s := B), ← Finset.sum_add_distrib]
-  calc
-    _ = ∑ _i ∈ A, ∑ _j ∈ B, 1 := by
-      refine Finset.sum_congr rfl fun i hi => ?_
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun j hj => ?_
-      rcases lt_or_gt_of_ne (show i ≠ j from fun hij =>
-        Finset.disjoint_left.mp h hi (hij.symm ▸ hj)) with hij | hij <;> simp [hij, hij.not_gt]
-    _ = _ := by simp
-
-private theorem crossings_union (A B D : Finset (Fin n)) (h : Disjoint B D) :
-    crossings A (B ∪ D) = crossings A B + crossings A D := by
-  simp only [crossings, Finset.card_filter, Finset.sum_union h, Finset.sum_add_distrib]
+    crossings A B + crossings B A = A.card * B.card := crossings_add_reverse A B h
 
 theorem relative_crossings (C : Finset (Fin n)) (hc : C.Nonempty) :
     ∃ z, (C.card - 1) * Cᶜ.card + vertexCrossings C = crossings Cᶜ C + 2 * z := by
@@ -54,7 +39,7 @@ theorem relative_crossings (C : Finset (Fin n)) (hc : C.Nonempty) :
   have hd : Disjoint R Cᶜ := Finset.disjoint_left.mpr fun _ hi h =>
     Finset.mem_compl.mp h (hs hi)
   have h := crossings_sum R Cᶜ hd
-  have h' := crossings_union Cᶜ R (C \ R) Finset.disjoint_sdiff
+  have h' := crossings_union_right Cᶜ R (C \ R) Finset.disjoint_sdiff
   rw [Finset.union_sdiff_of_subset hs] at h'
   refine ⟨crossings R Cᶜ, ?_⟩
   change _ + (crossings R Cᶜ + crossings Cᶜ (C \ R)) = _

@@ -3,12 +3,20 @@ module
 public import HTProof.Analysis.BoxSlices
 
 /-!
-# Densities given by integrals of pointwise limits
+# Integrals over ratios of times as densities on a face
 
-Integrate out the inner ratios of each marked face. On an exterior
-box the mass of this density is the sum of the integrals over the
-corresponding ratio boxes. On the entire cube it is the sum of full
-cube integrals, with no dependence on a choice of exterior box.
+Layer A, for statement U7 of `SPEC.md`, section 3. Let `S` be a set of coordinates of `ℝ^(m+1)`
+which tend to zero together, and let `e ∈ S` be one of them, whose value is the common scale.
+Instead of the other `m` coordinates one uses the outer ones, not in `S`, and the ratios of the
+inner ones to the scale (`joinTimes e`). For a function `p` of these `m` variables
+`integrateRatios e p` is the integral over the ratios in the unit cube. It is a function of the
+outer variables, a density on the face where the coordinates in `S` are zero.
+
+* `integrateRatios_eq` is Fubini's theorem for this density.
+* `rayDensity p` is the sum of these densities over `e ∈ S`. On the unit cube its integral is the
+  sum of the integrals of the `p e` over the cube (`rayDensity_cube`). On the box of the outer
+  variables which belongs to a box with the zeros `S` it is the sum of the integrals over the boxes
+  `ratios x y e` (`mass_rayDensity`).
 -/
 
 @[expose] public section
@@ -19,6 +27,7 @@ open MeasureTheory Filter Topology
 
 variable {m : ℕ} {S : Finset (Fin (m + 1))} (e : ↥S)
 
+/-- The unit cube is the product of the unit cubes of the outer variables and of the ratios. -/
 theorem joinTimes_cube :
     joinTimes e ⁻¹' cube (Fin m) 1 = cube (↥(Sᶜ)) 1 ×ˢ cube (↥(S.erase e.val)) 1 := by
   ext ⟨t,u⟩
@@ -38,9 +47,13 @@ theorem joinTimes_cube :
     · exact ht j
     · exact hu j
 
+/-- The integral of `p` over the ratios in the unit cube, as a function of the outer variables. -/
 noncomputable def integrateRatios (p : (Fin m → ℝ) → ℂ) : Density S :=
   fun t => ∫ u in cube (↥(S.erase e.val)) 1, p (joinTimes e (t,u))
 
+/-- **Fubini's theorem.** If the set `U` is the product of a set `V` of outer variables and the unit
+cube of the ratios, the integral of `integrateRatios e p` over `V` is the integral of `p` over
+`U`. -/
 theorem integrateRatios_eq {p : (Fin m → ℝ) → ℂ} {U : Set (Fin m → ℝ)}
     {V : Set (↥(Sᶜ) → ℝ)} (hi : IntegrableOn p U)
     (h : joinTimes e ⁻¹' U = V ×ˢ cube (↥(S.erase e.val)) 1) :
@@ -59,9 +72,13 @@ theorem integrateRatios_eq {p : (Fin m → ℝ) → ℂ} {U : Set (Fin m → ℝ
   rw [Measure.prod_restrict] at hprod
   exact ⟨hp'.integral_prod_left, hprod.symm.trans he⟩
 
+/-- The sum over `e ∈ S` of the integrals of the functions `p e` over the ratios. It is a density on
+the face where the coordinates in `S` are zero. -/
 noncomputable def rayDensity (p : ↥S → (Fin m → ℝ) → ℂ) : Density S :=
   fun t => ∑ e : ↥S, integrateRatios e (p e) t
 
+/-- **The integral of the density over the unit cube** of the outer variables is the sum over `e` of
+the integrals of the `p e` over the unit cube of dimension `m`. -/
 theorem rayDensity_cube {p : ↥S → (Fin m → ℝ) → ℂ}
     (hi : ∀ e, IntegrableOn (p e) (cube _ 1)) :
     IntegrableOn (rayDensity p) (cube _ 1) ∧
@@ -72,6 +89,8 @@ theorem rayDensity_cube {p : ↥S → (Fin m → ℝ) → ℂ}
   rw [integral_finsetSum _ (fun e _ => (h e).1)]
   exact Finset.sum_congr rfl fun e _ => (h e).2
 
+/-- **The mass of the density in a box** `(x, y]` whose sides touch zero exactly for the coordinates
+in `S` is the sum over `e` of the integrals of the `p e` over the boxes `ratios x y e`. -/
 theorem mass_rayDensity {p : ↥S → (Fin m → ℝ) → ℂ} {x y : Fin (m + 1) → ℝ}
     (hx : zeros x = S) (hi : ∀ e, IntegrableOn (p e) (ratios x y e.val)) :
     mass S (rayDensity p) x y = ∑ e : ↥S, ∫ u in ratios x y e.val, p e u := by

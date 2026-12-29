@@ -1,6 +1,7 @@
 module
 
-public import HTProof.Fields.GradedSquare
+public import HTProof.Fields.BracketOutput
+public import HTProof.Fields.MixedParity
 
 /-!
 # Parity of a nonzero output word
@@ -16,7 +17,7 @@ noncomputable section
 
 namespace HTProof.Pairing
 
-open Graph Koszul TensorProduct LoopPolynomial
+open Graph Koszul TensorProduct
 open scoped Classical
 
 variable {n k m l H T : ℕ} {w : Fin l → Fin (n+1)}

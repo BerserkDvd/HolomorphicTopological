@@ -1,12 +1,14 @@
 module
 
+public import HTProof.Fields.EtaDescent
 public import HTProof.Fields.OddAlgebra
 
 /-!
-# Parity on the odd extension
+# The parity of the algebra with an odd parameter
 
-Layer D, statement D1. Parity negates the generator and applies
-the given parity automorphism to each coefficient.
+Layer F, for statement D1 of `SPEC.md`: the algebra of the parameters. The parity of `R[θ]` maps `a
++ b θ` to `τ(a) - τ(b) θ`, so `θ` is odd (`parity_gen`). If the homogeneous elements of `R` commute
+up to the sign for their parities, so do those of `R[θ]` (`parity_graded`).
 -/
 
 @[expose] public section
@@ -24,6 +26,7 @@ theorem coeff_base (x : R) : coeff τ (base τ x) = 0 := by rw [← pair_base,co
 theorem body_one : body τ 1 = 1 := by simpa using body_base τ 1
 theorem coeff_one : coeff τ 1 = 0 := by simpa using coeff_base τ 1
 
+/-- **The parity of `R[θ]`**: `a + b θ ↦ τ(a) - τ(b) θ`. -/
 def parity : Ext τ →ₐ[ℂ] Ext τ where
   toFun x := pair τ (τ (body τ x)) (-τ (coeff τ x))
   map_zero' := by apply ext_pair τ <;> simp [body_pair,coeff_pair]
@@ -51,6 +54,7 @@ theorem parity_base (x : R) : parity τ (base τ x) = base τ (τ x) := by
   · rw [body_parity,body_base,body_base]
   · rw [coeff_parity,coeff_base,coeff_base,map_zero,neg_zero]
 
+/-- The new parameter `θ` is odd. -/
 theorem parity_gen : parity τ (gen τ) = -gen τ := by
   rw [← pair_gen]
   apply ext_pair τ
@@ -81,6 +85,7 @@ theorem cross_coeff (hs : GradedCommutes (eigen τ)) {p q : ℕ} {x y : Ext τ}
   unfold eigen at ha
   rw [ha,mul_smul_comm]
 
+/-- Homogeneous elements of `R[θ]` commute up to the sign for their parities, if those of `R` do. -/
 theorem parity_graded (hs : GradedCommutes (eigen τ)) : GradedCommutes (eigen (parity τ)) := by
   intro p q x y hx hy
   apply ext_pair τ

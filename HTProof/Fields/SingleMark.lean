@@ -3,12 +3,11 @@ module
 public import HTProof.Fields.ThetaDegree
 
 /-!
-# Enumerating Taylor tuples with one marked input
+# Tuples with exactly one entry of the second kind
 
-Layer D, statement D1. Swap the marked entry with the last one,
-then forget the summand tags. The inverse restores the tags and
-swaps back. Only the position is distinguished, so repeated
-interaction terms require no stabilizer factors.
+Layer F, for statement D1 of `SPEC.md`: a formula for finite sums. A sum over the tuples in `β ⊕ γ`
+with exactly one entry in `γ` is a sum over the position of this entry, its value, and the tuples in
+`β` for the other positions (`sum_single_mark`).
 -/
 
 @[expose] public section
@@ -21,6 +20,8 @@ open scoped Classical
 
 variable {β γ M : Type} {n : ℕ}
 
+/-- There is exactly one entry of the second kind if and only if this holds for one position and no
+other. -/
 theorem marks_one (b : Fin n → Bool) :
     marks b = 1 ↔ ∃ i, ∀ j, b j = true ↔ j = i := by
   have h : marks b = (Finset.univ.filter fun i => b i = true).card := by
@@ -29,9 +30,12 @@ theorem marks_one (b : Fin n → Bool) :
   rw [h,Finset.card_eq_one]
   simp only [Finset.ext_iff,Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_singleton]
 
+/-- The tuple with the entries `e` in `β` and the last entry `y` in `γ`. -/
 def tagged (e : Fin n → β) (y : γ) : Fin (n+1) → β ⊕ γ :=
   finalWord (Sum.inl ∘ e) (Sum.inr y)
 
+/-- The tuple with the entry `y` in `γ` at the position `i`. The last of the entries `e` is moved to
+the end. -/
 def markAt (i : Fin (n+1)) (e : Fin n → β) (y : γ) :=
   tagged e y ∘ Equiv.swap i (Fin.last n)
 
@@ -44,6 +48,7 @@ theorem markAt_iff (i : Fin (n+1)) (e : Fin n → β) (y : γ) (j : Fin (n+1)) :
   rw [markAt,Function.comp_apply,ht,← Equiv.eq_symm_apply]
   simp
 
+/-- Every tuple with exactly one entry in `γ` is of this form. -/
 theorem markAt_surjective (z : Fin (n+1) → β ⊕ γ) (hz : marks (Sum.isRight ∘ z) = 1) :
     ∃ i e y, markAt i e y = z := by
   obtain ⟨i,hi⟩ := (marks_one _).mp hz
@@ -70,6 +75,7 @@ theorem markAt_surjective (z : Fin (n+1) → β ⊕ γ) (hz : marks (Sum.isRight
     · simp [tagged,finalWord,he]
   exact ⟨i,e,y,by funext j; simp [markAt,hu]⟩
 
+/-- **The sum over the tuples with exactly one entry in `γ`.** -/
 theorem sum_single_mark [Fintype β] [Fintype γ] [AddCommMonoid M]
     (F : (Fin (n+1) → β ⊕ γ) → M) :
     ∑ z with marks (Sum.isRight ∘ z) = 1, F z =

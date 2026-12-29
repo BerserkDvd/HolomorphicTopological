@@ -61,9 +61,6 @@ theorem insertion_block (hB : B.card = k+1) (hm : Monotone w)
       G.thetaBlock w a t r h z hd hB (tensorJets (u ∘ sectionLabel w B))
         (tensorJets (u ∘ sectionLabel w Bᶜ)) := by
   dsimp only
-  have he : ∑ j, (t ∘ B.orderEmbOfFin hB) j = ∑ j ∈ B, t j := by
-    rw [← Finset.sum_coe_sort B t]
-    exact Fintype.sum_equiv (B.orderIsoOfFin hB).toEquiv _ _ fun _ => rfl
   rw [G.wordInsertion_reads hd h z _ _ _ (x ∘ B.orderEmbOfFin hB) _ _ (sectionOwner w hB) (a ∘ sectionLabel w B)
     (u ∘ sectionLabel w B) (section_mono w hB hm) (fun j => reads_section hB j (hr _)),
     letterInsertion,thetaBlock]
@@ -71,7 +68,7 @@ theorem insertion_block (hB : B.card = k+1) (hm : Monotone w)
   split
   · rename_i hn
     dsimp only
-    rw [section_count,he]
+    rw [section_count,sum_restrict]
     exact G.insert_sum hd h z x t r a u q _ hr hp hn
   · rename_i hn
     simp [thetaOutput,selectedOutput,gradedOutput,loopOutput,not_not.mp hn]

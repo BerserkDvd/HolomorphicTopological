@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Fields.GradedCoupling
 public import HTProof.Fields.OutputParity
 
 /-!

@@ -22,10 +22,10 @@ theory if and only if the superpotential is neutral, `P = 0` (`charged_iff`).
 For `(H,T) = (1,1)`, integral charges and `∑ q_i²` even this is the holomorphic-topological twist of
 three-dimensional `N=2` gauge theory with gauge group `U(1)`, chiral multiplets of charges `q_i` and
 superpotential `w`, without a Chern–Simons term (Costello–Dimofte–Gaiotto, arXiv:2005.00083, section
-3.3). If `∑ q_i²` is odd, the Chern–Simons level cannot be zero
-(Aharony–Hanany–Intriligator–Seiberg–Strassler, hep-th/9703110, section 2.4), but perturbation
-theory does not see this. For `(0,2)` it is a gauged Landau–Ginzburg B-model. The twists are not
-formalized.
+3.3, in the formalism of Aganagic–Costello–McNamara–Vafa, arXiv:1706.09977). If `∑ q_i²` is odd, the
+Chern–Simons level cannot be zero (Aharony–Hanany–Intriligator–Seiberg–Strassler, hep-th/9703110,
+section 2.4), but perturbation theory does not see this. For `(0,2)` it is a gauged Landau–Ginzburg
+B-model. The twists are not formalized.
 
 Three fields of charges `1, -1, 0` with `w = X_0 X_1 X_2` define a theory (`charged_xyz`). For
 `(H,T) = (1,1)` it is the twist of `N=4` SQED with one hypermultiplet (Garner, arXiv:2204.02997,

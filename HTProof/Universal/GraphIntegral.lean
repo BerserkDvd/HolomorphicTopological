@@ -44,6 +44,27 @@ def posList : List (GraphDir n m H T) :=
 
 end GraphDir
 
+open GraphDir in
+/-- The differentials of the positions are listed in increasing order. -/
+theorem posList_pairwise : (posList : List (GraphDir n m H T)).Pairwise (· < ·) := by
+  unfold posList
+  rw [List.pairwise_flatMap]
+  refine ⟨fun v _ => ?_, (List.sortedLT_finRange n).pairwise.imp ?_⟩
+  · rw [List.pairwise_append]
+    refine ⟨?_, ?_, ?_⟩
+    · rw [List.pairwise_ofFn]
+      exact fun i j h => Sum.Lex.inl (Prod.Lex.right _ (Sum.Lex.inl h))
+    · rw [List.pairwise_ofFn]
+      exact fun i j h => Sum.Lex.inl (Prod.Lex.right _ (Sum.Lex.inr h))
+    · intro x hx y hy
+      obtain ⟨a, rfl⟩ := List.mem_ofFn.mp hx
+      obtain ⟨b, rfl⟩ := List.mem_ofFn.mp hy
+      exact Sum.Lex.inl (Prod.Lex.right _ (Sum.Lex.sep _ _))
+  · intro v w hvw x hx y hy
+    simp only [List.mem_append, List.mem_ofFn] at hx hy
+    rcases hx with ⟨a, rfl⟩ | ⟨a, rfl⟩ <;> rcases hy with ⟨b, rfl⟩ | ⟨b, rfl⟩ <;>
+      exact Sum.Lex.inl (Prod.Lex.left _ _ hvw)
+
 /-- The part of an element in the differentials of the Schwinger times: the algebra map which
 sends `dt_e` to the generator `e` and the differentials of the positions to zero. -/
 noncomputable def timePart : Grassmann (GraphDir n m H T) →ₐ[ℂ] Grassmann (Fin m) :=

@@ -7,7 +7,7 @@ public import HTProof.Fields.PairedFields
 /-!
 # The coefficients of an operator in given letters
 
-Layer D, for the examples. There an operator which vanishes, or
+Layer D, for the examples of statements D8 and D9 of `SPEC.md`. There an operator which vanishes, or
 whose class modulo total derivatives and constants vanishes, gives equations for its coefficients.
 This file contains the comparison of coefficients for operators of low order in odd letters, whose
 coefficients are polynomials in even letters.

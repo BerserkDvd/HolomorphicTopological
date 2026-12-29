@@ -1,16 +1,19 @@
 module
 
+public import HTProof.Fields.Solutions.BracketTest
 public import HTProof.Fields.Solutions.BulkSolution
 public import HTProof.Fields.HeatExistence
 
 /-!
-# Testing the bulk bracket with the heat master equation
+# Two perturbations of a bulk theory, and the bracket
 
-D4 and D5 with two infinitesimal parameters. At a solution, test the *uncorrected*
-sum of two homogeneous perturbations over all changes of parameters at one
-positive scale. The linear terms detect the two differentials. The mixed term
-detects the bracket itself. Testing a fixed pair of parameters would only detect
-the bracket multiplied by ξζ, which can vanish even for a nonzero bracket.
+Layer D, for statements D4 and D5 of `SPEC.md`, section 5. Let `g` be a zero of eta, and let `X` and
+`Y` be interactions of the degrees `m` and `n`. Consider the couplings `g + X ξ + Y ζ` with
+infinitesimal parameters `ξ` and `ζ`, written on the right, without a term in `ξ ζ`
+(`PairingData.pairPerturb`). They satisfy the master equation at one scale `L > 0`, for all `ξ` and
+`ζ` and after all changes of the parameters, if and only if `X` and `Y` are closed and their bracket
+is zero (`PairingData.wick_pair_iff`). For one fixed pair of parameters the master equation gives
+only the product of the bracket with `ξ ζ`, which can be zero for a bracket which is not zero.
 -/
 
 @[expose] public section
@@ -22,46 +25,13 @@ open Operator TensorProduct Quantum
 
 variable {R : Type} [Ring R] [Algebra ℂ R] {P : Parameters R}
 
-private theorem zero_infinitesimal (P : Parameters R) (m : ℕ) : P.IsInfinitesimal m 0 :=
-  ⟨P.ideal.zero_mem, by rw [map_zero, smul_zero], zero_mul _⟩
-
-/-- Detect all three coefficients by adjoining fresh parameters of the required parities. -/
-private theorem detect_pair {M : Type} [AddCommGroup M] [Module ℂ M]
-    (P : Parameters R) (m n : ℕ) (s : ℂ) (hs : s ≠ 0) (A B C : M ⊗[ℂ] R) :
-    (∀ {V : Type} [Ring V] [Algebra ℂ V] {Q : Parameters V} (f : Change P Q) {ξ ζ : V},
-      Q.IsInfinitesimal m ξ → Q.IsInfinitesimal n ζ →
-        rightMul _ ξ (f.alg.toLinearMap.lTensor _ A) +
-          rightMul _ ζ (f.alg.toLinearMap.lTensor _ B) +
-            s • rightMul _ (ξ * ζ) (f.alg.toLinearMap.lTensor _ C) = 0) ↔
-      A = 0 ∧ B = 0 ∧ C = 0 := by
-  constructor
-  · intro h
-    have ha : A = 0 := by
-      apply P.infinitesimal_cancel m
-      intro V _ _ Q f ξ hξ
-      simpa only [mul_zero, rightMul_zero_param, smul_zero, add_zero, map_zero] using
-        h f hξ (zero_infinitesimal Q n)
-    have hb : B = 0 := by
-      apply P.infinitesimal_cancel n
-      intro V _ _ Q f ζ hζ
-      simpa only [zero_mul, rightMul_zero_param, smul_zero, zero_add, add_zero, map_zero] using
-        h f (zero_infinitesimal Q m) hζ
-    refine ⟨ha, hb, P.infinitesimal_cancel m ?_⟩
-    intro V _ _ Q f ξ hξ
-    apply Q.infinitesimal_cancel n
-    intro W _ _ S k ζ hζ
-    have hc := h (Deformation.compose f k) (hξ.change k) hζ
-    simp only [ha, hb, map_zero, zero_add, smul_eq_zero, or_iff_right hs, f.compose_tensor] at hc
-    simp only [k.rightMul_change, rightMul_mul, hc, map_zero]
-  · rintro ⟨rfl, rfl, rfl⟩ V _ _ Q f ξ ζ _ _
-    simp only [map_zero, smul_zero, add_zero]
-
 namespace Operator.PairingData
 
 variable {ι : Type} {H T : ℕ} (G : PairingData ι H T) (hd : 0 < H+T) (hG : G.fields.Compatible)
 
-/-- The simultaneous perturbation of `g` by `X ξ + Y ζ` with the parameters on the right.
-The arguments of `multiple` are projected to the corresponding degrees. -/
+/-- **The coupling `g + X ξ + Y ζ`** with infinitesimal parameters on the right, where `g`, `X` and
+`Y` are mapped to the new parameters by the change `f`. Only the parts of `X` and `Y` of the right
+degrees enter (`PairingData.multiple`). -/
 def pairPerturb {V : Type} [Ring V] [Algebra ℂ V] {Q : Parameters V}
     (g : G.SpaceAt P (H+T)) (X Y : In G.odd H ⊗[ℂ] R) (f : Change P Q)
     {m n : ℕ} {ξ ζ : V} (hξ : Q.IsInfinitesimal m ξ) (hζ : Q.IsInfinitesimal n ζ) :
@@ -69,9 +39,9 @@ def pairPerturb {V : Type} [Ring V] [Algebra ℂ V] {Q : Parameters V}
   transport G f g + (G.multiple hξ (f.alg.toLinearMap.lTensor _ X) +
     G.multiple hζ (f.alg.toLinearMap.lTensor _ Y))
 
-/-- The two perturbations solve the heat master equation together at scale `L`
-over all parameter changes iff both are closed and their bracket vanishes.
-There is no mixed correction to the coupling. -/
+/-- **Two perturbations and the master equation.** The couplings `g + X ξ + Y ζ` satisfy the master
+equation at the scale `L`, for all infinitesimal parameters and after all changes of the parameters,
+if and only if `X` and `Y` are closed and their bracket is zero. -/
 theorem wick_pair_iff (P : Parameters R) (g : G.SpaceAt P (H+T))
     (hg : G.eta hd hG (P.withLoop (loopSign (H+T))) g = 0)
     {m n : ℕ} {X Y : In G.odd H ⊗[ℂ] R} (hX : G.HasDegree P m X) (hY : G.HasDegree P n Y)

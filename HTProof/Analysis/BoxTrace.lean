@@ -29,6 +29,37 @@ omit [DecidableEq ι] in
 theorem measurableSet_region (a b : ι → ℝ) : MeasurableSet (region a b) :=
   MeasurableSet.univ_pi fun _ => measurableSet_Ioc
 
+/-- **New names of the variables** do not change the integrals over a box with equal sides. -/
+theorem region_reindex {p : ℕ} {I : Type} [Fintype I] (σ : Fin p ≃ I) (c L : ℝ)
+    (g : (Fin p → ℝ) → ℂ) :
+    (IntegrableOn g (region (fun _ => c) fun _ => L) →
+      IntegrableOn (fun u => g (u ∘ σ)) (region (fun _ : I => c) fun _ => L)) ∧
+    (∫ u in region (fun _ : I => c) (fun _ => L), g (u ∘ σ)) =
+      ∫ t in region (fun _ : Fin p => c) (fun _ => L), g t := by
+  let φ := MeasurableEquiv.piCongrLeft (fun _ : Fin p => ℝ) σ.symm
+  have hφ (u : I → ℝ) : φ u = u ∘ σ := by
+    funext j
+    have h := Equiv.piCongrLeft_apply_apply (fun _ : Fin p => ℝ) σ.symm u (σ j)
+    rw [σ.symm_apply_apply] at h
+    exact h
+  let B := region (fun _ : Fin p => c) (fun _ => L)
+  have he : φ ⁻¹' B = region (fun _ => c) (fun _ => L) := by
+    ext u
+    simp only [Set.mem_preimage, hφ, B, region, Set.mem_pi, Set.mem_univ, true_implies,
+      Function.comp_apply]
+    exact (σ.surjective.forall (p := fun i => u i ∈ Set.Ioc c L)).symm
+  have hm : MeasurePreserving φ volume volume :=
+    volume_measurePreserving_piCongrLeft (fun _ : Fin p => ℝ) σ.symm
+  constructor
+  · intro hi
+    have hj := (hm.integrableOn_comp_preimage φ.measurableEmbedding (s := B) (f := g)).mpr hi
+    rw [he] at hj
+    simpa only [Function.comp_def, hφ, B] using hj
+  · have h := hm.setIntegral_preimage_emb φ.measurableEmbedding g B
+    rw [he] at h
+    simpa only [Function.comp_def, hφ, B] using h
+
+/-- The box between `a` and `b` lies in the cube of side `L`, with positive sides. -/
 def Valid (L : ℝ) (a b : ι → ℝ) : Prop :=
   ∀ i, 0 ≤ a i ∧ a i < b i ∧ b i ≤ L
 

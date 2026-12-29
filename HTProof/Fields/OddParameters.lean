@@ -1,14 +1,16 @@
 module
 
+public import HTProof.Fields.EtaField
 public import HTProof.Fields.OddParity
 public import HTProof.Fields.ThetaDegree
 
 /-!
-# Extension of the parameter ideal
+# Parameters with one more odd parameter
 
-Layer D, statement D1. The ideal in R[θ] consists of a + bθ with
-a in the original ideal and b arbitrary. Its (n+1)-st power has
-body in I^(n+1) and right coefficient in I^n.
+Layer F, for statement D1 of `SPEC.md`: the algebra of the parameters. Let `P` be an algebra `R` of
+parameters with the nilpotent ideal `I`. Then `P.extend` is the algebra `R[θ]` with the ideal of the
+elements `a + b θ` with `a` in `I` and any `b`. If `I^n = 0`, the power of this ideal with the
+exponent `n+1` is zero (`extended_nil`).
 -/
 
 @[expose] public section
@@ -25,6 +27,7 @@ namespace OddExtension
 
 variable (τ : R →ₐ[ℂ] R) (I : Ideal R)
 
+/-- The ideal of the elements `a + b θ` with `a` in `I`. -/
 def extendedIdeal : Ideal (Ext τ) where
   carrier := {x | body τ x ∈ I}
   zero_mem' := by change body τ 0 ∈ I; rw [map_zero]; exact zero_mem _
@@ -65,6 +68,7 @@ theorem right_mem (ht : Function.Involutive τ) (hs : GradedCommutes (eigen τ))
 variable (ht : Function.Involutive τ) (hs : GradedCommutes (eigen τ))
 include ht hs
 
+/-- The powers of this ideal: `a` is in `I^(n+1)` and `b` in `I^n`. -/
 theorem ideal_power (hi : ∀ x ∈ I, τ x ∈ I) (n : ℕ) :
     ∀ x ∈ (extendedIdeal τ I)^(n+1), body τ x ∈ I^(n+1) ∧ coeff τ x ∈ I^n := by
   induction n with
@@ -87,6 +91,7 @@ theorem ideal_power (hi : ∀ x ∈ I, τ x ∈ I) (n : ℕ) :
       rw [map_add,map_add]
       exact ⟨add_mem ha.1 hb.1,add_mem ha.2 hb.2⟩
 
+/-- This ideal is nilpotent if `I` is. -/
 theorem extended_nil (hi : ∀ x ∈ I, τ x ∈ I) {n : ℕ} (hn : I^n = ⊥) :
     (extendedIdeal τ I)^(n+1) = ⊥ := by
   rw [eq_bot_iff]
@@ -99,6 +104,7 @@ theorem extended_nil (hi : ∀ x ∈ I, τ x ∈ I) {n : ℕ} (hn : I^n = ⊥) :
 
 end OddExtension
 
+/-- **The parameters with one more odd parameter `θ`.** -/
 def Parameters.extend (P : Parameters R) : Parameters (Ext P.parity) where
   parity := OddExtension.parity P.parity
   invol := parity_invol P.parity P.invol

@@ -1,7 +1,8 @@
 module
 
-public import HTProof.Universal.GraphCollisionJets
 public import HTProof.Universal.GraphCollisionAction
+public import HTProof.Universal.GraphCollisionDegrees
+public import HTProof.Universal.GraphCollisionJets
 
 /-!
 # The signed coefficient on the partial diagonal

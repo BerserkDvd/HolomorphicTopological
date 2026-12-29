@@ -1,5 +1,7 @@
 module
 
+public import HTProof.Fields.ActiveBlock
+public import HTProof.Fields.LastDescent
 public import HTProof.Fields.SurvivingEvaluation
 
 /-!

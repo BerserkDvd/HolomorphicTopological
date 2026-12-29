@@ -3,13 +3,16 @@ module
 public import HTProof.Fields.Solutions.HomologicalIdentities
 
 /-!
-# The bulk vector field at a solution
+# The vector field of a bulk theory at a solution
 
-For D5, translate the bulk vector field to a zero `g`. Its Taylor operations on interactions
-are those of `HomologicalField`. In particular, `homologicalField_differential` identifies the
-first derivative with the tangent differential on the entire space of interactions.
-Both constructions take the same parameter algebra. For the Wick convention use
-`P.withLoop (loopSign (H+T))` throughout, including the equation for `g`.
+Layer D, for statement D5 of `SPEC.md`, section 5. For a zero `g` of eta the vector field
+`n ↦ η(g + n)` is a homological vector field (`PairingData.homologicalField`). So it has the
+operations on interactions of `HomologicalField`: the differential, the bracket and the triple
+operation. Its differential is the linear part `PairingData.differential` of eta at `g`, on
+interactions of both parities with any coefficients (`PairingData.homologicalField_differential`).
+
+For the sums over graphs with the signs of Wick's theorem the parameters are
+`P.withLoop (loopSign (H+T))`, also in the equation for `g`.
 -/
 
 @[expose] public section
@@ -52,7 +55,9 @@ open Infinitesimals
 
 variable {g : G.SpaceAt P (H+T)} (hg : G.eta hd hG P g = 0)
 
-/-- A single right-hand odd parameter recovers the degree-zero input. -/
+/-- On the interactions of the total parity `H+T+1` the differential of the vector field
+`homologicalField` is the one of statement D5. For the proof these interactions are multiplied by
+one odd parameter. -/
 private theorem compare_odd (X : In G.odd H ⊗[ℂ] R) (hX : G.homogeneous P (H+T+1) X) :
     (G.homologicalField hd hG hg).differential X = G.differential hd hG g X := by
   let x := G.markedClass P X (flip_prev _) hX
@@ -66,7 +71,8 @@ private theorem compare_odd (X : In G.odd H ⊗[ℂ] R) (hX : G.homogeneous P (H
   have he := congrArg ((coeff P.parity).lTensor _) (h.symm.trans e.symm)
   rwa [coeff_mark_tensor, coeff_mark_tensor] at he
 
-/-- The two successive right markings give the product θ₁ θ₂ in this order. -/
+/-- The multiplication by `P.dual`, the product of the two new odd parameters, from the right is the
+multiplication by the first parameter followed by the multiplication by the second one. -/
 private theorem dual_mark (X : In G.odd H ⊗[ℂ] R) :
     rightMul _ P.dual (P.dualInclusion.alg.toLinearMap.lTensor _ X) =
       (mark P.extend.parity).lTensor _ ((mark P.parity).lTensor _ X) := by
@@ -74,7 +80,9 @@ private theorem dual_mark (X : In G.odd H ⊗[ℂ] R) :
   exact congrArg (coeffMul _ P.dual)
     ((Quantum.inclusion P).compose_tensor (Quantum.inclusion P.extend) X)
 
-/-- The even square-zero parameter recovers the degree-one input. -/
+/-- On the interactions of the total parity `H+T` the differential of the vector field
+`homologicalField` is the one of statement D5. For the proof these interactions are multiplied by
+the product of two odd parameters. -/
 private theorem compare_even (X : In G.odd H ⊗[ℂ] R) (hX : G.homogeneous P (H+T) X) :
     (G.homologicalField hd hG hg).differential X = G.differential hd hG g X := by
   let x := G.markDir (fresh P) _ _ (flip_prev _) (G.markedClass P X (flip_next _) hX)
@@ -96,8 +104,8 @@ private theorem compare_even (X : In G.odd H ⊗[ℂ] R) (hX : G.homogeneous P (
     ((coeff P.extend.parity).lTensor _ z)) (h.symm.trans e.symm)
   simpa only [coeff_mark_tensor] using he
 
-/-- The unary Taylor operation of η translated to a solution is the D5 differential,
-with no parity restriction on the interaction or smallness condition on its coefficients. -/
+/-- **The first Taylor coefficient of the vector field at a solution is the differential of
+statement D5**, for interactions of both parities and with any coefficients. -/
 theorem homologicalField_differential :
     (G.homologicalField hd hG hg).differential = G.differential hd hG g := by
   apply LinearMap.ext

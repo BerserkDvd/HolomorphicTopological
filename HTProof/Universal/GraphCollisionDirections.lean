@@ -1,7 +1,6 @@
 module
 
 public import HTProof.Universal.GraphCollisionBerezin
-public import HTProof.Universal.GraphSplitSlots
 
 /-!
 # Directions on a collision with a moving root

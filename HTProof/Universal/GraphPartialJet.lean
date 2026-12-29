@@ -43,6 +43,18 @@ theorem positionWord_sub {n H T : ℕ} (l : List (Fin n × Fin H)) (f : (Fin n �
       funext fun x => by simp only [wirt, fderiv_comp_sub]
     exact (congrArg (positionWord l) h).trans (ih _)
 
+/-- The derivatives in the positions commute with a constant factor. -/
+theorem positionWord_smul {n H T : ℕ} (l : List (Fin n × Fin H)) (c : ℂ)
+    (f : (Fin n → Space H T) → ℂ) : positionWord l (c • f) = c • positionWord l f := by
+  induction l generalizing f with
+  | nil => rfl
+  | cons i l ih =>
+    have h : wirt i.1 i.2 (c • f) = c • wirt i.1 i.2 f := by
+      funext x
+      simp only [wirt, fderiv_const_smul_field, Pi.smul_apply, smul_apply, smul_eq_mul]
+      ring
+    exact (congrArg (positionWord l) h).trans (ih _)
+
 theorem positionWord_castSucc (l : List (Fin n × Fin H))
     (f : (Fin (n + 1) → Space H T) → ℂ) :
     positionWord (l.map fun i => (i.1.castSucc, i.2)) f = wirtWord l f := by

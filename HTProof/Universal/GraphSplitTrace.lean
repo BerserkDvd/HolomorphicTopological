@@ -1,5 +1,6 @@
 module
 
+public import HTProof.Universal.GraphFixedExterior
 public import HTProof.Universal.GraphSplitIntegral
 
 /-!

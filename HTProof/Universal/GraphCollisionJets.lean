@@ -1,7 +1,8 @@
 module
 
-public import HTProof.Universal.GraphCollisionDegrees
-public import HTProof.Universal.GraphCollisionDual
+public import HTProof.Universal.GraphCollisionDirections
+public import HTProof.Universal.GraphCollisionOrder
+public import HTProof.Universal.GraphCollisionPerm
 
 /-!
 # Restoring the vertex order in a restricted jet

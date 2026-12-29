@@ -50,6 +50,18 @@ theorem WL_sum {ι : Type} (s : Finset ι) (a : ι → TestForm n H T) (ha : ∀
   refine setIntegral_congr_fun (measurableSet_region _ _) fun t ht => ?_
   exact G.coeff_wD_sum s a ha hg q (fun j => (ht j (Set.mem_univ _)).1)
 
+/-- The amplitude is linear in the test form for constant factors. -/
+theorem WL_scale (a : TestForm n H T) (q : Fin k → Fin m × Fin H) (L : ℝ) (c : ℂ) :
+    G.WL (c • a) q L = c * G.WL a q L := by
+  rw [WL,WL,← integral_const_mul]
+  refine integral_congr_ae (.of_forall fun t => ?_)
+  dsimp only
+  rw [coeff_boxIntegral,coeff_boxIntegral,← integral_const_mul]
+  refine integral_congr_ae (.of_forall fun x => ?_)
+  simp only [boxIntegrand,testForm,Pi.mul_apply,Pi.smul_apply,map_smul,smul_mul_assoc,
+    smul_eq_mul]
+  ring
+
 theorem WL_perm_word (a : TestForm n H T) {u v : List (Fin m × Fin H)}
     (h : u.Perm v) (L : ℝ) : G.WL a u.get L = G.WL a v.get L := by
   unfold WL

@@ -1,6 +1,5 @@
 module
 
-public import HTProof.Universal.GraphCollisionRay
 public import HTProof.Universal.GraphCornerIdentity
 
 /-!

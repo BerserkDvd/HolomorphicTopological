@@ -1,6 +1,7 @@
 module
 
-public import HTProof.Fields.SelectedWeight
+public import HTProof.Fields.GradedInputs
+public import HTProof.Fields.SelectedSlots
 
 /-!
 # Inserting a jet polynomial at the marked input

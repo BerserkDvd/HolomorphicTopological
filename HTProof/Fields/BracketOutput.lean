@@ -1,6 +1,8 @@
 module
 
 public import HTProof.Fields.MarkedSlot
+public import HTProof.Fields.OperatorSubstitution
+public import HTProof.Fields.SelectedWeight
 
 /-!
 # Output words of the local bracket

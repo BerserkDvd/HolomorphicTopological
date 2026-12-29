@@ -1,6 +1,6 @@
 module
 
-public import HTProof.Fields.ClassicalBracket
+public import HTProof.Fields.BracketOutput
 
 /-!
 # The term of one matching in the bracket of words

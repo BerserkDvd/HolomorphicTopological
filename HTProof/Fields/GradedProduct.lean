@@ -48,7 +48,8 @@ theorem pairs_ofFn (b : Fin k → Fin k → ℂ) (u : Fin k' → Fin k) :
     simp [Fin.prod_univ_succ]
 
 omit [Algebra ℂ A] in
-private theorem ordered_eq (f : Fin k → A) : orderedProduct f = (List.ofFn f).prod := by
+/-- The ordered product as the product of a list. -/
+theorem orderedProduct_ofFn (f : Fin k → A) : orderedProduct f = (List.ofFn f).prod := by
   induction k with
   | zero => simp [orderedProduct]
   | succ k ih => rw [orderedProduct, ih, List.ofFn_succ, List.prod_cons]
@@ -90,7 +91,7 @@ theorem ordered_move (s : Finset (Fin k)) (τ : Fin k ≃ Fin k') (f : Fin k →
     · simp [h]
   have h := perm_pairs f b hb hp
   rw [he, one_smul, pairs_ofFn, List.map_ofFn, List.map_ofFn] at h
-  rw [ordered_eq, ordered_eq]
+  rw [orderedProduct_ofFn, orderedProduct_ofFn]
   exact h
 
 theorem Letters.realize_move {s : Finset (Fin k)} {L : Letters d k} {L' : Letters d k'}

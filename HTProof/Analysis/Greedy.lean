@@ -4,7 +4,7 @@ public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
-# The greedy K basis of an ordered family of vectors
+# The greedy basis of an ordered family of vectors
 
 Layer A of `SPEC.md`: no graph and no field appears here.
 

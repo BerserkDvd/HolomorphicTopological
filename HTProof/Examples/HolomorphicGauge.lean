@@ -2,6 +2,7 @@ module
 
 public import HTProof.Examples.BetaGamma
 public import HTProof.Examples.GaugeTheory
+public import HTProof.Fields.OneLoop
 public import HTProof.Universal.GraphClosedLoop
 public import Mathlib.LinearAlgebra.Trace
 
@@ -46,15 +47,20 @@ Costello–Li (arXiv:1505.06703, section 7.2) for holomorphic Chern–Simons the
 anomaly, with its coefficient, is Proposition 3.9 of Gwilliam–Williams (arXiv:1810.06534), for every
 `H`. Bomans–Wu (arXiv:2311.04304, equation (1.15)) compute the bracket of three currents for
 `H = 2`. That the bracket with `H+1` inputs gives the anomaly for every `H` was expected by
-Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Point-Splitting Example"). The condition above is known
-for `H = 1`, where it says that the BRST operator of the gauged `βγ` system is nilpotent
-(Beem–Lemos–Liendo–Peelaers–Rastelli–van Rees, arXiv:1312.5344, section 3.4.1), and for `H = 3`
-(Costello, arXiv:2302.00770, section 1.2). For `H = 2` the twist is identified with holomorphic BF
-theory in Costello, arXiv:1303.2632, section 4, and Elliott–Safronov–Williams, arXiv:2002.10517,
-Theorem 10.1. Existence for `H = 2` is proved by Costello (section 16) for `V = 0` and
-(arXiv:1111.4234, Corollary 16.6.3) for the pure `N=1`, `N=2` and `N=4` theories of a simple group,
-by Saberi–Williams (arXiv:1910.04120, Proposition 7.1) for `N=2` with matter, and by
-Elliott–Gwilliam–Williams (arXiv:2108.13392, Theorem 3.7) for `N=4`.
+Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Point-Splitting Example"). For `W = 0` Williams
+(arXiv:2404.16128, Proposition 3.9, and Proposition 3.7 for `V = 0`) gives the anomaly for every `H`
+as the difference of the equivariant Chern characters `ch_(H+1)` of `V` and of the adjoint
+representation. This is zero exactly under the condition above. For `H = 1` the condition says that
+the BRST operator of the gauged `βγ` system is nilpotent (Beem–Lemos–Liendo–Peelaers–Rastelli–van
+Rees, arXiv:1312.5344, section 3.4.1). For `H = 3` it is in Costello (arXiv:2302.00770, section
+1.2), for theories on twistor space. The anomaly there is in Costello (arXiv:2111.08879, section
+2.1) and Costello–Paquette (arXiv:2201.02595, section 3). For `H = 2` the twist is identified with
+holomorphic BF theory in Costello, arXiv:1303.2632, section 4, and Elliott–Safronov–Williams,
+arXiv:2002.10517, Theorem 10.1. Existence for `H = 2` is proved by Costello (arXiv:1303.2632,
+section 16) for `V = 0` and semisimple `L`, and (arXiv:1111.4234, Corollary 16.6.3) for the pure
+`N=1`, `N=2` and `N=4` theories of a simple group, by Saberi–Williams (arXiv:1910.04120, Proposition
+7.1) for `N=2` with matter, by Gwilliam–Rabinovich–Williams (arXiv:2107.06734, Proposition 6.5) for
+the pure `N=2` theory, and by Elliott–Gwilliam–Williams (arXiv:2108.13392, Theorem 3.7) for `N=4`.
 
 In the proof eta is a sum over the matchings of the letters of some words of `F`. Each word has at
 most one momentum, and each pair contains exactly one. So if a matching has a loop, every word has a
@@ -66,8 +72,9 @@ each word is paired, and this choice cancels the factors `½` (`HolomorphicGauge
 both cases the free letters are ghosts. For given free ghosts the loop is the trace of the product
 of their matrices on `V` or `L`, times a factor which has opposite signs for matter and ghosts and
 does not depend on `V` and `L` otherwise (`HolomorphicGauge.chain_joined`). The factor is computed
-in `LoopValue.lean`. It is the same for `σ` and `σ⁻¹`, because the exchange of the field in the
-loop with its momentum reverses the loop (`HolomorphicGauge.loop_reverse`).
+in `LoopValue.lean`. That it is the same for `σ` and `σ⁻¹`, because the exchange of the field in the
+loop with its momentum reverses the loop (`HolomorphicGauge.loop_reverse`), is used in
+`ChiralDefect.lean`.
 -/
 
 @[expose] public section
@@ -79,6 +86,14 @@ open Operator Koszul TensorProduct
 open scoped Classical
 
 namespace HolomorphicGauge
+
+/-! The facts on terms with one loop are in `Fields/OneLoop.lean`, and `collect_multiples` is in
+`Fields/CoefficientFactors.lean`. They are also available here, under their earlier names. -/
+
+export Operator.PairingData (pairs_le loopPart loopPart_degree wordBracket_loop parameter_ne_zero
+  zero_of_tmul)
+
+alias collect_smul := Koszul.collect_multiples
 
 section Circuits
 
@@ -1056,88 +1071,6 @@ theorem sum_types {A B E : Type*} [Fintype A] [Fintype B] [AddCommMonoid E]
   refine hw ((h w h0).elim (fun h' => ⟨.inl fun v => (w v).getLeft (h' v), ?_⟩)
     fun h' => ⟨.inr fun v => (w v).getRight (h' v), ?_⟩) <;> funext v <;> simp [Φ]
 
-section Bracket
-
-variable {κ B R : Type} [Ring R] [Algebra ℂ R] {T : ℕ}
-
-/-- Let every nonzero pairing be between a letter of type `β` and a letter which is not of type `β`,
-and let every word have at most one letter of type `β`. Then a contributing matching has at most as
-many pairs as there are words. If there are as many, each word has a letter of type `β`. -/
-theorem pairs_le (G : PairingData κ H T) {β : κ → Prop} {X : B → JetWord κ H}
-    (hβ : ∀ i j, G.pair i j ≠ 0 → (β i ↔ ¬β j))
-    (hX : ∀ i (a a' : Fin (X i).len), β ((X i).label a) → β ((X i).label a') → a = a')
-    {M : B → Prop} (hM : ∀ i a, β ((X i).label a) → M i) (u : Fin (n + 1) → B)
-    (p : Matching (JetWord.owner (X ∘ u)))
-    (h : G.output (JetWord.labels (X ∘ u)) 1 p (tensorJets (JetWord.jets (X ∘ u))) ≠ 0) :
-    p.val.card ≤ n + 1 ∧ (p.val.card = n + 1 → ∀ v, M (u v)) := by
-  have hc := card_pairs_le p (fun r => β (JetWord.labels (X ∘ u) r))
-    (Finset.univ.filter fun v => M (u v)) (fun f hf => by
-      obtain ⟨i, hi, _, _, hb, _⟩ := G.output_ends _ _ p _ β hβ h f hf
-      exact ⟨i, hi, hb, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hM _ _ hb⟩⟩)
-    (PairingData.charge_unique X β hX u)
-  have hu := Finset.card_filter_le Finset.univ fun v => M (u v)
-  rw [Finset.card_univ, Fintype.card_fin] at hu
-  refine ⟨hc.trans hu, fun hp v => (Finset.card_filter_eq_iff (s := Finset.univ)
-    (p := fun v => M (u v))).mp ?_ v (Finset.mem_univ v)⟩
-  rw [Finset.card_univ, Fintype.card_fin]
-  omega
-
-/-- The terms with one loop in the bracket of `n+1` words, without coefficients. -/
-def loopPart (G : PairingData κ H T) (x : Fin (n + 1) → JetWord κ H) : In G.odd H :=
-  ∑ p : Matching (JetWord.owner x) with p.val.card = n + 1,
-    G.realizeClass (JetWord.labels x ∘ freeLabel p)
-      (G.output (JetWord.labels x) 1 p (tensorJets (JetWord.jets x)))
-
-/-- If there is at most one loop, the bracket is the sum of its value at `ħ = 0` and the terms with
-one loop. -/
-theorem wordBracket_loop (G : PairingData κ H T) (hd : 0 < H + T) (x : Fin (n + 1) → JetWord κ H)
-    (hx : ∀ p : Matching (JetWord.owner x), G.output (JetWord.labels x) 1 p
-      (tensorJets (JetWord.jets x)) ≠ 0 → p.val.card ≤ n + 1) (t : Fin (n + 1) → ℕ)
-    (r : Fin (n + 1) → R) (h : R) :
-    G.wordBracket hd x t r h = G.wordBracket hd x t r 0 + loopPart G x ⊗ₜ[ℂ]
-      (h * collect (JetWord.degree G.odd ∘ x) t r Finset.univ) := by
-  rw [G.wordBracket_sum, G.wordBracket_sum, loopPart, Finset.sum_filter, sum_tmul,
-    ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun p _ => ?_
-  by_cases h0 : G.output (JetWord.labels x) 1 p (tensorJets (JetWord.jets x)) = 0
-  · simp only [h0, map_zero, zero_tmul, ite_self, add_zero]
-  · have hp := hx p h0
-    split_ifs with h1
-    · rw [h1, show loops (n + 1) (n + 1) = 1 by unfold loops; omega, pow_one, pow_one, zero_mul,
-        tmul_zero, zero_add]
-    · rw [show loops (n + 1) p.val.card = 0 by unfold loops; omega, pow_zero, pow_zero, zero_tmul,
-        add_zero]
-
-/-- Coefficients which are multiples of one parameter of parity zero. -/
-theorem collect_smul (f : Fin n → ℕ) (c : Fin n → ℂ) (r : R) :
-    collect f (fun _ => 0) (fun v => c v • r) Finset.univ = (∏ v, c v) • r ^ n := by
-  have h : koszulPairs (fun i j => interchange 0 (f j)) (indices (Finset.univ : Finset (Fin n))) =
-      1 := by
-    rw [indices, pairs_ofFn]
-    simp [interchange]
-  have hl (l : List (Fin n)) : (l.map fun v => c v • r).prod = (l.map c).prod • r ^ l.length := by
-    induction l with
-    | nil => simp
-    | cons i l ih =>
-      rw [List.map_cons, List.prod_cons, ih, List.map_cons, List.prod_cons, List.length_cons,
-        smul_mul_smul_comm, pow_succ']
-  rw [collect, h, one_smul, hl, indices_prod, indices, List.length_ofFn, Finset.card_univ,
-    Fintype.card_fin]
-
-/-- Without topological directions only `H+1` words can form a closed loop. -/
-theorem loopPart_degree (G : PairingData κ H 0) (hH : 0 < H) (hn : n ≠ H)
-    (x : Fin (n + 1) → JetWord κ H) : loopPart G x = 0 := by
-  refine Finset.sum_eq_zero fun p hp => ?_
-  by_cases h0 : G.output (JetWord.labels x) 1 p (tensorJets (JetWord.jets x)) = 0
-  · rw [h0, map_zero]
-  · refine absurd ?_ hn
-    obtain ⟨d, rfl⟩ : ∃ d, H = d + 1 := ⟨H - 1, by omega⟩
-    have h := laman_degree (H := d + 1) (T := 0) _ hH (G.output_support _ p _ h0).1
-    rw [(Finset.mem_filter.mp hp).2, add_zero, Nat.add_sub_cancel] at h
-    linarith
-
-end Bracket
-
 variable [Fintype α] [Fintype β] {L V : Type*} [LieRing L] [LieAlgebra ℂ L] [AddCommGroup V]
   [Module ℂ V] [LieRingModule L V] [LieModule ℂ L V] (b : Module.Basis α ℂ L)
   (e : Module.Basis β ℂ V)
@@ -1252,7 +1185,7 @@ theorem finiteEta_loop (hH : 0 < H) {J : Type} [Fintype J]
       (free H α β) cotangent_ends (oneMomentum_words hY) (fun _ _ _ => trivial) u p hp).1)
         _ _ h).trans (congrArg _ ?_)
     rw [← smul_tmul', ← tmul_smul, ← mul_smul_comm]
-    exact congrArg _ (congrArg _ (collect_smul _ (c ∘ u) r))
+    exact congrArg _ (congrArg _ (collect_multiples _ (c ∘ u) r))
   obtain ⟨d, rfl⟩ : ∃ d, H = d + 1 := ⟨H - 1, by omega⟩
   rw [PairingData.finiteEta, PairingData.finiteEta, Finset.sum_congr rfl fun k _ => h1 k,
     Finset.sum_add_distrib]
@@ -1435,28 +1368,6 @@ theorem trace_polarize (x y z : Module.End ℂ M) :
     LinearMap.trace_mul_cycle ℂ z y x - LinearMap.trace_mul_cycle ℂ y x z
 
 end Forms
-
-section Parameters
-
-/-- The parameter `ħ r^(H+1)` is not zero in `ℂ[r, ħ]/(r, ħ)^(H+3)`. -/
-theorem parameter_ne_zero (H : ℕ) :
-    (Parameters.truncated (H + 3)).hbar * Parameters.coupling (H + 3) ^ (H + 1) ≠ 0 := by
-  change Ideal.Quotient.mk _ (MvPolynomial.X 1) * Ideal.Quotient.mk _ (MvPolynomial.X 0) ^ _ ≠ 0
-  rw [← map_pow, ← map_mul, Ne, Ideal.Quotient.eq_zero_iff_mem, MvPolynomial.X_pow_eq_monomial,
-    MvPolynomial.X, MvPolynomial.monomial_mul_monomial, one_mul,
-    MvPolynomial.monomial_mem_pow_idealOfVars_iff _ _ one_ne_zero, map_add, Finsupp.degree_single,
-    Finsupp.degree_single]
-  omega
-
-/-- A vector vanishes if its product with a nonzero parameter vanishes. -/
-theorem zero_of_tmul {M R : Type} [AddCommGroup M] [Module ℂ M] [Ring R] [Algebra ℂ R] {x : M}
-    {r : R} (hr : r ≠ 0) (h : x ⊗ₜ[ℂ] r = 0) : x = 0 := by
-  obtain ⟨f, hf⟩ := not_forall.mp (mt (Module.forall_dual_apply_eq_zero_iff ℂ r).mp hr)
-  have h1 := congrArg (fun y => TensorProduct.rid ℂ _ (LinearMap.lTensor _ f y)) h
-  simp only [LinearMap.lTensor_tmul, TensorProduct.rid_tmul, map_zero] at h1
-  exact (smul_eq_zero.mp h1).resolve_left hf
-
-end Parameters
 
 end HolomorphicGauge
 

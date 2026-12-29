@@ -5,11 +5,25 @@ public import HTProof.Fields.Solutions.HomologicalParameters
 public import HTProof.Fields.Solutions.BulkBracketTest
 
 /-!
-# The Taylor operations of the same bulk solution
+# The operations on the interactions at a solution
 
-The zero used for heat existence supplies all the data for the algebra. The
-first derivative in the Leibniz and Jacobi identities is the tangent map used
-in the heat master test. All three operations use the signed loop parameter.
+Layer D, for statement D5 of `SPEC.md`, section 5. Let `g` be a solution (`Bulk.Solution`). The
+vector field `n ↦ η(g + n)` (`Solution.operations`) is zero at `n = 0` and squares to zero. Its
+Taylor coefficients of the orders one, two and three are the differential, the bracket and the
+triple operation on the interactions with coefficients in the parameters.
+
+* `Solution.unary`: the differential is `PairingData.differential`. Its kernel consists of the
+  interactions which solve the master equation as perturbations of first order (`Bulk.firstOrder`,
+  `Bulk.bothParities`).
+* `Solution.derivation`, `Solution.jacobi`: the differential is a derivation of the bracket, and the
+  Jacobi identity holds up to the homotopy which is given by the triple operation.
+* `Solution.pair_iff`: two closed perturbations together give solutions for all infinitesimal
+  parameters if and only if their bracket is zero.
+* `Solution.change`: the image of a solution under a change of the parameters is a solution. The
+  operations commute with this change (`Solution.differential_change`, `Solution.bracket_change`,
+  `Solution.triple_change`).
+
+As in `Bulk/Heat.lean`, eta is taken at the loop parameter `loopSign (H+T) • ħ`.
 -/
 
 @[expose] public section
@@ -19,7 +33,8 @@ namespace HTProof.Bulk
 open HTProof.Pairing Operator
 open scoped TensorProduct
 
-/-- Rescale both loop parameters by the same Wick sign. The underlying map is unchanged. -/
+/-- The change `f` of the parameters, for the loop parameters `loopSign (H+T) • ħ` on both sides.
+The homomorphism of the algebras is the same. -/
 def signedChange (H T : ℕ) {R V : Type} [Ring R] [Algebra ℂ R] [Ring V] [Algebra ℂ V]
     {P : Parameters R} {Q : Parameters V} (f : Quantum.Change P Q) :
     Quantum.Change (signed H T P) (signed H T Q) :=
@@ -33,7 +48,8 @@ variable {ι R : Type} [Ring R] [Algebra ℂ R] {H T : ℕ} {G : PairingData ι 
   {g : G.SpaceAt (signed H T P) (H+T)} (s : Solution G hd hG P g)
   {m n l : ℕ} {X Y Z : In G.odd H ⊗[ℂ] R}
 
-/-- The field translated to the coupling of the heat solution. -/
+/-- **The vector field `n ↦ η(g + n)` at a solution `g`.** Its operations are `differential`,
+`bracket` and `triple`. -/
 def operations : HomologicalField G (signed H T P) :=
   G.homologicalField hd hG s.zero
 
@@ -50,7 +66,8 @@ theorem derivation (hX : G.HasDegree P m X) (hY : G.HasDegree P n Y) :
   rw [← s.unary]
   exact s.operations.differential_bracket hX hY
 
-/-- Jacobi holds up to this specific homotopy on arbitrary homogeneous inputs. -/
+/-- **The Jacobi identity holds up to the homotopy** which is given by the triple operation, for all
+homogeneous interactions. -/
 theorem jacobi (hX : G.HasDegree P m X) (hY : G.HasDegree P n Y) (hZ : G.HasDegree P l Z) :
     let d := G.differential hd hG (P := signed H T P) g
     let b := s.operations.bracket
@@ -62,8 +79,9 @@ theorem jacobi (hX : G.HasDegree P m X) (hY : G.HasDegree P n Y) (hZ : G.HasDegr
   rw [← s.unary]
   exact s.operations.bracket_jacobi hX hY hZ
 
-/-- For closed directions, the bracket is exactly the obstruction to obtaining
-a heat solution for every uncorrected sum of the two infinitesimal perturbations. -/
+/-- **The bracket is the obstruction to a pair of perturbations.** Let `X` and `Y` be closed. The
+couplings `g + X ξ + Y ζ` are solutions for all infinitesimal parameters `ξ` and `ζ`, after all
+changes of the parameters, if and only if the bracket of `X` and `Y` is zero. -/
 theorem pair_iff (hX : G.HasDegree P m X) (hY : G.HasDegree P n Y)
     (dX : G.differential hd hG (P := signed H T P) g X = 0)
     (dY : G.differential hd hG (P := signed H T P) g Y = 0) :
@@ -84,7 +102,7 @@ open Quantum (Change transport)
 variable {V : Type} [Ring V] [Algebra ℂ V] {Q : Parameters V} (f : Change P Q)
 
 include s in
-/-- A change of parameters transports the solution without a new master equation proof. -/
+/-- **The image of a solution under a change of the parameters is a solution.** -/
 theorem change : Solution G hd hG Q (transport G (P := P) (Q := Q) f g) := by
   let k := signedChange H T f
   refine solve G hd hG Q _ ?_
@@ -93,7 +111,7 @@ theorem change : Solution G hd hG Q (transport G (P := P) (Q := Q) f g) := by
   exact Subtype.ext (map_zero (f.alg.toLinearMap.lTensor _))
 
 set_option maxHeartbeats 600000 in
-/-- Translating the vector field to the solution commutes with change of parameters. -/
+/-- The vector field at the image of the solution is the image of the vector field. -/
 theorem operations_change :
     (s.change f).operations = s.operations.over (signedChange H T f) := by
   refine HomologicalField.ext fun {W} _ _ {S} k n => ?_
@@ -103,7 +121,7 @@ theorem operations_change :
   exact congrArg (fun x => G.eta hd hG S (x + n)) e.symm
 
 include s in
-/-- The D5 differential commutes with the change of coefficients, in both parities. -/
+/-- The differential commutes with a change of the parameters. -/
 theorem differential_change (X : In G.odd H ⊗[ℂ] R) :
     G.differential hd hG (P := signed H T Q) (transport G (P := P) (Q := Q) f g)
         (f.alg.toLinearMap.lTensor _ X) =
@@ -111,14 +129,14 @@ theorem differential_change (X : In G.odd H ⊗[ℂ] R) :
   rw [← (s.change f).unary, ← s.unary, s.operations_change]
   exact s.operations.differential_over (signedChange H T f) X
 
-/-- The bracket commutes with a change of parameters, in both parities. -/
+/-- The bracket commutes with a change of the parameters. -/
 theorem bracket_change (X Y : In G.odd H ⊗[ℂ] R) :
     (s.change f).operations.bracket (f.alg.toLinearMap.lTensor _ X)
       (f.alg.toLinearMap.lTensor _ Y) = f.alg.toLinearMap.lTensor _ (s.operations.bracket X Y) := by
   rw [s.operations_change]
   exact s.operations.bracket_over (signedChange H T f) X Y
 
-/-- The triple homotopy commutes with a change of parameters even on sums of both parities. -/
+/-- The triple operation commutes with a change of the parameters. -/
 theorem triple_change (X Y Z : In G.odd H ⊗[ℂ] R) :
     (s.change f).operations.triple (f.alg.toLinearMap.lTensor _ X)
       (f.alg.toLinearMap.lTensor _ Y) (f.alg.toLinearMap.lTensor _ Z) =

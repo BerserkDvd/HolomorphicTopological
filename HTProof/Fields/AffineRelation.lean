@@ -3,10 +3,16 @@ module
 public import HTProof.Fields.Infinitesimals
 
 /-!
-# Affine relations on tensors with coefficients
+# An affine relation between elements with coefficients
 
-For D5, the first-order test on the formal coupling space uses the same
-relation on tensors as the square-zero test on the coefficient algebra.
+Layer F, for statement D5 of `SPEC.md`, section 5. Let `M` be a vector space and `R` the algebra of
+the parameters. The relation `w = u + q (v - x)` between elements `x`, `u`, `v`, `w` of `M ⊗ R`
+(`AffineRelation`) is preserved by sums, by the multiplication with complex numbers and by linear
+maps of `M`. If the same relation holds for four parameters (`Infinitesimals.Affine`), it holds for
+their products with an element of `M` (`AffineRelation.tmul`).
+
+With this relation one proves that the vector fields and the functions on the space of the couplings
+are linear to first order.
 -/
 
 @[expose] public section

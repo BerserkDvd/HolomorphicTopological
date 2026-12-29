@@ -77,6 +77,16 @@ theorem integral_sum_linear (μ : Measure X) {κ : Type*} (s : Finset κ)
   refine Finset.sum_congr rfl fun k _ => ?_
   simp [integral, map_sum]
 
+/-- A linear functional of a function with integrable coefficients is integrable. -/
+theorem integrable_linear {μ : Measure X} (F : Grassmann J →ₗ[ℂ] ℂ) {v : X → Grassmann J}
+    (hv : ∀ I, Integrable (fun x => coeff I (v x)) μ) : Integrable (fun x => F (v x)) μ := by
+  have hx (x : X) : F (v x) = ∑ I, coeff I (v x) * F (monomial I) := by
+    conv_lhs => rw [← monomial.sum_repr (v x)]
+    simp only [map_sum, map_smul, smul_eq_mul]
+    rfl
+  simp_rw [hx]
+  exact integrable_finsetSum _ fun I _ => (hv I).mul_const _
+
 /-- A constant linear map commutes with the integral of a function with integrable
 coefficients. -/
 theorem integral_linear (μ : Measure X) (A : Grassmann J →ₗ[ℂ] Grassmann J')

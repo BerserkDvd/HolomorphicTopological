@@ -6,9 +6,10 @@ public import HTProof.Fields.ClassicalBracket
 # Theories with finitely many paired fields
 
 Layers F and D of `SPEC.md`, section 4.3. The formulas of `ClassicalBracket.lean` are sums over all
-fields, and there the number of fields is finite. Here the set of fields is arbitrary, and a finite
-set `S` contains all paired fields. If the words of a density `F` of the parity of `H+T` are at tree
-level, then
+fields, and there the number of fields is finite. In the theory on a linear defect the restrictions
+of the bulk fields with all their normal holomorphic derivatives can be infinitely many fields, but
+they are not paired. Here the set of fields is arbitrary, and a finite set `S` contains all paired
+fields. If the words of a density `F` of the parity of `H+T` are at tree level, then
 
   `η(F ⊗ r) = ½ (-1)^(H+T) ∑_(a,b ∈ S) ⟨φ^a, φ^b⟩ [E_a F · E_b F] ⊗ r²`   (`eta_paired`),
 
