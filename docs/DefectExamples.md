@@ -56,10 +56,10 @@ fields on `ℂ^h` are even in `M₀` and odd in `M₁`, and `E = ± b[c,Y]`.
 ## Defects without fields of their own
 
 Here `E` is a polynomial in the letters of the bulk, restricted to the defect. It is the density of an interaction on the defect. If the
-defect is a point, this interaction is the operator `E` modulo constants. `E` can contain ghosts without derivatives. In arXiv:2306.01039,
-section 3.1, interactions can contain them, but not the local operators of a gauge theory. The theorems are in the namespace
-`LocalOperator`. For `h+t ≥ 1` the table holds also with every even `y`, for example every complex number, in place of the formal parameter
-of `E` (D12, `FiniteCoupling.consistent_iff_small`; for `f(X)` `FiniteDefect.gauge_function`).
+defect is a point, this interaction is the operator `E` modulo constants. `E` can contain ghosts without derivatives. In
+Budzik–Gaiotto–Kulp–Williams–Wu–Yu (arXiv:2306.01039, section 3.1) interactions can contain them, but the local operators of a gauge theory
+cannot. The theorems are in the namespace `LocalOperator`. For `h+t ≥ 1` the table holds also with every even `y`, for example every
+complex number, in place of the formal parameter of `E` (D12, `FiniteCoupling.consistent_iff_small`; for `f(X)` `FiniteDefect.gauge_function`).
 
 | `F` | `E` | Condition | Theorem |
 | --- | --- | --- | --- |
@@ -159,39 +159,46 @@ sources on defects in general see [Sources.md](Sources.md).
   along a line Gaiotto–Oh (arXiv:1907.06495, appendices A and B), Costello–Paquette (arXiv:2001.02177, section 6.2) and Paquette–Williams (arXiv:2110.10257, Lemma 3.1 and
   Proposition 5.1) explain that the consistent couplings to a quantum mechanics on the line are the solutions of a Maurer–Cartan equation. See also Gaiotto–Kulp–Wu
   (arXiv:2403.13049, section "Line Defects") and, for theories on `ℂ × ℝ`, Dimofte–Niu–Py (arXiv:2508.11749, section 3). For matrices on a line in topological Poisson sigma
-  models, also with the momenta of the bulk, Zeng (arXiv:2607.09486, section 2.5) finds that the classical anomaly vanishes if and only if this equation holds, and relates
-  the solutions to Poisson modules.
-- *Representations of `L` and of `L[z]`:* Paquette–Williams show that `ρ(c)` solves the equation if and only if `ρ` is a representation (section 3.2), and for fermions on a
-  line in a classical bulk that couplings to the derivatives of `c` are the representations of `L[[z]]` (section 7.3). In four-dimensional Chern–Simons theory, which has
-  `s = 1` for lines, these are the classical Wilson lines of Costello–Witten–Yamazaki (arXiv:1709.09993, section 3.3). There an anomaly at two loops can restrict the
-  representations (arXiv:1709.09993, section 8). For semisimple `L` Costello (arXiv:1303.2632, section 0.4) proves in the quantum theory that every finite-dimensional
-  representation of the Yangian, a deformation of `U(L[[z]])`, gives an operator on a circle. These lines are not covered here. For BF theory on `ℂ × ℝ²` and lines which
-  are also coupled to the momentum `b` Abedin–Niu (arXiv:2405.19906, Theorems 1.1 and 1.3) construct the Yangian of the cotangent Lie algebra of a simple `L`, and
-  Yamazaki–Zhou (arXiv:2612.40936, section 3.2) find its relations from anomalies at two loops. Here the lines are coupled to `c` and `X` only.
+  models, also with the momenta of the bulk, Zeng (arXiv:2607.09486, section 2.5), after a suggestion of Gaiotto, finds that the classical anomaly vanishes if and only if
+  this equation holds, and that the equation is equivalent to the identities of a free Poisson module up to homotopy.
+- *Representations of `L` and of `L[z]`:* Costello–Paquette (section 6.2.1, for Chern–Simons theory) and Paquette–Williams (section 3.2) show that `ρ(c)` solves the
+  equation if and only if `ρ` is a representation. For fermions on a line in a classical bulk Paquette–Williams show that couplings to the derivatives of `c` are the
+  representations of `L[[z]]` (section 7.3). In four-dimensional Chern–Simons theory, which has `s = 1` for lines, these are the classical Wilson lines of
+  Costello–Witten–Yamazaki (arXiv:1709.09993, section 3.3). There an anomaly at two loops can restrict the representations (arXiv:1709.09993, section 8). For semisimple `L`
+  Costello (arXiv:1303.2632, section 0.4) proves in the quantum theory that every finite-dimensional representation of the Yangian, a deformation of `U(L[[z]])`, gives an
+  operator on a circle. These lines are not covered here. For BF theory on `ℂ × ℝ²` and lines which are also coupled to the momentum `b` Abedin–Niu (arXiv:2405.19906,
+  Theorems 1.1 and 1.3) give a new construction of the Yangian of Etingof and Kazhdan for the cotangent Lie algebra of a simple `L`, and Yamazaki–Zhou (arXiv:2612.40936,
+  section 3.2) find its relations from anomalies at two loops. That this Yangian appears there was proposed by Costello (arXiv:1303.2632, section 0.16). Here the lines are
+  coupled to `c` and `X` only.
 - *Nonlinear actions:* Paquette–Williams (end of section 3.2) remark that the other solutions with values in the Weyl algebra give nonlinear actions. Mnev (sections 3.4 and
   7.2) couples the phase space of a Hamiltonian action with a moment map to Chern–Simons theory on a loop. For the fields on the line alone the quantum master equation is a
   Maurer–Cartan equation for the Moyal product by Grady–Li–Li (arXiv:1507.01812, Theorem 3.10). Costello–Gaiotto–Yagi (arXiv:2103.01835, section 16.1) couple a quantum
   mechanics on `T*(G/P)`, for every minuscule coweight of a simple group, to four-dimensional Chern–Simons theory by Hamiltonians which depend on a parameter, as here for
   `ℙ^n`, and prove that the line exists in the quantum theory (Theorem 3 in appendix B). There `s = 1`.
 - *Chern–Simons theory with fermions on a line in `ℝ^3`:* for semisimple `L` Costello–Francis–Gwilliam (arXiv:2602.12412, Proposition 6.7 and Corollary 6.8) prove that
-  every quantization of the bulk extends to the coupled system in an essentially unique way, with a factorization algebra of observables. The uniqueness is stated before by
-  Paquette–Williams (section 5.1). Contreras–Elliott–Gwilliam (arXiv:2208.01730, section 4.2.3) describe the classical system, for fermions with an invariant inner product,
-  as a defect in their sense.
+  every quantization of the bulk extends to the coupled system in an essentially unique way, with a factorization algebra of observables. The uniqueness had been stated
+  before by Paquette–Williams (section 5.1). Contreras–Elliott–Gwilliam (arXiv:2208.01730, section 4.2.3) describe the classical system, for fermions with an invariant
+  inner product, as a defect in their sense.
 - *Fields on a line and Wilson lines:* that a Wilson loop is the partition function of a quantum mechanics on the loop, coupled to the gauge field, is reviewed by Beasley
-  (arXiv:0911.2687, section 4.1). This section refers to Witten's paper on the Jones polynomial, traces the path integral back at least to Balachandran, Borchardt and Stern
-  in the 1970s, and names also Alekseev–Faddeev–Shatashvili and Diakonov–Petrov. There the phase space is a coadjoint orbit, which gives one irreducible representation. In
-  the BV formalism Alekseev–Barmaz–Mnev (arXiv:1212.6256, section 2.4) couple a coadjoint orbit on a loop to a gauge theory, for example Chern–Simons theory. For fields in
-  the fundamental representation of `U(N)` on a line in four-dimensional Yang–Mills theory Gomis–Passerini (hep-th/0604007, section 4) find the sum over all antisymmetric
-  or all symmetric representations, and select one of them by a constraint. For odd fields, semisimple `L` and a classical gauge field Costello–Francis–Gwilliam
-  (Proposition 5.1) prove that the observables on the line are `C*(L, Cl(M ⊕ M*))`, and that the partition function on a circle is, up to a power of `ħ`, the character of
-  the spinor representation, which consists of the exterior powers of `M`. For BF theory of `gl_N` on `ℝ²` with `K` fields in `ℂ^N` on a line Ishtiaque–Moosavian–Zhou
-  (arXiv:1809.00372, section 3.3 and Theorem 1, odd fields) and Moosavian–Zhou (arXiv:2111.06876, Theorem 1.1, even fields) relate the algebra of the gauge-invariant
-  operators on the line to the Yangian of `gl_K`. For classical BF theory on `C × ℝ`, with a Riemann surface `C`, Vicedo–Winstone (arXiv:2201.07300, section 2.3) couple
-  group-valued fields on lines to the gauge field and obtain the tamely ramified Hitchin system.
-- *Complexes of Wilson lines:* at the boundary of two-dimensional gauge theories the conditions that `N` is equivariant and `N²` is constant are in Herbst–Hori–Page
-  (arXiv:0803.2045, section 5.3) for the gauge group `U(1)^k`, and Hori–Romo (arXiv:1308.2438, section 3.2) have them for every compact gauge group, with `N²` equal to the
-  superpotential up to a factor. For lines in three-dimensional topological theories with matter see Kapustin–Saulina (arXiv:0904.1447, section 5), where the Chern–Simons
-  level deforms the condition `N² = 0`. See also Quintero Vélez above.
+  (arXiv:0911.2687, section 4.1). This section credits the observation to Witten's paper on the Jones polynomial. It traces the description by a path integral back at
+  least to Balachandran, Borchardt and Stern in the 1970s for four-dimensional Yang–Mills theory, names Elitzur–Moore–Schwimmer–Seiberg for Chern–Simons theory, and cites
+  also Alekseev–Faddeev–Shatashvili, Diakonov–Petrov and Itzhaki. There the phase space is a coadjoint orbit, which gives one irreducible representation. In the BV
+  formalism Alekseev–Barmaz–Mnev (arXiv:1212.6256, section 2.4), after Alekseev–Faddeev–Shatashvili and Diakonov–Petrov, couple a coadjoint orbit on a loop to a gauge
+  theory, for example Chern–Simons theory. For fields in the fundamental representation of `U(n)` on a line in four-dimensional `N=4` supersymmetric Yang–Mills theory,
+  which are coupled to the gauge field and to a scalar field, Gomis–Passerini (hep-th/0604007, section 4) find the sum over all antisymmetric or all symmetric
+  representations, and select one of them by a constraint. In the same way several copies of these fields give the representation of any Young diagram (section 5). For odd
+  fields, semisimple `L` and a classical gauge field Costello–Francis–Gwilliam (Proposition 5.1) prove that the observables on the line are `C*(L, Cl(M ⊕ M*))`, and that
+  the partition function on a circle is, up to a power of `ħ`, the character of the spinor representation, which consists of the exterior powers of `M`. For BF theory of
+  `gl_N` on `ℝ²` with odd fields in `K` copies of `ℂ^N` on a line Ishtiaque–Moosavian–Zhou (arXiv:1809.00372, section 3.3 and Theorem 1) show that the gauge-invariant
+  operators on the line, modulo the central operators `Tr b^n`, form the Yangian of `gl_K` in the limit `N → ∞`. For even fields Moosavian–Zhou (arXiv:2111.06876, Theorem
+  1.1) prove that for finite `N` the gauge-invariant operators form a truncation of this Yangian. For classical BF theory on `C × ℝ`, with a Riemann surface `C`,
+  Vicedo–Winstone (arXiv:2201.07300, sections 2.3 and 3) obtain the tamely ramified Hitchin system from two types of lines. On the lines of the first type group-valued
+  fields are coupled to the gauge field. A line of the second type, with an invariant polynomial of the momentum `b`, gives the Hamiltonian.
+- *Complexes of Wilson lines:* at the boundary of two-dimensional supersymmetric gauge theories with the gauge group `U(1)^k` the conditions that `N` is equivariant and
+  `N²` is constant are in Herbst–Hori–Page (arXiv:0803.2045, section 5.3), and with a superpotential `W` in the bulk the condition `N² = W` (section 5.4). For earlier work
+  on such boundary conditions see the introduction there. Hori–Romo (arXiv:1308.2438, section 3.2) have these conditions for every compact gauge group, with `N² = W` up to
+  a factor. For lines in three-dimensional topological theories with matter see Kapustin–Saulina (arXiv:0904.1447, section 5), where the Chern–Simons level deforms the
+  condition `N² = 0`. They credit a conversation with Rozansky for the idea. See also Quintero Vélez above.
 
 **Holomorphic defects**
 
@@ -199,17 +206,23 @@ sources on defects in general see [Sources.md](Sources.md).
   and 3.9) prove for every `h` that the anomaly is a nonzero multiple of the class given by `Tr(x^(h+1))`, and that among the local cocycles which are invariant under
   `U(h)` and holomorphic translations this class is zero only if the trace is. So there the vanishing of the trace is also necessary, while the conditions in the table for
   `h ≥ 2` are only sufficient. They also construct a map from the currents with this central extension to the observables, as factorization algebras (Proposition 3.11).
-  That only closed loops with `h+1` vertices contribute is from Williams (arXiv:1809.02661, Proposition 4.4).
-- *Chiral fields on a surface in a gauge theory:* for the fields on the surface alone the quantum master equation is a Maurer–Cartan equation by Li (arXiv:1612.01292,
-  Theorem 3.15). Costello–Paquette (arXiv:2001.02177, section 6.3) explain that a chiral algebra on `ℂ` can be coupled to classical holomorphic Chern–Simons theory on `ℂ³`
-  if and only if its currents have the operator products of the current algebra, without a pole of second order. Costello (arXiv:1610.04144, section 12) computes the
-  anomaly of chiral fermions on a surface in five-dimensional noncommutative Chern–Simons theory, where a background of the gauge field of the bulk, that of a 't Hooft
-  operator on the surface, cancels it. Khan (arXiv:2209.07387, sections 2.2 and 3.2) computes the anomaly for holomorphic surfaces in four-dimensional Chern–Simons theory,
-  and cancels it at the critical level by curvature. Here the space is flat, so if the coupling of the bulk is constant, the level of the currents on the surface has to vanish.
-- *Surfaces along the topological plane of four-dimensional Chern–Simons theory:* that a pole of the one-form cancels the anomaly is in Gaiotto–Lee–Wu
-  (arXiv:2003.06694, section "The 4d Chern-Simons construction") for a chiral WZW model, and in Ashwinkumar–Sakamoto–Yamazaki (arXiv:2309.14412, section 7.2, and appendix
-  G.2 for finite gauge transformations) for any number of chiral and antichiral surfaces, with currents of any level. Chiral and antichiral surfaces in the same theory, as
-  there and in Costello–Yamazaki (arXiv:1908.02289), are not covered. The form of the theory on `ℂ²` which is used here is in Costello (arXiv:1303.2632, section 5.1).
+  That only closed loops with `h+1` vertices contribute is from Williams (arXiv:1809.02661, Proposition 4.4), who generalizes Costello–Li (arXiv:1505.06703, section
+  7.2.2). For `bc` systems in a background gauge field, on flat space of any complex dimension `h`, Losev–Moore–Nekrasov–Shatashvili (hep-th/9606082, section 5.3, equation
+  (5.15)) computed the anomaly before, as a multiple of `∫ Tr ε (∂ā)^h`.
+- *Chiral fields on a surface in a gauge theory:* for the fields on the surface alone the quantum master equation is a Maurer–Cartan equation by Li (arXiv:1612.01292, Theorem
+  3.15). Costello–Paquette (arXiv:2001.02177, section 6.3) explain that a chiral algebra on `ℂ` can be coupled to classical holomorphic Chern–Simons theory on `ℂ³` if and only
+  if its currents have the operator products of the current algebra, without a pole of second order. Costello (arXiv:1610.04144, sections 12.1 to 12.5) computes the anomaly of
+  chiral fermions on a surface in five-dimensional non-commutative Chern–Simons theory, where a background of the gauge field of the bulk, that of a 't Hooft operator on the
+  surface, cancels it. Khan (arXiv:2209.07387, sections 2.2 and 3.2) has the anomaly for holomorphic surfaces in four-dimensional Chern–Simons theory, and cancels it at the
+  critical level by the framing anomaly of the bulk on a curved plane. Here the space is flat, so if the coupling of the bulk is constant, the level of the currents on the
+  surface has to vanish.
+- *Surfaces along the topological plane of four-dimensional Chern–Simons theory:* that a pole of the one-form cancels the anomaly is in Gaiotto–Lee–Wu (arXiv:2003.06694,
+  section "The 4d Chern-Simons construction") for a chiral WZW model, and in section 5.1 there as an expected generalization for several of them.
+  Ashwinkumar–Sakamoto–Yamazaki (arXiv:2309.14412, section 7.2) have it for any number of chiral and antichiral surfaces, with currents of any level. If the holomorphic
+  direction is a projective line, the sums of the chiral and of the antichiral levels have to agree (equation (7.23)). Appendix G.2 there is about finite gauge
+  transformations, for one chiral and one antichiral surface with free fermions. Both papers refer to unpublished work of Costello and Yamazaki. Chiral and antichiral
+  surfaces in the same theory, as in Ashwinkumar–Sakamoto–Yamazaki and in Costello–Yamazaki (arXiv:1908.02289), are not covered. The form of the theory on `ℂ²` which is
+  used here is in Costello (arXiv:1303.2632, section 5.1).
 
 **Defects without fields of their own**
 
@@ -233,7 +246,8 @@ sources on defects in general see [Sources.md](Sources.md).
 - *Superpotentials, one theory:* matrix factorizations were introduced by Eisenbud in 1980 (see Eisenbud–Peeva, arXiv:1306.2615, section 1, and the paper cited there). As
   boundary conditions of Landau–Ginzburg theories they are in Kapustin–Li (hep-th/0210296, section 7), after a proposal of Kontsevich, in Brunner–Herbst–Lerche–Scheuner
   (hep-th/0305133, section 2) and Lazaroiu (hep-th/0312286, section 3). Orlov (math/0302304, Theorem 3.9) proves that the category of these boundary conditions is
-  equivalent to a triangulated category of singularities.
+  equivalent to a triangulated category of singularities. Earlier, Warner (hep-th/9506064, section 7.2) cancelled the boundary term in the variation of a superpotential
+  by a coupling to a fermion on the boundary.
 - *Superpotentials, two theories:* Khovanov–Rozansky (hep-th/0404189, section 3.3) put factorizations of the sum of the superpotentials on the lines at which
   Landau–Ginzburg theories on surfaces meet. A change of the orientation of a surface changes the sign of its superpotential, so for two theories this is a factorization of
   the difference. Brunner–Roggenkamp (arXiv:0707.0922, sections 3.3 and 4) describe the defects between two such theories by factorizations of the difference, and their
@@ -241,5 +255,7 @@ sources on defects in general see [Sources.md](Sources.md).
   credit Buchweitz–Greuel–Schreyer for the form, and prove that the tensor product with this factorization is the identity functor. Carqueville–Runkel (arXiv:0909.4381,
   Theorems 2.8 and 2.18) prove that the defects of one theory form a monoidal category, and Carqueville–Murfet (arXiv:1208.1481, Theorem 6.11) that the bicategory of these
   theories has adjoints. For the bicategory itself they refer to earlier work.
-- *Superpotentials on `ℂ × ℝ`:* see Gadde–Gukov–Putrov (arXiv:1306.4320, section 4.1), Dimofte–Gaiotto–Paquette (arXiv:1712.07654, section 2.3) and Costello–Dimofte–Gaiotto
-  (arXiv:2005.00083, section 5.2).
+- *Superpotentials on `ℂ × ℝ`:* for boundary conditions of three-dimensional `N=2` theories an analogue of matrix factorizations is in Gadde–Gukov–Putrov (arXiv:1306.4320,
+  section 4.1), Yoshida–Sugiyama (arXiv:1409.6713, section 3.1), Dimofte–Gaiotto–Paquette (arXiv:1712.07654, section 2.3), Brunner–Schulz–Tabler (arXiv:1904.07258, section
+  4.2) and, in the twisted theory, Costello–Dimofte–Gaiotto (arXiv:2005.00083, section 5.2). Brunner–Schulz–Tabler remark that defects between two theories involve
+  factorizations of the difference (section 6).

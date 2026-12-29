@@ -82,10 +82,11 @@ every `O` and every coupling on the defect with coefficients in the ideal
 the bulk is cancelled in the lowest order in which it occurs.
 
 **Sources.** The cancellation of the anomaly of fields on a defect by a term in the bulk is anomaly
-inflow. For defects of any dimension it is in Izquierdo–Townsend (hep-th/9307050, section 4) and
-Green–Harvey–Moore (hep-th/9605033, equations (1.4) to (1.6)), after the paper of Callan and Harvey
-cited there. Bittleston–Costello–Zeng (arXiv:2412.02680, section 3) have the cancellation for
-holomorphic BF theory with chiral fields on a curve. For the other sources see the README.
+inflow. For defects of any even real dimension it is in Izquierdo–Townsend (hep-th/9307050, section
+4) and Green–Harvey–Moore (hep-th/9605033, equations (1.4) to (1.6)), after the papers of
+Callan–Harvey and Naculich cited there. Bittleston–Costello–Zeng (arXiv:2412.02680, section 3) have
+the cancellation for holomorphic BF theory with chiral fields on a curve. For the other sources see
+the README.
 -/
 
 @[expose] public section

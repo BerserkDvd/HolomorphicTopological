@@ -31,11 +31,13 @@ There can be several backgrounds, which are numbered by a finite set `M`.
   where the second sum is over the holomorphic directions `j` along the defect which are not in `I`,
   with the signs `insertSign I j`. It has the parity of `d` (`sourcedDensity_homogeneous`).
 
-**Sources.** For ordinary gauge theories and defects of any dimension two such fields are in
-Izquierdo–Townsend (hep-th/9307050, equations (4.10) to (4.15)): a field strength with a source on
-the defect, and a potential whose variation cancels the anomaly. They call this a version of the
-Green–Schwarz mechanism. For chiral fermions on a curve in twistor space it is in Berkovits–Witten
-(hep-th/0406051, section 7.2).
+**Sources.** For ordinary gauge theories and defects of any even real dimension two such fields are
+in equation (4.10) of Izquierdo–Townsend (hep-th/9307050): a field strength with a source on the
+defect, and a dual potential. If the field strength is eliminated, the variation of the potential
+cancels the anomaly (equations (4.11) to (4.14)). With the coupling of the potential in the action
+of the defect (equation (4.15)) Izquierdo–Townsend call this a version of the Green–Schwarz
+mechanism, an alternative to the inflow. For chiral fermions on a curve in twistor space such a
+mechanism is in Berkovits–Witten (hep-th/0406051, section 7.2).
 
 **The letters.** Let `b` be a type of fields of the bulk, for example the momenta. Let the words of
 `F` have at most one letter of type `b`, and let every pairing of one of their letters contain a

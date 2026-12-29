@@ -39,7 +39,7 @@ normal ones. The integral with the positions in the order of `SPEC.md` and the s
 **Sources.** Graphs with vertices in the bulk and on a defect, and their weights, are in
 Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Defect Integrals"). For `H = 0` see Kontsevich
 (q-alg/9709040, section 6.2) for a half plane and its boundary line, and Idrissi (arXiv:1809.07667,
-section 4.2) for `ℝ^t` in `ℝ^(t+s)`, `s ≥ 2`.
+section 4.2) for `ℝ^t` in `ℝ^(t+s)`, `t ≥ 1` and `s ≥ 2`.
 -/
 
 @[expose] public section

@@ -83,13 +83,13 @@ cancel (`ChiralDefect.MomentumWords.consistent_iff` in `MomentumWords.lean`).
   condition is the cancellation of their gauge anomaly. In the same way `(H,T) = (2,1)`, `h = 2` is
   five-dimensional gauge theory with four-dimensional chiral multiplets on a wall.
 * In four-dimensional Chern–Simons theory the defect is the holomorphic plane, at a point of the
-  topological plane. The anomaly of these defects was computed by Khan (arXiv:2209.07387, section
-  3.2). There a curved topological plane can cancel it at the critical level. Here the space is
-  flat. For chiral fermions on a surface in a five-dimensional noncommutative gauge theory the
-  anomaly was computed by Costello (arXiv:1610.04144, section 12). There a background of the gauge
-  field of the bulk cancels it, that of a 't Hooft operator on the surface. The chiral and
-  antichiral surface defects of Costello–Yamazaki (arXiv:1908.02289, section 4) are along the
-  topological plane, and are not covered here.
+  topological plane. The anomaly of these defects is in Khan (arXiv:2209.07387, sections 2.2 and
+  3.2). There the framing anomaly of the bulk on a curved topological plane can cancel it at the
+  critical level. Here the space is flat. For chiral fermions on a surface in a five-dimensional
+  non-commutative gauge theory the anomaly was computed by Costello (arXiv:1610.04144, sections 12.1
+  to 12.5). There a background of the gauge field of the bulk cancels it, that of a 't Hooft
+  operator on the surface. The chiral and antichiral surface defects of Costello–Yamazaki
+  (arXiv:1908.02289, section 4) are along the topological plane, and are not covered here.
 
 **Not covered.** Several defects, for which the anomalies of different defects could cancel each
 other. Densities which are not linear in the momenta of the defect. Explicit terms with one loop for

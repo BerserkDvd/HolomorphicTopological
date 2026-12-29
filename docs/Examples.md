@@ -38,29 +38,35 @@ corrections of the last order see [Corrections.lean](../scripts/BulkExamples/Bul
 **Sources.** Most of these theories are known, and for many lines so is their existence, in other formulations. The headers of
 most modules say more. For `T = 0` see also those of `AbelianAnomaly` and `HolomorphicGauge`.
 
-- *Chern–Simons theories:* Axelrod–Singer (hep-th/9110056) for `(0,3)`, Costello (arXiv:0706.1533, Theorem 15.2.1) for `H = 0` and
-  `T ≥ 2`, Costello (arXiv:1303.2632, Theorem 5.2.1) for `(1,2)`, and Wang–Williams (arXiv:2407.08667v3, Corollary 3.28) for all `T ≥ 2`. For the
-  density which D22 makes from them existence is proved by Gwilliam–Williams (arXiv:1910.05230, Theorem 5.1) for `(1,1)` and by Costello
-  (arXiv:1303.2632, Theorem 5.2.1) for `(2,0)`. For the classical `(0,3)` theory Barnich–Henneaux (hep-th/9304057, section 5) showed that the Jacobi identity is necessary.
-- *Theories with at most one momentum (defined below the table) in each term, `T ≥ 1`:* Gwilliam–Williams (arXiv:1910.05230,
-  Theorem 5.1) for `(1,1)`, and Gwilliam–Rabinovich–Williams (arXiv:2107.06734, Theorem 5.1) for every `T ≥ 1`. The second theorem is
-  at one loop, and they note that BF theory has no graphs with more loops.
+- *Chern–Simons theories:* Axelrod–Singer (hep-th/9110056, hep-th/9304087) for `(0,3)`, on closed three-manifolds, Costello (arXiv:0706.1533, Theorem 15.2.1), who follows
+  Kontsevich, for `H = 0` and `T ≥ 2`, Costello (arXiv:1303.2632) for `(1,2)`, for semisimple `L` in Theorem 5.2.1 and for every `L` with an invariant pairing by section
+  0.16, and Wang–Williams (arXiv:2407.08667v3, Corollary 3.28) for all `T ≥ 2`. Theorem 3.27 there gives existence for all classical theories with `T ≥ 2`. For the
+  density which D22 makes from them existence is proved by Gwilliam–Williams (arXiv:1910.05230, Theorem 5.1) for `(1,1)` and by Costello (arXiv:1303.2632, Theorem 5.2.1)
+  for `(2,0)`. For the classical `(0,3)` theory Barnich–Henneaux (hep-th/9304057, section 5) showed that the Jacobi identity is necessary.
+- *Theories with at most one momentum (defined below the table) in each term, `T ≥ 1`:* Gwilliam–Williams (arXiv:1910.05230, Theorem
+  5.1) for `(1,1)` and Lie or `L_∞` algebras with a nondegenerate invariant pairing, and Gwilliam–Rabinovich–Williams
+  (arXiv:2107.06734, Theorem 5.1) for every `T ≥ 1`. The second theorem is at one loop, and they note that BF theory has no graphs
+  with more loops (section 1). For this Gwilliam–Williams (section 1.1) refer to Cattaneo and Mnev.
 - *Twists of supersymmetric gauge theories:* Johansen (hep-th/9403017), Costello (arXiv:1111.4234), Kapustin (hep-th/0612119),
   Källén–Zabzine (arXiv:1202.1956), Aganagic–Costello–McNamara–Vafa (arXiv:1706.09977), Costello–Dimofte–Gaiotto (arXiv:2005.00083)
   and Elliott–Safronov–Williams (arXiv:2002.10517).
 - *Existence for `(2,0)`:* Costello (arXiv:1111.4234, Corollary 16.6.3) for the pure `N=1`, `N=2` and `N=4` theories of a simple group,
-  and again for `N=1` (arXiv:1303.2632, section 16), Saberi–Williams (arXiv:1910.04120, Proposition 7.1) for `N=2` with matter, and
-  Elliott–Gwilliam–Williams (arXiv:2108.13392, Theorem 3.7) for `N=4`.
-- *Anomalies for `T = 0`:* Costello–Li (arXiv:1505.06703), Williams (arXiv:1809.02661, and arXiv:2404.16128, Propositions 3.7 and 3.9, for BF
-  theory with matter and every `H`), Gwilliam–Williams (arXiv:1810.06534),
-  Bomans–Wu (arXiv:2311.04304) for `H = 2`, and Costello (arXiv:2302.00770, section 1.2) for `H = 3`.
+  and again for `N=1` (arXiv:1303.2632, section 16), Saberi–Williams (arXiv:1910.04120, Proposition 7.1) for `N=2` with matter,
+  Gwilliam–Rabinovich–Williams (arXiv:2107.06734, Proposition 6.5) for the pure `N=2` theory, and Elliott–Gwilliam–Williams
+  (arXiv:2108.13392, Theorem 3.7) for `N=4`.
+- *Anomalies for `T = 0`:* Losev–Moore–Nekrasov–Shatashvili (hep-th/9606082, section 5.3) for matter in a background gauge field and every
+  `H`, Costello–Li (arXiv:1505.06703), Williams (arXiv:1809.02661, and arXiv:2404.16128, Propositions 3.7 and 3.9, for BF theory with matter
+  and every `H`), Gwilliam–Williams (arXiv:1810.06534), Bomans–Wu (arXiv:2311.04304) and Bomans–Garner–Williams–Wu (arXiv:2509.16737, section
+  3.3) for `H = 2`, and for `H = 3`, on twistor space, Costello (arXiv:2111.08879, section 2.1), Costello–Paquette (arXiv:2201.02595, section
+  3) and, for the cancellation by matter, Costello (arXiv:2302.00770, section 1.2).
 - *`(0,1)` and `(1,0)`:* the quantum master equation is a Maurer–Cartan equation by Grady–Li–Li (arXiv:1507.01812, Theorem 3.10) and
   Li (arXiv:1612.01292, Theorem 3.15).
 - *Poisson sigma models:* Ikeda–Izawa (hep-th/9304012), Ikeda (hep-th/9312059), Schaller–Strobl (hep-th/9405110), Cattaneo–Felder
-  (math/9902090), and in higher dimensions Ikeda (hep-th/0105286) and Zeng (arXiv:2607.09486). For the classical `(0,2)` theory with
-  `w = 0` Izawa (hep-th/9910133) showed that the Jacobi identity is necessary.
+  (math/9902090), and in higher dimensions Ikeda (hep-th/0105286), Khan–Zeng (arXiv:2502.13227, section 2.2) for `(1,1)`, and Zeng
+  (arXiv:2607.09486). For the classical `(0,2)` theory with `w = 0` Izawa (hep-th/9910133) showed that the Jacobi identity is
+  necessary.
 - *Virasoro theory:* Khan–Zeng (arXiv:2502.13227) and Garner–Williams–Balduf (arXiv:2611.23377).
-- *Functions with a Poisson bracket:* Elliott–Williams (arXiv:2008.02302).
+- *Functions with a Poisson bracket:* Elliott–Williams (arXiv:2008.02302), who prove existence on `ℂ^(2n) × ℝ^m` for even `m` and for `m = 1, 3, 5` (Theorem 3.4), and speculate that it holds for all `m` (Remark 3.5).
 - *The charges `1, 5, -7, -8, 9`:* Batra–Dobrescu–Spivak (hep-ph/0510181).
 
 | Theory | `(H,T)` | Density `F` | Condition | Theorem | Module in `HTProof.Examples` |

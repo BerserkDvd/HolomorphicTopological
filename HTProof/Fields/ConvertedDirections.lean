@@ -68,9 +68,10 @@ embedding `oldDirection h r`, and `z` is the last direction along the defect
 theories by Gwilliam–Rabinovich–Williams (arXiv:2107.06734, section 2.1 and Remark 4). Earlier
 examples are in Costello (arXiv:1111.4234v3, section 12.4, and arXiv:1303.2632, section 5.1), Li
 (arXiv:1612.01292, section 3.7), Gwilliam–Williams (arXiv:1910.05230, section 1.1) and
-Elliott–Williams (arXiv:2008.02302, Lemma 3.6). For holomorphic boundary conditions see
-Costello–Gaiotto (arXiv:1804.06460, section 2) and Brunner–Lavdas–Saberi (arXiv:2110.15257,
-section 3). Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Mismatching Twists and a Non-Renormalization
+Elliott–Williams (arXiv:2008.02302, Lemma 3.6). For holomorphic boundary conditions Costello–Gaiotto
+(arXiv:1804.06460, sections 2.2 and 2.3) suggest it, and Gwilliam–Williams (section 6),
+Brunner–Lavdas–Saberi (arXiv:2110.15257, section 3) and Garner (arXiv:2204.02997, sections 3 and 4)
+use it. Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Mismatching Twists and a Non-Renormalization
 Theorem") propose it for such defects. Results on existence are listed in `ConvertedLoops.lean`.
 
 **The proofs.** On the operators in the fields `X` the charge of the converted theory is the old

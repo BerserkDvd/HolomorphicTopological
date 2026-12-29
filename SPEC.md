@@ -36,7 +36,7 @@ edges are allowed. An **ordered graph** has total orders on $`\Gamma_0`$ and $`\
 with $`S`$ contracted to one vertex, without the edges in $`S`$. Both inherit the orders of $`\Gamma`$, and the new vertex is the last one. Put
 $`\tau(\Gamma):=|\Gamma_1|-1-d\,b_1(\Gamma)=d\,|\Gamma_0|-(d-1)\,|\Gamma_1|-d-1`$ with $`b_1(\Gamma)=|\Gamma_1|-|\Gamma_0|+1`$. Then
 $`\tau(\Gamma)=\tau(\Gamma[S])+\tau(\Gamma(S))+1`$. $`\Gamma`$ is **Laman** if $`\tau(\Gamma)=0`$ and $`\tau(\Gamma[S])\ge0`$ for $`|S|\ge2`$ ($d$-Laman in [GKW, "Graph
-Combinatorics"]).
+Combinatorics"] and in Budzik–Gaiotto–Kulp–Wu–Yu, arXiv:2207.14321, section 6.3).
 ### 3.2 The forms
 Attach a position $`x_v\in X`$ to each vertex, a Schwinger time $`t_e>0`$ and a formal shift $`z_e\in\mathbb C^H`$ to each edge, and put
 $`\mathcal P_e:=\mathcal P(x_{e(0)}-x_{e(1)}+z_e;\,t_e)`$.
@@ -63,7 +63,7 @@ $`\omega_\Gamma(c^{-1}\lambda,cz)=c^{-H\,b_1(\Gamma)}\,\omega_\Gamma(\lambda,z)`
 - **U5** (faces; A1; not used below). $`\bar\omega_\Gamma`$ extends to a smooth form on the closed $`\mathbb P_\Gamma`$ blown up along all its coordinate faces, in the coordinates
 $`\sqrt{t_e}`$: for each order $`e_1,\dots,e_m`$ of $`\Gamma_1`$ its coefficients in $`u_1,\dots,u_{m-1}`$, where $`\sqrt{t_{e_i}}=u_iu_{i+1}\cdots u_m`$, are smooth up to $`u_i=0`$. On the
 face where the times of the edges in $`F`$ vanish it is $`0`$, unless $`F=\bigcup_j\Gamma[S_j]_1`$ with disjoint $`S_j`$ and connected $`\Gamma[S_j]`$. Then it is
-$`\pm\prod_j\bar\omega_{\Gamma[S_j]}(\lambda+\partial;z)\boxtimes\bar\omega_{\Gamma'}(\lambda;z)`$, where $`\Gamma'`$ is $`\Gamma`$ with every $`S_j`$ contracted. This compactification is due to Wang (arXiv:2401.08113, section 3.1). Wang, and Wang–Williams (arXiv:2407.08667v3, Proposition 3.18), prove the smooth extension for test forms.
+$`\pm\prod_j\bar\omega_{\Gamma[S_j]}(\lambda+\partial;z)\boxtimes\bar\omega_{\Gamma'}(\lambda;z)`$, where $`\Gamma'`$ is $`\Gamma`$ with every $`S_j`$ contracted. Wang (arXiv:2401.08113, section 3.1) developed this compactification for holomorphic theories, motivated by the compactified configuration spaces of Fulton–MacPherson, Axelrod–Singer and Kontsevich cited there. The smooth extension is proved for test forms by Wang for $`T=0`$ and by Wang–Williams (arXiv:2407.08667v3, Proposition 3.18) for all $`(H,T)`$, and for plane waves and $`T=0`$ by Wang (Lemma 5) and, in the Jouanolou model, by Gui–Wang–Williams (arXiv:2510.26608, Proposition 2.16). For $`(0,1)`$ Brown–Hu–Panzer (arXiv:2406.12734, section 6.1), following Bloch–Esnault–Kreimer (math/0510011, Proposition 7.3), blow up fewer faces, and prove the smooth extension and the product formula (proofs of Theorems 6.7 and 6.8) for their Pfaffian form, which is the form here up to a factor (Balduf–Hu, arXiv:2503.09558). [GKW, footnote 19] suggests a blow-up of this kind and expects the product formula.
 - **U6** (the weights). If $`\Gamma`$ is Laman, $`\int_{\mathbb P_\Gamma}\bar\omega_\Gamma(\lambda,z)`$ converges absolutely, coefficient by coefficient. Call it $`I_\Gamma(\lambda;z)`$;
 here $`\mathbb P_\Gamma`$ is oriented by $`\prod_edt_e`$, contracted with $`\sum_et_e\partial_{t_e}`$ in the first slot. By U4 a permutation of the edges changes it by
 $`\mathrm{sgn}(\pi)^{d+1}`$, and a permutation of the vertices by $`\mathrm{sgn}(\pi)^d`$.
@@ -154,7 +154,7 @@ parameter algebras $`R'`$ with a morphism $`R\to R'`$ exists if and only if $`[X
   $`\mathrm{dvol}`$ is even. Fibre differentials are moved to the left, in their order. The Lean definitions of sections 1 and 3 fix the signs $`\pm`$ and
   $`\sigma(\Gamma,S)`$. All signs are derived here, so they can differ from those of [GKW]. The sign in U0(c) is the opposite of [CG, 7.2.3–7.2.5].
 ## 7. Linear defects
-Let $`H=h+r`$ and $`T=t+s`$ with $`r+s\ge1`$, and $`p:=h+t`$. The defect is $`Y=\mathbb C^h\times\mathbb R^t\subset X`$ [GKW, "Further Structures and Defect Brackets" and "Defect Integrals"], for $`p=0`$ a point without fields of its own. That a defect adds to $`\eta`$ a vector field which changes only the couplings on the defect and depends on both kinds of couplings is from there. The defect $`\mathfrak D`$ of the master equation in section 4.3 is called the anomaly here.
+Let $`H=h+r`$ and $`T=t+s`$ with $`r+s\ge1`$, and $`p:=h+t`$. The defect is $`Y=\mathbb C^h\times\mathbb R^t\subset X`$ [GKW, "Further Structures and Defect Brackets" and "Defect Integrals"], for $`p=0`$ a point without fields of its own. That a defect adds to $`\eta`$ a vector field which changes only the couplings on the defect and depends on both kinds of couplings is from there, and so is the count of degrees behind the tight graphs below. The defect $`\mathfrak D`$ of the master equation in section 4.3 is called the anomaly here.
 - **Data.** Besides $`(V,\eta)`$ there are fields $`V_Y`$ on $`Y`$ with their own pairing, as in section 4.1 for $`(h,t)`$; $`V_Y=0`$ is allowed. The letters on $`Y`$ are those of $`V_Y`$ and
 the restrictions to $`Y`$ of the letters of $`V`$, with all their holomorphic derivatives. $`\mathrm{In}_Y`$ is $`\mathrm{In}`$ for these letters and the total derivatives along $`Y`$. The
 couplings are pairs $`(g,\delta)`$, $`g\in\mathfrak g(R)`$, $`\delta\in\mathrm{In}_Y\otimes\mathfrak m`$ of parity $`p`$.
@@ -177,7 +177,7 @@ $`(g,\delta)+\theta(\eta(g),\eta_Y(g,\delta))`$. It is zero on all test fields, 
 - **D9** (single edges). Let $`F`$ and $`E`$ be densities of parity $`d`$ on $`X`$ and $`p`$ on $`Y`$. Suppose that $`s\ge2`$; or that the letters of $`V`$ are of two kinds, only letters of different kinds are paired,
 each term of $`F`$ has at most one letter of the first kind and $`E`$ has none. Let the odd derivation $`\{F,\cdot\}`$ commute with all $`\partial_i`$, map $`\phi_a`$ to $`\sum_b\eta^{ba}\delta F/\delta\phi_b`$
 (left derivatives) and be zero on $`V_Y`$. Then for even $`x,y\in\mathfrak m`$ $`\eta_Y(F\otimes x,E\otimes y)=(-1)^d\{F,E\}\otimes xy+\eta_Y(0,E\otimes y)`$, up to constants and total derivatives. For $`H=0`$,
-$`s\ge2`$ the vanishing of the other graphs corresponds to Lemma 4 of Turchin–Willwacher, arXiv:1409.0163, if every bulk vertex has at least three edges.
+$`t\ge1`$, $`s\ge2`$ the vanishing of the other graphs corresponds, if every bulk vertex has at least three edges, to Lemma 4 of Turchin–Willwacher, arXiv:1409.0163, and for $`s>t`$ to Lemma 10.2 of Lambrechts–Volić, arXiv:0808.0457.
 - **D12** (coefficients outside $`\mathfrak m`$). Let $`p\ge1`$ and $`g\in\mathfrak g(R)`$. Let $`\delta`$ of parity $`p`$ be the sum of an element of $`\mathrm{In}_Y\otimes\mathfrak m`$ and one of
 $`\mathrm{In}_Y\otimes R`$ without letters of $`V_Y`$. The sums of D8 are finite. D8 holds, D9 for $`\delta=E\otimes y`$, and $`\eta_Y(g,\delta)\in\mathrm{In}_Y\otimes\mathfrak m`$.
 - **D13** (an interface, also called a wall, between two couplings of the bulk). Let $`(r,s)=(0,1)`$, $`p\ge1`$, $`X_\pm:=\{\pm u>0\}`$ for the coordinate $`u`$ normal to $`Y`$, $`g_-,g_+\in\mathfrak g(R)`$, and

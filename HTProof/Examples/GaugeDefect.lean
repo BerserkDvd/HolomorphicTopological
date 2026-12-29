@@ -39,10 +39,10 @@ the criterion in `MatrixDefect.lean`, where the sources of the equation are. The
 the following.
 
 * `A = ρ(c)` with arbitrary matrices `ρ(b_a)` which preserve the parity: a theory if and only if `ρ`
-  is a representation of `L` (`gaugeDefect_iff`; Paquette–Williams, arXiv:2110.10257, section 3.2,
-  for a line). So every finite-dimensional representation, with
-  even and odd fields, gives matter on the defect (`gaugeDefect_matter`). The strength of the
-  coupling is fixed (`gaugeDefect_scaled_iff`).
+  is a representation of `L` (`gaugeDefect_iff`; for a line see Costello–Paquette, arXiv:2001.02177,
+  section 6.2.1, and Paquette–Williams, arXiv:2110.10257, section 3.2). So every finite-dimensional
+  representation, with even and odd fields, gives matter on the defect (`gaugeDefect_matter`). The
+  strength of the coupling is fixed (`gaugeDefect_scaled_iff`).
 * `A = ρ(c) + N(X)` with a matrix `N` of polynomials which exchanges the parities: if and only if
   `ρ` is a representation, `N` is equivariant and `N² = 0` (`gaugeDefect_complex_iff`). So `N` is
   the differential of a complex of trivial equivariant bundles on `V`, graded by the parity. Without

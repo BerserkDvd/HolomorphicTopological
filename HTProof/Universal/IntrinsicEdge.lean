@@ -42,11 +42,17 @@ the differentials of the positions (`coeff_edge`). A derivative on the edge is m
 data by the relation U4(b) at the vertex `u` (`localValue_derivative`).
 
 **Sources.** For `H = 0`, `t ≥ 1` and `s ≥ 2` the vanishing is known. If every bulk vertex has at
-least three edges, it is Lemma 4 of Turchin–Willwacher (arXiv:1409.0163), by counting degrees, and
-for `s > t` before them Lemma 10.2 of Lambrechts–Volić (arXiv:0808.0457). For bulk vertices with one
-or two edges see Lemmas 9.10 and 9.11 of the latter. See also Idrissi (arXiv:1809.07667, Corollary
-5.15). There the weights are integrals over compactified configuration spaces. That they are these
-weights, up to signs and factors, is not formalized.
+least three edges, it follows by counting degrees: Lambrechts–Volić (arXiv:0808.0457, Lemma 10.2)
+prove it for `s > t`, and Turchin–Willwacher (arXiv:1409.0163, Lemma 4) for all `s ≥ 2`. For bulk
+vertices with one or two edges see Lemmas 9.10 and 9.11 of Lambrechts–Volić, the second with a
+reflection which is credited there to Kontsevich. For only one vertex on the defect it is
+Kontsevich's vanishing of loops (see `GraphLoopVanish.lean`), which is their Lemma 9.14. For a line
+and `s ≥ 3` the vanishing is already in Cattaneo–Cotta-Ramusino–Longoni (math/9910139, Theorem A.6),
+who follow Kontsevich and D. Thurston. See also Idrissi (arXiv:1809.07667, Corollary 5.15). In these
+papers the weights are integrals over compactified configuration spaces. That they are the weights
+of this file, up to signs and factors, is not formalized. In general Gaiotto–Kulp–Wu
+(arXiv:2403.13049, section 5) have a form `α^∂_Γ` for each topological direction normal to a defect,
+and leave the identities for its square to future work (end of section 5.4).
 -/
 
 @[expose] public section

@@ -95,7 +95,8 @@ contribute. What remains is the Chern–Simons term `½ K(c, ∂c)` with the coe
 
 **Sources.** For `(r,s) = (1,0)` see Gaiotto–Lee–Wu (arXiv:2003.06694, section "The 4d Chern-Simons
 construction") for a chiral WZW model on the surface, and Ashwinkumar–Sakamoto–Yamazaki
-(arXiv:2309.14412, section 7.2) for any number of chiral and antichiral surfaces. For `(2,0)` see
+(arXiv:2309.14412, section 7.2) for any number of chiral and antichiral surfaces, with a condition
+on the sums of the levels if the normal direction is a projective line. For `(2,0)` see
 Bittleston–Costello–Zeng (arXiv:2412.02680, section 3) and Costello–Paquette (arXiv:2001.02177,
 section 6.5), where the coefficient is the Bochner–Martinelli kernel, for `(1,1)` Costello
 (arXiv:1610.04144, section 12), and for `(0,1)` the sources in `GaugeInterface.lean`. For

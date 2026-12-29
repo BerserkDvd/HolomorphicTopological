@@ -24,12 +24,16 @@ follows from the classical master equation (`PairingData.fieldVariation_square`)
 
 **Sources.** For `T' ≥ 1` there is no anomaly at one loop by Gwilliam–Rabinovich–Williams
 (arXiv:2107.06734, Theorem 5.1). For `T' = 0` existence is known in Costello's formalism for the
-Poisson sigma model (Li, arXiv:1612.01292, Proposition 3.27), four-dimensional Chern–Simons theory
-(Costello, arXiv:1303.2632, Theorem 5.2.1), Poisson BF theory (Elliott–Williams, arXiv:2008.02302,
-Lemma 3.6) and twists of four-dimensional `N=2` and `N=4` gauge theories. For these twists the loops
-cancel in pairs, as here: Saberi–Williams (arXiv:1910.04120, proof of Proposition 7.7),
-Gwilliam–Rabinovich–Williams (Proposition 6.5) and Elliott–Gwilliam–Williams (arXiv:2108.13392,
-Propositions 3.10 and 3.12).
+Poisson sigma model on a flat surface (Li, arXiv:1612.01292, Proposition 3.27, with a sketch of the
+proof), four-dimensional Chern–Simons theory (Costello, arXiv:1303.2632, Theorem 5.2.1, for
+semisimple Lie algebras), Poisson BF theory (Elliott–Williams, arXiv:2008.02302, Lemma 3.6) and
+twists of four-dimensional `N=2` and `N=4` gauge theories (Costello, arXiv:1111.4234, Corollary
+16.6.3, for the holomorphic twists of the pure theories of a simple group). For these twists the
+loops cancel in pairs, as here: Saberi–Williams (arXiv:1910.04120, Proposition 7.1, and cases (I)
+and (II) in the proof of Proposition 7.7) for the holomorphic twist of `N=2` theories with matter,
+Gwilliam–Rabinovich–Williams (Proposition 6.5) for the twists of the pure `N=2` theory, and
+Elliott–Gwilliam–Williams (arXiv:2108.13392, Propositions 3.10 and 3.12) for those of the `N=4`
+theory.
 
 **The proof.** Up to total derivatives (`PairingData.localClass_dzPart`) the density `F_0` is `δ W`,
 where `W = F(X)` is the old density, and `δ X^k = ∑_a ⟨φ^k, φ^a⟩ b_a`, `δ b_a = 0`. This vector

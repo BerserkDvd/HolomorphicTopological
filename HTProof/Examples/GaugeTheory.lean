@@ -61,11 +61,14 @@ depending on `V` (Aharony–Hanany–Intriligator–Seiberg–Strassler, hep-th/
 perturbation theory does not see.
 
 Existence for `T ≥ 1` was proved before in Costello's formalism: by Gwilliam–Williams
-(arXiv:1910.05230, Theorem 5.1) for `(1,1)` and every chiral deformation, such as the levels, and by
-Gwilliam–Rabinovich–Williams (arXiv:2107.06734, Theorem 5.1) at one loop for every `T ≥ 1`. They
-note for BF theory that graphs with more loops do not appear. The reason is that each term has at
-most one momentum. The twists were studied by Aganagic–Costello–McNamara–Vafa (arXiv:1706.09977) for
-`(1,1)`, Kapustin (hep-th/0612119) for `(1,2)`, and Johansen (hep-th/9403017) and Costello
+(arXiv:1910.05230, Theorem 5.1) for `(1,1)`, for BF theory of a Lie or `L∞` algebra with a
+nondegenerate invariant pairing and its chiral deformations, such as the levels, by Wang–Williams
+(arXiv:2407.08667v3, Theorem 3.27) for all classical theories with `T ≥ 2`, and at one loop by
+Gwilliam–Rabinovich–Williams (arXiv:2107.06734, Theorem 5.1) for every `T ≥ 1`. For BF theories
+graphs with more loops do not appear, as they note (section 1). This is well known, and
+Gwilliam–Williams (section 1.1) refer to Cattaneo and Mnev for it. The reason is that each term has
+at most one momentum. The twists were studied by Aganagic–Costello–McNamara–Vafa (arXiv:1706.09977)
+for `(1,1)`, Kapustin (hep-th/0612119) for `(1,2)`, and Johansen (hep-th/9403017) and Costello
 (arXiv:1111.4234) for `(2,0)`. For `(2,1)` see Elliott–Safronov–Williams, who cite Källén–Zabzine
 (arXiv:1202.1956).
 

@@ -203,11 +203,11 @@ example {α β V : Type} [Fintype α] [Fintype β] [AddCommGroup V] [Module ℂ 
 
 ## Couplings of the bulk which depend on the position
 
-The anomaly of chiral fields on a defect is an effect of loops. If it is the restriction of a suitable operator of the bulk, it is cancelled by adding this operator to the action of the bulk, with a coefficient which is small compared to
-the leading term and depends on the position in the directions normal to the defect. This is anomaly inflow (for defects of any dimension Izquierdo–Townsend, hep-th/9307050, section 4, and Green–Harvey–Moore, hep-th/9605033, equations (1.4) to (1.6), after the paper of Callan and Harvey cited there). Examples are the jump
-of a Chern–Simons level at an interface, the term $`k\,dz/(2\pi iz)`$ which is added to the one-form $`dz/\hbar`$ of four-dimensional Chern–Simons theory at a surface with a chiral algebra of level $`k`$ (Gaiotto–Lee–Wu, arXiv:2003.06694, section "The
-4d Chern-Simons construction"), and the field of a 't Hooft operator at a surface with free fermions in five-dimensional non-commutative Chern–Simons theory (Costello, arXiv:1610.04144, section "Fermions and t'Hooft operators"). With two holomorphic normal directions
-the coefficient is the Bochner–Martinelli kernel (Costello–Paquette, arXiv:2001.02177, section 6.5, for holomorphic Chern–Simons theory, and Bittleston–Costello–Zeng, arXiv:2412.02680, section 3, for holomorphic BF theory).
+The anomaly of chiral fields on a defect is an effect of loops. If it is the restriction of a suitable operator of the bulk, it is cancelled by adding this operator to the action of the bulk, with a coefficient which is small compared to the leading term and depends on the position in the directions normal to the defect.
+This is anomaly inflow (for defects of any even real dimension Izquierdo–Townsend, hep-th/9307050, section 4, and Green–Harvey–Moore, hep-th/9605033, equations (1.4) to (1.6), after the papers of Callan–Harvey and Naculich cited there). Examples are the jump of a Chern–Simons level at an interface, the term
+$`k\,dz/(2\pi iz)`$ which is added to the one-form $`dz/\hbar`$ of four-dimensional Chern–Simons theory at a surface with a chiral algebra of level $`k`$ (Gaiotto–Lee–Wu, arXiv:2003.06694, section "The 4d Chern-Simons construction"), and the field of a 't Hooft operator at a surface with free fermions in five-dimensional
+non-commutative Chern–Simons theory (Costello, arXiv:1610.04144, sections 12.1 to 12.5). With two holomorphic normal directions the coefficient is the Bochner–Martinelli kernel (Costello–Paquette, arXiv:2001.02177, section 6.5, for holomorphic Chern–Simons theory, and Bittleston–Costello–Zeng, arXiv:2412.02680, section
+3, for holomorphic BF theory).
 
 In this section let $`h+t>0`$. For theories in the bulk which are linear in the momenta the library has one theorem for all codimensions. It covers the first two examples for free chiral fields on the defect, the second one in the form of the [next section](#two-topological-directions-as-a-holomorphic-direction),
 and holomorphic BF theory on $`\mathbb C^3`$ with chiral fields on $`\mathbb C`$, if the bulk has no anomaly.
@@ -237,9 +237,11 @@ to infinity (`tendsto_slabPropagator`). That $`e`$ has the same value in graphs 
 interpretation. The theorems below are about the theory with the fields $`e`$ and $`f`$ and do not use it. For an interface, one operator $`O`$ and a source without derivatives the criterion is equivalent to the one with step functions in the previous section (`SourcedWall.solution_wall_iff` in
 [SourcedWall.lean](../HTProof/Examples/SourcedWall.lean)).
 
-The same two fields are in Izquierdo–Townsend (hep-th/9307050, equations (4.10) to (4.15)), for defects of any dimension in ordinary gauge theories: a field strength with a source on the
-defect, and a potential whose variation cancels the anomaly. They call this a version of the Green–Schwarz mechanism. For chiral fermions on a curve in twistor space such a mechanism is in
-Berkovits–Witten (hep-th/0406051, section 7.2), and in Bittleston–Costello–Zeng the closed string fields $`\eta`$ and $`\partial^{-1}\mu`$ have the role of $`e`$ and $`f`$.
+The same two fields are in equation (4.10) of Izquierdo–Townsend (hep-th/9307050), for defects of any even real dimension in ordinary gauge theories: a field strength with a source on the
+defect, and a dual potential. If the field strength is eliminated, the variation of the potential cancels the anomaly (equations (4.11) to (4.14)). With the coupling of the potential in
+the action of the defect (equation (4.15)) Izquierdo–Townsend call this a version of the Green–Schwarz mechanism, an alternative to the inflow. For chiral fermions on a curve in twistor
+space such a mechanism is in Berkovits–Witten (hep-th/0406051, section 7.2), and in Bittleston–Costello–Zeng the closed string fields $`\eta`$ and $`\partial^{-1}\mu`$ have the role of $`e`$
+and $`f`$.
 
 **The theorem.** Let the bulk have fields $`X^a`$ and momenta $`b_a`$, and let the density $`F=\sum b_aQ^a+W`$ define a theory, with $`Q^a`$ and $`W`$ without momenta, as in BF theories and gauge theories with matter. Let $`\mathcal Q`$ be the
 charge, $`\mathcal QX^a=Q^a`$, and $`d=h+r+t+s`$. Let $`O`$ be an operator without momenta, and $`\delta`$ a coupling on the defect without momenta of the bulk. Write $`[O]_Y`$ for the restriction of $`O`$ to the defect, up to total derivatives along the
@@ -359,12 +361,12 @@ bulk theory, every $`O`$ of the parity of $`h+t+1`$ and every $`\delta`$ with co
 (`eta_leading`, `bulkEta_leading` in [SourcedLeading.lean](../HTProof/Fields/SourcedLeading.lean)). So an anomaly $`\sum_m[O_m]_Y\otimes j_m`$ is cancelled in the lowest order in which it occurs (`solution_leading`). The next orders have to be treated
 in the same way, and they can have new obstructions.
 
-For free fermions on a surface in the five-dimensional non-commutative theory Costello (arXiv:1610.04144, sections 12.1 to 12.5) computes the anomaly, to all orders in the non-commutativity by a cohomological argument, and
-cancels it by a term of the bulk made from a form with a source on the surface (equation (12.4.1)), the field strength of a 't Hooft operator. In the lowest order in the non-commutativity the additional term of the bulk is $`e\,O`$ with
+For free fermions on a surface in the five-dimensional non-commutative theory Costello (arXiv:1610.04144, sections 12.1 to 12.5) computes the anomaly, to all orders in the non-commutativity by a cohomological argument, and cancels it by a term
+of the bulk made from a form with a source on the surface (equation (12.4.1)), the field strength of a 't Hooft operator. In the lowest order in the non-commutativity the additional term of the bulk is $`e\,O`$ with
 $`O=\tfrac12\mathrm{tr}(c\,\partial_wc)`$, the derivative along the surface, and $`(r,s)=(1,1)`$. It arises if the theory is expanded around a background gauge field in the normal directions, and $`dz\,e`$ is proportional to the field strength of this
-background. With the value of $`e`$ above it is the field of a monopole. Ishtiaque–Jeong–Zhou (arXiv:2408.15712, section 3.2.1) compute both variations in the lowest order for a chiral algebra with a current of
-any level. For $`N`$ branes on $`\mathbb C`$ in $`\mathbb C^3`$ Costello–Paquette (arXiv:2001.02177, section 6.5) explain this in holomorphic Chern–Simons theory: the term $`A\,\partial A`$ whose coefficient is the
-field of the branes has a gauge anomaly on $`\mathbb C`$, which is cancelled by currents of level $`N`$ there. See also Fernández–Paquette–Williams (arXiv:2404.14318, section 6.1).
+background. With the value of $`e`$ above it is the field of a monopole. Ishtiaque–Jeong–Zhou (arXiv:2408.15712, section 3.2.1) compute both variations in the lowest order for the gauge algebra $`\mathfrak{gl}_1`$ and a chiral algebra with a current
+of any level. For $`N`$ branes on $`\mathbb C`$ in $`\mathbb C^3`$ Costello–Paquette (arXiv:2001.02177, section 6.5) explain this in holomorphic Chern–Simons theory: the term $`A\,\partial A`$ whose coefficient is the field of the branes has a gauge
+anomaly on $`\mathbb C`$, which is cancelled by currents of level $`N`$ there. See also Fernández–Paquette–Williams (arXiv:2404.14318, section 6.1).
 
 ## Two topological directions as a holomorphic direction
 
@@ -402,15 +404,14 @@ example {ι : Type} [Fintype ι] {h t r s : ℕ} {G : PairingData ι (h+r) (t+s+
     hF.homogeneous κ, hF.converted K _ _ (by omega) κ⟩
 ```
 
-In Lean the new theory is `PairingData.converted`. The matrix is a `PairingData.Kinetic`, which exists if the pairing is nondegenerate (`PairingData.exists_kinetic`), and `oldDirection h r` keeps the old holomorphic directions, $`h`$ along the defect
-and $`r`$ normal to it, such that the new one is the last direction along the defect. The pairing of the new theory is nondegenerate too (`cotangent_nondegenerate`). So the construction can be repeated with two further topological directions. For Chern–Simons theories one gets the gauge theory $`\tfrac12b[c,c]+\tfrac\kappa2K(c,\partial_wc)`$ of the examples (`ChernSimons.converted_density` in
-[ConvertedChernSimons.lean](../HTProof/Examples/ConvertedChernSimons.lean)). On $`\mathbb C\times\mathbb R`$ this form of Chern–Simons theory is in Aganagic–Costello–McNamara–Vafa (arXiv:1706.09977, section 2.3), in Gwilliam–Williams (arXiv:1910.05230,
-section 1.1), who prove existence (Theorem 5.1), and in Costello–Dimofte–Gaiotto (arXiv:2005.00083, section "Twisted superfields"). On $`\mathbb C^2`$ Costello (arXiv:1303.2632, section 5.1) has four-dimensional
-Chern–Simons theory in this form and proves existence (Theorem 5.2.1).
+In Lean the new theory is `PairingData.converted`. The matrix is a `PairingData.Kinetic`, which exists if the pairing is nondegenerate (`PairingData.exists_kinetic`), and `oldDirection h r` keeps the old holomorphic directions, $`h`$ along the defect and $`r`$ normal to it, such that the new one is the last direction along the defect. The pairing of the new theory is nondegenerate too
+(`cotangent_nondegenerate`). So the construction can be repeated with two further topological directions. For Chern–Simons theories one gets the gauge theory $`\tfrac12b[c,c]+\tfrac\kappa2K(c,\partial_wc)`$ of the examples (`ChernSimons.converted_density` in [ConvertedChernSimons.lean](../HTProof/Examples/ConvertedChernSimons.lean)). On $`\mathbb C\times\mathbb R`$ this form of Chern–Simons
+theory is in Aganagic–Costello–McNamara–Vafa (arXiv:1706.09977, section 2.3), in Gwilliam–Williams (arXiv:1910.05230, section 1.1), who prove existence (Theorem 5.1), and in Costello–Dimofte–Gaiotto (arXiv:2005.00083, section "Twisted superfields"). On $`\mathbb C^2`$ Costello (arXiv:1303.2632, section 5.1) has four-dimensional Chern–Simons theory in this form and proves existence for
+semisimple Lie algebras (Theorem 5.2.1).
 
-That the new theory is the old one, in another gauge, is not a theorem here. For four-dimensional Chern–Simons theory Gwilliam–Rabinovich–Williams (arXiv:2107.06734, section 6.2.1) conclude from
-Costello's uniqueness theorem that the quantizations in the two gauges are equivalent. In Lean the coefficients of $`F`$ and of the term with $`\partial_w`$ are independent formal parameters $`x`$ and $`k`$ (`PairingData.converted_eta`), while in the old theory they
-are fixed numbers. This is the usual expansion in the coupling: the rescaling $`X\mapsto yX`$, $`b\mapsto y^{-1}b`$ preserves the free action. It multiplies the term with $`\partial_w`$ by $`y^2`$ and the cubic terms of $`F`$ by $`y`$.
+That the new theory is the old one, in another gauge, is not a theorem here. For four-dimensional Chern–Simons theory Gwilliam–Rabinovich–Williams (arXiv:2107.06734, section 6.2.1) compare the two gauges at one loop, and conclude from Costello's uniqueness
+theorem that the two quantizations are equivalent. In Lean the coefficients of $`F`$ and of the term with $`\partial_w`$ are independent formal parameters $`x`$ and $`k`$ (`PairingData.converted_eta`), while in the old theory they are fixed numbers. This is the
+usual expansion in the coupling: the rescaling $`X\mapsto yX`$, $`b\mapsto y^{-1}b`$ preserves the free action. It multiplies the term with $`\partial_w`$ by $`y^2`$ and the cubic terms of $`F`$ by $`y`$.
 
 ## How to prove that the vector field vanishes
 
@@ -453,12 +454,11 @@ The [list of the examples](DefectExamples.md) has the theories to which the crit
    graphs. That it is $`QW+\hbar\Delta W+\tfrac12\{W,W\}`$ for the effective action $`W`$ is not proved. For a defect with $`h+t>0`$ the regulated sums are sums of Feynman
    integrals with the usual propagators (`Finite.regulated_sum` and `Finite.anomaly_sum` in [DefectFeynmanSums.lean](../HTProof/Fields/DefectFeynmanSums.lean)). For a point
    this is proved only for each graph, and for an interface between two couplings it is not stated.
-2. There is one defect, a flat coordinate plane. On curved defects there can be further anomalies, for example the self-linking number of a knot (Altschuler–Freidel, arXiv:q-alg/9603010, section 5;
-   Costello–Francis–Gwilliam, arXiv:2602.12412, appendix A.2). The fields of the bulk are smooth across it. Only coefficients in the action of the bulk can jump or be singular there.
-   So defects at which the fields themselves jump or are singular, and boundary conditions, are not covered. For classical four-dimensional Chern–Simons theory such boundary conditions at the poles of the
-   one-form are in Costello–Yamazaki (arXiv:1908.02289, section 7.2), Delduc–Lacroix–Magro–Vicedo (arXiv:1909.13824, section 4) and Benini–Schenkel–Vicedo (arXiv:2008.01829), who prove gauge invariance
-   for poles of any order (Theorem 4.2). An interface with $`g_0=0`$ is an interface with a free
-   theory, not a theory on a half space. An interface which is a point, $`h+t=0`$, is not covered.
+2. There is one defect, a flat coordinate plane. On curved defects there can be further anomalies, for example the self-linking number of a knot (Altschuler–Freidel, q-alg/9603010, section 5, and
+   Costello–Francis–Gwilliam, arXiv:2602.12412, appendix A.2, after Bott and Taubes). The fields of the bulk are smooth across it. Only coefficients in the action of the bulk can jump or be singular
+   there. So defects at which the fields themselves jump or are singular, and boundary conditions, are not covered. For classical four-dimensional Chern–Simons theory such boundary conditions at the poles
+   of the one-form are in Costello–Yamazaki (arXiv:1908.02289, section 7.2), Delduc–Lacroix–Magro–Vicedo (arXiv:1909.13824, section 4) and Benini–Schenkel–Vicedo (arXiv:2008.01829), who prove gauge
+   invariance for poles of any order (Theorem 4.2). An interface with $`g_0=0`$ is an interface with a free theory, not a theory on a half space. An interface which is a point, $`h+t=0`$, is not covered.
 3. A point has no fields of its own.
 4. A coupling which depends on the position is described by the fields $`e`$ and $`f`$, and the theorems are about this larger theory. That its sums over graphs are those of the original fields with the
    coefficient $`\pm k\omega`$ is proved only for the couplings $`e\,O`$ and $`f\otimes k`$ alone (`Source.regulated_source`). For an interface there are also the theorems on step functions.

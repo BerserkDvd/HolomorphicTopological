@@ -25,12 +25,13 @@ semisimple Lie algebras with any nonzero multiple of the Killing form (`chernSim
 `(H,T) = (0,3)` is Chern–Simons theory, in the form of Alexandrov–Kontsevich–Schwarz–Zaboronsky
 (hep-th/9502010), and `(1,2)` is four-dimensional Chern–Simons theory with the one-form `dz`
 (Costello, arXiv:1303.2632). For `H+T > 3` the fields and the density have a parity but no integer
-degree. The existence of these theories is known: Axelrod–Singer (hep-th/9110056) for `(0,3)`,
-Costello (arXiv:0706.1533, Theorem 15.2.1) for `H = 0` and `T ≥ 2`, Costello (arXiv:1303.2632,
-section 16) for `(1,2)`, and Wang–Williams (arXiv:2407.08667v3, Corollary 3.28) for all `T ≥ 2`. For
-`T ≤ 1` only the classical master equation is proved here. In dimension `(2,1)` Wang–Williams expect
-an anomaly at two loops (introduction). In dimension `(3,0)` there is one at one loop in general
-(Costello–Li, arXiv:1505.06703, section 1).
+degree. The existence of these theories is known: Axelrod–Singer (hep-th/9110056, hep-th/9304087)
+for `(0,3)`, at acyclic flat connections of compact groups on closed three-manifolds, Costello
+(arXiv:0706.1533, Theorem 15.2.1), who follows Kontsevich, for `H = 0` and `T ≥ 2`, Costello
+(arXiv:1303.2632, Theorem 5.2.1) for `(1,2)` and semisimple `L`, and Wang–Williams
+(arXiv:2407.08667v3, Corollary 3.28) for all `T ≥ 2`. For `T ≤ 1` only the classical master equation
+is proved here. In dimension `(2,1)` Wang–Williams expect an anomaly at two loops (introduction). In
+dimension `(3,0)` there is one at one loop in general (Costello–Li, arXiv:1505.06703, section 1).
 -/
 
 @[expose] public section

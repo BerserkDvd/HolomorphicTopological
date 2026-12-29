@@ -38,7 +38,10 @@ The free fields are the same on both sides. In the last two examples the superpo
 only the fields `X₀` or `X` for `u < 0`, and only `X₁` or `X'` for `u > 0`.
 
 **Sources.** For interfaces in the plane see Khovanov–Rozansky (hep-th/0404189, section 3.3) and
-Brunner–Roggenkamp (arXiv:0707.0922, section 3.3). The factorization of `w(X') - w(X)` with the
+Brunner–Roggenkamp (arXiv:0707.0922, section 3.3). For three-dimensional `N=2` theories, whose twist
+is the case `(1,1)`, the analogous condition at a boundary is in Gadde–Gukov–Putrov
+(arXiv:1306.4320, section 4.1), and Brunner–Schulz–Tabler (arXiv:1904.07258, section 6) remark that
+defects involve factorizations of the difference. The factorization of `w(X') - w(X)` with the
 factors `X'^i - X^i` is in Khovanov–Rozansky (math/0401268, section 4), where it represents the
 identity functor.
 -/

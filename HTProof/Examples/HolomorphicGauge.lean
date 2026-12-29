@@ -51,14 +51,16 @@ Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Point-Splitting Example"). For `
 (arXiv:2404.16128, Proposition 3.9, and Proposition 3.7 for `V = 0`) gives the anomaly for every `H`
 as the difference of the equivariant Chern characters `ch_(H+1)` of `V` and of the adjoint
 representation. This is zero exactly under the condition above. For `H = 1` the condition says that
-the BRST operator of the gauged `βγ` system is nilpotent
-(Beem–Lemos–Liendo–Peelaers–Rastelli–van Rees, arXiv:1312.5344, section 3.4.1), and for `H = 3` it
-is in Costello (arXiv:2302.00770, section 1.2). For `H = 2` the twist is identified with holomorphic
-BF theory in Costello, arXiv:1303.2632, section 4, and Elliott–Safronov–Williams, arXiv:2002.10517,
-Theorem 10.1. Existence for `H = 2` is proved by Costello (section 16) for `V = 0` and
-(arXiv:1111.4234, Corollary 16.6.3) for the pure `N=1`, `N=2` and `N=4` theories of a simple group,
-by Saberi–Williams (arXiv:1910.04120, Proposition 7.1) for `N=2` with matter, and by
-Elliott–Gwilliam–Williams (arXiv:2108.13392, Theorem 3.7) for `N=4`.
+the BRST operator of the gauged `βγ` system is nilpotent (Beem–Lemos–Liendo–Peelaers–Rastelli–van
+Rees, arXiv:1312.5344, section 3.4.1). For `H = 3` it is in Costello (arXiv:2302.00770, section
+1.2), for theories on twistor space. The anomaly there is in Costello (arXiv:2111.08879, section
+2.1) and Costello–Paquette (arXiv:2201.02595, section 3). For `H = 2` the twist is identified with
+holomorphic BF theory in Costello, arXiv:1303.2632, section 4, and Elliott–Safronov–Williams,
+arXiv:2002.10517, Theorem 10.1. Existence for `H = 2` is proved by Costello (arXiv:1303.2632,
+section 16) for `V = 0` and semisimple `L`, and (arXiv:1111.4234, Corollary 16.6.3) for the pure
+`N=1`, `N=2` and `N=4` theories of a simple group, by Saberi–Williams (arXiv:1910.04120, Proposition
+7.1) for `N=2` with matter, by Gwilliam–Rabinovich–Williams (arXiv:2107.06734, Proposition 6.5) for
+the pure `N=2` theory, and by Elliott–Gwilliam–Williams (arXiv:2108.13392, Theorem 3.7) for `N=4`.
 
 In the proof eta is a sum over the matchings of the letters of some words of `F`. Each word has at
 most one momentum, and each pair contains exactly one. So if a matching has a loop, every word has a

@@ -29,8 +29,9 @@ one more vertex at the origin (`Graph.tendsto_WA`, `Graph.norm_integral_coeff_un
 
 Statement U8(a) is known: it is Theorem 3.9 of Wang–Williams, arXiv:2407.08667v3, for `T = 0` a
 theorem of Wang, arXiv:2401.08113, and for `(H,T) = (1,0)` Proposition B.1 of Li, arXiv:1112.4015.
-For `H = 0`, `T ≥ 2` and trivalent graphs it is Proposition 15.2.5 of Costello, arXiv:0706.1533. The
-proof here uses estimates on the box and no compactification of the Schwinger times.
+For `H = 0`, `T ≥ 2` and trivalent graphs it is Proposition 15.2.5 of Costello, arXiv:0706.1533, who
+follows Kontsevich. The proof here uses estimates on the box and no compactification of the
+Schwinger times.
 -/
 
 @[expose] public section

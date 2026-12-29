@@ -51,8 +51,9 @@ It leaves the restriction of
 **Sources.** For surfaces in five-dimensional non-commutative Chern–Simons theory such a
 cancellation is in Costello (arXiv:1610.04144, sections 12.1 to 12.5), for free fermions and with an
 argument to all orders in the non-commutativity, and in Ishtiaque–Jeong–Zhou (arXiv:2408.15712,
-section 3.2.1), for currents of any level in the lowest order. For branes on `ℂ` in `ℂ³` and
-holomorphic Chern–Simons theory it is in Costello–Paquette (arXiv:2001.02177, section 6.5).
+section 3.2.1), for the gauge algebra `gl_1` and a current of any level in the lowest order. For
+branes on `ℂ` in `ℂ³` and holomorphic Chern–Simons theory it is in Costello–Paquette
+(arXiv:2001.02177, section 6.5).
 -/
 
 @[expose] public section

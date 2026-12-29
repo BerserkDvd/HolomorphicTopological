@@ -40,8 +40,9 @@ and the wall is an interface between two such theories. The free fields are the 
 For `W₀ = 0` the theory for `u < 0` is free. The condition on the coupling of the wall is then the
 algebraic condition for a boundary condition of the theory with the superpotential `W₁`. But a
 theory on a half space is not considered here. The background in two dimensions, `(h,t) = (0,1)`, is
-the work of Kapustin and Li (hep-th/0210296, section 7) on boundary conditions, after a proposal of
-Kontsevich, and of Khovanov and Rozansky (hep-th/0404189, section 3.3) and Brunner and Roggenkamp
+the work of Kapustin–Li (hep-th/0210296, section 7), Brunner–Herbst–Lerche–Scheuner (hep-th/0305133,
+section 2) and Lazaroiu (hep-th/0312286, section 3) on boundary conditions, after a proposal of
+Kontsevich, and of Khovanov–Rozansky (hep-th/0404189, section 3.3) and Brunner–Roggenkamp
 (arXiv:0707.0922, section 3.3) on interfaces of Landau–Ginzburg theories in terms of matrix
 factorizations. For factorizations of `W₁ - W₀` see
 `SuperpotentialFactorization.lean` and `LandauGinzburgWall.lean`.

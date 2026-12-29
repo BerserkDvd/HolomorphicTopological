@@ -51,7 +51,8 @@ depend on the position in another way see `Defect/Background.lean`.
 explained by Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Generalizations to Boundaries and Beyond").
 For webs in two dimensions the analogue of the three equations is in Gaiotto–Moore–Witten
 (arXiv:1506.04087, section 6.1). For anomaly inflow see Green–Harvey–Moore (hep-th/9605033, section
-1), and for the jump of a level the sources in `Examples/GaugeInterface.lean`.
+1) and the paper of Callan and Harvey cited there, and for the jump of a level the sources in
+`Examples/GaugeInterface.lean`.
 -/
 
 @[expose] public section

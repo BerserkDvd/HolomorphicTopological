@@ -30,11 +30,15 @@ be constant (`poissonSigma_constant`) or log-canonical, `{X_i, X_j} = m_ij X_i X
 The densities are the interactions of the following theories.
 
 * `w = 0` and `(H,T) = (0,2)`: the Poisson sigma model of Ikeda–Izawa (hep-th/9304012), Ikeda
-(hep-th/9312059) and Schaller–Strobl (hep-th/9405110), in the superfields of Cattaneo–Felder
-(math/9902090, section 3.3). For the classical theory Izawa (hep-th/9910133) showed that the Jacobi
-identity is necessary. That the model has no quantum corrections on the plane is also Proposition
-3.27 of Li, arXiv:1612.01292. Analogues in higher dimensions are in Ikeda, hep-th/0105286, for
-`H = 0`, and in Zeng, arXiv:2607.09486, sections 2.2 and 5.2.
+  (hep-th/9312059) and Schaller–Strobl (hep-th/9405110), in the superfields of Cattaneo–Felder
+  (math/9902090, section 3.3). For the classical theory Izawa (hep-th/9910133) showed that the
+  Jacobi identity is necessary. That the model has no quantum corrections on the plane goes back to
+  Kontsevich's vanishing of loops (q-alg/9709040, section 6.6) and to Cattaneo–Felder (section 3.2,
+  a formal argument for the quantum master equation). It is also Proposition 3.27 of Li,
+  arXiv:1612.01292, with a sketch of the proof, and a case of Theorem 3.27 of Wang–Williams,
+  arXiv:2407.08667v3, on all classical theories with `T ≥ 2`. Analogues in higher dimensions are in
+  Ikeda, hep-th/0105286, for `H = 0`, in Khan–Zeng, arXiv:2502.13227, section 2.2, for `(1,1)`, and
+  in Zeng, arXiv:2607.09486, sections 2.2 and 5.2.
 * `π = 0`: the Landau–Ginzburg theories of `landauGinzburg`.
 * Linear `π`: BF theory, with the gauge field `η_i` and with `X_i` as the field `B`. In dimension
   `(0,4)` a quadratic `w` is the cosmological term. Potentials `tr B^k` in even dimensions are in

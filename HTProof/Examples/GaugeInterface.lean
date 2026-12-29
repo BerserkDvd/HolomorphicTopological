@@ -60,12 +60,13 @@ of the currents on it is stated by Costello (arXiv:1610.04144, section 11.3 for 
 section 11.6 as an argument of Gaiotto), Gaiotto–Rapčák (arXiv:1703.00982, section 4) and
 Gaiotto–Zeng (arXiv:2603.08783, section 2.1). In the model of Callan and Harvey, a fermion in three
 dimensions whose mass changes its sign at a wall, Chandrasekharan (hep-th/9311050, equations (30) to
-(40)) computes at one loop, for an abelian gauge field, that a Chern–Simons term with a step
-function as coefficient is induced, and that its variation cancels that of the chiral mode on the
-wall. On a wall `ℂ²` in `ℂ² × ℝ` Oh–Zhou (arXiv:2105.09537, section 3.5) cancel the anomaly of
-chiral fields by a jump of the non-commutativity parameter of five-dimensional Chern–Simons theory.
-The algebra of the condition on the level is in Gui–Li–Zeng (arXiv:2212.11252, section 6.3). Here
-the statement on the level is an equivalence for sums over graphs, to all orders.
+(40)) computes at one loop, for an abelian gauge field and in the limit of a large mass, that a
+Chern–Simons term with a step function as coefficient is induced, and that its variation cancels
+that of the chiral mode on the wall. Callan–Harvey and Naculich had suggested this (see the papers
+cited there). On a wall `ℂ²` in `ℂ² × ℝ` Oh–Zhou (arXiv:2105.09537, section 3.5) cancel the anomaly
+of chiral fields by a jump of the non-commutativity parameter of five-dimensional Chern–Simons
+theory. The algebra of the condition on the level is in Gui–Li–Zeng (arXiv:2212.11252, section 6.3).
+Here the statement on the level is an equivalence for sums over graphs, to all orders.
 
 **Not covered.** Fields of the bulk which jump at the interface, and theories with different fields
 on the two sides.

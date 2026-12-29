@@ -31,12 +31,13 @@ their restrictions to the defect.
 **Sources.** For matrix-valued interactions on a topological line an equation of this kind, with
 higher products, is in Gaiotto–Kulp–Wu (arXiv:2403.13049, section "Line Defects `T^∂ = 1` and
 `A_∞`"). For a quantum mechanics on a line which is coupled to a bulk theory it is the Maurer–Cartan
-equation of Paquette–Williams (arXiv:2110.10257, Lemma 3.1), and for theories with `(H,T) = (1,1)`
-see Dimofte–Niu–Py (arXiv:2508.11749, section 3). For path-ordered exponentials in topological
-theories the equation is in Qiu–Zabzine (arXiv:1006.1240, section 4), Bonechi–Qiu–Zabzine
-(arXiv:1108.5358, sections 2 and 6) and, for matrices of ghosts and scalar fields at a boundary,
-Quintero Vélez (arXiv:1108.6225, section 9), and for fields on a submanifold in Mnev
-(arXiv:1212.5751).
+equation in Gaiotto–Oh (arXiv:1907.06495, appendices A and B), Costello–Paquette (arXiv:2001.02177,
+section 6.2) and Paquette–Williams (arXiv:2110.10257, Lemma 3.1 and Proposition 5.1), and for
+theories with `(H,T) = (1,1)` see Dimofte–Niu–Py (arXiv:2508.11749, section 3). For path-ordered
+exponentials in topological theories the equation is in Qiu–Zabzine (arXiv:1006.1240, section 4),
+Bonechi–Qiu–Zabzine (arXiv:1108.5358, sections 2 and 6) and, for matrices of ghosts and scalar
+fields at a boundary, Quintero Vélez (arXiv:1108.6225, section 9), and for fields on a submanifold
+in Mnev (arXiv:1212.5751, sections 3 and 5).
 -/
 
 @[expose] public section

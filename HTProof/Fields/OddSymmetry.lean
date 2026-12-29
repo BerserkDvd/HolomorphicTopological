@@ -18,6 +18,10 @@ master equation (`OddSymmetry.consistent_iff`).
 a Lie algebra with an invariant form: `∂/∂ε` maps the gauge field to the field `B`. For semisimple
 Lie algebras there is a unique quantization with this and certain other symmetries, also on
 Calabi–Yau surfaces (Theorem 16.0.7). The argument there is cohomological and is about functionals.
+For holomorphic BF theory on `ℂ²` of a graded Lie algebra `L'[θ]` with an odd parameter `θ`
+Elliott–Gwilliam–Williams (arXiv:2108.13392, Proposition 3.10) prove that the loops cancel, as in
+Saberi–Williams (arXiv:1910.04120, proof of Proposition 7.7) and Gwilliam–Rabinovich–Williams
+(arXiv:2107.06734, Proposition 6.5) for `N=2` gauge theories.
 
 **The proof.** The terms cancel for every matching of the letters separately. No property of the
 integrals is used for this. In a word of `δ W` one letter of a word of `W` is replaced by its image

@@ -77,8 +77,8 @@ A differential form is a function with values in the Grassmann algebra on finite
 
 ## Graphs and propagators (layer U)
 
-The mixed propagator, the Laman graphs, the weights and their quadratic identities are from Budzik–Gaiotto–Kulp–Wu–Yu (arXiv:2207.14321) and Gaiotto–Kulp–Wu (arXiv:2403.13049). For these and for the
-proofs of convergence see [Sources](Sources.md) and the headers of the files.
+The mixed propagator (a suggestion of K. Costello), the Laman graphs, the weights and their quadratic identities are from Budzik–Gaiotto–Kulp–Wu–Yu (arXiv:2207.14321) and Gaiotto–Kulp–Wu
+(arXiv:2403.13049). For these and for the proofs of convergence see [Sources](Sources.md) and the headers of the files.
 
 - **Graphs** are ordered lists of edges between finitely many vertices (`Graph` in `Universal/Graph.lean`). Induced and contracted graphs (`Graph.induced`, `Graph.contract` in
   `Universal/GraphContract.lean`), the number $`\tau`$ of [SPEC.md](../SPEC.md), section 3.1 (`Graph.tau` in `Universal/GraphVanish.lean`), which is submodular as a function of the set of vertices

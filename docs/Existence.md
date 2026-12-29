@@ -6,20 +6,21 @@ This note is about D2–D4 of [SPEC.md](../SPEC.md) and uses its notation. For t
 ## Earlier results
 
 Much of this is known in Costello's formalism. The limit without counterterms exists at all loops: Li (arXiv:1112.4015 and
-arXiv:1612.01292, Theorem 3.11) for $`(H,T)=(1,0)`$, Wang (arXiv:2401.08113) for $`T=0`$, and Wang–Williams
-(arXiv:2407.08667v3, Theorem 3.9) for all $`(H,T)`$. For Chern–Simons theories with $`H=0`$ and $`T\ge2`$ Costello
-(arXiv:0706.1533, Theorem 15.2.1) proved that there are no counterterms and that the quantum master equation holds. For
-$`T\ge2`$ Wang and Williams construct from every solution of the classical master equation a quantum field theory and its
-factorization algebra (Theorem 3.27). This is stronger than the existence below.
+arXiv:1612.01292, Theorem 3.11) for $`(H,T)=(1,0)`$, Grady–Li–Li (arXiv:1507.01812, Theorem 3.10) for $`(0,1)`$,
+Elliott–Gwilliam (arXiv:2204.03702, Theorem 2.5) for all topological theories of AKSZ type, Wang (arXiv:2401.08113,
+Theorem 5) for $`T=0`$, and Wang–Williams (arXiv:2407.08667v3, Theorem 3.9) for all $`(H,T)`$. For Chern–Simons theories with
+$`H=0`$ and $`T\ge2`$ Costello (arXiv:0706.1533, Theorem 15.2.1), who follows Kontsevich, proved that there are no
+counterterms and that the quantum master equation holds. For four-dimensional Chern–Simons theory, $`(H,T)=(1,2)`$, with a
+semisimple Lie algebra Costello (arXiv:1303.2632, Theorem 5.2.1) proved that there is a unique quantization with certain
+symmetries. For $`T\ge2`$ Wang and Williams construct from every solution of the classical master equation a quantum field
+theory and its factorization algebra (Theorem 3.27). This is stronger than the existence below.
 
-In Costello's formalism the failure of the quantum master equation is, up to a sign, the derivative of the effective action along a local functional, the
-obstruction, and the equation holds if and only if the obstruction vanishes (arXiv:0706.1533, Proposition 12.0.3, for compact manifolds). For $`(0,1)`$ and $`(1,0)`$ the quantum master equation is equivalent to
-a Maurer–Cartan equation (Grady–Li–Li, arXiv:1507.01812, Theorem 3.10; Li, arXiv:1612.01292, Theorem 3.15). Wang (arXiv:2401.08113, Remark 12) for $`T=0`$ and Wang and Williams (Propositions 3.20 to 3.22) for all $`(H,T)`$
-describe the failure of the master equation, graph by graph, as insertions of local terms which come from Laman graphs. For BCOV theory on $`\mathbb C^H`$ Li and Wang (arXiv:2612.36741,
-Proposition 3.20) prove the identity for functionals and for the sum over all graphs. That the consistent deformations are in general the
-zeros of $`\eta`$ is stated by Budzik, Gaiotto, Kulp, Williams, Wu and Yu (arXiv:2306.01039, appendix "Maurer–Cartan Equations
-and Quantum Field Theories") and by Gaiotto, Kulp and Wu (arXiv:2403.13049, section "Brackets and QFTs"). The theorem below is about sums over graphs, for all $`(H,T)`$, also for $`T\le1`$,
-where there can be anomalies, and is checked by Lean.
+In Costello's formalism the failure of the quantum master equation is, up to a sign, the derivative of the effective action along a local functional, the obstruction, and the equation holds if and only if the
+obstruction vanishes (arXiv:0706.1533, Proposition 12.0.3, for compact manifolds). For $`(0,1)`$ and $`(1,0)`$ the quantum master equation is equivalent to a Maurer–Cartan equation (Grady–Li–Li, arXiv:1507.01812, Theorem
+3.10; Li, arXiv:1612.01292, Theorem 3.15). Wang (arXiv:2401.08113, Theorem 6, Proposition 11 and Remark 12) for $`T=0`$ and Wang and Williams (Propositions 3.20 to 3.22) for all $`(H,T)`$ describe the failure of the master
+equation, graph by graph, as insertions of local terms which come from Laman graphs. For BCOV theory on $`\mathbb C^H`$ Li and Wang (arXiv:2612.36741, Proposition 3.20) prove this for functionals and for the sum over all
+graphs. That the consistent deformations are in general the zeros of $`\eta`$ is stated by Budzik, Gaiotto, Kulp, Williams, Wu and Yu (arXiv:2306.01039, appendix "Maurer–Cartan Equations and Quantum Field Theories") and
+by Gaiotto, Kulp and Wu (arXiv:2403.13049, section "Brackets and QFTs"). The theorem below is about sums over graphs, for all $`(H,T)`$, also for $`T\le1`$, where there can be anomalies, and is checked by Lean.
 
 ## Statement
 

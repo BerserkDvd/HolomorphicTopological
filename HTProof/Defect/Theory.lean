@@ -46,9 +46,9 @@ BRST charge on the line whose square is a nonzero constant is accepted.
 Gaiotto–Kulp–Wu (arXiv:2403.13049, sections "Further Structures and Defect Brackets" and "Defect
 Integrals"). For topological theories sums over graphs with vertices in the bulk and on a boundary
 line, a knot or a submanifold, and their convergence, are older: Kontsevich (q-alg/9709040, section
-6), Altschuler–Freidel (q-alg/9603010), Cattaneo–Rossi (math-ph/0210037). For Chern–Simons theory
-with fermions on a line see Costello–Francis–Gwilliam (arXiv:2602.12412). More is in the section
-"Sources" of the README.
+6) and, after a paper of Bott and Taubes, Altschuler–Freidel (q-alg/9603010), D. Thurston
+(math/9901110) and Cattaneo–Rossi (math-ph/0210037). For Chern–Simons theory with fermions on a line
+see Costello–Francis–Gwilliam (arXiv:2602.12412). More is in the section "Sources" of the README.
 -/
 
 @[expose] public section

@@ -23,7 +23,9 @@ hep-th/9703110, section 2.4), are not visible, and on curved spaces there can be
 
 A density which defines a theory solves the classical master equation, in every dimension
 (`Consistent.classical`). With at least two topological directions this is also sufficient
-(`consistent_iff_classical`).
+(`consistent_iff_classical`), by the non-renormalization theorem of Gaiotto–Kulp–Wu (see
+`Universal/GraphLoopVanish.lean`). In Costello's formalism this is Theorem 3.27 of Wang–Williams,
+arXiv:2407.08667v3.
 
 The rest of the file has the algebra used by all examples: sums of products of anticommuting
 elements with symmetric coefficients or with the Jacobi identity vanish, and derivations of

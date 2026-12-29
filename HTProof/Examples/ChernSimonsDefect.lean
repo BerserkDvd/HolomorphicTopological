@@ -105,7 +105,8 @@ Defects without fields of their own are in `LocalOperator.lean`.
 **Sources.** Mnev (arXiv:1212.5751, sections 7.2 and 7.4) couples matter in a representation, and
 phase spaces with a moment map, to classical Chern–Simons theory. For fermions on a line in the
 quantum theory see Costello–Francis–Gwilliam (arXiv:2602.12412, Propositions 5.1 and 6.7). For
-Wilson loops as fields on the loop see Beasley (arXiv:0911.2687, section 4.1).
+Wilson loops as fields on the loop see Beasley (arXiv:0911.2687, section 4.1) and the older papers
+cited there.
 -/
 
 @[expose] public section
