@@ -204,9 +204,7 @@ The power is that of Zwiebach (hep-th/9705241, (3.11)) without closed strings. F
   (a) *Values.* Let $`\mathfrak g^o_\infty(R)\subset\mathfrak g_\infty(R)`$ be the space of the combinations of products of $`n`$ letters of singlets and $`b`$ closed words in the other letters, with coefficients without $`\nu_o`$. For $`b=0`$, $`n=1`$ the coefficient must not have a term without $`\hbar^2`$ and $`\nu`$.
   For an even $`\kappa\in R`$ and $`\hbar=\kappa^2`$ the values are
 
-  ```math
-  \mathrm{ev}_{I,\kappa}\big(s_1\cdots s_n\,w_1\cdots w_b\otimes\hbar^{2g}\,\textstyle\prod_a\nu_a^{h_a}\,r\big):=\kappa^{4g+2b+2\sum_ah_a+n-2}\,\textstyle\prod_aN_a^{h_a}\;s_1\cdots s_n\,\mathrm{tr}\,w_1\cdots\mathrm{tr}\,w_b\otimes r .
-  ```
+  $`\mathrm{ev}_{I,\kappa}\big(s_1\cdots s_n\,w_1\cdots w_b\otimes\hbar^{2g}\,\textstyle\prod_a\nu_a^{h_a}\,r\big):=\kappa^{4g+2b+2\sum_ah_a+n-2}\,\textstyle\prod_aN_a^{h_a}\;s_1\cdots s_n\,\mathrm{tr}\,w_1\cdots\mathrm{tr}\,w_b\otimes r .`$
 
   So a trace has the factor $`\kappa^2`$ and a singlet the factor $`\kappa`$. No exponent is negative, and without singlets these are the values above.
 
@@ -227,9 +225,7 @@ The power is that of Zwiebach (hep-th/9705241, (3.11)) without closed strings. F
   (a) *Values.* Let $`\mathfrak g^f_\infty(R)`$ be the space of the combinations of products of $`m`$ mesons $`M_i`$ and $`b`$ closed words $`w_j`$ without the type $`f`$, $`b+m\ge1`$, modulo total derivatives, of parity $`d`$ and with coefficients in $`\mathfrak m[\hbar,\nu_a]`$, $`a\ne f`$.
   Here $`\hbar`$ is a variable, and not only $`\hbar^2`$. Let $`[m>0]`$ be $`1`$ for $`m\ge1`$ and $`0`$ for $`m=0`$. For an even $`\hbar\in R`$ the values are
 
-  ```math
-  \mathrm{ev}_{I,\hbar}\big(M_1\cdots M_m\,w_1\cdots w_b\otimes\hbar^k\,\textstyle\prod_{a\ne f}\nu_a^{h_a}\,r\big):=\hbar^{k+b-1+[m>0]}\,\textstyle\prod_{a\ne f}(\hbar N_a)^{h_a}\;M_1\cdots M_m\,\mathrm{tr}\,w_1\cdots\mathrm{tr}\,w_b\otimes r .
-  ```
+  $`\mathrm{ev}_{I,\hbar}\big(M_1\cdots M_m\,w_1\cdots w_b\otimes\hbar^k\,\textstyle\prod_{a\ne f}\nu_a^{h_a}\,r\big):=\hbar^{k+b-1+[m>0]}\,\textstyle\prod_{a\ne f}(\hbar N_a)^{h_a}\;M_1\cdots M_m\,\mathrm{tr}\,w_1\cdots\mathrm{tr}\,w_b\otimes r .`$
 
   So all mesons of a term together have the factor $`\hbar`$ of one trace.
 
