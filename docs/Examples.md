@@ -1,6 +1,7 @@
 # Examples
 
-This note belongs to statement D6 of [SPEC.md](../SPEC.md). Theories with a defect are in [DefectExamples.md](DefectExamples.md). "Exists" means: for the density `F` the coupling `F ⊗ r`
+This note belongs to statement D6 of [SPEC.md](../SPEC.md). Theories with a defect are in [DefectExamples.md](DefectExamples.md), and
+theories of matrices for all sizes at once, among them quiver gauge theories, in [Matrices.md](Matrices.md). "Exists" means: for the density `F` the coupling `F ⊗ r`
 solves `η = 0` over every parameter algebra and for every even formal parameter `r` (`Consistent`). By the
 [existence theorem](Existence.md) it then defines a perturbative theory at every scale. "Theory" means perturbative, on
 flat space and with arbitrary complex levels: global anomalies and the quantization of levels are not seen. `H` is the
