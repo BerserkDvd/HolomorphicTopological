@@ -75,6 +75,17 @@ A differential form is a function with values in the Grassmann algebra on finite
   `Analysis/SuperTrace.lean`).
 - **Linear algebra.** The greedy basis of an ordered family of vectors (`Analysis/Greedy.lean`), and a linear system with a small perturbation (`Analysis/Perturbation.lean`).
 
+## Words, matrices and surfaces
+
+- **Sums over matrix indices.** If the entries of words of matrices are contracted in pairs, the sum over the indices gives a factor for every closed index line (`Strings/IndexLines.lean`), for supertraces with
+  signs (`Strings/WeightedLines.lean`). The words which are left and the genus of the surface are in `Strings/SurfaceGenus.lean`. Let every pair join two different groups of words, and let the other groups
+  be connected without a given one. Then at most $`g+1`$ words of this group have contracted letters (`card_active_le` in `Strings/ActiveWords.lean`). Here $`g`$ is the genus of M1, with the groups in place of the vertices.
+- **The algebra of cyclic words** in even and odd letters (`Strings/Algebra.lean`), with a basis (`wordBasis` in `Strings/WordBasis.lean`) and products of traces along a permutation (`Strings/CycleProducts.lean`). An element is determined by its
+  values for the matrices of all sizes (`eq_of_value` in `Strings/Faithful.lean`).
+- **Finite expansions in the inverse size** of a matrix, with unique coefficients (`Tends` in `Analysis/InverseSize.lean`).
+- **Finitely many fields and antifields.** The operator of Batalin and Vilkovisky and the quantum master equation for polynomials (`Point/Master.lean`), gauge fixing (`Point/Gauge.lean`), and Gaussian integrals as sums over Wick
+  contractions (`KillsDerivatives.wick` in `Point/Wick.lean`).
+
 ## Graphs and propagators (layer U)
 
 The mixed propagator (a suggestion of K. Costello), the Laman graphs, the weights and their quadratic identities are from Budzik–Gaiotto–Kulp–Wu–Yu (arXiv:2207.14321) and Gaiotto–Kulp–Wu
@@ -88,6 +99,7 @@ The mixed propagator (a suggestion of K. Costello), the Laman graphs, the weight
   `Universal/NormalPropagator.lean`).
 - **Gaussian bounds** in the positions for the product of the exponential factors of the propagators of a connected graph, with one vertex at the origin and the times in an interval $`[\delta,M]`$
   with $`\delta>0`$ (`Graph.exists_weight_bound` in `Universal/GraphBound.lean`).
+- **No vertex disconnects a Laman graph**, and no vertex on the defect disconnects a tight graph with a defect (`Universal/CutVertices.lean`).
 - **The weights** of Laman graphs as convergent integrals (`Graph.u6` in `Universal/GraphConverge.lean`), their quadratic identities (`Graph.u7` in `Universal/GraphQuadraticInsertion.lean`),
   the limits of the regulated integrals (`Graph.tendsto_WD` in `Universal/GraphBoxLimit.lean`), and the limits of their boundary terms (`Graph.u8d` in
   `Universal/GraphInsertionTheorem.lean`). For the exact statements see the rows U1 to U8 of the [status table](../README.md#status).

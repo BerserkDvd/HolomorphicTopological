@@ -13,6 +13,8 @@ arXiv:2208.01730, Definition 1.3, a defect is more general: there the theory of 
 can have fields of its own. A holomorphic direction of the defect can also consist of two topological directions of a given theory. Then this theory is first
 rewritten, see [below](#two-topological-directions-as-a-holomorphic-direction).
 
+If the fields are matrices, for example those on a stack of $`N`$ branes, see also [Matrices.md](Matrices.md#defects-surfaces-and-interfaces), where one pair of equations is the condition for all $`N`$.
+
 ## Three cases
 
 The bulk is not changed by a defect: its equation $`\eta(g)=0`$ is the one of [HTProof.Bulk](Bulk.md). A defect adds a coupling $`\delta`$ and an equation for
