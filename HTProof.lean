@@ -28,6 +28,7 @@ public import HTProof.Examples.UniformPhoton
 public import HTProof.Examples.VectorFields
 public import HTProof.Fields.Embeddings.BinaryBracket
 public import HTProof.Fields.Embeddings.Differential
+public import HTProof.Fields.Embeddings.EffectiveAction
 public import HTProof.Fields.Embeddings.Symmetries
 public import HTProof.Fields.LetterWeights
 public import HTProof.Fields.LoopOrder

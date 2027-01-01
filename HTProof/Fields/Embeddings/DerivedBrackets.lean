@@ -1004,7 +1004,7 @@ private theorem effWordBracket_matching_cancel (G : PairingData ι₂ H T)
       unfold JetEmbedding.effOutputPoly; rw [ite_eq_right hcond, map_zero, map_zero]), smul_zero]
 
 /-- The sign for moving the derivation to a letter: a sign inside of the word, and the parities of the words before it. -/
-private theorem wordPrefixSign_mul_owner_pow
+theorem wordPrefixSign_mul_owner_pow
     (x : Fin (n + 1) → JetWord ι₁ H) (v₀ : Fin (n + 1)) (pos : Fin (x v₀).len) :
     wordPrefixSign odd₁ (x v₀).label pos *
       (-1 : ℂ) ^ (∑ i ∈ Finset.univ.filter (· < v₀), degree odd₁ (x i)) =

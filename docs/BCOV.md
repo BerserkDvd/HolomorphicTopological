@@ -3,12 +3,12 @@
 **BCOV theory is the Kodaira–Spencer theory of gravity of Bershadsky, Cecotti, Ooguri and Vafa, in the form of Costello and Li with descendants. The library `BCOV` proves for flat $`\mathbb C^3`$ that BCOV theory coupled to holomorphic Chern–Simons theory of $`\mathfrak{gl}(K\vert K)`$ has a quantization, for all $`K`$ at
 once. It is unique up to homotopy, if the sign of the coupling of the closed fields to the disk is given. The interactions are constructed by an explicit recursion.**
 
-These are theorems of Costello and Li, *Quantization of open-closed BCOV theory, I*, arXiv:1505.06703, in a weaker version for flat space (Theorems A and B and Section 6.2 there). The
+These are theorems of Costello and Li, *Quantization of open-closed BCOV theory, I*, arXiv:1505.06703, in a version for flat space (Theorems A and B and Section 6.2 there), which is weaker in some points, see the [comparison](#comparison-with-the-paper-of-costello-and-li). The
 graph integrals are those of the [main library](../README.md) of this repository, so the equation for a quantization is a sum over Laman graphs, with all signs and all coefficients. The recursion is a
-formula for the step which in the paper follows from a vanishing theorem for cohomology. The precise statements are B1 to B5 in section 9 of [SPEC.md](../SPEC.md).
+formula for the step which in the paper follows from a vanishing theorem for cohomology. The precise statements are B1 to B6 in section 9 of [SPEC.md](../SPEC.md).
 
-A *quantization* is here a solution of the equation $`D_{t\partial}g+\eta(g)=0`$ for local functionals on flat space, with formal couplings. This is less than in the paper. Without the differential $`D_{t\partial}`$ the main library proves that
-$`\eta(g)=0`$ is equivalent to the quantum master equation for the effective action, written as a sum over graphs (D4 in [SPEC.md](../SPEC.md)). With $`D_{t\partial}`$ this is not proved here, and no effective action is treated. See also [what is not proved](#what-is-not-proved).
+A *quantization* is here a local functional $`g`$ on flat space, with formal couplings, which solves the equation $`D_{t\partial}g+\eta(g)=0`$. This is the quantum master equation for its effective actions: $`g`$ solves the equation if and only if its effective action satisfies the quantum master
+equation at one scale $`L`$, or at every scale, see [the effective actions](#the-effective-actions). As everywhere in this repository the master equation for the effective action is a sum over graphs. See also [what is not proved](#what-is-not-proved).
 
 `BCOV` is a library of its own in this package. It is not built by `lake build`, and no other part imports it.
 
@@ -19,9 +19,9 @@ lake env lean BCOV/CheckBCOV.lean
 ```
 
 ```lean
-import BCOV.TheoremA
+import BCOV.EffectiveAction
 
-open BCOV
+open BCOV HTProof.Pairing TracedSuperAlg
 
 /-- There is a quantization if and only if the coupling to the disk is `1` or `-1`. -/
 example (lam : ℂ) : (∃ F : USeries, IsQuantization lam F) ↔ lam = 1 ∨ lam = -1 :=
@@ -30,6 +30,12 @@ example (lam : ℂ) : (∃ F : USeries, IsQuantization lam F) ↔ lam = 1 ∨ la
 /-- The limit of the recursion is a quantization. -/
 example : IsQuantization 1 (recursiveSolution one_ne_zero) :=
   recursiveSolution_isQuantization one_ne_zero (by rw [criticalCouplingSq_eq_one, one_pow])
+
+/-- The effective actions of a quantization satisfy the master equation with `t∂`, for every `K`, to all orders, and at every scale `L > 0`. -/
+example {F : USeries} (hF : IsQuantization 1 F) {K B k : ℕ}
+    {g : (doubledPairing (glSuper K)).SpaceAt (openClosedParameters B k) (3 + 0)} (hg : F.Presents g) {L : ℝ} (hL : 0 < L) :
+    MasterEquation (glSuper K) (openClosedParameters B k) g L :=
+  hF.masterEquation hg hL
 ```
 
 ## The fields
@@ -91,6 +97,29 @@ and the terms with descendants contain more factors $`A`$ ([DiskCoupling.lean](.
 * **The cubic interaction** ([`IsQuantization.cubic_eq`](../BCOV/BCOV/CubicInteraction.lean)). In every quantization the interaction of three closed fields for the sphere contains no descendants, and it is $`\lambda`$ times the cubic interaction
   of Kodaira–Spencer theory, $`\frac12\mu_\emptyset^2\mu_{012}+\sum_a\pm\mu_\emptyset\mu_a\mu_{a^c}+\mu_0\mu_1\mu_2`$. In the paper this is a lemma, up to equivalence (Section 8).
 
+## The effective actions
+
+The effective action $`W^L(g)`$ of a local functional $`g`$ is the sum over the connected graphs with the vertices $`g`$, in which the propagators are integrated over the times between $`0`$ and $`L`$. It exists without counterterms, and for $`L\to0`$ it tends to the integral of $`g`$
+(by D2 in [SPEC.md](../SPEC.md)).
+
+Let $`\mathfrak D^L(g)(\phi)`$ be the left side of the quantum master equation for the test field $`\phi`$, without the differential $`t\partial`$. By D3 it is the variation of $`W^L(g)`$ along $`\eta(g)`$. For a quantization this is in general not zero, because $`\eta(g)=-D_{t\partial}g`$. The missing term is the variation under
+$`t\partial`$, which acts on test fields by $`(t\partial\phi)_{I,k+1}=\sum_a\varepsilon(a,I)\,\partial_a\phi_{I\cup\{a\},k}`$, with the signs $`\varepsilon(a,I)`$ of $`D_{t\partial}`$, and gives zero on the other fields. With a new odd parameter $`\theta`$ **the master equation with the differential** $`t\partial`$ is
+
+```math
+\mathfrak D^L(g)(\phi)+\frac{\partial}{\partial\theta}\,W^L(g)(\phi+\theta\,t\partial\phi)=0\qquad\text{for all test fields }\phi .
+```
+
+The coefficient of $`\theta`$ is written on the left. The first term contains the same expression with $`\bar\partial\phi`$ in place of $`t\partial\phi`$, see `kinetic_wickAction` in [VariedKinetic.lean](../HTProof/Fields/VariedKinetic.lean). So the complete differential of the fields is $`\bar\partial+t\partial`$, as in the paper.
+
+* **The effective actions of a quantization** satisfy this equation, for all $`K`$, to all orders and at every scale $`L>0`$ ([`IsQuantization.masterEquation`](../BCOV/BCOV/EffectiveAction.lean), and `IsQuantization.effectiveActions` with their existence).
+* **Conversely** a series with all other properties of a quantization is a quantization if its effective actions satisfy this equation at one scale, for all $`K`$ and to all orders (`isQuantization_iff_masterEquation`).
+
+**Why it works.** The differential commutes with the sum over graphs: the variation of $`W^L(g)`$ along $`D_{t\partial}g`$ is its variation under $`\phi+\theta\,t\partial\phi`$. On the external legs of a graph this is the definition. On an internal line the differential can act at one of the two ends, and in both cases it gives zero, because
+$`\partial\partial=0`$ (`tDivField_annihilates`). So the left side of the equation is the variation of $`W^L(g)`$ along $`\eta(g)+D_{t\partial}g`$. This holds for every linear differential which gives zero at each end of the propagators, see `HTProof.Pairing.master_differential_iff` in
+[EffectiveAction.lean](../HTProof/Fields/Embeddings/EffectiveAction.lean).
+
+The sign of $`t\partial`$ is a convention: it changes if $`\phi_{I,k}`$ is replaced by $`(-1)^k\phi_{I,k}`$. In Lean the test fields are those of the theory with the fields $`\tilde\alpha_I`$ and $`\alpha_I`$ in place of $`\mu_{I,0}`$. For $`\alpha=0`$ they are the fields of BCOV theory, with $`\tilde\alpha_I=\mu_{I,0}`$.
+
 ## The recursion
 
 The master equation is solved in the order of the *level* $`M=b+c`$, that is $`4\gamma+2(h+c)-2`$. It is always even. The classical action has the terms of the levels $`0`$ and $`2`$. Suppose that a series $`F`$ extends it
@@ -150,7 +179,8 @@ The same formula gives the homotopies in the uniqueness theorem. The coefficient
 
 * Theorem A of the paper is for Calabi–Yau manifolds of odd dimension with a scaling action, and Theorem B for $`\mathbb C^d`$ with $`d`$ odd. Here $`d=3`$, the functionals have constant coefficients, and they are invariant under
   $`\mathrm{SL}(3)`$ and scaling, as in Section 6.2 of the paper.
-* The paper uses effective actions which are regularized by the heat kernel, and their quantum master equation. Here the equation is $`D_{t\partial}g+\eta(g)=0`$ for local functionals, where the brackets in $`\eta`$ are the integrals of Laman graphs. The two formulations are not compared.
+* In the paper a quantization is a family of effective actions $`I[L]`$ for all $`L>0`$, which are related by the renormalization group flow and satisfy the quantum master equation, with conditions for $`L\to0`$ (Definition 4.3.1). Here it is a local functional $`g`$ with $`D_{t\partial}g+\eta(g)=0`$, and the brackets in $`\eta(g)`$ are the integrals of Laman graphs. Its effective actions $`W^L(g)`$
+  are regularized by the heat kernel, as in the paper. They tend to $`g`$ for $`L\to0`$, and they satisfy the quantum master equation. Here this equation is a sum over graphs. It is not written with the operators $`\Delta_L`$ and $`\{\,,\}_L`$ on functionals, and the renormalization group flow is not treated.
 * The paper goes by induction over the pairs $`(g,h+n)`$ in the lexicographic order (Section 6). Here the order is that of $`2\gamma+h+c`$.
 * Functionals in the paper can contain derivatives in $`\bar z`$ and $`d\bar z`$, and the paper shows that they can be replaced by functionals with holomorphic derivatives, up to quasi-isomorphism. Here only holomorphic derivatives
   occur. This step is not formalized, so uniqueness is uniqueness among quantizations of this form.
@@ -160,7 +190,7 @@ The same formula gives the homotopies in the uniqueness theorem. The coefficient
 
 ## What is not proved
 
-* No effective action is treated. That a solution of $`D_{t\partial}g+\eta(g)=0`$ gives effective actions which satisfy the quantum master equation is not proved here.
+* The quantum master equation for the effective actions is a sum over graphs. It is not proved here that its terms are the operators $`\Delta_L`$ and $`\{\,,\}_L`$ applied to the functional $`W^L(g)`$, and nothing is said about the renormalization group flow.
 * Nothing is said about compact Calabi–Yau threefolds. It is not proved how a quantization behaves under changes of the coordinates which are not linear.
 * Apart from the classical action and the cubic interaction this library has no formula for a given surface which does not use the lower levels, and the interactions are not compared with any other construction. For the closed fields alone,
   Li and Wang (arXiv:2612.36741) construct the quantum theory on $`\mathbb C^d`$ in a different way. Their results are not used here.
@@ -180,7 +210,7 @@ All files are in [BCOV/BCOV](../BCOV/BCOV), if no other folder is given. The nam
 * **The leading differential.** `ChernSimonsDifferential`, `DiskDifferential`, `UniversalGradings`, `SeriesLevels`, `LinearizedOperator`.
 * **The recursion.** `Recursion/Dictionary` (closed fields as forms, and traces as cyclic words), `Recursion/Contractions`, `Recursion/Casimir`, `Recursion/LinearChanges`, `Recursion/Covariance`, `Recursion/Primitive`, `Quantization`.
   The contractions of forms and cyclic words are in [HTProof/Contraction/Algebra](../HTProof/Contraction/Algebra).
-* **The theorems.** `Homotopy` (uniqueness), `Towers`, `TheoremA`, `CubicInteraction` with the files in `CubicTerm/`.
+* **The theorems.** `Homotopy` (uniqueness), `Towers`, `TheoremA`, `EffectiveAction`, `CubicInteraction` with the files in `CubicTerm/`.
 
 ## Who wrote this
 

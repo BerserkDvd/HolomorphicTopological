@@ -16,7 +16,8 @@ from the paper.
 The closed fields are the polyvector components `μ_{I,k}` of BCOV theory with their descendants, and
 the open field is that of holomorphic Chern-Simons theory for `gl(K|K)`. The master equation is
 `etaTot g = D_{t∂} g + eta g = 0`, where `eta` is the sum of the integrals of all Laman
-graphs (`PairingData.eta`), for couplings `g` with coefficients in `ℂ[ε, u] / (ε^B, u^k)` and loop parameter `ħ = u²`.
+graphs (`PairingData.eta`), for couplings `g` with coefficients in `ℂ[ε, u] / (ε^B, u^k)` and loop parameter `ħ = u²`. It is
+equivalent to the quantum master equation for the effective actions of `g`, as a sum over graphs, see `EffectiveAction.lean`.
 
 A series `F` has coefficients `F a b`, multi-trace local functionals that do not depend on the
 rank. At every rank and every truncation it presents a coupling `∑ F a b ε^a u^b`. A functional of a

@@ -36,6 +36,14 @@ example : IsQuantization 1 (recursiveSolution one_ne_zero) :=
 example : IsQuantization (-1) (recursiveSolution (neg_ne_zero.mpr one_ne_zero)) :=
   recursiveSolution_isQuantization _ (by rw [criticalCouplingSq_eq_one, neg_one_sq])
 
+/-- A series with all other properties of a quantization is a quantization if and only if its effective actions satisfy the quantum master
+equation with `t∂`, for every rank and to all orders. -/
+example {lam : ℂ} {F : USeries} : IsQuantization lam F ↔
+    (∀ a b, (F - baseSeries lam) a b ∈ TL 3 (if b = 2 then 2 else 3) a b) ∧ F.Inv ∧
+      ∀ (K B k : ℕ) (g : (doubledPairing (TracedSuperAlg.glSuper K)).SpaceAt (HTProof.Pairing.openClosedParameters B k) (3 + 0)),
+        F.Presents g → ∃ L > 0, MasterEquation (TracedSuperAlg.glSuper K) (HTProof.Pairing.openClosedParameters B k) g L :=
+  isQuantization_iff_masterEquation
+
 /-- The cubic interaction of the closed fields is the one of Kodaira–Spencer theory. -/
 example {lam : ℂ} {F : USeries} (h : IsQuantization lam F) :
     (F - baseSeries lam) 2 1 = lam • algToUnivIn kodairaSpencerCubic := h.cubic_eq
